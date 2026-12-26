@@ -1,0 +1,104 @@
+/* ===== 状態・保存・入力の仕組み ===== */
+/* 保存は、使う人の端末の中（localStorage）だけ。外には送らない。KEY を変えると、入力が消えて見えるので、変えない */
+const KEY = "wagaya-bosai-karte-v1";
+const uid = () => Math.random().toString(36).slice(2, 8);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const nl = s => esc(s).replace(/\n/g, "<br>");
+
+function defaults(){
+  return {
+    v: 1,
+    family: [], care: {}, housing: "", housingTotal: "", housingFloor: "", days: 3,
+    places: [], shelter: "", msgTel: "",
+    worst: {apart:[], night:[], kids:[]}, talkNote: "", kaeriNote: "", shelterNote: "", contactAlt: [], contactOther: "", evac: {},
+    hosp: {n:"", t:""}, epi: {place:"", know:false, exp:""}, alarm: {since:"", has:""}, breaker: {since:"", has:""}, fext: {has:"", since:"", exp:""}, acard: {allergy:"", meds:"", name:"", tel:""},
+    meet: {quake:{a:"",b:""}, tsunami:{a:"",b:""}, flood:{a:"",b:""}, landslide:{a:"",b:""}},
+    land: {home:{tsunami:"",flood:"",landslide:"",shindo:""}},
+    consultMap: {}, unk: {},
+    bldg: {year:"",month:"",structure:"",kakunin:"",qual:"",diag:"",diagNote:"",retro:"",retroYear:"",ext:"",extNote:""},
+    bpick: [],
+    rooms: [],
+    todo: {}, choice: {},
+    docs: {ll:{}, ins:[{},{},{}], other:[{},{},{}], chk:[]},
+    pets: [],
+    stash: {bag:"", stock:"", docs:""},
+    medical: {dev:[], devOther:"", battery:"", vendor:"", vtel:"", nurse:"", ntel:"", helper:"", htel:"", think:""},
+    terrainNote: "",
+    per: {diaper:"", period:""},
+    mono: {}, customKoto: [], customMono: [],
+    ui: {tab:"home", open:{}, mtab:"b", exportedAt:""}
+  };
+}
+function merge(base, add){
+  if (add == null || typeof add !== "object" || Array.isArray(add)) return add === undefined ? base : add;
+  const out = Array.isArray(base) ? base : Object.assign({}, base);
+  for (const k of Object.keys(add)){
+    const b = base ? base[k] : undefined;
+    out[k] = (b && typeof b === "object" && !Array.isArray(b) && add[k] && typeof add[k] === "object" && !Array.isArray(add[k])) ? merge(b, add[k]) : add[k];
+  }
+  return out;
+}
+const hasOwn = k => { const o = S[k] || {}; return o.has === "yes" || !!(o.since || o.exp); };
+const alarmDue = () => { const m = /^(\d{4})-(\d{2})$/.exec((S.alarm && S.alarm.since) || ""); return m ? (Number(m[1]) + 10) + "年" + Number(m[2]) + "月" : ""; };
+let S = defaults();
+let storageOK = true;
+let saveTimer = 0;
+function load(){
+  try{
+    const raw = localStorage.getItem(KEY);
+    if (raw) S = migrate(merge(defaults(), JSON.parse(raw)));
+  }catch(e){ storageOK = false; }
+}
+function migrate(o){
+  if (o.meet){
+    o.evac = o.evac || {}; o.evac.home = o.evac.home || {};
+    ["tsunami","flood","landslide"].forEach(k => { const m = o.meet[k]; if (m && (m.a || m.b) && !o.evac.home[k]){ o.evac.home[k] = {a:m.a || "", b:m.b || ""}; } });
+  }
+  (o.family || []).forEach(f => { if (f.age === "infant") f.age = "milk"; });
+  if (o.family && o.family.length && !o.family.some(f => f.cares) && o.care){
+    const old = Object.assign({}, o.care); delete old.pet;
+    o.family.forEach((f, i) => { f.cares = i === 0 ? Object.fromEntries(Object.entries(old).filter(([k, v]) => v)) : {}; });
+    if (o.care.pet && !(o.pets || []).length) o.pets = [{id:"p"+Date.now().toString(36), name:"", kind:"dog", sex:"", neuter:"", birth:"", weight:"", chip:"", chipNo:"", vac:"", vacDate:"", tag:"", illness:"", meds:"", allergy:"", hosp:"", htel:"", note:""}];
+  }
+  (o.family || []).forEach(f => {
+    f.cares = f.cares || {};
+    if (!f.conds){
+      f.conds = [];
+      if ((f.illness || "").trim() || (f.meds || "").trim()) f.conds.push({id:"c" + Math.random().toString(36).slice(2, 7), n:(f.illness || "").trim(), hosp:"", htel:"", meds:(f.meds || "").trim() ? [{n:f.meds.trim(), dose:"", time:""}] : []});
+      f.illness = ""; f.meds = "";
+    }
+  });
+  (o.rooms || []).forEach(r => { r.things = Object.assign({fall:[],drop:[],move:[],fly:[]}, r.things || {}); r.other = Object.assign({fall:"",drop:"",move:"",fly:""}, r.other || {}); });
+  Object.values(o.mono || {}).forEach(st => { if (st.need === undefined && (st.have || (st.who || []).length) && !st.skip) st.need = true; });
+  ["b","s"].forEach(L => { const m = o.mono || {}, st = m["nofire@" + L]; if (st && st.items && !m["nofire2@" + L]){ m["nofire2@" + L] = st; delete m["nofire@" + L]; } });
+  if (o.housing === "own") o.housing = "own-house";
+  if (o.housing === "rent") o.housing = "rent-house";
+  if (Array.isArray(o.split)){
+    o.split.forEach(x => o.worst.apart.push({id:x.id, when:"", text:x.text || "", acts:x.acts || {}}));
+    delete o.split;
+  }
+  return o;
+}
+let PENDING_IMP = "";
+const TSKEY = KEY + ":ts";
+function saveNow(){
+  try{ localStorage.setItem(KEY, JSON.stringify(S)); localStorage.setItem(TSKEY, String(Date.now())); }catch(e){ storageOK = false; }
+}
+function save(){
+  try{ (S.family || []).forEach(m => { syncAllergy(m); if (careHas(m)) m.noCare = false; if (mcareHas(m)) m.mcNone = false; m.cares = m.cares || {}; if (m.yAllergy || allergyHas(m)) m.cares.allergy = true; else if (m.noAllergy) m.cares.allergy = false; }); }catch(e){}
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(saveNow, 150);
+}
+function flushSave(){ if (saveTimer){ clearTimeout(saveTimer); saveTimer = 0; saveNow(); } }
+addEventListener("pagehide", flushSave);
+addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flushSave(); });
+function getPath(p){ return p.split(".").reduce((o,k) => o == null ? undefined : o[k], S); }
+function setPath(p, v){
+  const k = p.split("."); let o = S;
+  for (let i = 0; i < k.length - 1; i++){
+    if (o[k[i]] == null || typeof o[k[i]] !== "object") o[k[i]] = {};
+    o = o[k[i]];
+  }
+  o[k[k.length-1]] = v;
+}
+

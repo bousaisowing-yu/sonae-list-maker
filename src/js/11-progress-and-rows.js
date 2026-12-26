@@ -1,0 +1,138 @@
+/* ===== 共通の小部品 ===== */
+const selv = (p, cur, list) => `<select data-p="${p}">${list.map(([v,l]) => `<option value="${esc(v)}" ${String(cur)===String(v)?"selected":""}>${esc(l)}</option>`).join("")}</select>`;
+const segRadios = (p, cur, list, cls) => `<div class="seg ${list.length===3?"three":""} ${cls||""}">${list.map(([v,l,c]) =>
+  `<label><input type="radio" name="${p}" data-p="${p}" ${typeof v==="number"?"data-num":""} value="${v}" ${String(cur)===String(v)?"checked":""}><span class="${c||""}">${esc(l)}</span></label>`).join("")}</div>`;
+/* 選択肢が少ない、1つだけ選ぶ項目は、プルダウンにする（「""」の選択肢があれば、それを未選択として使う） */
+const radsel = (p, list) => { const cur = String(val(p) ?? ""), l2 = list.some(x => x[0] === "") ? list : [["", "選ぶ"]].concat(list); return `<select data-p="${p}">${l2.map(([v, l]) => `<option value="${esc(v)}" ${cur === String(v) ? "selected" : ""}>${esc(l)}</option>`).join("")}</select>`; };
+const tel = (p, ph) => tx(p, ph || "電話番号", "tel");
+const FIXED_SEC = new Set(["sec-land", "sec-rooms"]);
+const DT_ART = {"sec-family":"data:image/webp;base64,{{img:data/family.webp}}","sec-pets":"data:image/webp;base64,{{img:data/pets.webp}}","sec-bldg":"data:image/webp;base64,{{img:data/bldg.webp}}","sec-drooms":"data:image/webp;base64,{{img:data/drooms.webp}}","sec-dplaces":"data:image/webp;base64,{{img:data/dplaces.webp}}","top":"data:image/webp;base64,{{img:data/top.webp}}","bot":"data:image/webp;base64,{{img:data/bot.webp}}","logo":"data:image/webp;base64,{{img:data/logo.webp}}","sprout":"data:image/webp;base64,{{img:data/sprout.webp}}"};
+/* 入力の進み具合。0 まだ／1 入力中／2 できた／-1 入れるものがない。数え方は、中の「入力済み」と同じ */
+const dtState = id => { const all = (xs, done, some) => !xs.length ? 0 : xs.every(done) ? 2 : xs.some(x => done(x) || some(x)) ? 1 : 0, b = S.bldg;
+  if (id === "sec-family") return all(S.family, m => { const g = gStat(m); return g.n >= g.t; }, m => gStat(m).n > 0 || !!((m.name || "").trim() || m.birth));
+  if (id === "sec-pets") return S.pets.length ? all(S.pets, p => { const g = petStat(p); return g.n >= g.t; }, p => petStat(p).n > 1) : -1;
+  if (id === "sec-bldg"){ const st = hzSteps(), need = [S.housing, b.structure, b.year || U("b_year"), b.year ? b.kakunin : true].concat(st.includes("h6") ? [b.diag] : [], st.includes("h7") ? [b.retro] : [], st.includes("h8") ? [b.ext] : [], st.includes("h5") ? [b.grade] : [], st.includes("h6m") ? [b.askMgr] : []); return need.every(Boolean) ? 2 : [b.structure, b.year, U("b_year"), b.kakunin, b.grade, b.askMgr].some(Boolean) || b.diag || b.retro || b.ext ? 1 : 0; }
+  if (id === "sec-drooms") return all(S.rooms, roomDone, r => !!(r.pass || r.red.length || r.safe || r.exit || r.sleep));
+  return all(allPlaces(), placeDone, () => false); };
+const DT_ST = {"-1":["none","いない",""], 0:["yet","まだ",'<circle cx="8" cy="8" r="5.500"/>'], 1:["now","入力中",'<circle cx="8" cy="8" r="5.500"/><path d="M8 2.500a5.500 5.500 0 0 1 0 11z" fill="currentColor"/>'], 2:["ok","できた",'<path d="M3 8.500l3.500 3.500L13 4.500"/>']};
+const dtHow = id => { const t = x => `<p class="dthow">${x}</p>`, see = "名前を押すと、入れた内容が見られます。";
+  if (id === "sec-family") return S.family.length ? t("名前の横の「入力する」を押して、一人ずつ入れます。" + see) : "";
+  if (id === "sec-pets") return S.pets.length ? t("名前の横の「入力する」を押して、1匹ずつ入れます。" + see) : t("ペットがいるときは、「＋ ペットを追加する」を押します。");
+  if (id === "sec-bldg") return t("「入力する」を押して入れます。「自宅の建物」の文字を押すと、入れた内容が見られます。");
+  if (id === "sec-drooms") return S.rooms.length ? t("部屋の横の「入力する」を押して、1部屋ずつ入れます。部屋の名前を押すと、入れた内容が見られます。") : t("「＋ 部屋を追加する」を押して、部屋を選びます。");
+  return t("場所の横の「入力する」を押して、1か所ずつ入れます。場所の名前を押すと、入れた内容が見られます。"); };
+/* わが家のデータの5つの見出し：絵・番号・題名・矢印の、大きなボタン */
+const dtSec = (id, title, inner, lead) => { const sh = (S.ui.shut || {})["s" + id], n = title.split(" ")[0], t = title.slice(n.length + 1), ds = dtState(id), un = ds === 2 ? askTopics().filter(x => id === (x.hz ? "sec-bldg" : x.rk ? "sec-drooms" : x.pk ? "sec-pets" : "sec-dplaces")).length : 0, [sc, sl, si] = un ? ["now", `分からない ${un}件`, ""] : DT_ST[ds];
+  return `<section class="card stack dtsec${sh ? "" : " open"}" id="${id}"><img class="dtsp" src="${DT_ART.sprout}" alt=""><h2><button class="dtbtn" data-act="toggleMem" data-id="s${id}" aria-expanded="${sh ? "false" : "true"}"><img class="dtimg" src="${DT_ART[id]}" alt=""><span class="dtn">${n}</span><span class="dtc"><span class="dtt">${t}<svg viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><path d="M0 9.5C22 4 55 0 100 1.6 60 2.6 28 6 3 10z" fill="#BFEA86"/></svg></span><span class="dtst ${sc}">${si ? `<svg viewBox="0 0 16 16" aria-hidden="true">${si}</svg>` : ""}${sl}</span></span><span class="dtar" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></span></button></h2><div class="stack membody" ${sh ? "hidden" : ""}>${dtHow(id)}${lead ? `<p class="lead">${lead}</p>` : ""}${inner}<button class="btn ghost block closeb" data-act="closeBlock" data-id="s${id}" data-card="${id}">▲ 閉じる</button></div></section>`; };
+const sec = (id, title, inner, lead, summary) => { if (!DZR && DT_ART[id]) return dtSec(id, title, inner, lead);
+ if (FIXED_SEC.has(id)) return `<section class="card stack" id="${id}"><h2 class="band"><span class="bandbtn fixedband">${title}</span></h2><div class="stack membody">${lead ? `<p class="lead">${lead}</p>` : ""}${inner}</div></section>`;
+  const sh = (S.ui.shut || {})["s" + id]; return `<section class="card stack" id="${id}"><h2 class="band"><button class="bandbtn" data-act="toggleMem" data-id="s${id}" aria-expanded="${sh ? "false" : "true"}"><span class="arw">${sh ? "▶" : "▼"}</span>${title}</button></h2>${sh && summary ? `<div class="sumbox">${summary}</div>` : ""}<div class="stack membody" ${sh ? "hidden" : ""}>${lead ? `<p class="lead">${lead}</p>` : ""}${inner}<button class="btn ghost block closeb" data-act="closeBlock" data-id="s${id}" data-card="${id}">▲ 閉じる</button></div></section>`; };
+const psec = (id, title, lead, items, cls, inner) => { const sh = (S.ui.shut || {})["s" + id], dn = items.filter(i => kSt(i) === 3).length;
+  return `<section class="phase" id="${id}"><div class="phase-h"><h2 class="band ${cls || ""}"><button class="bandbtn" data-act="toggleMem" data-id="s${id}" aria-expanded="${sh ? "false" : "true"}"><span class="arw">${sh ? "▶" : "▼"}</span>${title}</button></h2><p class="lead">${lead}</p></div>${true ? `<div class="sumbox">${items.length ? `<b>全${items.length}項目</b>` + `<span class="stwrap">` + ST.map((nm, k) => `<span class="stc s${k}">${nm} ${items.filter(i => kSt(i) === k).length}</span>`).join("") + `</span>` : "項目はありません"}</div>` : ""}<div class="stack membody" ${sh ? "hidden" : ""}>${inner}<button class="btn ghost block closeb" data-act="closeBlock" data-id="s${id}" data-card="${id}">▲ 閉じる</button></div></section>`; };
+const lineCard = () => `<section class="card linecard" id="sec-line"><p>分からない時は、相談できます。</p><a class="btn ghost block linebtn" href="${CONTACT.line}" target="_blank" rel="noopener noreferrer"><span><span class="nb">防災Sowingの</span><span class="nb">公式LINEを、友だち追加</span></span></a></section>`;
+const CONSULT_LINE = true;
+const consultBox = () => CONSULT_LINE ? `<button type="button" class="linkbtn asklink" data-act="goto" data-tab="home" data-anchor="sec-line">分からない時は、防災Sowingの公式LINEで相談</button>` : `<div class="info stack"><b>防災Sowingに相談する</b><span>メール：<span class="sel">${CONTACT.mail}</span></span>
+  <div class="row"><button class="btn small ghost" data-act="copyMail">メールアドレスをコピー</button><a class="btn small" href="${CONTACT.ig}" target="_blank" rel="noopener">Instagramを開く</a></div></div>`;
+const contactBlock = () => `<div class="stack"><span class="lbl">電話やスマホが使えない時の連絡方法（当てはまるものを選ぶ）</span>${sets("contactAlt", ALT_CONTACT, {col:true, blk:true})}
+  ${field("そのほかの方法（書いてもよい）", tx("contactOther", "例：○○さんの家に集まる"))}</div>`;
+
+/* ===== 進み具合の集計 ===== */
+function kotoStats(){
+  const ph = kotoByPhase(), cg = kotoByCare(); let n = 0, d = 0; const per = [];
+  { const dc = kotoDecide(); const dn = dc.filter(i => kSt(i) === 3).length; per.push(["普段から備えておくコト", dn, dc.length]); n += dc.length; d += dn; }
+  ph.forEach(({ph, items}) => { const dn = items.filter(i => kSt(i) === 3).length; per.push([ph.n, dn, items.length]); n += items.length; d += dn; });
+  cg.forEach(g => { const dn = g.items.filter(i => kSt(i) === 3).length; per.push([g.name, dn, g.items.length]); n += g.items.length; d += dn; });
+  kotoWorkGroups().forEach(g => { const dn = g.items.filter(i => kSt(i) === 3).length; per.push([g.name, dn, g.items.length]); n += g.items.length; d += dn; });
+  return {n, d, per};
+}
+
+const milkGuideHtml = () => `<details class="milkguide"><summary>月齢別のミルクの量と、水の量の目安（開く・閉じる）</summary>
+      <div class="tblwrap"><table class="tiny" style="width:100%;border-collapse:collapse">
+        <tr><th>月齢</th><th>1回量</th><th>1日の回数</th><th>1日のミルク</th><th>粉を溶かす水</th></tr>
+        <tr><td>〜1/2か月</td><td>〜80ml</td><td>7〜8回</td><td>〜640ml</td><td>〜640ml</td></tr>
+        <tr><td>1/2〜1か月</td><td>120ml</td><td>6回</td><td>720ml</td><td>720ml</td></tr>
+        <tr><td>1〜2か月</td><td>140ml</td><td>6回</td><td>840ml</td><td>840ml</td></tr>
+        <tr><td>2〜3か月</td><td>160ml</td><td>6回</td><td>960ml</td><td>960ml</td></tr>
+        <tr><td>3〜4か月</td><td>200ml</td><td>5回</td><td>1000ml</td><td>1000ml</td></tr>
+        <tr><td>4〜5か月</td><td>200ml</td><td>5回</td><td>1000ml</td><td>1000ml</td></tr>
+        <tr><td>5〜6か月</td><td>200ml</td><td>4回＋離乳食後1回</td><td>離乳食で変わる</td><td>—</td></tr>
+        <tr><td>6〜9か月</td><td>200〜220ml</td><td>3回＋離乳食後2回</td><td>離乳食で変わる</td><td>—</td></tr>
+        <tr><td>9〜12か月</td><td>200〜220ml</td><td>2回＋離乳食後3回</td><td>離乳食で変わる</td><td>—</td></tr></table></div>
+      <p class="tiny">出典：雪印ビーンスターク「すこやかM1」の標準量（厚生労働省「授乳・離乳の支援ガイド」を出典とする表）。「1日のミルク」は、1回量×回数で計算した値。「粉を溶かす水」は、できあがりのミルクの量とほぼ同じとして書いた目安（粉の分だけ、少し少ない。この点は出典がなく、推測）。</p></details>`;
+/* ===== 備えるモノの行を作る ===== */
+const monoQty = (m, pl) => {
+  if (pl !== "s") return null;
+  const days = Number(S.days) || 3, np = nPeople();
+  if (m.q === "water") return days * 3 * np;
+  if (m.q === "toilet") return days * 5 * Math.max(0, np - S.family.filter(f => f.age === "milk" || f.age === "wean").length);
+  if (m.q === "gas") return Math.ceil(days * 6 * np / 7);
+  if (m.q === "diaper") return Number(S.per.diaper) > 0 ? Number(S.per.diaper) * days : null;
+  if (m.q === "period") return Number(S.per.period) > 0 ? Number(S.per.period) * days : null;
+  return null;
+};
+const monoRows = () => monoRowsAll().filter(r => !(S.mono[r.key] || {}).hide);
+const WHY_BAG = {toilet:"断水や停電でトイレが流せない。1人1日5回分が目安。持ち出し袋にも入れておく。",
+  water:"持ち出し袋には、持てる重さまで入れる。1人1日3リットル（飲む分と、調理の分）が目安。",
+  tsup:"携帯トイレを使った後の、臭いと汚物をためておく物が要る。"};
+function monoRowsAll(){
+  const rows = [];
+  const hasWork = S.places.some(p => p.kind === "work");
+  MONO.forEach(m => {
+    const byEats = EATERS[m.id] && S.family.some(f => eatsOf(f).includes(EATERS[m.id][0]));
+    if (m.care.length && !m.all && !m.care.some(c => S.care[c]) && !byEats && !(m.id === "drug" && S.family.some(f => (f.conds || []).length))) return;
+    const ag = AGES_ONLY[m.id];
+    if (ag && S.family.length && !S.family.some(f => eatsOf(f).includes(ag[0]))) return;
+    for (const L of m.pl){
+      if (L === "d"){
+        const elig = S.family.map((f, i) => [f, i]).filter(([f]) => !m.da || m.da.includes(f.age));
+        if (S.family.length && !elig.length) continue;
+        rows.push({key:`${m.id}@d`, m, pl:"d", cat:m.cat, name:m.name, who:"", elig:elig.map(([f, i]) => [f.id, famName(f, i)])});
+      } else rows.push({key:`${m.id}@${L}`, m:(L === "b" && WHY_BAG[m.id]) ? Object.assign({}, m, {why:WHY_BAG[m.id]}) : m, pl:L, cat:m.cat, name:m.name, who:""});
+    }
+  });
+  S.customMono.forEach(c => rows.push({key:`${c.id}@${c.pl}`, m:{id:c.id, name:c.name, cat:c.cat, pri:"m", why:"自分で追加した物。", care:[]}, pl:c.pl, cat:c.cat, name:c.name, who:"", custom:c.id, elig:c.pl === "d" ? S.family.map((f, i) => [f.id, famName(f, i)]) : null}));
+  return rows;
+}
+const rowSt = r => S.mono[r.key] || {};
+const rowPri = r => rowSt(r).pri || r.m.pri;
+const pmark = r => rowPri(r) === "h" ? '<i class="pstar" title="必要になる物">★</i>' : '<i class="pstar off"></i>';
+const rowNeed = r => (r.pl === "d" && r.elig && r.elig.length) ? (rowSt(r).who || []).some(id => r.elig.some(e => e[0] === id)) : !!rowSt(r).need;
+const rowAllPicked = r => (r.pl === "d" && r.elig && r.elig.length) ? r.elig.every(e => (rowSt(r).who || []).includes(e[0])) : !!rowSt(r).need;
+const careOfRow = r => { const m = r.m || {}; if (m.all || !(m.care || []).length) return null; return m.care.find(c => S.care[c]) || null; };
+const isPetRow = r => careOfRow(r) !== null;
+const rowNamed = r => rowItems(r).filter(x => (x.n || "").trim());
+/* 持ち歩く物は、だれがそろえたかを st.hw（人ごと）に持つ。前からのデータ（st.have だけ）は、全員分として読む */
+const whoHave = (st, fid) => st.hw ? !!st.hw[fid] : !!st.have;
+const byWho = r => r.pl === "d" && !!(r.elig && r.elig.length);
+const whoIds = r => (rowSt(r).who || []).filter(id => r.elig.some(e => e[0] === id));
+const rowHave = r => byWho(r) ? rowNeed(r) && whoIds(r).every(id => whoHave(rowSt(r), id)) : rowNeed(r) && (!!rowSt(r).have || rowNamed(r).some(x => x.have));
+/* ★の物（家族の情報から必要になりそうな物）を、はじめから「選んだ物の一覧」に入れる。外した物は、もどさない */
+function autoStar(){
+  if (!S.family.length) return false;
+  let ch = false;
+  monoRows().forEach(r => {
+    if (r.custom || rowPri(r) !== "h") return;
+    const st = (S.mono[r.key] = S.mono[r.key] || {});
+    if (st.skip) return;
+    if (r.pl === "d" && r.elig && r.elig.length){
+      const done = st.autoWho || [], add = r.elig.map(e => e[0]).filter(id => !done.includes(id));
+      if (add.length){ st.autoWho = done.concat(add); st.who = (st.who || []).concat(add.filter(id => !(st.who || []).includes(id))); ch = true; }
+    } else if (st.need === undefined){ st.need = true; ch = true; }
+  });
+  return ch;
+}
+const monoAnyHave = pl => { try { return monoRows().some(r => r.pl === pl && rowHave(r)); } catch(e){ return false; } };
+const hasSeg = k => `<div class="field"><span class="lbl">設置の状況</span>${segRadios(k + ".has", (S[k] || {}).has || "", [["yes","設置している"],["no","まだ設置していない"]])}</div>`;
+const activeRows = () => monoRows().filter(rowNeed);
+function monoStats(pl){ const a = activeRows().filter(r => !pl || r.pl === pl); return {n:a.length, d:a.filter(rowHave).length}; }
+
+function wstockBlock(wp){
+  const st = (S.wstock && S.wstock[wp]) || {}, chk = st.chk || {}, hide = st.hide || {}, ex = st.extra || [];
+  const all = WORK_STOCK.map(([id, n]) => ({id, n})).concat(ex.map(x => ({id:x.id, n:x.n})));
+  const vis = all.filter(x => !hide[x.id]), gone = all.filter(x => hide[x.id]), done = vis.filter(x => chk[x.id]).length;
+  return `<div class="stack wstock"><span class="lbl">職場に備蓄する物（そろった物にチェック）　${done} / ${vis.length}</span>
+    ${vis.map(x => `<div class="wsrow"><label class="chk"><input type="checkbox" data-p="wstock.${wp}.chk.${x.id}" ${chk[x.id] ? "checked" : ""}><span>${esc(x.n)}</span></label><button class="linkbtn bad" data-act="wsHide" data-w="${wp}" data-i="${x.id}">消す</button></div>`).join("") || '<p class="small muted">物はありません</p>'}
+    <div class="wsadd"><input type="text" id="wsadd-${wp}" placeholder="足す物（例：ヘッドライト）"><button class="btn small" data-act="wsAdd" data-w="${wp}">足す</button></div>
+    ${gone.length ? `<div class="stack"><span class="lbl">消した物（${gone.length}件）</span>${gone.map(x => `<div class="wsrow"><span>${esc(x.n)}</span><button class="linkbtn" data-act="wsShow" data-w="${wp}" data-i="${x.id}">もどす</button></div>`).join("")}</div>` : ""}</div>`;
+}
+

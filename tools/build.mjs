@@ -1,0 +1,27 @@
+// src/ と public/ から、配るためのファイル一式を dist/ に作る。使い方：node tools/build.mjs
+import fs from "node:fs"; import path from "node:path"; import crypto from "node:crypto"; import { fileURLToPath } from "node:url";
+const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), ".."), P = (...a) => path.join(ROOT, ...a), rd = f => fs.readFileSync(f, "utf8");
+const join = ext => fs.readdirSync(P("src", ext)).filter(f => f.endsWith("." + ext)).sort().map(f => rd(P("src", ext, f)).replace(/\n$/, "")).join("\n");
+
+// 1つのページにまとめる
+let page = rd(P("src/page.html")).replace("{{css}}", () => join("css")).replace("{{js}}", () => join("js"));
+const text = page;                                   // 文字の部品を選ぶのに使う（絵を入れる前）
+page = page.replace(/\{\{img:([^}|]+)(\|nopad)?\}\}/g, (_, f, np) => { const b = fs.readFileSync(P("src/img", f)).toString("base64"); return np ? b.replace(/=+$/, "") : b; });
+const left = page.match(/\{\{(img|css|js)[^}]*\}\}/); if (left) throw new Error("入っていない部品があります：" + left[0]);
+new Function(join("js").replace(/\{\{img:[^}]+\}\}/g, ""));   // 書き間違いがあれば、ここで止まる
+for (const bad of ["cdnjs", "googleapis", "gstatic", "window.claude"]) if (page.includes(bad)) throw new Error("外とつながる部品が残っています：" + bad);
+
+fs.rmSync(P("dist"), {recursive: true, force: true});
+fs.cpSync(P("public"), P("dist"), {recursive: true});
+fs.writeFileSync(P("dist/index.html"), page);
+
+// 電波がない時のための一覧。アプリの文に出る文字の書体だけ、先に端末へ置く
+const chars = new Set([...text].map(c => c.codePointAt(0)));
+const fonts = [...rd(P("public/font/font.css")).matchAll(/@font-face\s*\{([^}]*)\}/g)].filter(([, b]) => {
+  const r = b.match(/unicode-range:\s*([^;]+);/); if (!r) return true;
+  return r[1].split(",").some(x => { const [a, z] = x.trim().replace(/^U\+/i, "").split("-").map(h => parseInt(h, 16)); for (let i = a; i <= (z ?? a); i++) if (chars.has(i)) return true; return false; });
+}).map(([, b]) => "font/" + b.match(/url\(\.\/([^)]+)\)/)[1]);
+const core = ["./", "manifest.webmanifest", "font/font.css", "lib/html2canvas.min.js", "lib/jspdf.umd.min.js", "icon/icon-192.png", "icon/apple-touch-icon.png"];
+const h = crypto.createHash("sha256").update(page); for (const f of core.slice(1)) h.update(fs.readFileSync(P("dist", f)));
+fs.writeFileSync(P("dist/sw.js"), rd(P("public/sw.js")).replace("{{hash}}", h.digest("hex").slice(0, 12)).replace("{{core}}", JSON.stringify(core)).replace("{{fonts}}", JSON.stringify(fonts)));
+console.log(`できました：dist/（ページ ${(page.length / 1e6).toFixed(1)}MB、先に置く書体 ${fonts.length}個 ${(fonts.reduce((n, f) => n + fs.statSync(P("dist", f)).size, 0) / 1e6).toFixed(1)}MB）`);

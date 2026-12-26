@@ -1,0 +1,65 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- 入力した内容を、端末の外へ送らないための決まり。ゆるめない -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<title>わが家の備えリストメーカー</title>
+<meta name="description" content="家族構成や住まいに合わせて、備えるコト・備えるモノの一覧を作るアプリです。">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon/icon-192.png"><link rel="apple-touch-icon" href="icon/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="備えリストメーカー"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#ffffff"><meta name="color-scheme" content="light only">
+<link rel="stylesheet" href="font/font.css">
+<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
+/* 備えるモノ：一覧＋追加 */
+.howmini{list-style:none;margin:0;padding:10px 12px;background:#F4F8F2;border-radius:12px;font-size:15px;line-height:1.7}
+.addbig{font-size:18px;min-height:56px}
+.adtop{position:sticky;top:0;z-index:5;padding:8px 0;background:inherit}
+.adback{min-height:48px;font-size:16px}
+.adrow{background:#fff;border-radius:12px;margin-top:8px;border-top:none}
+.adcat{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;margin:0}
+.adcat h3{margin:0;font-size:18px}
+.adrow{display:flex;gap:10px;align-items:center;padding:12px 14px;border-top:1px solid #e3e8e0}
+.adtxt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.adn{font-size:17px;font-weight:700}
+.adn .pstar{margin-right:4px}
+.adwhy{font-size:13.5px;color:#555;line-height:1.5}
+.adwho{font-size:13.5px;color:#2b6a2f;font-weight:700}
+.adbtn{flex:none;min-width:84px;min-height:48px;border-radius:24px;border:2px solid #2e7d32;background:#fff;color:#2e7d32;font-size:16px;font-weight:700}
+.adbtn:active{background:#e8f5e9}
+.adtgl{display:flex;width:100%;justify-content:space-between;align-items:center;border:0;font:inherit;color:inherit;cursor:pointer;text-align:left;min-height:52px}
+.adtgl .arw{display:inline-block;width:1.2em;margin-right:.35em;text-align:center;font-size:.8em;transition:transform .15s}.adtgl .arw.on{transform:rotate(90deg)}
+.adfoot{padding:8px 0 24px}
+
+.lpop{position:relative;margin:12px 2px 8px;background:#fff;border:2px solid #2e7d32;border-radius:16px;padding:10px 12px 12px;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+.lpop::before{content:"";position:absolute;top:-12px;right:22px;border:12px solid transparent;border-top:0;border-bottom-color:#2e7d32}
+.lpop::after{content:"";position:absolute;top:-9px;right:24px;border:10px solid transparent;border-top:0;border-bottom-color:#fff}
+.lpop .ldetail{border-top:0;background:none;margin:0;padding:4px 0 0}
+.lpop .lact{padding:4px 0 6px;border-bottom:1px solid #e3e8e0}
+.lpop .lclose{padding-top:8px}
+
+.lrow.open{position:relative;z-index:40;overflow:visible}
+.lpopwrap .lpop{position:absolute;z-index:1001;margin:0;box-sizing:border-box}
+.lpopwrap .lpop.up::before{top:auto !important;bottom:-14px;border:12px solid transparent;border-bottom:0;border-top-color:#2e7d32}
+.lpopwrap .lpop.up::after{top:auto !important;bottom:-10px;border:10px solid transparent;border-bottom:0;border-top-color:#fff}
+.lrow.open>.lgrid{position:relative;z-index:40;background:#fff;border-radius:10px}
+.lrow .lpop .ldetail{border-top:0;padding:4px 0 0}
+.lrow .lpop .lact{padding:2px 0 8px;border-bottom:1px solid #e3e8e0}
+.lpopbg{position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.18)}
+.lpopwrap .lpop::before{top:-14px;right:auto;left:var(--tail,80%)}.lpopwrap .lpop::after{top:-10px;right:auto;left:calc(var(--tail,80%) + 2px)}
+
+/* ホームの上：低い横長の絵。保存・読み込むは絵の上に重ね、下へ動かした時だけ白い帯を付ける */
+.savebar.over{box-sizing:border-box;height:50px;background:transparent;border-bottom:1px solid transparent;transition:background .2s}
+.savebar.ask{flex-wrap:wrap}
+.savebar.over .btn.ghost{background:#fff}
+body.scd .savebar.over{background:#fff;border-bottom-color:#BFDDB3}
+.wrap:has(>.savebar.over){padding-top:0}
+.hero.hband{background:none}.hero.hband.under{margin-top:-50px}.hero.hband img{width:100%;height:auto;border-radius:0}
+@media (max-width:374px){.savebar.over{height:44px}.savebar.over .btn.small{min-height:34px;padding:4px 12px}.hero.hband.under{margin-top:-44px}}
+</style></head><body>
+<style>
+{{css}}
+</style>
+<div id="app"></div>
+<script>
+{{js}}
+</script>
+
+</body></html>
