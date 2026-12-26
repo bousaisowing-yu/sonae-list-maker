@@ -13,7 +13,8 @@ const FIX_RENT = ["壁に穴を開けてよいか、先に管理会社に聞く"
 const FRIDGE_HOW = rent => ["冷蔵庫の説明書で、固定してよい位置と方法を確認する","まず、メーカーや販売店に、専用の転倒防止金具があるか聞く","脚の固定脚を引き出して、ロックする","冷蔵庫の上部を、ベルトで背面の壁につなぐ（裏面の取手や、背面上部のベルト取付け部に通す）","壁にネジ止めする器具は、壁の下地がある強い所に付ける"].concat(rent
   ? ["粘着式のベルトやフックは、ネジ式より弱いので、管理会社に確認してから使う","市販の突っ張り棒は、冷蔵庫の上の基板を傷めることがある。メーカーの説明書で、使えるか確認する"]
   : ["市販の突っ張り棒は、冷蔵庫の上の基板を傷めることがある。メーカーの説明書で、使えるか確認する"]).concat(["倒れたり動いたりしても、出口をふさがない置き方にする"]);
-function thingHow(kind, k, rent){
+/* sleep：寝る部屋かどうか */
+function thingHow(kind, k, rent, sleep){
   if (kind === "fall"){
     if (k === "fridge") return FRIDGE_HOW(rent);
     if (k === "tvstand") return ["テレビ台を、床や壁に固定する（テレビは重心が高く、台ごと倒れることがある）","テレビを、ストラップで台や壁に固定する。形や重さに合わせて、4本以上が目安","粘着マットは、台の面に凹凸が大きいと付かない","壁にヒートンとロープで止める時は、壁の間柱など、強い所に付ける"].concat(rent ? ["壁に穴を開けてよいか、管理会社に聞く"] : []);
@@ -30,7 +31,8 @@ function thingHow(kind, k, rent){
     if (k === "light") return ["吊り下げ式の照明は、長周期地震動で大きく揺れて、天井にぶつかって落ちることがある。ワイヤーで固定する","取り付けの金具やネジが、ゆるんでいないか確認する"];
     if (k === "shelftop") return ["棚の上の物を全部おろす","重い物や割れる物を、上に置かない"];
     if (k === "clock") return ["落ちにくい留め具に替える","落ちても、人がいない場所にする"];
-    return ["取り付けの金具やネジが、ゆるんでいないか確認する","落ちても、けがをしにくい物に替える"];
+    if (k === "aircon" || k === "fan") return ["取り付けの金具やネジが、ゆるんでいないか確認する","ゆるみやガタつきがあれば、電器店や管理会社に見てもらう"].concat(sleep ? ["真下で寝ないように、ベッドやふとんの場所を変える"] : []);
+    return ["取り付けの金具やネジが、ゆるんでいないか確認する","軽くて割れにくい物に取り替える"];
   }
   if (kind === "move"){
     if (k === "fridge") return FRIDGE_HOW(rent);
@@ -57,7 +59,7 @@ function roomThingItems(r){
     const lab = Object.fromEntries(THINGS[kind]);
     (((r.things || {})[kind]) || []).forEach(k => out.push({id:`r:${r.id}:${kind}:${k}`,
       t: kind === "fly" && k === "shard" ? `${title}：割れた物の破片が飛ぶ危険に備える` : `${title}の${lab[k]}が${VERB[kind]}危険に備える`,
-      pri:thingPri(kind, k), why, how:thingHow(kind, k, rent)}));
+      pri:thingPri(kind, k), why, how:thingHow(kind, k, rent, SLEEP_ROOM(r))}));
     const ot = (((r.other || {})[kind]) || "").trim();
     const ADJ = {fly:"飛んでくる", drop:"落ちてくる", fall:"倒れてくる", move:"動く"}, ott = `${title}の${ADJ[kind]}${ot}の対策をする`;
     if (ot && !out.some(o => o.t === ott))
