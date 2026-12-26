@@ -103,6 +103,12 @@ function mergeOld(o){
     const moved = md.map(f => { f.team = f.team || {}; const ok = move(o.medical, a, b, f.team, a, a + "Tel"); if (ok && f.teamNone) f.teamNone[a] = false; return ok; });
     if (moved.every(Boolean)){ o.medical[a] = ""; o.medical[b] = ""; } });
   /* 前の項目が一覧にあったのに、まとめた先を一覧からはずしていた時は、1回だけ一覧にもどす */
+  /* 妊娠中の人の母子健康手帳とケースは、持ち出し袋から、普段持ち歩くものに移した。前に付けた「備える」「そろえた」のしるしを引きつぐ */
+  const moms = fam.filter(f => (f.cares || {}).pregnant).map(f => f.id), kids = fam.some(f => (f.cares || {}).infant || (f.cares || {}).toddler);
+  if (moms.length) [["mchcase@b","mchcase@d"]].concat(kids ? [] : [["mch@b","mchd@d"]]).forEach(([a, b]) => {
+    const w = (o.mono || {})[a]; if (!w || o.mono[b]) return;
+    o.mono[b] = Object.assign({}, w, w.need ? {who:moms.slice()} : {}, w.skip || w.need === false ? {autoWho:moms.slice()} : {}); delete o.mono[a];
+  });
   if (!o.merged1){
     MERGED.forEach(([k, to]) => { const x = td[k] || {}, y = td[to]; if (y && !x.hide && (typeof x.on === "boolean" ? x.on : x.st > 0) && (y.on === false || y.hide)){ y.on = true; y.hide = false; } });
     o.merged1 = true;

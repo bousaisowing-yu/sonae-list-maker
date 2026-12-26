@@ -82,7 +82,7 @@ function monoRowsAll(){
     if (ag && S.family.length && !S.family.some(f => eatsOf(f).includes(ag[0]))) return;
     for (const L of m.pl){
       if (L === "d"){
-        const elig = S.family.map((f, i) => [f, i]).filter(([f]) => !m.da || m.da.includes(f.age));
+        const elig = S.family.map((f, i) => [f, i]).filter(([f]) => (!m.da || m.da.includes(f.age)) && (!m.dc || (f.cares || {})[m.dc]));
         if (S.family.length && !elig.length) continue;
         rows.push({key:`${m.id}@d`, m, pl:"d", cat:m.cat, name:m.name, who:"", elig:elig.map(([f, i]) => [f.id, famName(f, i)])});
       } else rows.push({key:`${m.id}@${L}`, m:(L === "b" && WHY_BAG[m.id]) ? Object.assign({}, m, {why:WHY_BAG[m.id]}) : m, pl:L, cat:m.cat, name:m.name, who:""});
