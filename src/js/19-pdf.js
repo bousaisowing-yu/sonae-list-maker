@@ -179,7 +179,7 @@ function blocksBook(){
 function blocksMed(){
   const row = ([, l, v]) => `<div class="md-row"><b>${esc(l)}</b>${v ? `<div class="md-v">${nl(v)}</div>` : `<div class="md-line"></div>`}</div>`;
   const ts = medTels(), rows = planRows(), who = medPeople().map(f => famName(f, S.family.indexOf(f)) + "さん").join("・");
-  return [`<div class="md-top">停電した時に、見る紙</div>`, row(["", "使う人と、医療機器", [who, medDevs()].filter(Boolean).join("　")])]
+  return [`<div class="md-119">息が苦しい時や、機器が止まりそうな時は、<b>迷わず119番</b></div>`, `<div class="md-top">停電した時に、見る紙</div>`, row(["", "使う人と、医療機器", [who, medDevs()].filter(Boolean).join("　")])]
     .concat(rows.slice(0, 2).map(row), ts.length ? [`<div class="md-row"><b>電話番号</b>${ts.map(x => `<div class="md-t"><span>${esc(x[1])}</span><span>${esc(x[2])}</span></div>`).join("")}</div>`] : [row(["", "医療機器の会社の電話番号", ""])], rows.slice(2).map(row));
 }
 
