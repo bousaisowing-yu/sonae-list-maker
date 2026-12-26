@@ -9,13 +9,13 @@ liquef:`<path d="M8 20h48v10H8z" fill="#8A8F94"/><path d="M8 30h22l4 6h22v-6" fi
 fire:`<path d="M32 8c3 10 14 14 14 28a14 14 0 0 1-28 0c0-8 5-10 6-18 3 3 5 5 8-10z" fill="#E8602C"/><path d="M32 30c2 6 8 8 8 15a8 8 0 0 1-16 0c0-5 4-7 8-15z" fill="#F7C531"/>`};
 const hazIcon = k => `<span class="hzic"><svg viewBox="0 0 64 64" width="44" height="44" aria-hidden="true">${HAZ_ICON[k] || ""}</svg></span>`;
 const HAZ_WHAT = {
-tsunami:{t:"海底下で大きな地震が起きると、断層の動きで海底が持ち上がったり沈んだりします。それで海面が動き、大きな波になって四方八方に広がるものが津波です。沖合では、ジェット機に匹敵する速さで伝わります。引き波から始まるとは限りません。何回も押し寄せ、後から来る津波のほうが高くなることもあります。",s:"気象庁「津波発生と伝播のしくみ」",u:"https://www.jma.go.jp/jma/kishou/know/jishin/tsunami/generation.html"},
-flood:{t:"川の水が堤防からあふれたり、堤防がこわれたりして起こる水害です。専門用語では「外水氾濫」といいます。",s:"国土交通省 北海道開発局の資料",u:"https://www.hkd.mlit.go.jp/sp/kasen_keikaku/e1lg9o000000h7xn-att/e1lg9o000000h80v.pdf"},
+tsunami:{t:"海の底で大きな地震が起きると、海底が上下に動き、その上にある海の水も、まとめて動きます。この動きが、大きな波になって広がるのが津波です。深い海では、飛行機と同じくらい速く進みます。海の水が引かずに、いきなり高い波が来ることもあります。何回も押し寄せ、後から来る津波のほうが高くなることもあります。",s:"気象庁「津波発生と伝播のしくみ」",u:"https://www.jma.go.jp/jma/kishou/know/jishin/tsunami/generation.html"},
+flood:{t:"大雨で川の水が増え、堤防をこえたり、堤防がこわれたりして、まちに水が流れこむ水害です。専門用語では「外水氾濫」といいます。",s:"国土交通省 北海道開発局の資料",u:"https://www.hkd.mlit.go.jp/sp/kasen_keikaku/e1lg9o000000h7xn-att/e1lg9o000000h80v.pdf"},
 naisui:{t:"市街地に降った雨が、下水道などで流す力を超えたり、川に排水できなくなったりして、水があふれる水害です。川の水があふれる「洪水（外水氾濫）」とは、別のものです。",s:"国土交通省「下水道による浸水対策」",u:"https://www.mlit.go.jp/mizukokudo/sewerage/crd_sewerage_tk_000117.html"},
-storm:{t:"台風などの強い気象の乱れで、気圧が下がって海面が吸い上げられ、風で海水が岸に吹き寄せられて、海面が異常に高くなる現象です。",s:"気象庁「高潮」",u:"https://www.jma.go.jp/jma/kishou/know/expert/pdf/r3_text/r3_takashio.pdf"},
-landslide:{t:"次の3つがあります。①急傾斜地の崩壊：傾斜が30度以上の土地がくずれる。②土石流：くずれた山の斜面や渓流の土や石が流れ下る。③地すべり：地下水などが原因で地面がすべる。",s:"国土交通省 砂防部の資料",u:"https://www.mlit.go.jp/river/sabo/dosyahou_torikumi/130129/130129_sankoshiryo2.pdf"},
-liquef:{t:"地震で地盤が強い衝撃を受けると、土の粒がバラバラになり、地盤全体がドロドロの液体のようになる現象です。",how:["①地理院地図の「地形分類」で土地の成り立ちを見る。","②ネットで「（お住まいの市区町村、もしくは指定する市区町村）　液状化　リスク」と調べる。","どちらも目安です。"],s:"国土交通省「液状化現象について」",u:"https://www.mlit.go.jp/toshi/toshi_fr1_000010.html"},
-fire:{t:"地震のあと、多くの場所で同時に火が出て、広い範囲に燃え広がる火災です。木造住宅が密集している市街地では、初期消火に時間がかかると、燃え広がる火災に巻き込まれる危険があります。",how:["ネットで「（お住まいの市区町村、もしくは指定する市区町村）　大規模火災　リスク」と調べる。"],s:"内閣府の資料",u:"https://www.bousai.go.jp/jishin/pdf/daikibo.pdf"}};
+storm:{t:"台風が近づいた時などに、海の水面が、いつもよりずっと高くなることです。気圧が低いと海面が持ち上がり、強い風が海の水を岸へ押すために起こります。",s:"気象庁「高潮」",u:"https://www.jma.go.jp/jma/kishou/know/expert/pdf/r3_text/r3_takashio.pdf"},
+landslide:{t:"次の3つがあります。①がけくずれ：傾きが30度以上の、急な斜面がくずれる。②土石流：山や谷の土や石が、水と一緒に一気に流れてくる。③地すべり：地下水などの影響で、斜面が下へ動く。",s:"国土交通省 砂防部の資料",u:"https://www.mlit.go.jp/river/sabo/dosyahou_torikumi/130129/130129_sankoshiryo2.pdf"},
+liquef:{t:"地震の強い揺れで、水をふくんだ砂の地面が、液体のようにやわらかくなることです。建物が傾いたり、しずんだりすることがあります。",how:["①地理院地図の「地形分類」で土地の成り立ちを見る。","②ネットで「（お住まいの市区町村、もしくは指定する市区町村）　液状化　リスク」と調べる。","どちらも目安です。"],s:"国土交通省「液状化現象について」",u:"https://www.mlit.go.jp/toshi/toshi_fr1_000010.html"},
+fire:{t:"地震のあと、多くの場所で同時に火が出て、広い範囲に燃え広がる火災です。木造の家が集まっている所では、火を早く消せないと、まわりの家に次々と燃え移り、逃げおくれるおそれがあります。",how:["ネットで「（お住まいの市区町村、もしくは指定する市区町村）　大規模火災　リスク」と調べる。"],s:"内閣府の資料",u:"https://www.bousai.go.jp/jishin/pdf/daikibo.pdf"}};
 const hazWhat = (k, n) => { const w = HAZ_WHAT[k]; return w ? `<details class="howto"><summary>${esc(n)}とは？</summary><p class="hzwhat">${esc(w.t)}</p>${w.how ? `<p class="hzhow"><b>調べ方</b><br>${w.how.map(esc).join("<br>")}</p>` : ""}<p class="tiny">出典：<a href="${w.u}" target="_blank" rel="noopener">${esc(w.s)}</a></p></details>` : ""; };
 const RK_IC = {
 bars:`<path d="M8 40h10v14H8zM27 28h10v26H27zM46 12h10v42H46z" fill="#fff"/>`,
@@ -60,7 +60,7 @@ function screenRisk(){
       <details class="howto"><summary>見方を見る</summary><ol><li>左の欄で、海溝型地震（主要海溝型地震）の震源断層にチェックを入れる。</li><li>地図に出る、黄色い震源断層を押す。</li><li>上のタブの「条件付超過確率」（英語の画面では CPE）を押す。</li><li>選ぶ欄で「想定震度」を選ぶ。</li></ol><p class="src">出典：J-SHIS 使い方</p></details>
       </div>
     <button class="btn ghost block closeb" data-act="closeBlock" data-id="pl-${p.id}" data-card="m-pl-${p.id}">▲ 閉じる</button></div></div>`).join(""),
-    "災害から命を守るには、身のまわりでどんな災害リスクがあるかを、事前に確認して備えることが大切（国土交通省）。ハザードマップ・国土地理院地図・J-SHIS MAPで確認した結果を選びます。",
+    "災害から命を守るには、身のまわりでどんな災害リスクがあるかを、事前に確認して備えることが大切。ハザードマップ・国土地理院地図・J-SHIS MAPで確認した結果を選びます。",
     allPlaces().map(p => { const rows = placeRows(p);
       return `<div class="sumplace"><b>${esc(p.label)}</b><dl>${rows.map(([a, b]) => `<dt>${a}</dt><dd>${esc(b)}</dd>`).join("")}</dl></div>`; }).join(""));
 

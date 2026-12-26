@@ -271,7 +271,7 @@ function screenData(){
       ${gProg(m)}<div class="grow2"><button type="button" class="btn ghost" data-act="closeAllG" data-id="${m.id}">▲ すべて閉じる</button><button type="button" class="btn ghost" data-act="openAllG" data-id="${m.id}">▼ すべて開く</button></div>
       ${fg(m,"gb","基本",sumBasic(m,i),`
       ${field("名前", tx(`family.${i}.name`, "例：山田 花子"))}
-      ${field("生年月日（西暦。数字を打つ）", (() => { const b = bdOf(m); return `<div class="bdrow" data-bdrow="${i}"><input type="text" class="bdy" inputmode="numeric" maxlength="4" placeholder="1991" value="${esc(b.y)}" data-bd="${i}:y" aria-label="生まれた年（西暦）" autocomplete="off"><span>年</span><input type="text" class="bdm" inputmode="numeric" maxlength="2" placeholder="10" value="${esc(b.m)}" data-bd="${i}:m" aria-label="生まれた月" autocomplete="off"><span>月</span><input type="text" class="bdd" inputmode="numeric" maxlength="2" placeholder="29" value="${esc(b.d)}" data-bd="${i}:d" aria-label="生まれた日" autocomplete="off"><span>日</span></div><p class="tiny bdmsg" data-bdmsg="${i}" style="color:var(--bad)">${esc(bdCheck(b).msg || "")}</p>${(b.y || b.m || b.d) ? `<button type="button" class="linkbtn" data-act="clearBd" data-i="${i}">生年月日を消す</button>` : ""}` })() + `<p class="why">被災してマイナ保険証や資格確認書を提示できない場合でも、氏名・生年月日・連絡先などを伝えれば、受診できる可能性がある（厚生労働省）。生年月日を入れると、年代が自動で選ばれます。</p>`)}
+      ${field("生年月日（西暦。数字を打つ）", (() => { const b = bdOf(m); return `<div class="bdrow" data-bdrow="${i}"><input type="text" class="bdy" inputmode="numeric" maxlength="4" placeholder="1991" value="${esc(b.y)}" data-bd="${i}:y" aria-label="生まれた年（西暦）" autocomplete="off"><span>年</span><input type="text" class="bdm" inputmode="numeric" maxlength="2" placeholder="10" value="${esc(b.m)}" data-bd="${i}:m" aria-label="生まれた月" autocomplete="off"><span>月</span><input type="text" class="bdd" inputmode="numeric" maxlength="2" placeholder="29" value="${esc(b.d)}" data-bd="${i}:d" aria-label="生まれた日" autocomplete="off"><span>日</span></div><p class="tiny bdmsg" data-bdmsg="${i}" style="color:var(--bad)">${esc(bdCheck(b).msg || "")}</p>${(b.y || b.m || b.d) ? `<button type="button" class="linkbtn" data-act="clearBd" data-i="${i}">生年月日を消す</button>` : ""}` })() + `<p class="why">被災してマイナ保険証や資格確認書を提示できない場合でも、氏名・生年月日・連絡先などを伝えれば、受診できる可能性がある。生年月日を入れると、年代が自動で選ばれます。</p>`)}
       ${field("年齢（生年月日から、自動で出ます）", `<div class="agebox" data-ageof="${i}">${ageText(m.birth)}</div>`)}
       ${field("年代", `<select data-agepick="${i}">${(m.ageSet === false ? [["", "選ぶ"]] : []).concat(AGES).map(([v, l]) => `<option value="${esc(v)}" ${v === "" ? "disabled" : ""} ${(m.ageSet === false ? "" : m.age) === v ? "selected" : ""}>${esc(l)}</option>`).join("")}</select>` + `<p class="why">年代によって、必要な備えが変わるため。${m.ageSet === false ? "選ばないと、大人として数えます。" : ""}</p>`)}
       ${field("性別", selv(`family.${i}.sex`, m.sex || "", SEX_OPTS))}${pregAsk(m) ? field("妊娠していますか？", `<select data-pq="${i}">${[["","選ぶ"],["pregnant","妊娠している"],["no","していない"]].map(([v, l]) => `<option value="${v}" ${v === "" ? "disabled" : ""} ${(pregOf(m).state || "") === v ? "selected" : ""}>${l}</option>`).join("")}</select>`) : ""}
@@ -286,7 +286,7 @@ function screenData(){
       ${fg(m,"gf","食べるもの・カロリー",sumEat(m),`
       ${field("食べるもの（当てはまるものを選ぶ）", `<div class="opts">${EATS.map(([k, l]) => chkb(`family.${i}.eats.${k}`, l)).join("")}</div><p class="why">備えるモノの食べ物の種類と量を、人ごとに決めるため。${eatsPicked(m).length ? "選んだものを使います。" : "何も選ばないと、年代から決めた値で出します（今は「" + esc(eatsOf(m).map(eatsName).join("・")) + "」）。"}</p>`)}
       ${eatsOf(m).includes("milk") ? field("ミルクの量", milkForm(i)) : ""}
-      ${eatsOf(m).every(k => k === "milk") ? "" : field(eatsOf(m).includes("milk") ? "ミルク以外で必要なカロリー（離乳食など。kcal）" : "1日に必要なカロリー（kcal）", tx(`family.${i}.kcal`, "例：2000", "number", 'inputmode="numeric"') + `<p class="why">備えるモノの食べ物の量を決めるため。自分で入れます。</p><button type="button" class="linkbtn" data-act="toggle" data-id="kref${m.id}">${S.ui.open["kref" + m.id] ? "▲ 目安の説明を閉じる" : "▼ 目安の説明を見る"}</button>${S.ui.open["kref" + m.id] ? `<div class="kref"><p class="why kr">${KCAL_REF[m.age] ? "目安（年齢と性別ごと。太字が今の年代）<br>" + kcalRefHtml(m.age) : "「年代」を選ぶと、目安が出ます。"}</p><p class="tiny muted">目安は、身体活動レベルが「ふつう」の値です（厚生労働省「日本人の食事摂取基準（2020年版）」の推定エネルギー必要量）。災害の時の参照量は、1歳以上で1日1,800〜2,200kcalです（厚生労働省「避難所における栄養の参照量」）。</p></div>` : ""}`)}
+      ${eatsOf(m).every(k => k === "milk") ? "" : field(eatsOf(m).includes("milk") ? "ミルク以外で必要なカロリー（離乳食など。kcal）" : "1日に必要なカロリー（kcal）", tx(`family.${i}.kcal`, "例：2000", "number", 'inputmode="numeric"') + `<p class="why">備えるモノの食べ物の量を決めるため。自分で入れます。</p><button type="button" class="linkbtn" data-act="toggle" data-id="kref${m.id}">${S.ui.open["kref" + m.id] ? "▲ 目安の説明を閉じる" : "▼ 目安の説明を見る"}</button>${S.ui.open["kref" + m.id] ? `<div class="kref"><p class="why kr">${KCAL_REF[m.age] ? "目安（年齢と性別ごと。太字が今の年代）<br>" + kcalRefHtml(m.age) : "「年代」を選ぶと、目安が出ます。"}</p><p class="tiny muted">目安は、身体活動レベルが「ふつう」の値です（厚生労働省「日本人の食事摂取基準（2025年版）」の推定エネルギー必要量）。災害の時の参照量は、1歳以上で1日1,800〜2,200kcalです（厚生労働省「避難所における栄養の参照量」）。</p></div>` : ""}`)}
       `)}
       ${fg(m,"gm","持病・薬",sumConds(m),`${field("薬の情報の見つけ方", selv(`family.${i}.pbook`, m.pbook || "", PBOOK))}<span class="lbl">持病</span><p class="why">持病と薬を、紙で正しく伝えられるようにするため。</p>${ynRadios(m, i, "cond")}
         ${ynOf(m, "cond") !== "yes" ? "" : (m.conds || []).map((cd, j) => `<div class="sub cond">
@@ -352,15 +352,15 @@ ${DZR ? `    ${field("住まい", radios("housing", HOUSING, {col:true, blk:true
       <p class="small muted">耐震等級は、住宅性能評価書や長期優良住宅の書類などで分かります。建築確認日からは分かりません。</p>
       <div class="why">
         <b class="ex-h">旧耐震・新耐震（建築基準法の耐震基準）</b>
-        <ul class="howlist"><li><b>旧耐震</b>：1981年5月以前の基準。阪神・淡路大震災では、昭和56年以前に建てられた建物に、多くの被害が見られた（内閣府・国土交通省）。</li>
-        <li><b>新耐震</b>：1981年6月以降の基準。震度5強程度ではほとんど損傷せず、震度6強〜7程度でも、人命に危害を及ぼすような倒壊をしないことを目安にしている（内閣府・国土交通省）。</li></ul>
+        <ul class="howlist"><li><b>旧耐震</b>：1981年5月以前の基準。阪神・淡路大震災では、昭和56年以前に建てられた建物に、多くの被害が見られた。</li>
+        <li><b>新耐震</b>：1981年6月以降の基準。震度5強程度ではほとんど損傷せず、震度6強〜7程度でも、人命に危害を及ぼすような倒壊をしないことを目安にしている。</li></ul>
         <b class="ex-h">耐震等級（評価を受けた住宅だけにある）</b>
-        <ul class="howlist"><li>2000年4月に始まった住宅性能表示制度（任意）で、評価を受けた住宅だけにある（国土交通省）。</li>
+        <ul class="howlist"><li>2000年4月に始まった住宅性能表示制度（任意）で、評価を受けた住宅だけにある。</li>
         <li><b>等級1</b>：数百年に一度ぐらいの地震で倒壊・崩壊しない程度。建築基準法の最低基準。</li>
         <li><b>等級2</b>：等級1の1.25倍の力に耐える。</li>
         <li><b>等級3</b>：等級1の1.5倍の力に耐える。</li></ul>
       </div></div>
-    ${S.housing.endsWith("mansion") && S.housing.startsWith("own") ? '<p class="why">マンションの耐震診断・耐震改修は、理事会が検討し、総会で決めて進める（国土交通省）。分からない時は、理事会や管理会社に確認する。</p>' : S.housing.startsWith("rent") ? '<p class="why">賃貸の建物のことは、管理会社や大家さんに確認しないと、分からないことが多い。</p>' : ""}
+    ${S.housing.endsWith("mansion") && S.housing.startsWith("own") ? '<p class="why">マンションの耐震診断・耐震改修は、理事会が検討し、総会で決めて進める。分からない時は、理事会や管理会社に確認する。</p>' : S.housing.startsWith("rent") ? '<p class="why">賃貸の建物のことは、管理会社や大家さんに確認しないと、分からないことが多い。</p>' : ""}
     ${field("耐震診断", radsel("bldg.diag", [["done","実施"],["not","未実施"],["unk","分からない"]]))}
     ${b.diag === "done" ? field("診断の結果（分かれば）", tx("bldg.diagNote")) : ""}
     ${field("耐震改修", radsel("bldg.retro", [["done","実施"],["not","未実施"],["unk","分からない"]]))}

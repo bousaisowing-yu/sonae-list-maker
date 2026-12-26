@@ -36,6 +36,7 @@ const SOURCES = [
     ["消防庁", "住宅用火災警報器Q＆A", "", "https://www.fdma.go.jp/relocation/html/life/yobou_contents/qa/"],
     ["マニュアル編集会議", "住宅用火災警報器の適正な設置と維持管理マニュアル", "2013年", "https://www.fdma.go.jp/relocation/html/life/yobou_contents/materials/pdf/21_kasaikeihou_manual.pdf"]]],
   ["備えるモノ", [
+    ["厚生労働省", "日本人の食事摂取基準（2025年版）", "", "https://www.mhlw.go.jp/content/10904750/001734207.pdf"],
     ["首相官邸", "災害への備え 事前にできること", "", "https://www.kantei.go.jp/jp/headline/bousai/sonae.html"],
     ["消防庁", "非常用持出品チェックシート", "", "https://www.fdma.go.jp/relocation/bousai_manual/too/pdf/mocidashi.pdf"],
     ["農林水産省", "災害時に備えた食品ストックガイド", "", "https://www.maff.go.jp/j/zyukyu/foodstock/chapter07.html"],
