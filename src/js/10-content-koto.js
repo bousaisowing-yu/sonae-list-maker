@@ -240,7 +240,7 @@ function buildKoto(){
     A({id:"evac", ph:1, pri:"h", src:"care", cares:careIntersect(["senior","mobility"]), t:"避難のしかたを決める",
       why:"避難のしかたを決めていないと、いざという時に、だれも手伝えず、動けない。",
       how:["下の候補から当てはまるものを選ぶ。自分で書いてもよい"],
-      ui:"choice", ch:{key:"evac", opts:[["walk","家族が付き添って、歩いて避難する"],["neigh","近所の人や民生委員に手伝ってもらう"],["wheel","車いすで道を通って避難する"],["stairs","階段は、何人かに手伝ってもらって下りる"],["early","夜間や雨の時は、明るいうちに、早めに避難する"]]}});
+      ui:"choice", ch:{key:"evac", opts:[["walk","家族が付き添って、歩いて避難する"],["neigh","近所の人や民生委員に手伝ってもらう"],["wheel","車いすで道を通って避難する"],["stairs","階段は、何人かに手伝ってもらって下りる"],["early","夜や雨になりそうな時は、明るいうちに、早めに避難する"]]}});
   if (["senior","mobility","vision","hearing","medical","injury","cogn","dev","mental","internal"].some(k => C[k]) && ["flood","naisui","storm","landslide"].some(hazYes))
     A({id:"timing", ph:1, pri:"h", src:"care", cares:careIntersect(["senior","mobility","vision","hearing","medical","injury","cogn","dev","mental","internal"]), t:"警戒レベル3（高齢者等避難）が出たら、避難すると決める",
       why:"洪水・内水氾濫・高潮・土砂災害は、避難に時間がかかる人が、レベル4（避難指示）を待つと、間に合わないことがある。国の資料では、レベル3は、避難に時間がかかる高齢者や障害のある人と、その避難を助ける人が避難する段階とされている。",
