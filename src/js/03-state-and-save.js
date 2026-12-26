@@ -168,10 +168,8 @@ function mergeKoto(o){
     olds.forEach(([k, t]) => { const x = td[k]; if (!x) return; if (t1(x.rvt)){ const y = td[id] = td[id] || {}, sh = o.stash || {}; if (id === "stock" && t1(sh.rvs)) sh.rvs = add(sh.rvs, t1(x.rvt)); else y.rvt = add(y.rvt, t1(x.rvt)); x.rvt = ""; } });
   };
   Object.keys(KOTO_OLD).forEach(id => { if (/^w-/.test(id)) (o.places || []).filter(p => p.kind === "work").forEach(p => one(id + ":" + p.id, KOTO_OLD[id].map(([k, t]) => [k + ":" + p.id, t]), KOTO_TOP[id])); else if (id !== "s-read") one(id, KOTO_OLD[id], KOTO_TOP[id]); });
-  /* 読んでおくコト：新しく入った分を、まだ「完了」にしていない人は、「準備中」にもどす（読んでいない注意が、読んだことにならないように） */
-  { const has = ks => (o.family || []).some(f => ks.some(k => (f.cares || {})[k] || f.age === k || (k === "infant" && ["milk","wean"].includes(f.age)))), y = td["s-read"];
-    const need = [["i-know",["infant","toddler"]],["i-car",["infant","toddler"]],["p-know",["pregnant"]],["sr-mouth",["senior"]]].filter(x => has(x[1]));
-    if (y && y.st === 3 && need.some(([k]) => (td[k] || {}).st !== 3)){ y.st = 2; y.was = [KOTO_TOP["s-read"]]; } }
+  /* 読んでおくコト：「家族みんな」の分などが新しく入ったので、「完了」は「準備中」にもどす（読んでいない注意が、読んだことにならないように） */
+  { const y = td["s-read"]; if (y && y.st === 3){ y.st = 2; y.was = [KOTO_TOP["s-read"]]; } }
   /* 「家族で話し合う」は、「一番困る時に地震が来たら…」に入れた。書いた内容は talkNote に残し、「完了」は前に「完了」にした物として見せる */
   if ((td.talk || {}).st === 3){ td.worst = td.worst || {}; td.worst.was = ["家族で話し合う"]; }
   /* メモを、同じ意味の欄へ */

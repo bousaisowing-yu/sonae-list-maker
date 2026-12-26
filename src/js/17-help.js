@@ -30,6 +30,7 @@ const SOURCES = [
     ["臼杵市", "おおいたマイ・タイムライン ガイドブック", "2021年", "https://www.city.usuki.oita.jp/docs/2022051000011/file_contents/04guidebook.pdf"],
     ["千葉県教育委員会", "大雨が発生した時の、学校の対応のマニュアル", "", "https://www.pref.chiba.lg.jp/kyouiku/anzen/kodomo-anzen/documents/08oamehasseijimanyuaru.pdf"]]],
   ["家族で決めておくこと", [
+    ["政府広報オンライン", "首都直下地震に備えよう（家にとどまる避難）", "2026年", "https://www.gov-online.go.jp/article/202602/entry-11025.html"],
     ["政府広報オンライン", "発災時の行動", "", "https://www.gov-online.go.jp/tokusyu/bousai/disaster.html"],
     ["東京都", "東京防災（いる場所ごとの行動）", "2023年", "https://www.bousai.metro.tokyo.lg.jp/_res/common/2023_bk/kb/kb2023_090_151.pdf"],
     ["東京都", "東京防災（家の中での行動）", "", "https://www.bousai.metro.tokyo.lg.jp/book/pdf/jp/20p7o402.pdf"],

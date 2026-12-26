@@ -52,6 +52,8 @@ function bookNotes(){
    災害が起きてからすることを、1つの項目に集めた物。care：出す人（いくつかある時は、どれか1つに当てはまれば出す） / old：前に1つずつの項目だった時の id（完了の印を引きつぐ）
    s：いつも見せる「すること」（防災手帳にも載る） / t・why・more・link：「理由とくわしい説明」を押すと出る */
 const READ = [
+  {care:"all", who:"家族みんな", s:["地震の揺れがおさまったら、懐中電灯などで足元を照らし、底の厚いスリッパか靴をはく","玄関のドアを開けて、出口をつくる","家族みんなが無事か、家の中が危なくないかを確かめる"], why:"割れたガラスを踏むと、けがをして歩けなくなる。ドアがゆがむと、外に出られなくなることがある。夜は停電で、まわりが見えない。",
+    link:{t:"政府広報「発災時の行動」のページを開く", u:"https://www.gov-online.go.jp/tokusyu/bousai/disaster.html"}},
   {care:"pregnant", who:"妊娠中の人", s:["受付で、妊娠中であることと、週数・気になる症状を伝える"], why:"妊娠初期は、見た目で分からない。伝えると、休む場所や物資につながる。"},
   {care:"pregnant", old:"p-know", who:"妊娠中の人", s:["おなかが大きい時は、だれかに付き添ってもらって避難する"], why:"足元が見えにくく、段差でつまずきやすい。"},
   {care:"pregnant", who:"妊娠中の人", s:["体を冷やさず、こまめに水分をとって、体を動かす","足を伸ばして横になりたいと、受付で伝える"], why:"妊娠中は、血圧が高くなる病気（妊娠高血圧症候群）になることがある。災害のストレスでも、血圧は上がりやすく、赤ちゃんの発育が遅れるなど、悪い影響が出ることがある。",
@@ -102,12 +104,12 @@ const GO_OLD = [["evac","避難のしかたを決める"],["timing","警戒レ�
 const ROSTER_OLD = [["welfare","避難所・福祉避難所の場所と、使える条件を確認する"]];
 /* 2026年12月に、被っていた項目をまとめた。まとめた先の id：［前の id, 前の題名］。進み具合とメモは、03 の mergeKoto が1回だけ移す */
 const OLD_IDS = {"d-with":GO_OLD.map(x => x[0]), roster:ROSTER_OLD.map(x => x[0]), "s-read":READ_OLD.concat("mom-calm"), "m-plan":PLAN_OLD.map(x => x[0]), routewalk:ROUTE_OLD.map(x => x[0])};
-const readRows = () => READ.filter(x => [].concat(x.care).some(k => S.care[k]));
+const readRows = () => READ.filter(x => [].concat(x.care).some(k => k === "all" || S.care[k]));
 const readWas = x => !!x.old && (S.todo[x.old] || {}).st === 3;
 /* 「落ち着ける方法を書いておく」の項目はなくした。前に書いた分は、消さずに見せる */
 const calmOld = () => ((S.todo["mom-calm"] || {}).memo || "").trim();
 /* 前の項目が全部「完了」なら、まとめた項目も「完了」で始める */
-const readSt = () => { const t = S.todo["s-read"] || {}, rs = readRows(); return t.st !== undefined && t.st !== null && t.st !== "" ? t.st : rs.length && rs.every(readWas) ? 3 : 0; };
+const readSt = () => { const t = S.todo["s-read"] || {}, rs = readRows(); return t.st !== undefined && t.st !== null && t.st !== "" ? t.st : rs.length > 1 && rs.every(x => x.care === "all" || readWas(x)) ? 2 : 0; };
 /* だれのことかが分かるように、入れてある名前を付ける。授乳中の人と、小さい子の親は、だれかを聞いていないので付けない */
 const readNames = k => k === "infant" || Array.isArray(k) ? "" : S.family.filter(f => (f.name || "").trim() && ((f.cares || {})[k] || (k === "senior" && f.age === "senior"))).map(f => f.name.trim() + "さん").join("・");
 /* 同じ人の分は、名前を1回だけ書いて、まとめる */
