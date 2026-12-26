@@ -9,6 +9,10 @@ let bad = 0; const ok = (n, v, x = "") => { console.log((v ? "○ " : "× ") + n
   const b = await pw.chromium.launch(), c = await b.newContext({viewport:{width:390, height:844}, isMobile:true, hasTouch:true, acceptDownloads:true}), p = await c.newPage();
   const errs = [], out = []; p.on("pageerror", e => errs.push(e.message)); p.on("console", m => { if (m.type() === "error") errs.push(m.text()); }); p.on("request", r => { if (/^https?:/.test(r.url()) && !r.url().startsWith(URL0)) out.push(r.url()); });
   await p.goto(URL0); await p.waitForTimeout(500);
+  ok("開いた時のアニメーションが出る", await p.locator("#splash.go").isVisible());
+  await p.locator("#splash").click(); await p.waitForTimeout(600); ok("タップで、アニメーションを飛ばせる", await p.locator("#splash").count() === 0);
+  { const q = await (await b.newContext()).newPage(); await q.goto(URL0); await q.waitForTimeout(6000); ok("アニメーションは、何もしなくても消える", await q.locator("#splash").count() === 0); await q.context().close(); }
+  { const q = await (await b.newContext({reducedMotion:"reduce"})).newPage(); await q.goto(URL0); ok("動きを減らす設定の時は、アニメーションを出さない", await q.locator("#splash").count() === 0); await q.context().close(); }
   ok("最初のページが出る", await p.getByText("始める").first().isVisible());
   await p.evaluate(() => navigator.serviceWorker.ready); await p.waitForTimeout(1500);
   // 質問に答えて、リストを作る

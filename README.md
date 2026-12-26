@@ -40,6 +40,7 @@
 | `src/img/` | 絵。文の中では `{{img:場所/名前}}` と書く |
 | `src/icon.png`、`src/icon-maskable.png` | ホーム画面のアイコンの元の絵（2つ目は、丸く切り抜くスマホ用に、まわりに余白をとった絵） |
 | `src/page.html` | 全体の枠 |
+| `src/splash.html` | 開いた時のアニメーション（絵は `src/img/splash/`。ロゴから切り出した物） |
 | `public/` | 書体、PDFの部品、ホーム画面のアイコン、電波がない時の仕組み |
 | `tools/build.mjs` | 配るための1つのページにまとめる |
 | `test/check.cjs` | 動くかを確かめる |
