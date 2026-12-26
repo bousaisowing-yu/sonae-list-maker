@@ -368,3 +368,13 @@ details.whyd[open] > summary{margin-bottom:4px}
 .shown{margin:0;padding:8px 12px;border-radius:12px;background:var(--brand-soft);color:var(--ink);font-size:14.5px;line-height:1.6;font-weight:700}
 .bdrow{width:100%}.bdrow input.bdy,.bdrow input.bdm,.bdrow input.bdd{min-width:0;width:auto;padding-left:4px;padding-right:4px}.bdrow input.bdy{flex:1.5 1 0}.bdrow input.bdm,.bdrow input.bdd{flex:1 1 0}
 
+/* 使い方 */
+.hpstep{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:14px;width:100%;min-height:88px;padding:14px 16px;background:#fff;border:2px solid #C9DDB4;border-radius:24px;box-shadow:0 2px 8px rgba(20,80,40,.08);color:#1F2A24}
+.hpstep:focus-visible{outline:3px solid #F2C94C;outline-offset:2px}
+.hpstep i{flex:none;width:38px;height:38px;border-radius:50%;background:#237A3C;color:#fff;display:grid;place-items:center;font-style:normal;font-weight:900;font-size:20px}
+.hpstep span{flex:1;display:grid;gap:4px}
+.hpstep b{font-size:19px;color:#1D6B35}
+.hpstep small{font-size:15px;line-height:1.6}
+.hpstep u{flex:none;text-decoration:none;font-size:26px;color:#237A3C}
+.hplist{margin:0;padding:0;list-style:none;display:grid;gap:14px;font-size:15.5px;line-height:1.7}
+.hplist b{display:block;color:#1D6B35}
