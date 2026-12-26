@@ -192,12 +192,12 @@ function shell(){
   const screen = t==="home" ? screenHome() : t==="data" ? screenData() : t==="risk" ? screenRisk() : t==="koto" ? screenKoto() : t==="mono" ? screenMono() : t==="help" ? screenHelp() : screenExport();
   return `
   <div class="wrap">
-    ${saveBar(t==="home" || t==="data")}
+    ${saveBar(t==="home" ? "hero" : t==="data" ? "data" : "")}
     ${t==="data" ? `<div class="dttop${PENDING_IMP ? "" : " under"}" style="background-image:url(${DT_ART.top})"><img src="${DT_ART.logo}" alt="防災Sowing"><div class="dttx"><h1>わが家のデータ</h1><p><span>家族と住まいを入力すると、</span><span>備えるコトと備えるモノが</span><span>わが家に合わせて増えます。</span></p></div></div>` : t==="home" ? "" : `<div class="top">
       <div class="logobox"><img src="${IMG.widet}" alt="特定非営利活動法人 防災Sowing"></div>
       <div class="row" style="flex-wrap:nowrap">${(t==="export"||t==="help") ? `<button class="btn ghost small" data-act="tab" data-tab="home">もどる</button>` : ""}${t!=="help" ? `<button class="btn ghost small" data-act="tab" data-tab="help">使い方</button>` : ""}${t!=="export" ? `<button class="btn ghost small" data-act="tab" data-tab="export">印刷する</button>` : ""}</div>
     </div>`}
-    ${t==="home" ? `<div class="hero hband${PENDING_IMP ? "" : " under"}"><img src="${IMG.hero}" alt="我が家の備えリストメーカー" width="1704" height="564"></div>` : ""}
+    ${t==="home" ? heroBand() : ""}
     ${storageOK ? "" : `<div class="note" style="margin-top:10px">この画面では、入力内容を端末に保存できません。入力した内容は、上の「保存」で残してください。</div>`}
     <main class="stack" style="margin-top:${t==="home" ? "2px" : "12px"}">${screen}</main>
     ${t==="data" ? `<img class="dtbot" src="${DT_ART.bot}" alt="">` : `<div class="footer">

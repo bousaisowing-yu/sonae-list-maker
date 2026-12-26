@@ -7,6 +7,7 @@ const radsel = (p, list) => { const cur = String(val(p) ?? ""), l2 = list.some(x
 const tel = (p, ph) => tx(p, ph || "電話番号", "tel");
 const FIXED_SEC = new Set(["sec-land", "sec-rooms"]);
 const DT_ART = {"sec-family":"data:image/webp;base64,{{img:data/family.webp}}","sec-pets":"data:image/webp;base64,{{img:data/pets.webp}}","sec-bldg":"data:image/webp;base64,{{img:data/bldg.webp}}","sec-drooms":"data:image/webp;base64,{{img:data/drooms.webp}}","sec-dplaces":"data:image/webp;base64,{{img:data/dplaces.webp}}","top":"data:image/webp;base64,{{img:data/top.webp}}","bot":"data:image/webp;base64,{{img:data/bot.webp}}","logo":"data:image/webp;base64,{{img:data/logo.webp}}","sprout":"data:image/webp;base64,{{img:data/sprout.webp}}"};
+document.documentElement.style.setProperty("--art-data", `url("${DT_ART.top}")`); /* 上の帯に敷く絵（05 の saveBar） */
 /* 入力の進み具合。0 まだ／1 入力中／2 できた／-1 入れるものがない。数え方は、中の「入力済み」と同じ */
 const dtState = id => { const all = (xs, done, some) => !xs.length ? 0 : xs.every(done) ? 2 : xs.some(x => done(x) || some(x)) ? 1 : 0, b = S.bldg;
   if (id === "sec-family") return all(S.family, m => { const g = gStat(m); return g.n >= g.t; }, m => gStat(m).n > 0 || !!((m.name || "").trim() || m.birth));

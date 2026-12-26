@@ -262,10 +262,7 @@ nav.tabbar .tabbar-in{grid-template-columns:repeat(3,1fr)!important}
 
 /* 最初のページと質問：空・街並みの帯 */
 .wzbg{background:linear-gradient(180deg,#F1F9E8 0%,#F4FAEC 45%,#E9F5DC 100%)}
-.wztop{position:absolute;left:0;top:0;width:100%;height:auto;max-height:190px;object-fit:cover;object-position:50% 100%;pointer-events:none;display:block}
 .wzbg > .wrap{padding-top:0}
-.wzbg .savebar.over{position:relative}body.scd .wzbg .savebar.over{background:transparent;border-bottom-color:transparent}
-.wzbg .wzlogo{padding:0 0 2px}.wzbg .wzlogo img{height:54px;max-width:64%;object-fit:contain;object-position:0 50%;filter:drop-shadow(0 0 5px #fff) drop-shadow(0 0 3px #fff)}
 .wzbg .wzstep{margin:8px 2px 10px}.wzbg .wzdots i:not(.on){background:#D3E6C6}
 .wzbg main > .card:not(.wzintro){background:#fff;border:2px solid #CFE6C5;border-radius:22px;box-shadow:0 4px 14px rgba(60,110,40,.08);outline:none}
 .wzbg .wzsub mark{background:#FFE98A}
@@ -281,7 +278,7 @@ nav.tabbar .tabbar-in{grid-template-columns:repeat(3,1fr)!important}
 .wz0 .wzsave{margin:30px 4px 0;font-size:14px}
 .wz0 .wzskip{margin-top:8px}
 .wztown.bot{opacity:.55}
-@media (max-width:374px){.wz0 .wzintro{padding-left:12px;padding-right:12px}.wz0 .wzfam{width:calc(100% + 24px);margin-left:-12px;margin-right:-12px}.wz0 .wzt{font-size:23.5px}.wz0 .wzlead{font-size:15.5px}.wzbg .wzsub{font-size:13.5px}.wz0 .wzsave{font-size:12.5px}.wzbg .wznx{font-size:17px;padding-right:30px}.wznx i{right:12px}.wzspk{left:6px;top:4px;width:26px;height:26px}.wzbg .wzlogo img{height:44px}}
+@media (max-width:374px){.wz0 .wzintro{padding-left:12px;padding-right:12px}.wz0 .wzfam{width:calc(100% + 24px);margin-left:-12px;margin-right:-12px}.wz0 .wzt{font-size:23.5px}.wz0 .wzlead{font-size:15.5px}.wzbg .wzsub{font-size:13.5px}.wz0 .wzsave{font-size:12.5px}.wzbg .wznx{font-size:17px;padding-right:30px}.wznx i{right:12px}.wzspk{left:6px;top:4px;width:26px;height:26px}}
 
 /* わが家のデータ：空・街並みの帯と、5つの大きなボタン */
 .wrap:has(>.dttop){box-sizing:border-box;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;padding-bottom:calc(66px + env(safe-area-inset-bottom,0px))}

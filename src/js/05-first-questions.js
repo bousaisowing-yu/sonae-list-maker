@@ -14,10 +14,14 @@ function wizInit(){
 }
 const wzCount = (arr, key, v) => arr.filter(x => x[key] === v).length;
 const WZ_IC = {"ppl": "data:image/webp;base64,{{img:question/ppl.webp}}", "walk": "data:image/webp;base64,{{img:question/walk.webp}}", "eye": "data:image/webp;base64,{{img:question/eye.webp}}", "med": "data:image/webp;base64,{{img:question/med.webp}}", "heart": "data:image/webp;base64,{{img:question/heart.webp}}", "head": "data:image/webp;base64,{{img:question/head.webp}}", "preg": "data:image/webp;base64,{{img:question/preg.webp}}"};
-const WZ_TOWN = "data:image/webp;base64,{{img:question/town.webp}}";
 const WZ_FAM = "{{img:question/family.webp}}";
-/* 上の「保存」「読み込む」。over は、絵の上に重ねる時 */
-const saveBar = over => `<div class="savebar${over && !PENDING_IMP ? " over" : PENDING_IMP ? " ask" : ""}"><button class="btn small" data-act="expJson">保存</button><button class="btn small ghost" data-act="pickImp">読み込む</button><input type="file" id="top-imp" accept=".json,application/json" hidden>${PENDING_IMP ? `<div class="note" style="flex-basis:100%;margin:0"><b>読み込みますか？</b> 今の入力は、読み込む内容に置き換わります。<div class="row" style="margin-top:8px"><button class="btn small" data-act="impYes">読み込む</button><button class="btn small ghost" data-act="impNo">やめる</button></div></div>` : ""}${S.ui.loadedAt ? `<span class="tiny loaded">読込 ${esc(shortDay(S.ui.loadedAt))}</span>` : ""}</div>`;
+/* 上の絵（最初のページ・質問・ホームで同じ） */
+const heroBand = () => `<div class="hero hband${PENDING_IMP ? "" : " under"}"><img src="${IMG.hero}" alt="我が家の備えリストメーカー" width="1704" height="564"></div>`;
+/* 上の「保存」「読み込む」。over は、絵の上に重ねる時（"hero" か "data"）。
+   iPhone のホーム画面から開くと、画面の一番上に、時計の帯のぼかしが重なる（iOS 26 から）。一番上に、色の付いた、横いっぱいの固定の帯があると、ぼかしが出ない。
+   だから、帯に色を付け、その上に、後ろの絵と同じ絵を敷いて、つながって見えるようにしている（page.html の .savebar.over）。帯を透明にしない */
+document.documentElement.style.setProperty("--art-hero", `url("${IMG.hero}")`);
+const saveBar = over => `<div class="savebar${over && !PENDING_IMP ? " over on-" + over : PENDING_IMP ? " ask" : ""}"><button class="btn small" data-act="expJson">保存</button><button class="btn small ghost" data-act="pickImp">読み込む</button><input type="file" id="top-imp" accept=".json,application/json" hidden>${PENDING_IMP ? `<div class="note" style="flex-basis:100%;margin:0"><b>読み込みますか？</b> 今の入力は、読み込む内容に置き換わります。<div class="row" style="margin-top:8px"><button class="btn small" data-act="impYes">読み込む</button><button class="btn small ghost" data-act="impNo">やめる</button></div></div>` : ""}${S.ui.loadedAt ? `<span class="tiny loaded">読込 ${esc(shortDay(S.ui.loadedAt))}</span>` : ""}</div>`;
 function wizShell(){
   const st = S.ui.wiz, qs = wzQs(), qi = qs.indexOf(st);
   const dots = qi < 0 ? "" : `<div class="wzstep wzrow"><b>質問 ${qi + 1}／${qs.length}</b><div class="wzdots">${qs.map((_, j) => `<i class="${j <= qi ? "on" : ""}"></i>`).join("")}</div></div>`;
@@ -91,9 +95,9 @@ function wizShell(){
     skip = `<p class="tiny muted" style="text-align:center">あとから変えたい時は、「わが家のデータ」の「最初の質問に、もう一度答える」を押してください。</p>`;
   }
   if (st === wzOrder()[wzOrder().length - 1]) next = "リストを作る";
-  return `<div class="wz wzbg${st === 0 ? " wz0" : ""}"><img class="wztop" src="${WZ_TOWN}" alt=""><div class="wrap">
-    ${saveBar(true)}
-    <div class="wzlogo"><img src="${IMG.widet}" alt="特定非営利活動法人 防災Sowing"></div>
+  return `<div class="wz wzbg${st === 0 ? " wz0" : ""}"><div class="wrap">
+    ${saveBar("hero")}
+    ${heroBand()}
     ${dots}<main class="stack">${body}</main>
     ${st === 0 ? `<p class="wzskip"><button class="linkbtn" data-act="wzOff"><svg viewBox="0 0 20 18" aria-hidden="true"><path d="M10 1 1 9h3v8h5v-5h2v5h5V9h3z" fill="#1F4A33"/></svg>質問をとばして、ホームを見る<b aria-hidden="true">›</b></button></p>` : ""}
   </div>

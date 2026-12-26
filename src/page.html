@@ -46,13 +46,18 @@
 .lpopwrap .lpop::before{top:-14px;right:auto;left:var(--tail,80%)}.lpopwrap .lpop::after{top:-10px;right:auto;left:calc(var(--tail,80%) + 2px)}
 
 /* ホームの上：低い横長の絵。保存・読み込むは絵の上に重ね、下へ動かした時だけ白い帯を付ける */
-.savebar.over{box-sizing:border-box;height:50px;background:transparent;border-bottom:1px solid transparent;transition:background .2s}
+.savebar.over{box-sizing:border-box;height:50px;background:#E6F6F6;border-bottom:0;overflow:hidden}
+.savebar.over.on-data{background:#BFEAFA}
+.savebar.over::before{content:"";position:absolute;z-index:-1;inset:0 0 auto;aspect-ratio:1704/564;background:var(--art-hero) center bottom/cover no-repeat}
+.savebar.over.on-data::before{aspect-ratio:auto;height:clamp(170px,43.6vw,240px);background-image:var(--art-data)}
+body.scd .savebar.over::before{display:none}
 .savebar.ask{flex-wrap:wrap}
 .savebar.over .btn.ghost{background:#fff}
-body.scd .savebar.over{background:#fff;border-bottom-color:#BFDDB3}
-.wrap:has(>.savebar.over){padding-top:0}
+body.scd .savebar.over{background:#fff;box-shadow:inset 0 -1px #BFDDB3}
+/* 帯は、すき間なく画面の一番上に付ける（すき間があると、iPhone でぼかしが出る） */
+.wrap:has(>.savebar){padding-top:0}
 .hero.hband{background:none}.hero.hband.under{margin-top:-50px}.hero.hband img{width:100%;height:auto;border-radius:0}
-@media (max-width:374px){.savebar.over{height:44px}.savebar.over .btn.small{min-height:34px;padding:4px 12px}.hero.hband.under{margin-top:-44px}}
+@media (max-width:374px){.savebar.over{height:44px}.savebar.over.on-data::before{height:160px}.savebar.over .btn.small{min-height:34px;padding:4px 12px}.hero.hband.under{margin-top:-44px}}
 </style></head><body>
 {{splash}}
 <style>
