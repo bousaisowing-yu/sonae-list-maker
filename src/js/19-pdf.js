@@ -38,14 +38,17 @@ const careText = () => CARES_PICK.filter(([k]) => S.care[k]).map(c => c[1]).join
 const careOf = f => CARES_PICK.filter(([k]) => (f.cares || {})[k]).map(c => c[1]).join("、");
 const PET_KIND = {dog:"犬", cat:"猫", other:"その他"};
 const petRows = pt => [["種類", PET_KIND[pt.kind] || ""],["性別・不妊去勢", [pt.sex === "m" ? "オス" : pt.sex === "f" ? "メス" : "", pt.neuter === "yes" ? "不妊・去勢：実施" : pt.neuter === "no" ? "不妊・去勢：未実施" : ""].filter(Boolean).join("　")],["生年月日・体重", [(/^(\d{4})-(\d{2})-(\d{2})$/.test(pt.birth || "") ? pt.birth.replace(/^(\d{4})-(\d{2})-(\d{2})$/, (_, y, m, d) => y + "年" + Number(m) + "月" + Number(d) + "日") : /^(\d{4})-(\d{2})$/.test(pt.birth || "") ? pt.birth.replace(/^(\d{4})-(\d{2})$/, (_, y, m) => y + "年" + Number(m) + "月") : pt.birth), pt.weight].filter(Boolean).join("　")],["マイクロチップ", pt.chip === "yes" ? "あり　" + (pt.chipNo || "") : pt.chip === "no" ? "なし" : ""],["鑑札の番号（犬）", pt.kind === "dog" ? pt.tag : ""],["ワクチン", [pt.vac, pt.vacDate ? "（" + pt.vacDate + "）" : ""].join("")],["持病・薬・アレルギー", [pt.illness, pt.meds, pt.allergy].filter(Boolean).join(" ／ ")],["かかりつけの動物病院", [pt.hosp, pt.htel].filter(Boolean).join("　")],["性格・特徴", pt.note]];
-const petBlocks = () => S.pets.map((pt, i) => `<div class="pp-card"><div class="pp-ct">${esc(pt.name || "ペット " + (i + 1))}</div><div class="pp-kv2">${petRows(pt).map(([k, v]) => `<div><b>${esc(k)}</b><span>${v === "" || v == null ? "—" : esc(cut(v, 30))}</span></div>`).join("")}</div></div>`);
+const petBlocks = () => S.pets.map((pt, i) => `<div class="pp-card"><div class="pp-ct">${esc(pt.name || "ペット " + (i + 1))}</div><div class="pp-kv2">${petRows(pt).map(([k, v]) => `<div><b>${esc(k)}</b><span>${v === "" || v == null ? "—" : esc(v)}</span></div>`).join("")}</div></div>`);
 const pText = (t) => `<div class="pp-box">${t}</div>`;
 
 /* ===== 防災手帳用：2列の部品 ===== */
-const cut = (s, n) => { s = String(s == null ? "" : s); return s.length > n ? s.slice(0, n - 1) + "…" : s; };
 const shortYm = e => String(e || "").replace(/^(\d{4})-(\d{2})$/, (_, y, m) => y + "." + Number(m));
-const pCell = (title, lines) => `<div class="pp-cell"><b>${esc(cut(title, 20))}</b>${(lines || []).filter(l => l !== "" && l != null).map(t => t.full ? `<div style="white-space:normal">${esc(t.full)}</div>` : `<div>${esc(cut(t, 26))}</div>`).join("")}</div>`; /* {full:…} は、切らずに折り返す */
+/* 電話番号は、途中で折り返さない */
+const escTel = s => nl(s).replace(/\d[\d-]{6,}\d/g, m => `<span style="white-space:nowrap">${m}</span>`);
+/* 長い文も切らない（薬の名前や電話番号が欠けると、危ないため）。折り返して、全部出す */
+const pCell = (title, lines) => `<div class="pp-cell"><b>${esc(title)}</b>${(lines || []).filter(l => l !== "" && l != null).map(t => `<div>${escTel(t.full || t)}</div>`).join("")}</div>`;
 const pGrid = cells => `<div class="pp-2c">${cells.join("")}</div>`;
+/* 2つずつ（1行ずつ）に分けると、長くなった時も、行ごとに次のページへ送れる */
 const pChunks = (arr, n) => { const o = []; for (let i = 0; i < arr.length; i += n) o.push(arr.slice(i, i + n)); return o.length ? o : [[]]; };
 const evacCells = () => { const c = []; allPlaces().forEach(p => EVAC_KINDS.forEach(([k, n]) => { const e = ((S.evac || {})[p.id] || {})[k] || {}; if (e.a || e.b) c.push(pCell(p.label + "：" + (k === "tsunami" ? "津波" : n), ["第一：" + (e.a || "—"), "第二：" + (e.b || "—")])); })); return c; };
 const riskCells = () => allPlaces().map(p => { const l = landOf(p.id), pn = (l.probNum && String(l.probNum).trim()) ? String(l.probNum).trim().replace(/[%％]$/, "") + "%" : (PROB_L[l.prob || ""] || "未確認");
@@ -111,7 +114,7 @@ function blocksBook(){
   const B = [], D = S.docs; let nn = 0; const H = x => (++nn) + " " + x;
   const dstr = v => /^(\d{4})-(\d{2})-(\d{2})$/.exec(v || "") ? v.replace(/^(\d{4})-(\d{2})-(\d{2})$/, (_, y, m, d) => y + "年" + Number(m) + "月" + Number(d) + "日") : (v || "");
   /* 1 家族の情報（連絡先を含む）と、伝言の電話番号 */
-  B.push(...withH(H("家族の情報"), pChunks(S.family.map((f, i) => pCell(famName(f, i), [(f.ageSet === false ? "" : AGE_SHORT[f.age]) || "", "電話：" + (f.tel || "—"), f.birth ? "生年月日：" + dstr(f.birth) : "", emText(f) ? "緊急連絡先：" + emText(f) : "", careOf(f) ? "配慮：" + careOf(f) : "", needsGoWith(f) && (f.goWith || "").trim() ? {full:"一緒に避難する人：" + f.goWith.trim()} : "", (!eatsPicked(f).length || (eatsPicked(f).length === 1 && eatsPicked(f)[0] === "usual")) ? "" : "食べるもの：" + eatsPicked(f).map(eatsName).join("・"), (eatsOf(f).includes("milk") && Number(f.mlOnce) && Number(f.mlTimes)) ? "ミルク：1回" + f.mlOnce + "ml × 1日" + f.mlTimes + "回" : ""])), 8).map(pGrid)));
+  B.push(...withH(H("家族の情報"), pChunks(S.family.map((f, i) => pCell(famName(f, i), [(f.ageSet === false ? "" : AGE_SHORT[f.age]) || "", "電話：" + (f.tel || "—"), f.birth ? "生年月日：" + dstr(f.birth) : "", emText(f) ? "緊急連絡先：" + emText(f) : "", careOf(f) ? "配慮：" + careOf(f) : "", needsGoWith(f) && (f.goWith || "").trim() ? {full:"一緒に避難する人：" + f.goWith.trim()} : "", (!eatsPicked(f).length || (eatsPicked(f).length === 1 && eatsPicked(f)[0] === "usual")) ? "" : "食べるもの：" + eatsPicked(f).map(eatsName).join("・"), (eatsOf(f).includes("milk") && Number(f.mlOnce) && Number(f.mlTimes)) ? "ミルク：1回" + f.mlOnce + "ml × 1日" + f.mlTimes + "回" : ""])), 2).map(pGrid)));
   B.push(kvBox([["伝言を残す電話番号（171）", S.msgTel]]));
   /* 10 健康・医療 */
   const ill = S.family.map((f, i) => [f, i]).filter(([f]) => (f.conds || []).length && !f.noPdf);
@@ -128,7 +131,7 @@ function blocksBook(){
   if (S.pets.length) B.push(...withH(H("ペットの情報（顔と全身の写真を、1枚ずつ貼る）"), petBlocks()));
   /* 3〜6 集まる・逃げる・知らせる・リスク */
   B.push(...withH(H("集合場所（地震の時、家族で集まる）"), [pGrid([pCell("第一候補", [S.meet.quake.a || "—"]), pCell("第二候補", [S.meet.quake.b || "—"])])]));
-  { const ec = evacCells(); if (ec.length) B.push(...withH(H("避難場所"), pChunks(ec, 8).map(pGrid))); }
+  { const ec = evacCells(); if (ec.length) B.push(...withH(H("避難場所"), pChunks(ec, 2).map(pGrid))); }
   B.push(...withH(H("電話が使えない時や、集まれない時の知らせ方"), [
     pText("集合場所の第一候補が使えない時は、第二候補へ移ります。家族には、次の方法で知らせます。<br><b>" + (nl((S.contactOther || "").trim()) || "（まだ決まっていません）") + "</b>"),
     pText("<b>171の伝言「あいたいよ」</b>　あ：あなたの名前（フルネーム）／い：いまいる場所／た：だれといっしょか／い：痛いところはあるか／よ：予告（これからどう行動するか）。伝言は30秒以内。通信設備が壊れた時や携帯・電話が使えない時は、使えません。")]));
@@ -136,10 +139,10 @@ function blocksBook(){
   { const wb = worstBlocks("最悪の状況", true); if (wb.length){ wb[0] = wb[0].replace('pp-h2">最悪の状況', 'pp-h2">' + (++nn) + ' 最悪の状況'); B.push(...wb); } }
   if (S.talkNote.trim()) B.push(...withH(H("家族で話し合ったこと"), [pText(nl(S.talkNote))]));
   if ((S.shelterNote || "").trim()) B.push(...withH(H("避難所のメモ"), [pText(nl(S.shelterNote))]));
-  if (readRows().length) B.push(...withH(H("避難所で伝えること・すること"), pChunks(readGroups().map(g => `<div class="pp-cell"><b>${esc(g.who)}${g.names ? `（${esc(g.names)}）` : ""}</b>${g.rows.flatMap(x => x.s).map(l => `<div class="pp-li">・${esc(l)}</div>`).join("")}</div>`), 4).map(pGrid)));
+  if (readRows().length) B.push(...withH(H("避難所で伝えること・すること"), pChunks(readGroups().map(g => `<div class="pp-cell"><b>${esc(g.who)}${g.names ? `（${esc(g.names)}）` : ""}</b>${g.rows.flatMap(x => x.s).map(l => `<div class="pp-li">・${esc(l)}</div>`).join("")}</div>`), 2).map(pGrid)));
   { const bn = bookNotes(); if (bn.length) B.push(...withH(H("決めたこと・聞いたこと"), tbl("1fr 1.8fr", ["何のことか","決めたこと・聞いたこと"], bn.map(([t, ls]) => [esc(t), ls.map(nl).join("<br>")]), 6))); }
   if (S.kaeriNote.trim()) B.push(...withH(H("帰宅方法の話し合い"), [pText(nl(S.kaeriNote))]));
-  B.push(...withH(H("災害のリスク"), pChunks(riskCells(), 6).map(pGrid)));
+  B.push(...withH(H("災害のリスク"), pChunks(riskCells(), 2).map(pGrid)));
   /* 11 連絡先 */
   B.push(...withH(H("ライフライン・保険・その他の連絡先"), tbl("1fr 1.4fr 1.2fr", ["種類","名前","電話番号"],
     [["電力","elec"],["ガス","gas"],["水道","water"],["通信","net"]].map(([n, k]) => [n, esc(D.ll[k + "_n"] || "") + (D.ll[k + "_c"] ? `<div class="pp-small">お客様番号：${esc(D.ll[k + "_c"])}</div>` : ""), esc(D.ll[k + "_t"] || "")])
@@ -147,8 +150,8 @@ function blocksBook(){
       .concat(D.other.filter(x => x.n || x.t).map(x => ["その他", esc(x.n || ""), esc(x.t || "")])), 7)));
   /* 切り取りカード */
   const ccard = (title, inner) => `<div class="pp-cut"><div class="pp-cut-t">✂ ${esc(title)}</div>${inner}</div>`;
-  const cl = lines => lines.filter(Boolean).map(l => `<div>${esc(cut(l, 30))}</div>`).join("");
-  const cutLines = (head, v) => { const t = String(v || "").trim(); return t ? (head + t).split("\n").flatMap(l => l.match(/.{1,29}/gu) || []) : []; };
+  const cl = lines => lines.filter(Boolean).map(l => `<div>${escTel(l)}</div>`).join("");
+  const cutLines = (head, v) => { const t = String(v || "").trimEnd(); return t.trim() ? (head + t).split("\n") : []; };
   const cuts = [];
   /* 連絡先と集合場所（財布に入れる） */
   cuts.push(ccard("家族の連絡先", cl(S.family.map((f, i) => famName(f, i) + "　" + (f.tel || "")).concat(["伝言（171）　" + (S.msgTel || ""), "集合場所　" + [S.meet.quake.a, S.meet.quake.b].filter(Boolean).join(" ／ ")]))));
@@ -157,15 +160,15 @@ function blocksBook(){
   /* 一人ひとりのカード */
   S.family.forEach((f, i) => { const med = !f.noPdf, conds = (f.conds || []).filter(c => c.n);
     const kid = ["toddler", "child", "teen"].includes(f.age), others = S.family.filter(x => x !== f && x.tel).map(x => famName(x, S.family.indexOf(x)) + " " + x.tel);
-    cuts.push(ccard(famName(f, i) + " のカード" + (kid ? "（子ども用）" : ""), cl([(f.ageSet === false ? "" : AGE_SHORT[f.age]) || "", f.birth ? "生年月日：" + dstr(f.birth) : "", f.tel ? "電話：" + f.tel : "", emText(f) ? "緊急連絡先：" + emText(f) : "", careOf(f) ? "配慮：" + careOf(f) : "", med && conds.length ? "持病：" + conds.map(c => c.n).join("、") : "", med && conds.some(c => (c.meds || []).length) ? "薬：" + conds.flatMap(c => (c.meds || []).map(m => [m.n, m.dose, m.time].filter(Boolean).join(" "))).join("、") : "", med && conds.some(c => c.hosp) ? "病院：" + conds.filter(c => c.hosp).map(c => [c.hosp, c.htel].filter(Boolean).join(" ")).join("、") : ""].concat(kid ? (others.length ? others.map(o => "家族：" + o) : ["家族の電話：—"]).concat(["集合場所：" + ([S.meet.quake.a, S.meet.quake.b].filter(Boolean).join(" ／ ") || "—"), "伝言（171）：" + (S.msgTel || "—")]) : [])))); });
+    cuts.push(ccard(famName(f, i) + " のカード" + (kid ? "（子ども用）" : ""), cl([(f.ageSet === false ? "" : AGE_SHORT[f.age]) || "", f.birth ? "生年月日：" + dstr(f.birth) : "", f.tel ? "電話：" + f.tel : "", emText(f) ? "緊急連絡先：" + emText(f) : "", careOf(f) ? "配慮：" + careOf(f) : "", med && conds.length ? "持病：" + conds.map(c => c.n).join("、") : "", med && medsText(f) ? "薬：" + medsList(f) : "", med && conds.some(c => c.hosp) ? "病院：" + conds.filter(c => c.hosp).map(c => [c.hosp, c.htel].filter(Boolean).join(" ")).join("、") : ""].concat(kid ? (others.length ? others.map(o => "家族：" + o) : ["家族の電話：—"]).concat(["集合場所：" + ([S.meet.quake.a, S.meet.quake.b].filter(Boolean).join(" ／ ") || "—"), "伝言（171）：" + (S.msgTel || "—")]) : [])))); });
   if (S.care.hearing) cuts.push(ccard("筆談を頼むカード", `<div class="pp-cut-big">耳が聞こえません。<br>筆談をお願いします。</div>`));
-  allergyPeople().forEach(f => cuts.push(ccard(famName(f, S.family.indexOf(f)) + " のアレルギー・服薬カード", cl((cutLines("アレルギー：", f.allergy).length ? cutLines("アレルギー：", f.allergy) : ["アレルギー："]).concat(f.noPdf ? [] : cutLines("飲んでいる薬：", medsText(f)).length ? cutLines("飲んでいる薬：", medsText(f)) : ["飲んでいる薬："], epiOf(f).has === "yes" ? cutLines("エピペン：", epiOf(f).place || "あり") : [], ["緊急連絡先：" + emText(f)])))));
+  allergyPeople().forEach(f => cuts.push(ccard(famName(f, S.family.indexOf(f)) + " のアレルギー・服薬カード", cl((cutLines("アレルギー：", f.allergy).length ? cutLines("アレルギー：", f.allergy) : ["アレルギー："]).concat(f.noPdf ? [] : cutLines("飲んでいる薬：", medsList(f)).length ? cutLines("飲んでいる薬：", medsList(f)) : ["飲んでいる薬："], epiOf(f).has === "yes" ? cutLines("エピペン：", epiOf(f).place || "あり") : [], ["緊急連絡先：" + emText(f)])))));
   if (acardOld()) cuts.push(ccard("アレルギー・服薬カード（前に書いた分）", cl(cutLines("アレルギー：", S.acard.allergy).concat(cutLines("飲んでいる薬：", S.acard.meds), ["緊急連絡先：" + [S.acard.name, S.acard.tel].filter(Boolean).join(" ")]))));
   if (S.care.pregnant || hs.length) (hs.length ? hs : [["", ""]]).forEach(x => cuts.push(ccard("産院・医療機関", cl([x[0], x[1] ? "電話：" + x[1] : ""]))));
   S.pets.forEach((pt, i) => cuts.push(ccard((pt.name || "ペット " + (i + 1)) + " のカード", cl([PET_KIND[pt.kind] || "", pt.chip === "yes" ? "マイクロチップ：" + (pt.chipNo || "あり") : "", pt.kind === "dog" && pt.tag ? "鑑札：" + pt.tag : "", [pt.illness, pt.meds, pt.allergy].filter(Boolean).length ? "持病・薬・アレルギー：" + [pt.illness, pt.meds, pt.allergy].filter(Boolean).join(" ／ ") : "", (pt.hosp || pt.htel) ? "病院：" + [pt.hosp, pt.htel].filter(Boolean).join(" ") : "", "飼い主：" + S.family.filter(f => f.tel).slice(0, 2).map((f, j) => famName(f, S.family.indexOf(f)) + " " + f.tel).join(" ／ ")]))));
-  if (BOOK_CUT){ B.push(PB); B.push(...withH("切り取りカード（切り取って、子どもや家族に持たせる）", pChunks(cuts, 6).map(pGrid)));
+  if (BOOK_CUT){ B.push(PB); B.push(...withH("切り取りカード（切り取って、子どもや家族に持たせる）", pChunks(cuts, 2).map(pGrid)));
     /* 助けてカードは、離れていても読めるように大きくする。書いていない所は、手で書けるように線を出す */
-    if ((S.todo["d-card"] || {}).on !== false) B.push(...helpPeople().map(f => `<div class="pp-cut hc"><div class="hc-t">助けてください</div>${helpRows(f).map(([k, v]) => `<div class="hc-r"><b>${k}</b>${v ? `<span>${nl(v)}</span>` : `<i></i>`}</div>`).join("")}</div>`)); }
+    if ((S.todo["d-card"] || {}).on !== false) B.push(...helpPeople().map(f => `<div class="pp-cut hc"><div class="hc-t">助けてください</div>${helpRows(f).map(([k, v]) => `<div class="hc-r"><b>${k}</b>${v ? `<span>${escTel(v)}</span>` : `<i></i>`}</div>`).join("")}</div>`)); }
   B.push(...withH("メモ", [`<div>${Array.from({length:14}, () => '<div class="pp-line"></div>').join("")}</div>`]));
   return B;
 }

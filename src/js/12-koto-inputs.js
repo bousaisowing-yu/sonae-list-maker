@@ -80,7 +80,10 @@ function planBlock(){
 }
 /* アレルギーのカードの中身は、「わが家のデータ」から出す */
 const allergyPeople = () => S.family.filter(f => (f.cares || {}).allergy);
-const medsText = f => (f.conds || []).flatMap(c => (c.meds || []).map(m => [m.n, m.dose, m.time].filter(Boolean).join(" "))).filter(Boolean).join("、");
+const medsOf = f => (f.conds || []).flatMap(c => (c.meds || []).map(m => [m.n, m.dose, m.time].filter(Boolean).join(" "))).filter(Boolean);
+const medsText = f => medsOf(f).join("、");
+/* カード用：薬が2つ以上ある時は、1行に1つずつ */
+const medsList = f => { const a = medsOf(f); return a.length > 1 ? "\n" + a.map(x => "・" + x).join("\n") : a[0] || ""; };
 const acardOld = () => ["allergy","meds","name","tel"].some(k => String(S.acard[k] || "").trim());
 const acardBlock = () => allergyPeople().map(f => { const i = S.family.indexOf(f), r = [["アレルギー", (f.allergy || "").trim()],["飲んでいる薬", f.noPdf ? "カードに載せない設定です" : medsText(f)],["緊急連絡先", emText(f)]];
     return `<div class="sub"><b>${esc(famName(f, i))}さんのカードに出る内容</b>${r.map(([k, v]) => `<p class="small">${k}：${v ? esc(v) : "まだ入っていません"}</p>`).join("")}<button type="button" class="btn small ghost" data-act="goto" data-tab="data" data-anchor="g-ga${f.id}">「わが家のデータ」で入れる</button></div>`; }).join("")
@@ -91,7 +94,7 @@ const hospOld = () => [S.hosp.n, S.hosp.t].some(v => String(v || "").trim());
 const hospBlock = () => hospRows().map(([f, n, t]) => `<div class="sub"><b>${esc(famName(f, S.family.indexOf(f)))}さんの産院</b><p class="small">名前：${n ? esc(n) : "まだ入っていません"}</p><p class="small">電話番号：${t ? esc(t) : "まだ入っていません"}</p><button type="button" class="btn small ghost" data-act="goto" data-tab="data" data-anchor="g-gp${f.id}">「わが家のデータ」で入れる</button></div>`).join("")
   + (hospOld() || !hospRows().length ? `<div class="sub">${hospRows().length ? `<b>前にここに書いた内容</b><p class="small">「わが家のデータ」と違うので、残しています。いらない時は、消してください。</p>` : ""}<div class="grid2">${field("産院・医療機関の名前", tx("hosp.n"))}${field("電話番号", tel("hosp.t"))}</div></div>` : "");
 /* 助けてカード：中身は、「わが家のデータ」の「特徴・接し方」と連絡先から出す。［見出し, 内容］ */
-const helpPeople = () => S.care.dev ? S.family.filter(f => ["dev","autism","cogn"].some(k => (f.cares || {})[k])) : [];
+const helpPeople = () => S.family.filter(f => ["dev","autism","cogn"].some(k => (f.cares || {})[k]));
 const helpRows = f => { const t = k => String(traitOf(f)[k] || "").trim(), fam = S.family.filter(o => o !== f && String(o.tel || "").trim()).slice(0, 2).map(o => famName(o, S.family.indexOf(o)) + " " + o.tel).join("\n");
   return [["わたしの名前", t("nick") || (f.name || "").trim()],["苦手なこと", t("hate")],["こうしてもらえると落ち着きます", t("calm")],["連絡先", emText(f) || fam]]; };
 const helpBlock = () => helpPeople().map(f => `<div class="sub"><b>${esc(famName(f, S.family.indexOf(f)))}さんのカードに出る内容</b>${helpRows(f).map(([k, v]) => `<p class="small">${k}：${v ? nl(v) : "まだ入っていません"}</p>`).join("")}<button type="button" class="btn small ghost" data-act="goto" data-tab="data" data-anchor="g-gn${f.id}">呼び名・苦手なこと・落ち着く方法を入れる</button><button type="button" class="btn small ghost" data-act="goto" data-tab="data" data-anchor="g-gt${f.id}">連絡先を入れる</button></div>`).join("");
