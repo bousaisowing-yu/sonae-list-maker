@@ -229,6 +229,7 @@ const ACT = {
     if (pop && S.ui.open[id]){ const p = document.querySelector(".lpop"); if (p){ const r = p.getBoundingClientRect(), lim = innerHeight - 100; if (r.bottom > lim) window.scrollBy({top: r.bottom - lim, behavior: "smooth"}); } } },
   ownWhy: t => { S.ui.kwhy = t.dataset.id; save(); render(); const i = S.customKoto.findIndex(c => c.id === t.dataset.id), e = i >= 0 && document.querySelector(`[data-p="customKoto.${i}.why"]`); if (e) e.focus(); },
   readDone: () => { const q = readSt() === 3 ? 0 : 3, o = S.todo["s-read"] = S.todo["s-read"] || {}; o.on = true; o.st = q; if (q === 3) o.doneAt = todayStr(); save(); render(true); },
+  goHelpAdd: t => { const f = S.family[Number(t.dataset.i)]; if (f && !goV(f, "goHelp")){ f.goHelp = goHelpOf(f).join("\n"); save(); render(true); } },
   kotoJump: t => { S.ui.open["k:" + t.dataset.id] = true; go("koto", "kc-" + t.dataset.id); },
   qfDone: t => { const id = t.dataset.id; S.todo[id] = S.todo[id] || {}; S.todo[id].st = S.todo[id].st === 3 ? 0 : 3; save(); render(true); },
   qfHave: t => { const k = t.dataset.key, st = (S.mono[k] = S.mono[k] || {}), on = !!st.need && !!st.have; if (on){ st.have = false; st.need = false; } else { st.need = true; st.have = true; } save(); render(true); },

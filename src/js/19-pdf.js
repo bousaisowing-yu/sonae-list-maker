@@ -114,7 +114,7 @@ function blocksBook(){
   const B = [], D = S.docs; let nn = 0; const H = x => (++nn) + " " + x;
   const dstr = v => /^(\d{4})-(\d{2})-(\d{2})$/.exec(v || "") ? v.replace(/^(\d{4})-(\d{2})-(\d{2})$/, (_, y, m, d) => y + "年" + Number(m) + "月" + Number(d) + "日") : (v || "");
   /* 1 家族の情報（連絡先を含む）と、伝言の電話番号 */
-  B.push(...withH(H("家族の情報"), pChunks(S.family.map((f, i) => pCell(famName(f, i), [(f.ageSet === false ? "" : AGE_SHORT[f.age]) || "", "電話：" + (f.tel || "—"), f.birth ? "生年月日：" + dstr(f.birth) : "", emText(f) ? "緊急連絡先：" + emText(f) : "", careOf(f) ? "配慮：" + careOf(f) : "", needsGoWith(f) && (f.goWith || "").trim() ? {full:"一緒に避難する人：" + f.goWith.trim()} : "", (!eatsPicked(f).length || (eatsPicked(f).length === 1 && eatsPicked(f)[0] === "usual")) ? "" : "食べるもの：" + eatsPicked(f).map(eatsName).join("・"), (eatsOf(f).includes("milk") && Number(f.mlOnce) && Number(f.mlTimes)) ? "ミルク：1回" + f.mlOnce + "ml × 1日" + f.mlTimes + "回" : ""])), 2).map(pGrid)));
+  B.push(...withH(H("家族の情報"), pChunks(S.family.map((f, i) => pCell(famName(f, i), [(f.ageSet === false ? "" : AGE_SHORT[f.age]) || "", "電話：" + (f.tel || "—"), f.birth ? "生年月日：" + dstr(f.birth) : "", emText(f) ? "緊急連絡先：" + emText(f) : "", careOf(f) ? "配慮：" + careOf(f) : "", (!eatsPicked(f).length || (eatsPicked(f).length === 1 && eatsPicked(f)[0] === "usual")) ? "" : "食べるもの：" + eatsPicked(f).map(eatsName).join("・"), (eatsOf(f).includes("milk") && Number(f.mlOnce) && Number(f.mlTimes)) ? "ミルク：1回" + f.mlOnce + "ml × 1日" + f.mlTimes + "回" : ""])), 2).map(pGrid)));
   B.push(kvBox([["伝言を残す電話番号（171）", S.msgTel]]));
   /* 10 健康・医療 */
   const ill = S.family.map((f, i) => [f, i]).filter(([f]) => (f.conds || []).length && !f.noPdf);
@@ -132,6 +132,7 @@ function blocksBook(){
   /* 3〜6 集まる・逃げる・知らせる・リスク */
   B.push(...withH(H("集合場所（地震の時、家族で集まる）"), [pGrid([pCell("第一候補", [S.meet.quake.a || "—"]), pCell("第二候補", [S.meet.quake.b || "—"])])]));
   { const ec = evacCells(); if (ec.length) B.push(...withH(H("避難場所"), pChunks(ec, 2).map(pGrid))); }
+  { const gr = goRows(), old = String((S.todo["d-with"] || {}).memo || "").trim(); if (gr.length || old) B.push(...withH(H("避難に手助けがいる人の動き方"), gr.map(([n, r]) => `<div class="pp-card"><div class="pp-ct">${esc(n)}さん</div><div class="pp-kv">${r.map(([k, v]) => `<b>${esc(k)}</b><span>${nl(v)}</span>`).join("")}</div></div>`).concat(old ? [pText("<b>そのほかに決めたこと</b><br>" + nl(old))] : []))); }
   B.push(...withH(H("電話が使えない時や、集まれない時の知らせ方"), [
     pText("集合場所の第一候補が使えない時は、第二候補へ移ります。家族には、次の方法で知らせます。<br><b>" + (nl((S.contactOther || "").trim()) || "（まだ決まっていません）") + "</b>"),
     pText("<b>171の伝言「あいたいよ」</b>　あ：あなたの名前（フルネーム）／い：いまいる場所／た：だれといっしょか／い：痛いところはあるか／よ：予告（これからどう行動するか）。伝言は30秒以内。通信設備が壊れた時や携帯・電話が使えない時は、使えません。")]));

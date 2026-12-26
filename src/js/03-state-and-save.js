@@ -81,7 +81,7 @@ function migrate(o){
   return o;
 }
 /* まとめた項目へ、前に選んだ内容を移す。［前の id, まとめた先の id］ */
-const MERGED = [["k171alt","meet"],["alt","evacplace"],["zai","evacplace"],["walkroad","routewalk"],["v-route","routewalk"],["p-walk","routewalk"],["pet-route","routewalk"],["d-route","routewalk"]];
+const MERGED = [["k171alt","meet"],["alt","evacplace"],["zai","evacplace"],["walkroad","routewalk"],["v-route","routewalk"],["p-walk","routewalk"],["pet-route","routewalk"],["d-route","routewalk"],["evac","d-with"],["timing","d-with"],["sr-neigh","d-with"],["welfare","roster"]];
 function mergeOld(o){
   const td = o.todo = o.todo || {}, ch = o.choice = o.choice || {};
   const names = (list, picked) => list.filter(([k]) => Array.isArray(picked) && picked.includes(k)).map(x => x[1]);
@@ -110,6 +110,16 @@ function mergeOld(o){
     if (f === "b" && !t1(y.b)) y.b = v; else y.memo = add(y.memo, l + "：" + v);
     td[k][f] = "";
   });
+  /* 避難のしかた・避難するタイミングを、「避難に手助けがいる人の動き方」へ。当てはまる人が1人ならその人の欄へ、2人以上なら、だれの分か分からないので、下の「前に書いた分」へ */
+  const NEED = ["pregnant","mobility","vision","hearing","medical","internal","injury","dev","autism","mental","cogn"], goers = fam.filter(f => f.age === "senior" || ["senior"].concat(NEED).some(k => (f.cares || {})[k]));
+  const tm = (o.timing || {}).all || {}, evs = names(OLD_PICK.evac, ch.evac).concat(t1((td.evac || {}).memo) || []);
+  if (goers.length && t1(tm.when)){ goers.forEach(f => { if (!f.goWhen) f.goWhen = tm.when; }); tm.when = ""; }
+  const goOld = evs.concat(t1(tm.note) || []);
+  if (goOld.length){
+    if (goers.length === 1) goers[0].goHow = add(goers[0].goHow, goOld); else { const y = td["d-with"] = td["d-with"] || {}; y.memo = add(y.memo, goOld); }
+    ch.evac = []; if (td.evac) td.evac.memo = ""; tm.note = "";
+  }
+  if (t1((td.welfare || {}).memo)){ const y = td.roster = td.roster || {}; y.b = add(y.b, t1(td.welfare.memo)); td.welfare.memo = ""; }
   /* 妊娠中の人の母子健康手帳とケースは、持ち出し袋から、普段持ち歩くものに移した。前に付けた「備える」「そろえた」のしるしを引きつぐ */
   const moms = fam.filter(f => (f.cares || {}).pregnant).map(f => f.id), kids = fam.some(f => (f.cares || {}).infant || (f.cares || {}).toddler);
   if (moms.length) [["mchcase@b","mchcase@d"]].concat(kids ? [] : [["mch@b","mchd@d"]]).forEach(([a, b]) => {

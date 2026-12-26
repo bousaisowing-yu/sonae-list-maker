@@ -4,13 +4,13 @@
 const TEL = "tel", LONG = "long";
 const NOTE = {
   "hinan-info":{book:"避難情報が出た時の、家族の動き", f:[["memo","避難情報が出た時の、家族の動き","例：レベル3が出たら、祖母と子どもは、先に小学校へ避難する",LONG]]},
-  evac:{book:"避難のしかた", f:[["memo","自分で考えた、避難のしかた","例：となりの人に、車いすを押してもらう",LONG]]},
   evacplace:{book:"避難所のほかに行ける場所", f:[["n","避難所のほかに行ける場所（親戚の家など）","例：○○市の叔父の家",LONG],["tel","その場所の電話番号","",TEL]]},
-  roster:{book:"避難行動要支援者名簿・個別避難計画", f:[["memo","対象かどうかと、申請した日","例：対象だった。6月10日に申請した",LONG],["tel","市区町村の窓口の電話番号","",TEL]]},
+  roster:{book:"市区町村の名簿・個別避難計画・福祉避難所", f:[["memo","名簿と個別避難計画について、分かったこと","例：名簿にのれる。6月10日に申し込んだ",LONG],["b","福祉避難所の場所と、使える条件","例：○○福祉センター。まず小学校へ行き、市の人に相談する",LONG],["tel","市区町村の窓口の電話番号","",TEL]]},
   routewalk:{book:"避難場所までの道", f:[["memo","危ない所や、気づいたこと","例：川のそばの道は、せまくて暗い。歩いて15分かかった",LONG],["b","通れない時の、別の道","例：公園の横を通る道"]]},
   "p-route":{book:"妊産婦専用の避難所", f:[["memo","妊産婦専用の避難所について、分かったこと","例：○○センターに、妊産婦のための部屋ができる",LONG]]},
   "v-visit":{book:"様子を見に来てくれる人", f:[["n","様子を見に来てくれる人の名前","例：となりの○○さん"],["b","来てもらう時の合図","例：玄関に黄色い紙を貼る"]]},
   medmanage:{book:"薬の管理を手伝ってくれる人", med:["mental","internal"], f:[["n","薬の管理を手伝ってくれる人の名前","例：姉の○○"],["tel","その人の電話番号","",TEL]]},
+  "nohosp":{book:"いつもの病院に行けない時のこと", med:["mental","internal","medical"], f:[["memo","主治医に聞いたこと","例：○○病院でも診てもらえる。薬は、薬局にお薬手帳を見せて相談する",LONG]]},
   contactp:{book:"無事を知らせる相手", f:[["n","無事を知らせる相手の名前","例：兄の○○"],["tel","その人の電話番号","",TEL]]},
   "sr-care":{book:"地域包括支援センター", f:[["n","地域包括支援センターの名前","例：○○地域包括支援センター"],["tel","センターの電話番号","",TEL]]},
   "w-route":{book:"職場から歩いて帰る道", f:[["a","通る道","例：国道○号をまっすぐ進み、○○駅で右に曲がる"],["b","かかる時間","例：約3時間"],["c","危険な場所","例：○○橋、駅裏の狭い道"]]},
@@ -18,7 +18,6 @@ const NOTE = {
   "b:diag":{f:[["a","耐震診断の補助の内容","例：市の補助で、無料で受けられる"],["n","耐震診断の申し込み先","例：市役所の建築指導課　電話番号"]]},
   fext:{f:[["a","消火器具を置く場所","例：台所の入り口"]]},
   life:{f:[["memo","やってみて困ったこと","例：電気を止めたら、トイレが暗くて使いにくかった",LONG]]},
-  welfare:{book:"福祉避難所の場所と、使える条件", f:[["memo","福祉避難所の場所と、使える条件","例：○○福祉センター。まず小学校へ行き、市の人に相談する",LONG]]},
   "p-37":{book:"予定の産院が使えない時に、出産できる病院", f:[["memo","出産できる、ほかの病院の名前と電話番号","例：○○病院　電話番号",LONG]]},
   "p-doc":{book:"災害の時のことで、産院の医師に聞いたこと", med:["pregnant"], f:[["memo","医師に聞いたこと","例：急に具合が悪くなった時は、夜間の番号に電話する",LONG]]},
   "consult-after":{book:"被災したあとに、相談できる人や場所", f:[["memo","相談できる人や場所の、名前と電話番号","例：相談支援センターの○○さん　電話番号",LONG]]},
@@ -39,12 +38,10 @@ function bookNotes(){
   all.forEach(it => {
     const d = noteOf(it); let ls = [], t = d && d.book;
     if (it.id === "a-doc") return docPeople().forEach(f => { if ((f.docNote || "").trim() && !f.noPdf) out.push([famName(f, S.family.indexOf(f)) + "さんのことで、主治医に聞いたこと", [f.docNote.trim()]]); });
-    if (it.id === "timing"){ const x = (S.timing || {}).all || {}; t = "避難するタイミングと、付き添う人・行き先"; ls = [x.when && x.when !== "other" ? (TIMING.find(y => y[0] === x.when) || [])[1] : "", (x.note || "").trim()].filter(Boolean); }
-    else if (it.ui === "wstay" && it.wf !== "cstock"){ const p = S.places.find(x => x.id === it.wp) || {}; t = plName(p) + ({handover:"からの引き渡しと、迎えに行く人", srule:"の、災害の時のルール", rule:"の、災害の時のルール"}[it.wf] || ""); ls = [(p[it.wf] || "").trim()].filter(Boolean); }
+    if (it.ui === "wstay" && it.wf !== "cstock"){ const p = S.places.find(x => x.id === it.wp) || {}; t = plName(p) + ({handover:"からの引き渡しと、迎えに行く人", srule:"の、災害の時のルール", rule:"の、災害の時のルール"}[it.wf] || ""); ls = [(p[it.wf] || "").trim()].filter(Boolean); }
     else if (t){
       if (d.med){ const ppl = S.family.filter(f => d.med.some(k => (f.cares || {})[k])); if (ppl.length && ppl.every(f => f.noPdf)) return; }
       ls = noteLines(it);
-      if (it.id === "evac") ls = it.ch.opts.filter(o => (S.choice.evac || []).includes(o[0])).map(o => o[1]).concat(ls);
       if (it.wp) t = plName(S.places.find(x => x.id === it.wp) || {}) + "から、歩いて帰る道";
     }
     if (t && ls.length) out.push([t, ls]);
@@ -84,7 +81,10 @@ const ROUTE_OLD = [["walkroad","車いすや杖で歩いて確かめる"],["v-ro
 const ROUTE_FOR = [["mobility","車いすや杖を使う人","段差、急な坂、手すりを見る"],["vision","目が見えにくい人","一緒に避難する人と歩く。点字ブロックが壊れた時の道も決める"],["pregnant","妊娠中の人","途中で休める場所を見つける"],["dev","発達障害の人","迷いやすい所を、写真に残す"],["pet","ペット","一緒に歩いて、かかる時間を見る。同行避難の訓練があれば、参加する"]];
 const routeBlock = () => { const r = ROUTE_FOR.filter(x => S.care[x[0]]); return r.length ? `<div><b>わが家で、一緒に見ておくこと</b><ul class="howlist">${r.map(([, w, t]) => `<li><b>${w}</b>：${t}</li>`).join("")}</ul></div>` : ""; };
 /* 前の項目が一覧に入っていたら、まとめた項目も、はじめから一覧に入れる */
-const OLD_IDS = {"s-read":READ_OLD.concat("mom-calm"), "m-plan":PLAN_OLD.map(x => x[0]), routewalk:ROUTE_OLD.map(x => x[0])};
+/* 前は別々だった項目。「避難に手助けがいる人の動き方」と「市区町村の窓口で確認する」に、まとめた */
+const GO_OLD = [["evac","避難のしかたを決める"],["timing","警戒レベル3（高齢者等避難）が出たら、避難すると決める"],["sr-neigh","近所の人と顔なじみになり、避難の時に助けてもらう方法を決めておく"]];
+const ROSTER_OLD = [["welfare","避難所・福祉避難所の場所と、使える条件を確認する"]];
+const OLD_IDS = {"d-with":GO_OLD.map(x => x[0]), roster:ROSTER_OLD.map(x => x[0]), "s-read":READ_OLD.concat("mom-calm"), "m-plan":PLAN_OLD.map(x => x[0]), routewalk:ROUTE_OLD.map(x => x[0])};
 const readRows = () => READ.filter(x => [].concat(x.care).some(k => S.care[k]));
 const readWas = x => !!x.old && (S.todo[x.old] || {}).st === 3;
 /* 「落ち着ける方法を書いておく」の項目はなくした。前に書いた分は、消さずに見せる */
@@ -240,21 +240,12 @@ function buildKoto(){
     how:["半年に1回くらい、説明書を見ながら点検する","使用期限を見る。過ぎていたら、交換する"]});
 
   /* 要配慮者（急性期） */
-  if (C.senior || C.mobility)
-    A({id:"evac", ph:1, pri:"h", src:"care", cares:careIntersect(["senior","mobility"]), t:"避難のしかたを決める",
-      why:"避難のしかたを決めていないと、いざという時に、だれも手伝えず、動けない。",
-      how:["下の候補から当てはまるものを選ぶ。自分で書いてもよい"],
-      ui:"choice", ch:{key:"evac", opts:[["walk","家族が付き添って、歩いて避難する"],["neigh","近所の人や民生委員に手伝ってもらう"],["wheel","車いすで道を通って避難する"],["stairs","階段は、何人かに手伝ってもらって下りる"],["early","夜や雨になりそうな時は、明るいうちに、早めに避難する"]]}});
-  if (["senior","mobility","vision","hearing","medical","injury","cogn","dev","mental","internal"].some(k => C[k]) && ["flood","naisui","storm","landslide"].some(hazYes))
-    A({id:"timing", ph:1, pri:"h", src:"care", cares:careIntersect(["senior","mobility","vision","hearing","medical","injury","cogn","dev","mental","internal"]), t:"警戒レベル3（高齢者等避難）が出たら、避難すると決める",
-      why:"洪水・内水氾濫・高潮・土砂災害は、避難に時間がかかる人が、レベル4（避難指示）を待つと、間に合わないことがある。国の資料では、レベル3は、避難に時間がかかる高齢者や障害のある人と、その避難を助ける人が避難する段階とされている。",
-      how:["レベル3が出たら避難すると、本人と家族で決める","だれが付き添うか、どこへ、どうやって避難するかをメモに書く","レベル3は、テレビ・ラジオ・市区町村の情報で自分から確認する"],
-      ui:"timing", links:[{t:"消防庁「警戒レベルと避難情報」", u:"https://www.fdma.go.jp/relocation/e-college/cat63/cat38/cat69/2-33.html"}]});
-  if (C.senior || C.mobility || C.vision || C.hearing)
-    A({id:"roster", ph:1, pri:"h", src:"care", cares:careIntersect(["senior","mobility","vision","hearing"]),
-      t:"避難行動要支援者名簿・個別避難計画の対象か、市区町村の窓口に確認する",
-      why:"対象になると、災害の時に、地域の人が安否確認や避難の手助けをしやすくなる。対象の条件は、自治体で違う。",
-      how:["市区町村の福祉課などの窓口に、電話で聞く（対象の条件・申請の方法）","対象なら、名簿に登録する","福祉避難所の場所と、使える条件も、あわせて聞く"]});
+  /* 名簿に入る条件は市区町村で違うので、助けがいる人みんなに出す。妊娠中の人は「妊産婦専用の避難所」の項目で聞く */
+  if (GOWITH.some(k => k !== "pregnant" && C[k]))
+    A({id:"roster", ph:1, pri:"h", src:"care", cares:careIntersect(GOWITH.filter(k => k !== "pregnant")),
+      t:"避難に手助けがいる人のために、市区町村の窓口で、受けられる手助けを確認する",
+      why:"市区町村の名簿（避難行動要支援者名簿）にのると、災害の時に、地域の人が安否確認や避難の手助けをしやすくなる。のれる条件は、市区町村で違う。",
+      how:["市区町村の福祉の窓口に聞く\n・名簿にのれるか。のれる時は、申し込み方\n・ひとりひとりの避難の計画（個別避難計画）を、一緒に作ってもらえるか\n・福祉避難所の場所と、使える条件","分かったことを、下の欄に書く"], ui:"rosterold"});
   if (C.infant || C.toddler){
     A({id:"carrier", ph:1, pri:"h", src:"care", cares:careIntersect(["infant","toddler"]), t:"避難の時に、抱っこひも類とベビーカーのどちらを使うかを決めて、練習する",
       why:"避難の時は、子どもと荷物を一緒に運ぶ。いきなり使うと、うまく着けられなかったり、道を通れなかったりする。先に決めて、練習しておくと、あわてずに避難できる。",
@@ -300,8 +291,9 @@ function buildKoto(){
   if (C.pet){
     A({id:"pet-go", ph:1, pri:"h", src:"care", cares:["pet"], t:"ペットがいても、避難をためらわない", why:"「ペットがいるから」と、危険な自宅に残って、亡くなった例が報告されている（人と動物の共生センター）。人の命を、まず守る。",
       how:["マンションの1階や浸水・土砂災害の恐れがある所では、ペットを連れて、早めに避難する","避難の指示が出たら、ペットのために残らないと、家族で決めておく","ペットを連れて逃げられるよう、キャリーやリードを、すぐ取れる所に置く"]});
-    A({id:"pet-shelter", ph:1, pri:"h", src:"care", cares:["pet"], t:"同行避難と同伴避難の違いを知り、避難所のペットの受け入れ方を市区町村に確認する", why:"同行避難は、ペットと一緒に避難所まで逃げること。同伴避難は、避難所の部屋の中でペットと一緒に過ごすこと。同伴できる避難所は少ない。飼育場所も自治体ごとに違う。",
-      how:["市区町村の窓口に、ペットの受け入れ方と、飼育する場所を聞く（例：体育館の倉庫、階段の踊り場、屋外の物置）","ペットのケージやエサは、飼い主が用意することを知っておく","聞いた内容を、下の欄に書く（防災手帳にも載ります）"], memo:true});
+    A({id:"pet-shelter", ph:1, pri:"h", src:"care", cares:["pet"], t:"ペットと一緒に避難する時のことを、把握しておく", why:"ペットを受け入れるかどうかや、過ごす場所は、避難所によって違う。",
+      how:["市区町村のホームページで調べるか、窓口に聞く\n・ペットを受け入れている避難所は、どこか\n・避難所で、ペットはどこで過ごすか\n・飼い主が用意する物は、何か","分かったことを、下の欄に書く"],
+      small:"同行避難は、ペットを連れて安全な場所まで逃げること。同伴避難は、避難所などで、飼い主がペットの世話をすること。同じ部屋で過ごせるとは限らない。"});
     A({id:"pet-info", ph:1, pri:"m", src:"care", cares:["pet"], t:"ペットの情報を入力し、写真を持ち出し袋に入れる", why:"はぐれた時や避難所の受付で、ペットの情報が伝えられる。環境省の「ペットの情報」の様式に沿っている。",
       how:["「わが家のデータ」で、ペットの名前・マイクロチップ・ワクチン・病院などを入力する","顔のアップと全身の写真を、紙に印刷して、持ち出し袋に入れる","防災手帳のPDFに、ペットの情報が載る"], go:{tab:"data", anchor:"sec-pets", label:"ペットの入力を見る"}});
     A({id:"pet-carry", ph:1, pri:"m", src:"care", cares:["pet"], t:"キャリーバッグやケージに入る練習をする", why:"避難所では、ケージの中で過ごすことが多い。慣れていないと、ストレスで鳴いたり、暴れたりする。",
@@ -403,8 +395,8 @@ function buildKoto(){
     how:["駅や市区町村の窓口などで、もらう。障害者手帳や診断書がなくても、もらえる（配っている場所は、地域で違う）","普段から身につけて、困った時に周りの人に見せる"],
     links:[{t:"ヘルプマークについて調べる", u:sl("ヘルプマーク 東京都 福祉保健局")}]});
   if (GOWITH.some(k => C[k]))
-    A({id:"d-with", ph:1, pri:"m", src:"care", cares:careIntersect(GOWITH), t:"ひとりで避難しないように、一緒に動く人を決める", why:"一緒に動く人がいると、迷わず、落ち着いて動ける。",
-      how:["知り合いや家族の中で一緒に避難する人を決める","決めた人の名前を、下の欄に書く（防災手帳にも載ります）","その人に決めたことを伝えておく"], ui:"gowith"});
+    A({id:"d-with", ph:1, pri:"h", src:"care", cares:careIntersect(GOWITH), t:"避難に手助けがいる人の動き方を、一緒に決めておく", why:"避難に時間がかかる人は、周りの人と同じ時に動き始めると、間に合わないことがある。先に決めておくと、早めに避難できて、手伝う人も迷わない。",
+      how:["本人と、本人のことをよく知っている人が、一緒に決める。本人の希望も聞く","下の欄に、1人ずつ書く","一緒に避難する人に、引き受けてもらえるかを聞く。決めたことも伝えておく","一緒に避難する人と、避難する場所まで行ってみる"], ui:"gowith"});
   if (C.dev){
     A({id:"d-sense", ph:1, pri:"m", src:"care", cares:["dev"], t:"避難所の音や光への対策を準備する", why:"避難所は、音・光・人の声などの刺激が強くなりやすい。",
       how:["耳栓・イヤーマフ・ノイズキャンセリングイヤホン・サングラス・アイマスクのうち、使えるものを選ぶ","普段から使って、慣れておく","充電が必要な物のほかに、電気を使わない物も用意する"],
@@ -423,6 +415,10 @@ function buildKoto(){
   if (C.mental || C.internal)
     A({id:"medmanage", ph:1, pri:"m", src:"care", cares:careIntersect(["mental","internal"]), t:"薬の管理を手伝ってくれる人を決めておく", why:"災害の時は、いつもの薬を持ち出し忘れたり、飲み忘れたりしやすい。薬のことを知っている人がいると、助けてもらえる。",
       how:["本人と、本人のことをよく知っている人が、一緒に決める","家族や、いつも相談している人の中から、手伝ってもらう人を決める","飲んでいる薬と、飲む時間を伝えておく","その人の名前と電話番号を、下の欄に書く"]});
+  /* 透析は「医療ケアが必要」で選ぶ物なので、機器の項目とは別に、病院のことを聞けるようにする */
+  if (C.mental || C.internal || (C.medical && (S.medical.dev || []).includes("dialysis")))
+    A({id:"nohosp", ph:1, pri:"h", src:"care", cares:careIntersect(["mental","internal"].concat((S.medical.dev || []).includes("dialysis") ? "medical" : [])), t:"治療を続けている人は、いつもの病院に行けない時にどうするかを、主治医に聞いておく", why:"災害の時は、いつもの病院が開いていないことや、道が通れないことがある。治療や薬が途切れると、体調が悪くなるおそれがある。",
+      how:["次に病院へ行く時に、主治医に聞く\n・いつもの病院に行けない時は、どこへ行けばいいか\n・薬がなくなりそうな時は、どうすればいいか\n・体調が悪くなった時は、どうすればいいか","聞いたことを、下の欄に書く"]});
   if (C.dev || C.mental)
     A({id:"consult-after", ph:3, pri:"m", src:"care", cares:careIntersect(["dev","mental"]), t:"被災後に相談できる人・場所を確認しておく", why:"被災後は、不安が強くなることがある。相談できる先があると、安心できる。",
       how:["本人と、本人のことをよく知っている人が、一緒に決める","相談できる人と、場所を、書き出しておく"]});
@@ -445,9 +441,6 @@ function buildKoto(){
   if (readRows().length) A({id:"s-read", ph:2, pri:"h", t:"避難所で困らないために、読んでおく",
     why:"避難所に着いてから考えると、伝えそびれたり、体調をくずしたりする。先に知っておくと、落ち着いて動ける。", ui:"read"});
   A({id:"shop", ph:2, pri:"m", t:"避難所がどう運営されるかを、聞いておく", why:"避難所がどう運営されるかを知らないと、避難したあとの生活を、考えられない。", how:shl, ui:"shnote", cares:careIntersect(["infant","pet"])});
-  if (C.senior || C.mobility)
-    A({id:"welfare", ph:2, pri:"m", src:"care", cares:careIntersect(["senior","mobility"]), t:"避難所・福祉避難所の場所と、使える条件を確認する", why:"一般の避難所で過ごすのが難しい人が、使える避難所がある。条件は、自治体で違う。",
-      how:["市区町村の窓口に、福祉避難所の場所と、使える条件を聞く","聞いた内容を、下の欄に書く（防災手帳にも載ります）"]});
 
   /* 高齢者（厚生労働省 令和8年事務連絡・内閣府 避難生活支援研修テキスト令和7年度更新版・新潟県・兵庫県立大学の資料を参考） */
   if (C.senior) {
@@ -458,9 +451,6 @@ function buildKoto(){
     A({id:"sr-bag", ph:1, pri:"m", src:"care", cares:careIntersect(SR), t:"非常持ち出し袋を、自分で背負って、歩いてみる",
       why:"重すぎて背負えないと、避難の時に持ち出せない。",
       how:["袋を、自分で背負って、歩いてみる","重すぎる時は、必要な物を選び直す","寝る時は、袋と靴を寝床のそばに置く"]});
-    A({id:"sr-neigh", ph:1, pri:"h", src:"care", cares:careIntersect(SR), t:"近所の人と顔なじみになり、避難の時に助けてもらう方法を決めておく",
-      why:"避難に助けが必要な人は、事前に周りの人と、具体的な避難のしかたを決めておくと、動きやすい。",
-      how:["近所の人に、あいさつをして、顔なじみになる","避難の時に、だれがどう助けてくれるかを話し合う","地域の防災訓練に参加する"]});
     A({id:"sr-mouth", know:true, ph:2, pri:"h", src:"care", cares:careIntersect(SR), t:"水が少ない時に、口の中を清潔にする方法を知っておく",
       why:"飲み込む力や咳の力が弱くなると、誤嚥して肺炎になるおそれがある。口の中を清潔にすると、防ぎやすくなる。",
       how:["約30ml（大さじ2杯）の水で歯ブラシをぬらして、みがく。途中で、歯ブラシの汚れをティッシュでふき取る","最後に、少しずつ水を口に含んで、何回かに分けてすすぐ","液体ハミガキや洗口液があれば、水の代わりに使う","入れ歯は、食後にきれいにして、夜は外して寝る"],
@@ -548,7 +538,7 @@ function kIn(it){
   const t = S.todo[it.id] || {};
   if (typeof t.on === "boolean") return t.on;
   if ((OLD_IDS[it.id] || []).some(k => { const o = S.todo[k] || {}; return !o.hide && (typeof o.on === "boolean" ? o.on : o.st > 0 || (k === "mom-calm" && calmOld())); })) return true;
-  if (noteLines(it).length || (it.id === "m-plan" && planRows().some(x => x[2]))) return true;
+  if (noteLines(it).length || (it.id === "d-with" && goRows().length) || (it.id === "m-plan" && planRows().some(x => x[2]))) return true;
   return !!(it.custom || it.treat || KOTO_BASE.includes(it.id) || kSt(it) > 0 || (t.memo || "").trim());
 }
 

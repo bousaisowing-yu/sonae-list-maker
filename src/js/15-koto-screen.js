@@ -22,7 +22,6 @@ function kotoCard(it){
     (it.jump || []).forEach(([k, l]) => body += `<button type="button" class="btn small ghost" data-act="kotoJump" data-id="${k}">${esc(l)}</button>`);
     if (it.warn) body += `<div class="note">${esc(it.warn)}</div>`;
     if (it.ui === "choice") body += kotoChoice(it);
-    if (it.ui === "timing") body += timingBlock();
     if (it.ui === "rvtext") body += bagNearest(it.pl || "b", it.id);
     if (it.ui === "docs") body += docsUI();
     if (it.ui === "talk") body += field("話し合った内容", ta("talkNote", "例：揺れたら、丈夫なテーブルの下に入る。寝室では、物が落ちてこない・倒れてこない場所に身を寄せる。", 4));
@@ -30,7 +29,8 @@ function kotoCard(it){
     if (it.ui === "wstock") body += wstockBlock(it.wp);
     if (it.ui === "wstay") { const wi = S.places.findIndex(x => x.id === it.wp); const WF = {handover:["預け先の連絡と引き渡しの方法（分かったこと）", "例：連絡は、園のアプリで届く。迎えに行く人は、家族で先に決めておく"], srule:["学校の災害時のルール（分かったこと）", "例：引き渡しの方法と、連絡の方法は、学校のお便りに書いてある。登下校中の決まりは、先生に聞く"], rule:["会社の災害時のルール（分かったこと）", "例：地震の時は、会社で待機する。安否は、アプリで報告する"], cstock:["会社の備蓄（分かったこと）", "例：水と食料は、3日分。2階の倉庫にある。毛布はない"]}[it.wf]; if (wi >= 0 && WF) body += field(WF[0], ta(`places.${wi}.${it.wf}`, WF[1], 3)); }
     if (it.ui === "sheet") { const x = S.family.find(f => f.id === it.sheetWho); if (x) body += (() => { const g = gStat(x), ok = g.n === g.t; return `<button class="btn ghost block shbtn${ok ? " ok" : ""}" data-act="goSheet" data-id="${x.id}"><span>シートを作る画面へ</span><span class="shprog"><i><u style="width:${Math.round(g.n / g.t * 100)}%"></u></i><b>入力 ${g.n}／${g.t}</b></span><small>${ok ? "✓ そろっています" : "未入力：" + esc(g.miss.join("、"))}</small></button>`; })(); }
-    if (it.ui === "gowith") body += S.family.map((x, i) => needsGoWith(x) ? field(famName(x, i) + "さんと一緒に避難する人", ta(`family.${i}.goWith`, "例：母、となりの○○さん", 2)) : "").join("");
+    if (it.ui === "gowith") body += goBlock() + oldDone(GO_OLD);
+    if (it.ui === "rosterold") body += oldDone(ROSTER_OLD);
     if (it.ui === "epi") { const ppl = S.family.filter(x => (x.allergy || "").trim() || epiOf(x).has); const lst = ppl.length ? ppl : S.family; body += lst.length ? lst.map(x => `<button class="btn ghost block" data-act="goto" data-tab="data" data-anchor="g-ga${x.id}">${esc(famName(x, S.family.indexOf(x)))}さんのエピペン：${esc(epiLine(x))}（アレルギーの欄で入力）</button>`).join("") : `<p class="small">先に「家族」を入れると、ここから入力できます。</p>`; }
     if (it.ui === "alarm") body += hasSeg("alarm") + `<p class="tiny">取り付ける場所：<a href="https://www.fdma.go.jp/relocation/html/life/yobou_contents/qa/" target="_blank" rel="noopener">消防庁「住宅用火災警報器Q＆A」</a><br>取り付け方：<a href="https://www.fdma.go.jp/relocation/html/life/yobou_contents/materials/pdf/21_kasaikeihou_manual.pdf" target="_blank" rel="noopener">消防庁のサイトにある「住宅用火災警報器の適正な設置と維持管理マニュアル」（平成25年の資料。6〜7ページ）</a></p>` + field("取り付けた年月", `<input type="month" data-p="alarm.since" value="${esc((S.alarm && S.alarm.since) || "")}">`) + (alarmDue() ? `<p class="small">交換の目安：${alarmDue()}（取り付けから10年）</p>` : "");
     if (it.ui === "breaker") body += hasSeg("breaker") + field("取り付けた日付（タップして、日付を選ぶ）", `<input type="date" data-p="breaker.since" value="${/^\d{4}-\d{2}-\d{2}$/.test((S.breaker && S.breaker.since) || "") ? esc(S.breaker.since) : ""}" min="1990-01-01" max="${new Date().toISOString().slice(0,10)}">`);

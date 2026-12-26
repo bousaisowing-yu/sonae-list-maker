@@ -98,3 +98,34 @@ const helpPeople = () => S.family.filter(f => ["dev","autism","cogn"].some(k => 
 const helpRows = f => { const t = k => String(traitOf(f)[k] || "").trim(), fam = S.family.filter(o => o !== f && String(o.tel || "").trim()).slice(0, 2).map(o => famName(o, S.family.indexOf(o)) + " " + o.tel).join("\n");
   return [["わたしの名前", t("nick") || (f.name || "").trim()],["苦手なこと", t("hate")],["こうしてもらえると落ち着きます", t("calm")],["連絡先", emText(f) || fam]]; };
 const helpBlock = () => helpPeople().map(f => `<div class="sub"><b>${esc(famName(f, S.family.indexOf(f)))}さんのカードに出る内容</b>${helpRows(f).map(([k, v]) => `<p class="small">${k}：${v ? nl(v) : "まだ入っていません"}</p>`).join("")}<button type="button" class="btn small ghost" data-act="goto" data-tab="data" data-anchor="g-gn${f.id}">呼び名・苦手なこと・落ち着く方法を入れる</button><button type="button" class="btn small ghost" data-act="goto" data-tab="data" data-anchor="g-gt${f.id}">連絡先を入れる</button></div>`).join("");
+
+/* ===== 避難に手助けがいる人の動き方（いつ・だれと・どこへ・どうやって・してほしいこと） =====
+   family[].goWhen / goWith / goHow / goHelp に入れる。どこへ は、「避難する場所を決める」で書いた自宅の場所を出す */
+/* 手伝う人にしてほしいこと。出典：静岡県「災害時要配慮者支援の手引き」、東京都「目の不自由な方へ」、京都府「避難所支援の手引き」、認知症の人と家族の会の冊子など。
+   けがをしている人は、書いてある資料が見つからなかったので、入れていない */
+const GO_HELP = [["senior","早めに声をかける。歩く時に支える"],["mobility","体をかかえて運ぶ時は、1人ではなく、2人以上で運ぶ"],["vision","先に名前を言う。肩かひじにつかまってもらい、段差や危ない所を言葉で伝える"],["hearing","放送が聞こえないので、避難の情報を、文字や身ぶりで伝える"],["medical","医療機器と予備の電源を、一緒に運ぶ"],["internal","疲れやすいので、休みながら動く。薬や、使っている装具を持って行く"],["dev","次にすることを、短い言葉で伝える。急に腕を引いたり、大きな声を出したりしない"],["mental","おだやかに声をかけ続ける。薬とお薬手帳を持って行く"],["cogn","よく知っている人が、そばにいる。急がせず、短い言葉で伝える"],["pregnant","転ばないように、あわてずに歩く"]];
+const goHelpOf = f => GO_HELP.filter(([k]) => (f.cares || {})[k] || (k === "senior" && f.age === "senior") || (k === "dev" && (f.cares || {}).autism)).map(x => x[1]);
+const goPlaces = () => EVAC_KINDS.map(([k, n]) => { const e = ((S.evac || {}).home || {})[k] || {}, a = [e.a, e.b].map(v => String(v || "").trim()).filter(Boolean); return a.length ? [(k === "tsunami" ? "津波" : n) + "の時", a[0] + (a[1] ? `（使えない時は、${a[1]}）` : "")] : null; }).filter(Boolean);
+const goV = (f, k) => String(f[k] || "").trim();
+/* 警戒レベル4は、前に選んだ人にだけ残す（国の資料では、避難に時間がかかる人はレベル3で避難する） */
+const goBlock = () => {
+  const ppl = S.family.map((f, i) => [f, i]).filter(([f]) => needsGoWith(f)), pl = goPlaces();
+  if (!ppl.length) return '<p class="small">先に「わが家のデータ」で家族を入れると、ここから入力できます。</p>';
+  const old = String((S.todo["d-with"] || {}).memo || "").trim();
+  return `<div class="note">大雨や台風の時は、警戒レベル3（高齢者等避難）が出たら避難する。避難に時間がかかる人と、手伝う人が、避難を始める合図とされている。<br>地震の時は、揺れがおさまって、家にいるのが危ない時に避難する。海の近くでは、揺れがおさまったら、津波警報を待たずに、すぐ高い所へ避難する。</div>
+  <a class="btn small ghost" href="https://www.fdma.go.jp/relocation/e-college/cat63/cat38/cat69/2-33.html" target="_blank" rel="noopener">消防庁「警戒レベルと避難情報」</a>`
+  + ppl.map(([f, i]) => { const P = `family.${i}.`, h = goHelpOf(f); return `<div class="sub"><b class="sub-h">${esc(famName(f, i))}さん</b>
+    ${field("いつ（大雨や台風の時）", selv(P + "goWhen", f.goWhen || "", TIMING.filter(x => x[0] !== "l4" || f.goWhen === "l4")))}
+    ${field("だれと（来られない時のために、2人以上）", ta(P + "goWith", "例：母。母がいない時は、となりの○○さん（電話番号）", 2))}
+    <div class="field"><span class="lbl">どこへ</span>${pl.length ? `<ul class="howlist">${pl.map(([a, b]) => `<li>${esc(a)}：${esc(b)}</li>`).join("")}</ul>` : '<p class="small">まだ決めていません。</p>'}<button type="button" class="btn small ghost" data-act="kotoJump" data-id="evacplace">「避難する場所を決める」を開く</button></div>
+    ${field("どうやって", ta(P + "goHow", (f.cares || {}).mobility ? "例：車いすで行く。階段は、2人以上に手伝ってもらう" : "例：歩いて行く。階段の少ない道を通る", 2))}
+    ${field("手伝う人に、してほしいこと", ta(P + "goHelp", "例：" + (h[0] || "荷物を持ってもらう"), 3))}
+    ${h.length && !goV(f, "goHelp") ? `<button type="button" class="btn small ghost" data-act="goHelpAdd" data-i="${i}">例の文を入れる</button>` : ""}</div>`; }).join("")
+  + (old ? field("前に書いた分", ta("todo.d-with.memo", "", 3)) : "");
+};
+/* 防災手帳に載せる分。［名前, 行］。何も書いていない人は載せない */
+const goRows = () => S.family.map((f, i) => { if (!needsGoWith(f)) return null;
+  const r = [["いつ（大雨や台風の時）", f.goWhen && f.goWhen !== "other" ? TIMING_L[f.goWhen] || "" : ""],["だれと", goV(f, "goWith")],["どうやって", goV(f, "goHow")],["してほしいこと", goV(f, "goHelp")]].filter(x => x[1]);
+  if (!r.length) return null;
+  const pl = goPlaces(); if (pl.length) r.splice(r.findIndex(x => x[0] === "どうやって" || x[0] === "してほしいこと") < 0 ? r.length : r.findIndex(x => x[0] === "どうやって" || x[0] === "してほしいこと"), 0, ["どこへ", pl.map(x => x.join("：")).join("\n")]);
+  return [famName(f, i), r]; }).filter(Boolean);

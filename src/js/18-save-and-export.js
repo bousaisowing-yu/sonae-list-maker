@@ -13,10 +13,6 @@ function screenExport(){
 `;
 }
 
-function timingBlock(){
-  return field("逃げるタイミング", selv("timing.all.when", val("timing.all.when") || "", TIMING)) + field("メモ（だれが付き添う・どこへ・どうやって）", ta("timing.all.note", "例：レベル3が出たら、長男が車で迎えに来て、小学校へ行く", 3));
-}
-
 function rvField(pl){ const v = (S.stash && S.stash["rv" + pl]) || ((S.todo[pl === "s" ? "stock" : "bagcheck"] || {}).rvt) || ""; return field("見直す時期（日付や、見直すきっかけを書く）", `<input type="text" data-p="stash.rv${pl}" value="${esc(v)}" placeholder="例：防災の日（9月1日）、期限の1か月前">`); }
 function bagNearest(pl, id){
   let e = null;
