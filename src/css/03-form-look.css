@@ -398,3 +398,11 @@ details.whyd[open] > summary{margin-bottom:4px}
 .md-line{height:44px;border-bottom:1.5px solid #9AA79B;margin:0 0 8px}
 .md-t{display:grid;grid-template-columns:240px 1fr;gap:10px;font-size:19px;line-height:1.6;border-top:1px solid #DCE8CD}
 .md-t span:last-child{font-weight:700;overflow-wrap:anywhere}
+/* 助けてカード（防災手帳の切り取りカード） */
+.pp-cut.hc{padding:14px 20px;display:flex;flex-direction:column;gap:8px}
+.pp-cut.hc div,.pp-cut.hc span{white-space:normal;overflow-wrap:anywhere}
+.pp-cut .hc-t{font-size:30px;font-weight:900;text-align:center;line-height:1.4;background:#FFE27A;border-radius:10px;padding:6px 0;color:#1F2A24}
+.hc-r{display:grid;grid-template-columns:225px 1fr;gap:12px;font-size:17px;line-height:1.55;border-bottom:1px solid #DCE8CD;padding-bottom:6px}
+.hc-r b{font-size:14px;color:#256515;padding-top:3px}
+.hc-r span{font-weight:700}
+.hc-r i{display:block;height:30px}

@@ -163,7 +163,9 @@ function blocksBook(){
   if (acardOld()) cuts.push(ccard("アレルギー・服薬カード（前に書いた分）", cl(cutLines("アレルギー：", S.acard.allergy).concat(cutLines("飲んでいる薬：", S.acard.meds), ["緊急連絡先：" + [S.acard.name, S.acard.tel].filter(Boolean).join(" ")]))));
   if (S.care.pregnant || hs.length) (hs.length ? hs : [["", ""]]).forEach(x => cuts.push(ccard("産院・医療機関", cl([x[0], x[1] ? "電話：" + x[1] : ""]))));
   S.pets.forEach((pt, i) => cuts.push(ccard((pt.name || "ペット " + (i + 1)) + " のカード", cl([PET_KIND[pt.kind] || "", pt.chip === "yes" ? "マイクロチップ：" + (pt.chipNo || "あり") : "", pt.kind === "dog" && pt.tag ? "鑑札：" + pt.tag : "", [pt.illness, pt.meds, pt.allergy].filter(Boolean).length ? "持病・薬・アレルギー：" + [pt.illness, pt.meds, pt.allergy].filter(Boolean).join(" ／ ") : "", (pt.hosp || pt.htel) ? "病院：" + [pt.hosp, pt.htel].filter(Boolean).join(" ") : "", "飼い主：" + S.family.filter(f => f.tel).slice(0, 2).map((f, j) => famName(f, S.family.indexOf(f)) + " " + f.tel).join(" ／ ")]))));
-  if (BOOK_CUT){ B.push(PB); B.push(...withH("切り取りカード（切り取って、子どもや家族に持たせる）", pChunks(cuts, 6).map(pGrid))); }
+  if (BOOK_CUT){ B.push(PB); B.push(...withH("切り取りカード（切り取って、子どもや家族に持たせる）", pChunks(cuts, 6).map(pGrid)));
+    /* 助けてカードは、離れていても読めるように大きくする。書いていない所は、手で書けるように線を出す */
+    if ((S.todo["d-card"] || {}).on !== false) B.push(...helpPeople().map(f => `<div class="pp-cut hc"><div class="hc-t">助けてください</div>${helpRows(f).map(([k, v]) => `<div class="hc-r"><b>${k}</b>${v ? `<span>${nl(v)}</span>` : `<i></i>`}</div>`).join("")}</div>`)); }
   B.push(...withH("メモ", [`<div>${Array.from({length:14}, () => '<div class="pp-line"></div>').join("")}</div>`]));
   return B;
 }
