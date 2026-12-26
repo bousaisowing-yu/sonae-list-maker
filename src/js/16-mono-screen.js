@@ -40,7 +40,7 @@ function monoParts(r){
   const more = need ? `
     ${dsel ? "" : ""}
     ${perKey ? field("1日に使う枚数（わが家の合計）", tx(perKey, "例：8", "number", 'inputmode="numeric"')) : ""}
-    ${m.id === "milk" ? milkGuideHtml() : ""}
+    ${m.id === "milk" ? S.family.map((f, i) => eatsOf(f).includes("milk") ? field(famName(f, i) + "さんのミルクの量", milkForm(i)) : "").join("") : ""}
     ${isList ? itemListUI(r) : ""}
     ${showQty || showExp ? `<div class="ictl two">
       ${showQty ? `<div><label>数量${m.unit ? "（" + m.unit + "）" : ""}</label>${tx(`mono.${k}.qty`, tgt ? "目安 " + tgt : "", "number", 'inputmode="decimal"')}</div>` : ""}

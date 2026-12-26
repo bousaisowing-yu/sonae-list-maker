@@ -44,19 +44,12 @@ function kotoStats(){
   return {n, d, per};
 }
 
-const milkGuideHtml = () => `<details class="milkguide"><summary>月齢別のミルクの量と、水の量の目安（開く・閉じる）</summary>
-      <div class="tblwrap"><table class="tiny" style="width:100%;border-collapse:collapse">
-        <tr><th>月齢</th><th>1回量</th><th>1日の回数</th><th>1日のミルク</th><th>粉を溶かす水</th></tr>
-        <tr><td>〜1/2か月</td><td>〜80ml</td><td>7〜8回</td><td>〜640ml</td><td>〜640ml</td></tr>
-        <tr><td>1/2〜1か月</td><td>120ml</td><td>6回</td><td>720ml</td><td>720ml</td></tr>
-        <tr><td>1〜2か月</td><td>140ml</td><td>6回</td><td>840ml</td><td>840ml</td></tr>
-        <tr><td>2〜3か月</td><td>160ml</td><td>6回</td><td>960ml</td><td>960ml</td></tr>
-        <tr><td>3〜4か月</td><td>200ml</td><td>5回</td><td>1000ml</td><td>1000ml</td></tr>
-        <tr><td>4〜5か月</td><td>200ml</td><td>5回</td><td>1000ml</td><td>1000ml</td></tr>
-        <tr><td>5〜6か月</td><td>200ml</td><td>4回＋離乳食後1回</td><td>離乳食で変わる</td><td>—</td></tr>
-        <tr><td>6〜9か月</td><td>200〜220ml</td><td>3回＋離乳食後2回</td><td>離乳食で変わる</td><td>—</td></tr>
-        <tr><td>9〜12か月</td><td>200〜220ml</td><td>2回＋離乳食後3回</td><td>離乳食で変わる</td><td>—</td></tr></table></div>
-      <p class="tiny">出典：雪印ビーンスターク「すこやかM1」の標準量（厚生労働省「授乳・離乳の支援ガイド」を出典とする表）。「1日のミルク」は、1回量×回数で計算した値。「粉を溶かす水」は、できあがりのミルクの量とほぼ同じとして書いた目安（粉の分だけ、少し少ない。この点は出典がなく、推測）。</p></details>`;
+/* ミルクの量：赤ちゃんによって違うので、目安の表は出さず、家族が入れた数字から1日の量を出す。入れる所は2つあるが、保存先は同じ */
+const milkDay = f => Math.max(0, Number(f.mlOnce) || 0) * Math.max(0, Number(f.mlTimes) || 0);
+const milkTotal = f => milkDay(f) ? `1日に必要な量：<b>${milkDay(f).toLocaleString("ja-JP")}ml</b>` : "2つの数字を入れると、1日に必要な量が出ます。";
+const milkForm = i => `<div class="itform"><div class="itf"><label>1回に飲む量（ml）</label>${tx(`family.${i}.mlOnce`, "例：160", "number", 'inputmode="numeric" min="0"')}</div><div class="itf"><label>1日に飲む回数（回）</label>${tx(`family.${i}.mlTimes`, "例：6", "number", 'inputmode="numeric" min="0"')}</div></div><p class="mltotal" data-mltot="${i}">${milkTotal(S.family[i])}</p><p class="why">飲む量は月齢で変わるので、時々見直してください。</p>`;
+document.addEventListener("input", e => { const m = /^family\.(\d+)\.ml(Once|Times)$/.exec((e.target && e.target.dataset && e.target.dataset.p) || ""); if (!m) return;
+  setTimeout(() => { const f = S.family[+m[1]]; if (f) document.querySelectorAll(`[data-mltot="${m[1]}"]`).forEach(x => { x.innerHTML = milkTotal(f); }); }, 0); });
 /* ===== 備えるモノの行を作る ===== */
 const monoQty = (m, pl) => {
   if (pl !== "s") return null;
