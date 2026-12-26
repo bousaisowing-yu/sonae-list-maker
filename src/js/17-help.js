@@ -6,6 +6,66 @@ const HELP_STEPS = [
   ["mono", "備えるモノをそろえる", "そろえた物にチェックを入れます。"],
   ["export", "印刷する", "防災手帳などのPDFができます。"]
 ];
+/* ===== 参考にした資料 =====
+   使い方の一番下に、閉じた形で出す。載せるのは、元のページを開いて確かめた物だけ。
+   ［発行者, 資料の名前, 年（分からない時は空）, 場所］。項目の文を直して資料が変わったら、ここと SRC_DATE も直す */
+const SRC_DATE = "2026年12月";
+const SOURCES = [
+  ["災害のリスク・避難", [
+    ["気象庁", "津波発生と伝播のしくみ", "", "https://www.jma.go.jp/jma/kishou/know/jishin/tsunami/generation.html"],
+    ["気象庁", "高潮（解説の資料）", "2022年", "https://www.jma.go.jp/jma/kishou/know/expert/pdf/r3_text/r3_takashio.pdf"],
+    ["国土交通省 北海道開発局", "外水氾濫・内水氾濫", "", "https://www.hkd.mlit.go.jp/sp/kasen_keikaku/e1lg9o000000h7xn-att/e1lg9o000000h80v.pdf"],
+    ["国土交通省", "下水道による浸水対策", "", "https://www.mlit.go.jp/mizukokudo/sewerage/crd_sewerage_tk_000117.html"],
+    ["国土交通省", "土砂災害防止法に基づく取り組み", "2013年", "https://www.mlit.go.jp/river/sabo/dosyahou_torikumi/130129/130129_sankoshiryo2.pdf"],
+    ["国土交通省", "液状化現象について", "", "https://www.mlit.go.jp/toshi/toshi_fr1_000010.html"],
+    ["中央防災会議", "大規模地震防災・減災対策大綱", "2014年", "https://www.bousai.go.jp/jishin/pdf/daikibo.pdf"],
+    ["国土地理院", "地形分類（自然災害と地形の表）", "", "https://www.gsi.go.jp/bousaichiri/lc_configuration.html"],
+    ["政府広報オンライン", "「レベル4」までに危険な場所から全員避難", "2026年", "https://www.gov-online.go.jp/article/202607/entry-11422.html"],
+    ["消防庁", "防災気象情報・避難情報等に基づく避難行動（風水害編）", "", "https://www.fdma.go.jp/relocation/e-college/cat63/cat38/cat69/2-33.html"],
+    ["NTT東日本", "災害用伝言ダイヤル（171）", "", "https://www.ntt-east.co.jp/saigai/voice171s/intro.html"]]],
+  ["家の中・建物・火事", [
+    ["東京消防庁", "地震 その時10のポイント", "", "https://www.tfd.metro.tokyo.lg.jp/lfe/bou_topic/jisin/point10.html"],
+    ["東京消防庁", "家具類の転倒・落下・移動防止対策ハンドブック", "2024年", "https://www.tfd.metro.tokyo.lg.jp/content/000010472.pdf"],
+    ["国土交通省", "国土交通白書 2021（阪神・淡路大震災）", "2021年", "https://www.mlit.go.jp/hakusyo/mlit/r02/hakusho/r03/html/n1122000.html"],
+    ["国土交通省", "新築住宅の住宅性能表示制度ガイド", "2015年", "https://www.mlit.go.jp/common/001114500.pdf"],
+    ["国土交通省", "マンション耐震化マニュアル", "2014年", "https://www.mlit.go.jp/common/001086801.pdf"],
+    ["内閣府・消防庁・経済産業省", "大規模地震時の電気火災の発生抑制に関する検討会 報告書について", "", "https://www.bousai.go.jp/jishin/syuto/denkikasaitaisaku/pdf/gaiyou_houkoku.pdf"],
+    ["消防庁", "感震ブレーカー", "", "https://www.fdma.go.jp/relocation/html/life/yobou_contents/earthquake-sensitive_breaker/index.html"],
+    ["消防庁", "住宅用火災警報器Q＆A", "", "https://www.fdma.go.jp/relocation/html/life/yobou_contents/qa/"],
+    ["マニュアル編集会議", "住宅用火災警報器の適正な設置と維持管理マニュアル", "2013年", "https://www.fdma.go.jp/relocation/html/life/yobou_contents/materials/pdf/21_kasaikeihou_manual.pdf"]]],
+  ["備えるモノ", [
+    ["首相官邸", "災害への備え 事前にできること", "", "https://www.kantei.go.jp/jp/headline/bousai/sonae.html"],
+    ["消防庁", "非常用持出品チェックシート", "", "https://www.fdma.go.jp/relocation/bousai_manual/too/pdf/mocidashi.pdf"],
+    ["農林水産省", "災害時に備えた食品ストックガイド", "", "https://www.maff.go.jp/j/zyukyu/foodstock/chapter07.html"],
+    ["環境省", "熱中症環境保健マニュアル", "2014年", "https://www.wbgt.env.go.jp/pdf/envman/full.pdf"],
+    ["富山県", "令和6年能登半島地震に係る県民アンケート調査 報告書", "2024年", "https://www.pref.toyama.jp/documents/42925/kenminankehoukokusyo.pdf"],
+    ["ウェザーニュース", "非常用持ち出し袋のチェックリスト", "", "https://weathernews.jp/s/gensai/handbook/page1-5.html"]]],
+  ["赤ちゃん・妊娠中の人", [
+    ["NPO法人 MAMA-PLUG", "あかちゃんとママを守る防災ノート", "", "https://www.bousai.go.jp/kaigirep/kentokai/hinanzyokakuho/wg_situ/pdf/dai3kaisankou4.pdf"],
+    ["こども家庭庁", "避難所等で生活している妊産婦、乳幼児の支援のポイント", "2023年", "https://www.cfa.go.jp/assets/contents/node/basic_page/field_ref_resources/23d4d14b-12f4-439a-9b22-64671504c7c9/59350f92/20230105_23d4d14b-12f4-439a-9b22-64671504c7c9_15.pdf"],
+    ["内閣府", "一日前プロジェクト「乳幼児に必要なもの」", "", "https://www.bousai.go.jp/kyoiku/keigen/ichinitimae/kth24029.html"],
+    ["内閣府", "在宅・車中泊避難者等の支援の手引き", "2024年", "https://www.bousai.go.jp/taisaku/shien/pdf/tebiki.pdf"],
+    ["日本乳業協会", "育児用粉ミルクを溶かす水のQ＆A", "", "https://nyukyou.jp/dairyqa/2107_219_403/"],
+    ["日本産科婦人科学会", "妊娠高血圧症候群", "", "https://www.jsog.or.jp/citizen/5709/"],
+    ["国立成育医療研究センター", "妊娠高血圧症候群", "", "https://www.ncchd.go.jp/hospital/sickness/children/037.html"],
+    ["日本血栓止血学会誌", "産科領域の血栓・出血への対応，臨床的な側面から（安達知子）", "2021年", "https://www.jstage.jst.go.jp/article/jjsth/32/5/32_2021_JJTH_32_5_582-593/_html/-char/ja"]]],
+  ["高齢の人・障害のある人", [
+    ["厚生労働省", "熊本地震の避難所での、心身の機能の低下の予防と認知症の人への支援（事務連絡）", "2026年", "https://www.mhlw.go.jp/content/001742615.pdf"],
+    ["内閣府", "「避難生活支援」リーダー／サポーター研修テキスト", "2025年", "https://www.bousai.go.jp/kyoiku/bousai-vol/pdf/r7kensyu.pdf"],
+    ["新潟県", "災害時の口腔ケアについて", "2025年", "https://www.pref.niigata.lg.jp/sec/kenko/disaster-oral-care.html"],
+    ["立命館大学 障害学生支援室", "障害学生等の災害時対応ハンドブック", "", "https://www.ritsumei.ac.jp/drc/common/file/publication/saigaijitaiou-handbook.pdf"],
+    ["東京都", "ヘルプマーク", "", "https://www.fukushi.metro.tokyo.lg.jp/shougai/shougai_shisaku/helpmark.html"]]],
+  ["ペット", [
+    ["環境省", "人とペットの災害対策ガイドライン", "2026年", "https://www.env.go.jp/nature/dobutsu/aigo/2_data/saigai_guide_pet/r08_05/mat02.pdf"],
+    ["NPO法人 人と動物の共生センター", "ペット防災", "", "https://human-animal.jp/actions/pet-bousai"]]],
+  ["職場・帰宅", [
+    ["大阪府", "社員と会社を守る防災ガイド", "2025年", "https://www.pref.osaka.lg.jp/documents/27/kigyobosai_guide070401.pdf"],
+    ["東京都", "東京都帰宅困難者対策ハンドブック", "2023年", "https://www.bousai.metro.tokyo.lg.jp/content/kitakukonnansya-handbook/original.pdf"],
+    ["堺市", "堺市帰宅困難者対策ガイドライン", "2016年", "https://www.city.sakai.lg.jp/kurashi/bosai/kojo/kitakukonnan.files/02.pdf"]]]
+];
+const sourcesBox = () => `<details class="srcbox" id="sec-src"><summary>参考にした資料</summary>
+    <p>資料をもとに、防災Sowingがまとめました。内容は、${SRC_DATE}に確認した物です。資料を作った所が、このアプリをすすめている物ではありません。</p>
+    ${SOURCES.map(([h, l]) => `<h3>${h}</h3><ul>${l.map(([o, t, y, u]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a><small>${esc(o)}${y ? "・" + y : ""}</small></li>`).join("")}</ul>`).join("")}</details>`;
 function screenHelp(){
   return pageHead("使い方", "この順に進めます。分かるところから少しずつで大丈夫です。")
   + `<div class="stack">${HELP_STEPS.map(([tab, t, d], i) => `<button class="hpstep" data-act="tab" data-tab="${tab}"><i>${i + 1}</i><span><b>${t}</b><small>${d}</small></span><u aria-hidden="true">›</u></button>`).join("")}</div>
@@ -13,5 +73,6 @@ function screenHelp(){
     <li><b>自動で保存されます。</b>この端末の中だけに残り、外には送られません。</li>
     <li><b>時々、上の「保存」を押してください。</b>ブラウザのデータを消すと、入力も消えます。「保存」でファイルに残せます。</li>
     <li><b>スマホを替えた時は、「読み込む」を押します。</b>保存したファイルを選ぶと、元に戻ります。</li></ul></section>
-  <section class="card stack"><h2 class="band">困った時</h2>${consultBox()}</section>`;
+  <section class="card stack"><h2 class="band">困った時</h2>${consultBox()}</section>
+  ${sourcesBox()}`;
 }

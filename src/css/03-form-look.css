@@ -410,3 +410,15 @@ details.whyd[open] > summary{margin-bottom:4px}
 .hc-r span{font-weight:700}
 .hc-r i{display:block;height:30px}
 .mltotal{margin:6px 0 2px;font-size:16px;color:#1D4A26}.mltotal b{font-size:20px}
+/* 使い方の一番下の「参考にした資料」 */
+.srcbox{background:#fff;border:2px solid #C9DDB4;border-radius:24px;padding:0 18px;font-size:15px;line-height:1.7}
+.srcbox summary{cursor:pointer;list-style:none;min-height:56px;display:flex;align-items:center;justify-content:space-between;font-size:17px;font-weight:700;color:#1D6B35}
+.srcbox summary::-webkit-details-marker{display:none}
+.srcbox summary::after{content:"＋";font-size:20px;color:#237A3C}
+.srcbox[open] summary::after{content:"−"}
+.srcbox[open]{padding-bottom:18px}
+.srcbox p{margin:0 0 4px}
+.srcbox h3{margin:18px 0 6px;font-size:15.5px;color:#1D6B35}
+.srcbox ul{margin:0;padding:0;list-style:none;display:grid;gap:12px}
+.srcbox a{display:block;color:#1D6B35;text-decoration:underline;overflow-wrap:anywhere}
+.srcbox small{display:block;font-size:13px;color:#55645A}
