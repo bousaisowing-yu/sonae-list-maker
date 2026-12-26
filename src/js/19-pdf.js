@@ -133,11 +133,12 @@ function blocksBook(){
   { const wb = worstBlocks("最悪の状況", true); if (wb.length){ wb[0] = wb[0].replace('pp-h2">最悪の状況', 'pp-h2">' + (++nn) + ' 最悪の状況'); B.push(...wb); } }
   if (S.talkNote.trim()) B.push(...withH(H("家族で話し合ったこと"), [pText(nl(S.talkNote))]));
   if ((S.shelterNote || "").trim()) B.push(...withH(H("避難所のメモ"), [pText(nl(S.shelterNote))]));
+  if (readRows().length) B.push(...withH(H("避難所で伝えること・すること"), tbl("1fr 2fr 2fr", ["だれ","伝えること・すること","理由"], readRows().map(x => [esc(x.who), x.t.map(esc).join("<br>"), esc(x.why)]), 5)));
   if (S.kaeriNote.trim()) B.push(...withH(H("帰宅方法の話し合い"), [pText(nl(S.kaeriNote))]));
   B.push(...withH(H("災害のリスク"), pChunks(riskCells(), 6).map(pGrid)));
   /* 11 連絡先 */
   B.push(...withH(H("ライフライン・保険・その他の連絡先"), tbl("1fr 1.4fr 1.2fr", ["種類","名前","電話番号"],
-    [["電力","elec"],["ガス","gas"],["水道","water"],["通信","net"]].map(([n, k]) => [n, esc(D.ll[k + "_n"] || ""), esc(D.ll[k + "_t"] || "")])
+    [["電力","elec"],["ガス","gas"],["水道","water"],["通信","net"]].map(([n, k]) => [n, esc(D.ll[k + "_n"] || "") + (D.ll[k + "_c"] ? `<div class="pp-small">お客様番号：${esc(D.ll[k + "_c"])}</div>` : ""), esc(D.ll[k + "_t"] || "")])
       .concat(D.ins.filter(x => x.n || x.t).map(x => ["保険", esc(x.n || ""), esc(x.t || "")]))
       .concat(D.other.filter(x => x.n || x.t).map(x => ["その他", esc(x.n || ""), esc(x.t || "")])), 7)));
   /* 切り取りカード */
@@ -152,6 +153,7 @@ function blocksBook(){
   S.family.forEach((f, i) => { const med = !f.noPdf, conds = (f.conds || []).filter(c => c.n);
     const kid = ["toddler", "child", "teen"].includes(f.age), others = S.family.filter(x => x !== f && x.tel).map(x => famName(x, S.family.indexOf(x)) + " " + x.tel);
     cuts.push(ccard(famName(f, i) + " のカード" + (kid ? "（子ども用）" : ""), cl([(f.ageSet === false ? "" : AGE_SHORT[f.age]) || "", f.birth ? "生年月日：" + dstr(f.birth) : "", f.tel ? "電話：" + f.tel : "", emText(f) ? "緊急連絡先：" + emText(f) : "", careOf(f) ? "配慮：" + careOf(f) : "", med && conds.length ? "持病：" + conds.map(c => c.n).join("、") : "", med && conds.some(c => (c.meds || []).length) ? "薬：" + conds.flatMap(c => (c.meds || []).map(m => [m.n, m.dose, m.time].filter(Boolean).join(" "))).join("、") : "", med && conds.some(c => c.hosp) ? "病院：" + conds.filter(c => c.hosp).map(c => [c.hosp, c.htel].filter(Boolean).join(" ")).join("、") : ""].concat(kid ? (others.length ? others.map(o => "家族：" + o) : ["家族の電話：—"]).concat(["集合場所：" + ([S.meet.quake.a, S.meet.quake.b].filter(Boolean).join(" ／ ") || "—"), "伝言（171）：" + (S.msgTel || "—")]) : [])))); });
+  if (S.care.hearing) cuts.push(ccard("筆談を頼むカード", `<div class="pp-cut-big">耳が聞こえません。<br>筆談をお願いします。</div>`));
   if (S.care.allergy || S.acard.allergy || S.acard.meds) cuts.push(ccard("アレルギー・服薬カード", cl(["アレルギー：" + (S.acard.allergy || ""), "飲んでいる薬：" + (S.acard.meds || ""), "緊急連絡先：" + [S.acard.name, S.acard.tel].filter(Boolean).join(" ")])));
   if (S.care.pregnant || S.hosp.n) cuts.push(ccard("産院・医療機関", cl([S.hosp.n, S.hosp.t ? "電話：" + S.hosp.t : ""])));
   S.pets.forEach((pt, i) => cuts.push(ccard((pt.name || "ペット " + (i + 1)) + " のカード", cl([PET_KIND[pt.kind] || "", pt.chip === "yes" ? "マイクロチップ：" + (pt.chipNo || "あり") : "", pt.kind === "dog" && pt.tag ? "鑑札：" + pt.tag : "", [pt.illness, pt.meds, pt.allergy].filter(Boolean).length ? "持病・薬・アレルギー：" + [pt.illness, pt.meds, pt.allergy].filter(Boolean).join(" ／ ") : "", (pt.hosp || pt.htel) ? "病院：" + [pt.hosp, pt.htel].filter(Boolean).join(" ") : "", "飼い主：" + S.family.filter(f => f.tel).slice(0, 2).map((f, j) => famName(f, S.family.indexOf(f)) + " " + f.tel).join(" ／ ")]))));

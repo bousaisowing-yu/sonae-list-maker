@@ -378,3 +378,12 @@ details.whyd[open] > summary{margin-bottom:4px}
 .hpstep u{flex:none;text-decoration:none;font-size:26px;color:#237A3C}
 .hplist{margin:0;padding:0;list-style:none;display:grid;gap:14px;font-size:15.5px;line-height:1.7}
 .hplist b{display:block;color:#1D6B35}
+/* 避難所で困らないために、読んでおく */
+.rdlist{display:flex;flex-direction:column;gap:12px}
+.rdbox{border:2px solid #CFE3C2;border-radius:14px;padding:12px 14px;background:#FBFDF8}
+.rdbox h4{margin:0 0 6px;font-size:16.5px;color:#256515}
+.rdrow{display:flex;flex-direction:column;gap:4px;padding:8px 0}
+.rdrow + .rdrow{border-top:1px dashed #CFE3C2}
+.rdrow p{margin:0}
+.rdt{font-weight:700;font-size:16px;line-height:1.6}
+.pp-cut .pp-cut-big{white-space:normal;font-weight:900;font-size:19px;line-height:1.5;text-align:center;padding:8px 0}

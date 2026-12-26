@@ -5,8 +5,13 @@ function kotoCard(it){
   let body = "";
   if (open){
     if (it.why) body += `<p class="kwhy"><b>理由：</b>${esc(it.why)}</p>`;
-    if (it.how && it.how.length) body += it.know ? `<div><b>知っておくこと</b><ul class="howlist">${it.how.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>` : `<div><b>何をするか</b><ol class="howlist">${it.how.map(x => `<li>${esc(x)}</li>`).join("")}</ol></div>`;
+    const li = x => `<li>${nl(x)}</li>`, fl = it.know ? it.how : it.facts;
+    if (fl && fl.length) body += `<div><b>知っておくこと</b><ul class="howlist">${fl.map(li).join("")}</ul></div>`;
+    if (!it.know && it.how && it.how.length) body += `<div><b>何をするか</b><ol class="howlist">${it.how.map(li).join("")}</ol></div>`;
+    if (it.small) body += `<p class="small muted">${esc(it.small)}</p>`;
+    if (it.ui === "read") body += readBlock();
     (it.links || []).forEach(l => body += `<a class="btn small ghost" href="${l.u}" target="_blank" rel="noopener">${esc(l.t)}</a>`);
+    (it.jump || []).forEach(([k, l]) => body += `<button type="button" class="btn small ghost" data-act="kotoJump" data-id="${k}">${esc(l)}</button>`);
     if (it.warn) body += `<div class="note">${esc(it.warn)}</div>`;
     if (it.ui === "choice") body += kotoChoice(it);
     if (it.ui === "timing") body += timingBlock();
@@ -30,7 +35,7 @@ function kotoCard(it){
     if (it.ui === "worst") body += worstBlock();
     if (it.ui === "meet") body += meetBlock();
     if (it.ui === "evac") body += evacBlock();
-    if (it.ui === "shnote") body += field("自由欄", ta("shelterNote", "例：向かう避難所は〇〇小学校。体育館に毛布の備蓄があると聞いた", 4));
+    if (it.ui === "shnote") body += field("聞いて分かったこと", ta("shelterNote", "例：向かう避難所は〇〇小学校。体育館に毛布の備蓄があると聞いた", 4));
     if (it.ui === "kaeri") body += field("話し合った内容", ta("kaeriNote", "例：駅から歩いて帰る道を家族で決める", 3));
     if (it.ui === "ask") body += `<p class="asktext" id="asktext">${esc(askText())}</p><button type="button" class="btn block" data-act="askCopy">まとめてコピー</button><button type="button" class="btn ghost block" data-act="goto" data-tab="home" data-anchor="sec-line"><span><span class="nb">防災Sowingの</span><span class="nb">公式LINEへ</span></span></button><button type="button" class="linkbtn asklink" data-act="goto" data-tab="data">答えが分かったので、入れる</button>`;
     if (it.consult) body += consultBox();
@@ -38,7 +43,7 @@ function kotoCard(it){
     if (it.memo) body += field("メモ", ta(`todo.${id}.memo`, "短く書く", 2));
     if (it.go) body += `<button class="btn small" data-act="goto" data-tab="${it.go.tab}" data-anchor="${it.go.anchor || ""}" ${it.go.mtab ? `data-mtab="${it.go.mtab}"` : ""}>${esc(it.go.label)}</button>`;
     if (it.id === "ask-all") body += `<div class="rvrow"><div class="field"></div><button class="btn ghost closek" data-act="closeK" data-id="${key}" data-card="kc-${esc(id)}">▲ 閉じる</button></div>`;
-    else body += `<div class="field"><span class="lbl">進み具合</span>${segRadios(`todo.${id}.st`, t.st === undefined || t.st === null || t.st === "" ? "none" : st, ST.map((s, i) => [i, s, "s" + i]), "sst")}</div>
+    else body += (it.ui === "read" ? `<button type="button" class="btn block${st === 3 ? " ghost" : ""}" data-act="readDone" aria-pressed="${st === 3}">${st === 3 ? "✓ 家族で読んだ（押すと、もどせます）" : "家族で読んだ"}</button>` : `<div class="field"><span class="lbl">進み具合</span>${segRadios(`todo.${id}.st`, t.st === undefined || t.st === null || t.st === "" ? "none" : st, ST.map((s, i) => [i, s, "s" + i]), "sst")}</div>`) + `
       <div class="rvrow"><div class="field">${kRvOwn(it) && it.ui !== "rvtext" ? `<span class="lbl">見直す時期（日付や、見直すきっかけを書く）</span>${tx(`todo.${id}.rvt`, "例：防災の日（9月1日）、期限の1か月前")}` : ""}</div>${it.custom ? "" : `<button class="linkbtn bad" data-act="hideK" data-id="${esc(id)}">一覧からはずす</button>`}<button class="btn ghost closek" data-act="closeK" data-id="${key}" data-card="kc-${esc(id)}">▲ 閉じる</button></div>`;
     if (it.custom) body += `<button class="linkbtn bad" data-act="delCustomKoto" data-id="${id}">この項目を削除</button>`;
   }
@@ -49,6 +54,8 @@ function kotoCard(it){
       <span aria-hidden="true">${open ? "▲" : "▼"}</span></button>
     ${body ? `<div class="kbody">${body}</div>` : ""}</div>`;
 }
+/* 読んでおくコト：だれ・すること・理由。細かいことは「くわしく見る」の中 */
+const readBlock = () => `<div class="rdlist">${readGroups().map(g => `<section class="rdbox"><h4>${esc(g.who)}</h4>${g.rows.map(x => `<div class="rdrow">${x.t.map(l => `<p class="rdt">${esc(l)}</p>`).join("")}<p class="kwhy"><b>理由：</b>${esc(x.why)}</p>${readWas(x) ? `<p class="small">✓ 前に「完了」にしています</p>` : ""}${x.more || x.link ? `<details class="howto"><summary>くわしく見る</summary>${x.more ? `<ul class="howlist">${x.more.map(l => `<li>${esc(l)}</li>`).join("")}</ul>` : ""}${x.link ? `<a class="btn small ghost" href="${x.link.u}" target="_blank" rel="noopener">${esc(x.link.t)}</a>` : ""}</details>` : ""}</div>`).join("")}</section>`).join("")}<p class="small muted">同じ内容が、防災手帳のPDFにも載ります。</p></div>`;
 function kotoChoice(it){
   const c = it.ch, p = "choice." + c.key;
   if (c.single){
@@ -62,9 +69,10 @@ function kotoChoice(it){
 function docsUI(){
   const LL = [["elec","電力会社"],["gas","ガス会社"],["water","水道（市区町村の窓口）"],["net","通信・インターネット"]];
   return `<div class="stack">
-    <b>ライフラインの連絡先</b>${LL.map(([k, n]) => `<div class="grid2">${field(n, tx(`docs.ll.${k}_n`, "会社名"))}${field("電話番号", tel(`docs.ll.${k}_t`))}</div>`).join("")}
+    <b>ライフラインの連絡先</b>${LL.map(([k, n]) => `<div class="grid2">${field(n, tx(`docs.ll.${k}_n`, "会社名"))}${field("電話番号", tel(`docs.ll.${k}_t`))}</div>${field("お客様番号", tx(`docs.ll.${k}_c`, "検針票や請求書に書いてある番号"))}`).join("")}
     <b>保険</b><p class="tiny muted">証券番号は書かず、会社名と電話番号と、証券の置き場所だけを書きます。</p>
     ${[0, 1, 2].map(i => `<div class="sub">${field("保険の種類と会社名", tx(`docs.ins.${i}.n`, "例：火災保険 ○○損保"))}${field("電話番号", tel(`docs.ins.${i}.t`))}${field("証券の置き場所", tx(`docs.ins.${i}.p`))}</div>`).join("")}
+    <b>本人確認書類</b>${field("置き場所", tx("docs.idp", "例：寝室のたんすの、上の引き出し"))}
     <b>その他の連絡先</b>${[0, 1, 2].map(i => `<div class="grid2">${field("名前（学校・病院・勤務先など）", tx(`docs.other.${i}.n`))}${field("電話番号", tel(`docs.other.${i}.t`))}</div>`).join("")}
     <b>準備できたこと</b>${sets("docs.chk", DOC_CHK.map((l, i) => ["c" + i, l]), {col:true, blk:true})}</div>`;
 }
