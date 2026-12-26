@@ -16,7 +16,6 @@ function kotoCard(it){
     const li = x => `<li>${nl(x)}</li>`, fl = it.know ? it.how : it.facts;
     if (fl && fl.length) body += `<div><b>知っておくこと</b><ul class="howlist">${fl.map(li).join("")}</ul></div>`;
     if (!it.know && it.how && it.how.length) body += `<div><b>何をするか</b><ol class="howlist">${it.how.map(li).join("")}</ol></div>`;
-    if (it.after) body += `<div><b>${it.id === "fext" ? "用意した" : "取り付けた"}あとにすること</b><ul class="howlist">${it.after.map(li).join("")}</ul></div>`;
     body += wasDone(it);
     if (it.small) body += `<p class="small muted">${esc(it.small)}</p>`;
     if (it.ui === "read") body += readBlock();
@@ -24,7 +23,8 @@ function kotoCard(it){
     (it.jump || []).forEach(([k, l]) => body += `<button type="button" class="btn small ghost" data-act="kotoJump" data-id="${k}">${esc(l)}</button>`);
     if (it.warn) body += `<div class="note">${esc(it.warn)}</div>`;
     if (it.ui === "choice") body += kotoChoice(it);
-    if (it.ui === "rvtext") body += bagNearest(it.pl || "b", it.id) + (it.id === "bag" ? field("非常持ち出し袋の置き場所", tx("stash.bag", "例：玄関の靴箱の上")) : "") + rvField(it.pl || "b");
+    if (it.ui === "rvtext") body += bagNearest(it.pl || "b", it.id);
+    if (it.id === "bag") body += field("非常持ち出し袋の置き場所", tx("stash.bag", "例：玄関の靴箱の上"));
     if (it.ui === "docs") body += `<button type="button" class="btn ghost block" data-act="toggle" data-id="docs" aria-expanded="${!!S.ui.open.docs}">${S.ui.open.docs ? "▲ 連絡先と書類の欄を閉じる" : "連絡先と、書類の置き場所を書く"}</button>` + (S.ui.open.docs ? docsUI() : "");
     if (it.ui === "talk") body += field("話し合った内容", ta("talkNote", "例：揺れたら、丈夫なテーブルの下に入る。寝室では、物が落ちてこない・倒れてこない場所に身を寄せる。", 4));
     if (it.ui === "hosp") body += hospBlock();
@@ -46,6 +46,8 @@ function kotoCard(it){
     if (it.ui === "meet") body += meetBlock() + oldDone([["k171alt","電話やスマホが使えない時の連絡方法を決める"]]);
     if (it.ui === "evac") body += evacBlock();
     if (it.ui === "shnote") body += field("避難所について、分かったこと", ta("shelterNote", "例：向かう避難所は〇〇小学校。体育館に毛布の備蓄があると聞いた", 4));
+    if (it.ui === "alarmchk") body += `<p class="tiny">点検の方法：<a href="https://www.fdma.go.jp/relocation/html/life/yobou_contents/qa/" target="_blank" rel="noopener">消防庁「住宅用火災警報器Q＆A」</a></p>` + (alarmDue() ? `<p class="small">交換の目安：${alarmDue()}（取り付けから10年）</p>` : `<p class="small">「住宅用火災警報器を取り付ける」に、取り付けた年月を書くと、交換の目安が出ます。</p>`);
+    if (it.ui === "kaeri") body += field("話し合った内容", ta("kaeriNote", "例：駅から歩いて帰る道を家族で決める", 3));
     if (it.ui === "ask") body += `<p class="asktext" id="asktext">${esc(askText())}</p><button type="button" class="btn block" data-act="askCopy">まとめてコピー</button><button type="button" class="btn ghost block" data-act="goto" data-tab="home" data-anchor="sec-line"><span><span class="nb">防災Sowingの</span><span class="nb">公式LINEへ</span></span></button><button type="button" class="linkbtn asklink" data-act="goto" data-tab="data">答えが分かったので、入れる</button>`;
     if (it.consult) body += consultBox();
     if (it.treat) body += field("どのように対策をするか、どのように対策したか", ta(`todo.${id}.treat`, "例：本棚を、L字金具で壁に固定する（した）", 3));

@@ -230,7 +230,7 @@ const ACT = {
   ownWhy: t => { S.ui.kwhy = t.dataset.id; save(); render(); const i = S.customKoto.findIndex(c => c.id === t.dataset.id), e = i >= 0 && document.querySelector(`[data-p="customKoto.${i}.why"]`); if (e) e.focus(); },
   readDone: () => { const q = readSt() === 3 ? 0 : 3, o = S.todo["s-read"] = S.todo["s-read"] || {}; o.on = true; o.st = q; if (q === 3) o.doneAt = todayStr(); save(); render(true); },
   goHelpAdd: t => { const f = S.family[Number(t.dataset.i)]; if (f && !goV(f, "goHelp")){ f.goHelp = goHelpOf(f).join("\n"); save(); render(true); } },
-  kotoJump: t => { S.ui.open["k:" + t.dataset.id] = true; go("koto", "kc-" + t.dataset.id); },
+  kotoJump: t => { const it = buildKoto().find(x => x.id === t.dataset.id); if (it && !kIn(it)){ const q = S.todo[it.id] = S.todo[it.id] || {}; q.on = true; delete q.hide; save(); toast("一覧に追加しました"); } S.ui.open["k:" + t.dataset.id] = true; go("koto", "kc-" + t.dataset.id); },
   qfDone: t => { const id = t.dataset.id; S.todo[id] = S.todo[id] || {}; S.todo[id].st = S.todo[id].st === 3 ? 0 : 3; save(); render(true); },
   qfHave: t => { const k = t.dataset.key, st = (S.mono[k] = S.mono[k] || {}), on = !!st.need && !!st.have; if (on){ st.have = false; st.need = false; } else { st.need = true; st.have = true; } save(); render(true); },
   qfAdd: t => { const k = t.dataset.age; S.family.push({id:uid(), name:"", age:k, ageSet:true, tel:"", conds:[], birth:"", emWho:"", emName:"", emTel:"", noPdf:false, cares:{}, auto:true}); { const nm = S.family[S.family.length - 1]; S.ui.shut = S.ui.shut || {}; G_ORDER.forEach(g => { if (g !== "gb" && g !== "gp") S.ui.shut[g + nm.id] = true; }); } sortFamily(); syncCare(); save(); render(true); },

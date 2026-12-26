@@ -10,8 +10,7 @@ const worstBlock = () => '<p class="small">最悪の状況を考えて、一人�
     <button class="btn ghost block" data-act="addWorst" data-w="${k}">＋ 「${n}」の状況を書く</button></div>`).join("");
 const meetBlock = () => `<div class="sub"><b>地震の時</b>
   ${field("第一候補", tx("meet.quake.a", "例：○○公園"))}${field("第二候補", tx("meet.quake.b", "第一候補が使えない時の場所"))}</div>
-  ${field("電話が使えない時や、集まれない時に、どう知らせるか", ta("contactOther", "例：集合場所にメモを残す。避難所の掲示板に、名前を書いておく", 3))}
-  ${field("電車やバスが止まって、帰れない時に、どうするか", ta("kaeriNote", "例：会社に残って、朝になってから歩いて帰る", 3))}`;
+  ${field("電話が使えない時や、集まれない時に、どう知らせるか", ta("contactOther", "例：集合場所にメモを残す。避難所の掲示板に、名前を書いておく", 3))}`;
 /* まとめる前の項目に「完了」が付いていた時の印。［前の id, 前の題名］ */
 const wasDone = it => { const w = (S.todo[it.id] || {}).was; return kSt(it) !== 3 && w && w.length ? `<p class="small">✓ 前に「完了」にした物：${w.map(esc).join("、")}</p>` : ""; };
 const oldDone = list => { const d = list.filter(([k]) => (S.todo[k] || {}).st === 3); return d.length ? `<p class="small">✓ 前に「完了」にした物：${d.map(x => x[1]).join("、")}</p>` : ""; };
