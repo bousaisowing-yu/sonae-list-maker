@@ -9,13 +9,13 @@ liquef:`<path d="M8 20h48v10H8z" fill="#8A8F94"/><path d="M8 30h22l4 6h22v-6" fi
 fire:`<path d="M32 8c3 10 14 14 14 28a14 14 0 0 1-28 0c0-8 5-10 6-18 3 3 5 5 8-10z" fill="#E8602C"/><path d="M32 30c2 6 8 8 8 15a8 8 0 0 1-16 0c0-5 4-7 8-15z" fill="#F7C531"/>`};
 const hazIcon = k => `<span class="hzic"><svg viewBox="0 0 64 64" width="44" height="44" aria-hidden="true">${HAZ_ICON[k] || ""}</svg></span>`;
 const HAZ_WHAT = {
-tsunami:{t:"海底下で大きな地震が起きると、断層の動きで海底が持ち上がったり沈んだりします。それで海面が動き、大きな波になって四方八方に広がるものが、津波です。沖合では、ジェット機に匹敵する速さで伝わります。引き波から始まるとは限りません。何回も押し寄せ、後から来る津波のほうが高くなることもあります。",s:"気象庁「津波発生と伝播のしくみ」",u:"https://www.jma.go.jp/jma/kishou/know/jishin/tsunami/generation.html"},
+tsunami:{t:"海底下で大きな地震が起きると、断層の動きで海底が持ち上がったり沈んだりします。それで海面が動き、大きな波になって四方八方に広がるものが津波です。沖合では、ジェット機に匹敵する速さで伝わります。引き波から始まるとは限りません。何回も押し寄せ、後から来る津波のほうが高くなることもあります。",s:"気象庁「津波発生と伝播のしくみ」",u:"https://www.jma.go.jp/jma/kishou/know/jishin/tsunami/generation.html"},
 flood:{t:"川の水が堤防からあふれたり、堤防がこわれたりして起こる水害です。専門用語では「外水氾濫」といいます。",s:"国土交通省 北海道開発局の資料",u:"https://www.hkd.mlit.go.jp/sp/kasen_keikaku/e1lg9o000000h7xn-att/e1lg9o000000h80v.pdf"},
 naisui:{t:"市街地に降った雨が、下水道などで流す力を超えたり、川に排水できなくなったりして、水があふれる水害です。川の水があふれる「洪水（外水氾濫）」とは、別のものです。",s:"国土交通省「下水道による浸水対策」",u:"https://www.mlit.go.jp/mizukokudo/sewerage/crd_sewerage_tk_000117.html"},
 storm:{t:"台風などの強い気象の乱れで、気圧が下がって海面が吸い上げられ、風で海水が岸に吹き寄せられて、海面が異常に高くなる現象です。",s:"気象庁「高潮」",u:"https://www.jma.go.jp/jma/kishou/know/expert/pdf/r3_text/r3_takashio.pdf"},
-landslide:{t:"次の3つがあります。①急傾斜地の崩壊：傾斜が30度以上の土地がくずれる。②土石流：くずれた山の斜面や渓流の土や石が流れ下る。③地すべり：地下水などが原因で、地面がすべる。",s:"国土交通省 砂防部の資料",u:"https://www.mlit.go.jp/river/sabo/dosyahou_torikumi/130129/130129_sankoshiryo2.pdf"},
-liquef:{t:"地震で地盤が強い衝撃を受けると、土の粒がバラバラになり、地盤全体がドロドロの液体のようになる現象です。",how:["①地理院地図の「地形分類」で、土地の成り立ちを見る。","②ネットで「（お住まいの市、もしくは指定する市）　液状化　リスク」と調べる。","どちらも目安です。"],s:"国土交通省「液状化現象について」",u:"https://www.mlit.go.jp/toshi/toshi_fr1_000010.html"},
-fire:{t:"地震のあと、同時に多くの場所で火災が起きて、まちじゅうに燃え広がる火災です。木造住宅が密集している市街地では、初期消火に時間がかかると、燃え広がる火災に巻き込まれる危険があります。",how:["ネットで「（お住まいの市、もしくは指定する市）　大規模火災　リスク」と調べる。"],s:"内閣府の資料",u:"https://www.bousai.go.jp/jishin/pdf/daikibo.pdf"}};
+landslide:{t:"次の3つがあります。①急傾斜地の崩壊：傾斜が30度以上の土地がくずれる。②土石流：くずれた山の斜面や渓流の土や石が流れ下る。③地すべり：地下水などが原因で地面がすべる。",s:"国土交通省 砂防部の資料",u:"https://www.mlit.go.jp/river/sabo/dosyahou_torikumi/130129/130129_sankoshiryo2.pdf"},
+liquef:{t:"地震で地盤が強い衝撃を受けると、土の粒がバラバラになり、地盤全体がドロドロの液体のようになる現象です。",how:["①地理院地図の「地形分類」で土地の成り立ちを見る。","②ネットで「（お住まいの市区町村、もしくは指定する市区町村）　液状化　リスク」と調べる。","どちらも目安です。"],s:"国土交通省「液状化現象について」",u:"https://www.mlit.go.jp/toshi/toshi_fr1_000010.html"},
+fire:{t:"地震のあと、多くの場所で同時に火が出て、広い範囲に燃え広がる火災です。木造住宅が密集している市街地では、初期消火に時間がかかると、燃え広がる火災に巻き込まれる危険があります。",how:["ネットで「（お住まいの市区町村、もしくは指定する市区町村）　大規模火災　リスク」と調べる。"],s:"内閣府の資料",u:"https://www.bousai.go.jp/jishin/pdf/daikibo.pdf"}};
 const hazWhat = (k, n) => { const w = HAZ_WHAT[k]; return w ? `<details class="howto"><summary>${esc(n)}とは？</summary><p class="hzwhat">${esc(w.t)}</p>${w.how ? `<p class="hzhow"><b>調べ方</b><br>${w.how.map(esc).join("<br>")}</p>` : ""}<p class="tiny">出典：<a href="${w.u}" target="_blank" rel="noopener">${esc(w.s)}</a></p></details>` : ""; };
 const RK_IC = {
 bars:`<path d="M8 40h10v14H8zM27 28h10v26H27zM46 12h10v42H46z" fill="#fff"/>`,
@@ -36,7 +36,7 @@ function screenRisk(){
     ${(S.ui.shut || {})["pl-" + p.id] ? `<div class="sumplace"><dl>${placeRows(p).map(([a, b]) => `<dt>${a}</dt><dd>${esc(b)}</dd>`).join("")}</dl></div>` : ""}
     <div class="stack membody" ${(S.ui.shut || {})["pl-" + p.id] ? "hidden" : ""}>
     <div class="rkcard rk1"><div class="rkh"><i>1</i><b>ハザードマップ</b><svg class="rkwarn" viewBox="0 0 64 64" width="34" height="34" aria-hidden="true"><path d="M32 6 61 56H3z" fill="#D93025"/><rect x="29" y="22" width="6" height="18" rx="3" fill="#fff"/><circle cx="32" cy="47" r="3.5" fill="#fff"/></svg></div>
-      <p class="rkq">この場所に、危険があるか</p>
+      <p class="rkq">この場所に危険があるか</p>
       ${HAZ.map(([k, n]) => `<div class="rkrow">${hazIcon(k)}<div class="rkbody"><b class="rkn">${n}</b>${seg3(`land.${p.id}.${k}`)}</div>${hazWhat(k, n)}</div>`).join("")}
       ${rkOpen(MAPS[0].u, MAPS[0].ul)}
       ${(() => { const ys = HAZ.filter(([k]) => landOf(p.id)[k] === "yes").map(([, n]) => n); return `<p class="why">避難場所は、備えるコトの「避難場所を決める」で入れます。${ys.length ? "「あり」にした「" + ys.join("・") + "」の分も、そこに出ます。" : "ここで「あり」を選んだ災害の分が、そこに出ます。"}</p>`; })()}
@@ -54,10 +54,10 @@ function screenRisk(){
       <details class="howto"><summary>見方を見る</summary><ol><li>J-SHIS MAPを開く。</li><li>上のタブの「確率論的地震動予測地図」を押す。</li><li>地図を拡大して、自分の場所をダブルクリック（スマホはダブルタップ）する。</li><li>「今後30年間の超過確率」と「想定される震度」が出る。地図の色は、下の凡例で読める。</li></ol><p class="src">出典：J-SHIS 使い方</p></details>
       ${rkq("pulse","想定される最大の震度")}
       ${selv(`land.${p.id}.shindo`, landOf(p.id).shindo || "", SHINDO)}
-      <details class="howto"><summary>見方を見る</summary><ol><li>左の「震源断層」の欄で、「主要活断層帯」にチェックを入れる。</li><li>地図の、近くの断層帯を押す。</li><li>上のタブの「想定地震地図」を押す。</li><li>その断層が動いた時の、震度の地図が出る。自分の場所の色を、凡例で読む。</li></ol><p class="src">出典：J-SHIS 使い方（日本語の画面の名前は、実際に見て確認）</p></details>
+      <details class="howto"><summary>見方を見る</summary><ol><li>左の「震源断層」の欄で、「主要活断層帯」にチェックを入れる。</li><li>地図の近くの断層帯を押す。</li><li>上のタブの「想定地震地図」を押す。</li><li>その断層が動いた時の震度の地図が出る。自分の場所の色を凡例で読む。</li></ol><p class="src">出典：J-SHIS 使い方</p></details>
       ${rkq("pin","南海トラフ地震での想定震度")}
       ${selv(`land.${p.id}.nankai`, landOf(p.id).nankai || "", SHINDO)}
-      <details class="howto"><summary>見方を見る</summary><ol><li>左の欄で、海溝型地震（主要海溝型地震）の震源断層にチェックを入れる。</li><li>地図に出る、黄色い震源断層を押す。</li><li>上のタブの「条件付超過確率」（英語の画面では CPE）を押す。</li><li>選ぶ欄で、「想定震度」を選ぶ。</li></ol><p class="src">出典：J-SHIS 使い方（日本語の画面の名前は、実際に見て確認）</p></details>
+      <details class="howto"><summary>見方を見る</summary><ol><li>左の欄で、海溝型地震（主要海溝型地震）の震源断層にチェックを入れる。</li><li>地図に出る、黄色い震源断層を押す。</li><li>上のタブの「条件付超過確率」（英語の画面では CPE）を押す。</li><li>選ぶ欄で「想定震度」を選ぶ。</li></ol><p class="src">出典：J-SHIS 使い方</p></details>
       </div>
     <button class="btn ghost block closeb" data-act="closeBlock" data-id="pl-${p.id}" data-card="m-pl-${p.id}">▲ 閉じる</button></div></div>`).join(""),
     "災害から命を守るには、身のまわりでどんな災害リスクがあるかを、事前に確認して備えることが大切（国土交通省）。ハザードマップ・国土地理院地図・J-SHIS MAPで確認した結果を選びます。",
@@ -66,7 +66,7 @@ function screenRisk(){
 
   /* 部屋 */
   h += sec("sec-rooms", "部屋ごとの安全", `
-    <div class="plainnote"><p><b>部屋ごとに、地震の時の危険を確認します。</b></p>
+    <div class="plainnote"><p><b>部屋ごとに地震の時の危険を確認します。</b></p>
       <ol class="howlist"><li>部屋を見て、レッドゾーン（落ちてくる・倒れてくる・移動してくる・飛んでくる）に、当てはまるものを選びます。</li>
       <li>選んだものは、何の物かを選びます。</li>
       <li>最後に、セーフティーゾーンが多いか、少ないかを選びます。</li></ol>
@@ -74,7 +74,7 @@ function screenRisk(){
       <p>選んだ物は、備えるコトに、「リビングの本棚が倒れる危険に備える」のように入ります。</p></div>
     <div class="zone zone-red"><b>レッドゾーン</b>：地震の時に、物が落ちてくる・倒れてくる・移動してくる・飛んでくる場所。</div>
     <div class="zone zone-safe"><b>セーフティーゾーン</b>：そのどれもない場所。</div>
-    <div class="note-warn">※ 建物そのものが危険な場合は、部屋の中の対策だけでは足りないことがあります。耐震性能の欄も、確認してください。</div>
+    <div class="note-warn">※ 建物そのものが危険な場合は、部屋の中の対策だけでは足りないことがあります。耐震性能の欄も確認してください。</div>
     ${S.rooms.map((r, i) => { const hasRed = r.red.filter(x => x !== "none").length; const shR = (S.ui.shut || {})[r.id]; return `<div class="room" id="m-${r.id}">
       <div class="row memrow"><button class="memhead" data-act="toggleMem" data-id="${r.id}" aria-expanded="${shR ? "false" : "true"}"><span class="arw">${shR ? "▶" : "▼"}</span><b data-roomnameof="${i}">${esc(roomTitle(r))}</b></button><span class="grow"></span><button class="linkbtn bad" data-act="delRoom" data-i="${i}">削除</button></div>
       ${shR ? `<div class="sumplace"><dl>${roomRows(r).map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join("")}</dl></div>` : ""}
@@ -82,7 +82,7 @@ function screenRisk(){
       <div class="room-h">${tx(`rooms.${i}.name`, "部屋の名前")}</div>
       ${field("レッドゾーン（当てはまるものを選ぶ）", `<div class="redlist">${RED.map(([k, l]) => { const on = r.red.includes(k); return `<label class="opt blk"><input type="checkbox" data-set="rooms.${i}.red" data-val="${k}" ${on ? "checked" : ""}><span>${esc(l)}</span></label>` + (on && k !== "none" ? `<div class="sub"><b class="sub-h">${RED_L[k]}物は何ですか</b>
              ${sets(`rooms.${i}.things.${k}`, THINGS[k])}
-             ${field("そのほか（書いてもよい）", tx(`rooms.${i}.other.${k}`, "例：大きな置き時計"))}</div>` : ""); }).join("")}</div>`)}
+             ${field("その他（書いてもよい）", tx(`rooms.${i}.other.${k}`, "例：大きな置き時計"))}</div>` : ""); }).join("")}</div>`)}
            ${r.kind === "path"
              ? field("地震の時に、通れそうですか", radsel(`rooms.${i}.pass`, [["yes","通れそう"],["no","通れなくなりそう"],["unk","分からない"]])) + '<p class="tiny muted">' + esc(roomTitle(r)) + 'は、地震の後に、外へ逃げる通り道です。選んだ物を見て、判断します。</p>'
              : field("セーフティーゾーンは", radsel(`rooms.${i}.safe`, [["many","多い"],["few","少ない"],["unk","分からない"]])) + field("出入り口は、地震で、ふさがれそうですか", radsel(`rooms.${i}.exit`, [["yes","ふさがれそう"],["no","ふさがれなさそう"],["unk","分からない"]]))

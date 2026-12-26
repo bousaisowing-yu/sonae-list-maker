@@ -108,7 +108,7 @@ document.addEventListener("change", e => {
   const kc = t.closest && t.closest(".kcard"), kid = kc && kc.id, ktop = kc ? kc.getBoundingClientRect().top : 0;
   render();
   if (kid){ const n = document.getElementById(kid); if (n) window.scrollBy(0, n.getBoundingClientRect().top - ktop); }
-  if (mName){ const mk2 = mkNeed[1]; toast(mName + "を、選んだ物の一覧にうつしました", () => { (S.mono[mk2] = S.mono[mk2] || {}).need = false; save(); render(true); }); }
+  if (mName){ const mk2 = mkNeed[1]; toast(mName + "を選んだ物の一覧にうつしました", () => { (S.mono[mk2] = S.mono[mk2] || {}).need = false; save(); render(true); }); }
 });
 document.addEventListener("click", e => {
   const t = e.target.closest("[data-act]");
@@ -119,7 +119,7 @@ document.addEventListener("click", e => {
 });
 
 /* 入力の最後に出す言葉。全部入った時だけ「終えました」にする */
-const endToast = (name, done, t) => toast(t && t.dataset && t.dataset.skip ? name + "は、あとで入れます。「わが家のデータ」から、いつでも入れられます" : done ? name + "の入力を終えました" : name + "は、まだ入っていない所があります。「わが家のデータ」から、いつでも入れられます");
+const endToast = (name, done, t) => toast(t && t.dataset && t.dataset.skip ? name + "は、あとで入れます。「わが家のデータ」からいつでも入れられます" : done ? name + "の入力を終えました" : name + "は、まだ入っていない所があります。「わが家のデータ」からいつでも入れられます");
 const ACT = {
   askCopy: async () => { let ok = false; try{ await navigator.clipboard.writeText(askText()); ok = true; }catch(e){}
     if (!ok){ const el = document.getElementById("asktext"), g = getSelection(), r = document.createRange(); if (el){ r.selectNodeContents(el); g.removeAllRanges(); g.addRange(r); try{ ok = document.execCommand("copy"); }catch(e){} } }
@@ -180,7 +180,7 @@ const ACT = {
   wzPetAdd: t => { S.pets.push({id:uid(), name:"", kind:t.dataset.kind, sex:"", neuter:"", birth:"", weight:"", chip:"", chipNo:"", vac:"", vacDate:"", tag:"", illness:"", meds:"", allergy:"", hosp:"", htel:"", note:""}); save(); render(true); },
   wzPetSub: t => { const k = t.dataset.kind; for (let i = S.pets.length - 1; i >= 0; i--){ const p = S.pets[i]; if (p.kind !== k) continue;
       const used = Object.entries(p).some(([key, v]) => key !== "id" && key !== "kind" && String(v || "").trim());
-      if (used){ toast("名前などを入れたペットは、「家のデータ」で消してください"); return; }
+      if (used){ toast("名前などを入れたペットは、「わが家のデータ」で消してください"); return; }
       S.pets.splice(i, 1); save(); render(true); return; } },
   toTop: () => window.scrollTo({top:0, behavior:"smooth"}),
   tab: t => go(t.dataset.tab),
@@ -270,7 +270,7 @@ const ACT = {
     const id = "c"+uid();
     S.customMono.push({id, name:n.trim(), cat:(document.getElementById("cm-c")||{}).value||"info", pl:S.ui.mtab});
     (S.mono[`${id}@${S.ui.mtab}`] = S.mono[`${id}@${S.ui.mtab}`] || {}).need = true;
-    save(); render(true); toast(n.trim() + "を、一覧に追加しました");
+    save(); render(true); toast(n.trim() + "を一覧に追加しました");
   },
   mper: t => { S.ui.mper = t.dataset.id; Object.keys(S.ui.open).forEach(k => { if (/^m[ei]/.test(k)) S.ui.open[k] = false; }); save(); render(true); },
   haveWho: t => { const k = t.dataset.k, r = monoRowsAll().find(x => x.key === k); if (!r) return; const st = (S.mono[k] = S.mono[k] || {}), on = !whoHave(st, t.dataset.f);
@@ -281,7 +281,7 @@ const ACT = {
     if (r.pl === "d" && r.elig && r.elig.length) st.who = r.elig.map(e => e[0]); else st.need = true;
     const row = t.closest(".adrow"), nb = row && (row.nextElementSibling || row.previousElementSibling), nid = nb && nb.id, ntop = row ? row.getBoundingClientRect().top : 0;
     save(); render(true); if (nid){ const n = document.getElementById(nid); if (n) window.scrollBy(0, n.getBoundingClientRect().top - ntop); }
-    toast(r.name + "を、一覧に追加しました", () => { const q = S.mono[k] || {}; q.need = false; q.who = []; save(); render(true); }); },
+    toast(r.name + "を一覧に追加しました", () => { const q = S.mono[k] || {}; q.need = false; q.who = []; save(); render(true); }); },
   delCustomMono: t => { S.customMono = S.customMono.filter(c => c.id !== t.dataset.id); save(); render(); },
   addItem: t => { const st = (S.mono[t.dataset.k] = S.mono[t.dataset.k] || {}); (st.items = st.items || []).push({n:"", exp:"", q:""}); save(); render(); },
   addItemDraft: t => { const k = t.dataset.k, d = ITEM_DRAFT[k] || {}; const nm = (d.n || "").trim();
@@ -300,7 +300,7 @@ const ACT = {
   pickImp: () => openImportPanel(),
   impFile: () => { const f = document.getElementById("top-imp"); const o = document.getElementById("ov"); if (o) o.remove(); if (f){ f.value = ""; f.click(); } },
   impPaste: () => { const t = document.getElementById("imp-t"), v = t ? t.value.trim() : "";
-    if (!v){ toast("メモに残した文字を、貼りつけてください"); return; }
+    if (!v){ toast("メモに残した文字を貼りつけてください"); return; }
     try{ const o = JSON.parse(v); if (!o || typeof o !== "object" || !o.family) throw 0; }catch(e){ toast("読み込めませんでした。保存した文字を、全部そのまま貼りつけてください"); return; }
     const ov = document.getElementById("ov"); if (ov) ov.remove(); PENDING_IMP = v; render(true); },
   copyAgain: async () => { const t = document.getElementById("cp-t"); if (!t) return; try{ await navigator.clipboard.writeText(t.value); toast("コピーしました"); }catch(e){ t.focus(); t.select(); toast("文字を選びました。コピーしてください"); } },

@@ -16,8 +16,8 @@ const dtState = id => { const all = (xs, done, some) => !xs.length ? 0 : xs.ever
   return all(allPlaces(), placeDone, () => false); };
 const DT_ST = {"-1":["none","いない",""], 0:["yet","まだ",'<circle cx="8" cy="8" r="5.500"/>'], 1:["now","入力中",'<circle cx="8" cy="8" r="5.500"/><path d="M8 2.500a5.500 5.500 0 0 1 0 11z" fill="currentColor"/>'], 2:["ok","できた",'<path d="M3 8.500l3.500 3.500L13 4.500"/>']};
 const dtHow = id => { const t = x => `<p class="dthow">${x}</p>`, see = "名前を押すと、入れた内容が見られます。";
-  if (id === "sec-family") return S.family.length ? t("名前の横の「入力する」を押して、一人ずつ入れます。" + see) : "";
-  if (id === "sec-pets") return S.pets.length ? t("名前の横の「入力する」を押して、1匹ずつ入れます。" + see) : t("ペットがいるときは、「＋ ペットを追加する」を押します。");
+  if (id === "sec-family") return S.family.length ? t("名前の横の「入力する」を押して、1人ずつ入れます。" + see) : "";
+  if (id === "sec-pets") return S.pets.length ? t("名前の横の「入力する」を押して、1匹ずつ入れます。" + see) : t("ペットがいる時は、「＋ ペットを追加する」を押します。");
   if (id === "sec-bldg") return t("「入力する」を押して入れます。「自宅の建物」の文字を押すと、入れた内容が見られます。");
   if (id === "sec-drooms") return S.rooms.length ? t("部屋の横の「入力する」を押して、1部屋ずつ入れます。部屋の名前を押すと、入れた内容が見られます。") : t("「＋ 部屋を追加する」を押して、部屋を選びます。");
   return t("場所の横の「入力する」を押して、1か所ずつ入れます。場所の名前を押すと、入れた内容が見られます。"); };
@@ -29,12 +29,12 @@ const sec = (id, title, inner, lead, summary) => { if (!DZR && DT_ART[id]) retur
   const sh = (S.ui.shut || {})["s" + id]; return `<section class="card stack" id="${id}"><h2 class="band"><button class="bandbtn" data-act="toggleMem" data-id="s${id}" aria-expanded="${sh ? "false" : "true"}"><span class="arw">${sh ? "▶" : "▼"}</span>${title}</button></h2>${sh && summary ? `<div class="sumbox">${summary}</div>` : ""}<div class="stack membody" ${sh ? "hidden" : ""}>${lead ? `<p class="lead">${lead}</p>` : ""}${inner}<button class="btn ghost block closeb" data-act="closeBlock" data-id="s${id}" data-card="${id}">▲ 閉じる</button></div></section>`; };
 const psec = (id, title, lead, items, cls, inner) => { const sh = (S.ui.shut || {})["s" + id], dn = items.filter(i => kSt(i) === 3).length;
   return `<section class="phase" id="${id}"><div class="phase-h"><h2 class="band ${cls || ""}"><button class="bandbtn" data-act="toggleMem" data-id="s${id}" aria-expanded="${sh ? "false" : "true"}"><span class="arw">${sh ? "▶" : "▼"}</span>${title}</button></h2><p class="lead">${lead}</p></div>${true ? `<div class="sumbox">${items.length ? `<b>全${items.length}項目</b>` + `<span class="stwrap">` + ST.map((nm, k) => `<span class="stc s${k}">${nm} ${items.filter(i => kSt(i) === k).length}</span>`).join("") + `</span>` : "項目はありません"}</div>` : ""}<div class="stack membody" ${sh ? "hidden" : ""}>${inner}<button class="btn ghost block closeb" data-act="closeBlock" data-id="s${id}" data-card="${id}">▲ 閉じる</button></div></section>`; };
-const lineCard = () => `<section class="card linecard" id="sec-line"><p>分からない時は、相談できます。</p><a class="btn ghost block linebtn" href="${CONTACT.line}" target="_blank" rel="noopener noreferrer"><span><span class="nb">防災Sowingの</span><span class="nb">公式LINEを、友だち追加</span></span></a></section>`;
+const lineCard = () => `<section class="card linecard" id="sec-line"><p>分からない時は、相談できます。</p><a class="btn ghost block linebtn" href="${CONTACT.line}" target="_blank" rel="noopener noreferrer"><span><span class="nb">防災Sowingの</span><span class="nb">公式LINEを友だち追加</span></span></a></section>`;
 const CONSULT_LINE = true;
 const consultBox = () => CONSULT_LINE ? `<button type="button" class="linkbtn asklink" data-act="goto" data-tab="home" data-anchor="sec-line">分からない時は、防災Sowingの公式LINEで相談</button>` : `<div class="info stack"><b>防災Sowingに相談する</b><span>メール：<span class="sel">${CONTACT.mail}</span></span>
   <div class="row"><button class="btn small ghost" data-act="copyMail">メールアドレスをコピー</button><a class="btn small" href="${CONTACT.ig}" target="_blank" rel="noopener">Instagramを開く</a></div></div>`;
 const contactBlock = () => `<div class="stack"><span class="lbl">電話やスマホが使えない時の連絡方法（当てはまるものを選ぶ）</span>${sets("contactAlt", ALT_CONTACT, {col:true, blk:true})}
-  ${field("そのほかの方法（書いてもよい）", tx("contactOther", "例：○○さんの家に集まる"))}</div>`;
+  ${field("その他の方法（書いてもよい）", tx("contactOther", "例：○○さんの家に集まる"))}</div>`;
 
 /* ===== 進み具合の集計 ===== */
 function kotoStats(){
@@ -73,7 +73,7 @@ const monoQty = (m, pl) => {
 const monoRows = () => monoRowsAll().filter(r => !(S.mono[r.key] || {}).hide);
 const WHY_BAG = {toilet:"断水や停電でトイレが流せない。1人1日5回分が目安。持ち出し袋にも入れておく。",
   water:"持ち出し袋には、持てる重さまで入れる。1人1日3リットル（飲む分と、調理の分）が目安。",
-  tsup:"携帯トイレを使った後の、臭いと汚物をためておく物が要る。"};
+  tsup:"携帯トイレを使った後の臭いと汚物をためておく物が必要。"};
 function monoRowsAll(){
   const rows = [];
   const hasWork = S.places.some(p => p.kind === "work");

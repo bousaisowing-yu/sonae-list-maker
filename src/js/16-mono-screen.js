@@ -15,7 +15,7 @@ function itemListUI(r){
     <div class="itf wide"><label>品名</label><input type="text" data-dk="${k}|n" value="${dv("n")}" placeholder="例：さば缶"></div>
     <div class="itf"><label>数量</label><input type="number" inputmode="numeric" data-dk="${k}|q" value="${dv("q")}" placeholder="例：10"></div>
     ${food && r.m.id === "milk" ? `<div class="itf"><label>1つで何ml分（水に溶かしたあと）</label><input type="number" inputmode="numeric" data-dk="${k}|ml" value="${dv("ml")}" placeholder="例：200"></div>` : food ? `<div class="itf"><label>1つのカロリー（kcal）</label><input type="number" inputmode="numeric" data-dk="${k}|kcal" value="${dv("kcal")}" placeholder="例：300"></div>` : ""}
-    <div class="itf ${food ? "wide" : ""}"><label>消費期限（年月）</label><span class="mph"><span class="mphl">例：2028年5月</span><input type="month" required data-dk="${k}|exp" value="${dv("exp")}"></span></div>
+    <div class="itf ${food ? "wide" : ""}"><label>期限（年月）</label><span class="mph"><span class="mphl">例：2028年5月</span><input type="month" required data-dk="${k}|exp" value="${dv("exp")}"></span></div>
     <button class="btn block wide" data-act="addItemDraft" data-k="${k}">＋ 追加する</button></div>`;
   const rows = its.map((x, i) => {
     const key = "ie" + k + "|" + i, edit = !!S.ui.open[key] || !(x.n || "").trim();
@@ -119,7 +119,7 @@ function monoAddRow(r){
 function screenMonoAdd(pl, plName){
   const cand = monoRowsAll().filter(r => r.pl === pl && (!rowAllPicked(r) || (S.mono[r.key] || {}).hide));
   let h = `<div class="adtop"><button class="btn ghost adback" data-act="monoAddClose">← 一覧にもどる</button></div>`
-    + pageHead("物を追加する", esc(plName) + "の一覧に、足す物を選びます。種類を押すと開きます。") ;
+    + pageHead("物を追加する", esc(plName) + "の一覧に足す物を選びます。種類を押すと開きます。") ;
   if (!cand.length) h += `<section class="card stack"><p class="lead">候補の物は、すべて一覧に入っています。</p></section>`;
   const blocks = CATS.map(([ck, cn]) => [cn, cand.filter(r => r.cat === ck && !isPetRow(r)), ck])
     .concat(CARES.map(([ck, cn]) => [cn, cand.filter(r => careOfRow(r) === ck), "med"]))
@@ -129,7 +129,7 @@ function screenMonoAdd(pl, plName){
     const oid = "adc" + pl + cn, op = !!S.ui.open[oid];
     h += `<div class="pbox adbox cat-${cc}"><button class="cat-h cat-${cc} adtgl" data-act="toggle" data-id="${esc(oid)}" aria-expanded="${op}"><h3><span class="arw${op ? " on" : ""}">▶</span>${esc(cn)}</h3><span>${rs.length}件</span></button>${op ? rs.map(monoAddRow).join("") : ""}</div>`;
   });
-  h += `<section class="card stack"><h2 class="band">リストにない物を、自分で書いて追加</h2>
+  h += `<section class="card stack"><h2 class="band">リストにない物を自分で書いて追加</h2>
     ${field("品名", '<input type="text" id="cm-n" placeholder="例：折りたたみ椅子">')}
     ${field("分類", `<select id="cm-c">${CATS.map(c => `<option value="${c[0]}">${c[1]}</option>`).join("")}</select>`)}
     <button class="btn block" data-act="addCustomMono">追加する</button></section>
@@ -165,10 +165,10 @@ function screenMono(){
     ${pl === "b" ? '<p class="small">持ち出し袋は、持って歩ける重さまでです。</p>' : ""}
     ${pl === "d" && S.family.length ? "" : meter(plName + "：そろえた物", ms.d, ms.n)}</section>`;
   const act = rows.filter(rowNeed);
-  h += `<section class="card stack"><h2 class="band">${pl === "d" && S.family.length ? "一人ずつの持ち物" : `一覧（${act.length}件）`}</h2>
-    <ul class="howmini"><li>☐ そろえたら、チェック</li><li>★ 家族の情報から、必要になりそうな物</li><li>「⋯」 数量・期限を入れる／一覧からはずす</li></ul>
+  h += `<section class="card stack"><h2 class="band">${pl === "d" && S.family.length ? "1人ずつの持ち物" : `一覧（${act.length}件）`}</h2>
+    <ul class="howmini"><li>☐ そろえたら、チェック</li><li>★ 家族の情報から必要になりそうな物</li><li>「⋯」 数量・期限を入れる／一覧からはずす</li></ul>
     ${addBtn}`;
-  if (!act.length) h += `<p class="lead">まだ、一覧に物がありません。「＋ 物を追加する」から、選んでください。</p>`;
+  if (!act.length) h += `<p class="lead">まだ、一覧に物がありません。「＋ 物を追加する」から選んでください。</p>`;
   else h += (() => { const seen = new Set(); if (pl === "d" && S.family.length) return monoByPerson(act, seen); { const np = act.filter(r => !isPetRow(r)); return monoListHtml(monoListEntries(np), "", seen) + CARES.map(([ck, cn]) => { const g = act.filter(r => careOfRow(r) === ck); return g.length ? `<div class="lgroup">${esc(cn)}（${g.length}）</div>${monoListHtml(monoListEntries(g), "", seen, true)}` : ""; }).join(""); } })();
   if (act.length > 5) h += addBtn;
   h += `</section>`;

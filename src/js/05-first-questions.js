@@ -34,7 +34,7 @@ function wizShell(){
     next = "始める";
   } else if (st === 1){
     const n = S.family.length;
-    body = `<section class="card stack"><h2 class="wzq">いっしょに住んでいる家族は、何人ですか？</h2>
+    body = `<section class="card stack"><h2 class="wzq">一緒に住んでいる家族は、何人ですか？</h2>
       <p class="wzhint">自分も入れて、年代ごとに「＋」で人数を入れてください。</p>
       <div class="qflist">${AGE_ORDER.map(k => `<div class="qfrow"><span class="qfn">${esc(AGES.find(x => x[0] === k)[1])}</span><button type="button" class="qfb" data-act="qfSub" data-age="${k}" aria-label="${esc(AGE_SHORT[k])}を1人減らす">－</button><span class="qfc" aria-live="polite">${wzCount(S.family, "age", k)}</span><button type="button" class="qfb" data-act="qfAdd" data-age="${k}" aria-label="${esc(AGE_SHORT[k])}を1人増やす">＋</button></div>`).join("")}</div>
       <p class="qftot">合計　${n}人</p>
@@ -44,27 +44,27 @@ function wizShell(){
     if (!n) skip = `<p class="tiny muted" style="text-align:center">1人以上入れると、「次へ」が押せます。</p>`;
   } else if (st === 7){
     body = `<section class="card stack"><h2 class="wzq">家族の名前を入れてください</h2>
-      <p class="wzhint">呼び名だけでも大丈夫です。分からなければ、空いたままで「次へ」を押してください。</p>
+      <p class="wzhint">できれば本名を入れてください。災害の時に、避難所や救護所で、家族の情報を正しく伝えるために使います。ニックネームでも、あとから入れても大丈夫です。</p>
       <div class="wzppl wznames">${S.family.map((m, i) => `<label class="wzp wzname"><span class="wzage">${(() => { const same = S.family.filter(x => x.age === m.age); return esc((AGE_SHORT[m.age] || "家族") + (same.length > 1 ? same.indexOf(m) + 1 : "")); })()}</span>${tx(`family.${i}.name`, "名前・呼び名")}</label>`).join("")}</div>
     </section>`;
     skip = `<button class="linkbtn" data-act="wzNext">あとで入れる</button>`;
   } else if (st === 5){
     const pop = S.ui.wzPop, pm = typeof pop === "number" ? S.family[pop] : null;
-    const EX = [["walk","歩くときに助けが必要"],["eye","見えにくい・聞こえにくい"],["med","医療的なケアが必要"],["heart","体調や病気への配慮が必要"],["head","状況の理解や判断に助けが必要"],["preg","アレルギー、妊娠している など"]];
+    const EX = [["walk","歩く時に助けが必要"],["eye","見えにくい・聞こえにくい"],["med","医療的なケアが必要"],["heart","体調や病気への配慮が必要"],["head","状況の理解や判断に助けが必要"],["preg","アレルギー、妊娠している など"]];
     body = `<section class="card wzhead"><div class="wzhi"><img src="${WZ_IC.ppl}" alt=""></div><h2 class="wzq"><span class="hl">助けや配慮がいる人は、いますか？</span></h2>
       <p class="wzsub">いる人だけ、<mark>「必要」</mark>を押してください。</p></section>
       <section class="wzex"><h3><svg viewBox="0 0 24 30" aria-hidden="true"><path d="M12 3a8 8 0 00-5 14.2c1 .8 1.6 2 1.6 3.3V22h6.8v-1.5c0-1.3.6-2.5 1.6-3.3A8 8 0 0012 3z" fill="#F7C531"/><rect x="8.6" y="23" width="6.8" height="2.4" rx="1" fill="#8A8A8A"/><rect x="9.4" y="26.2" width="5.2" height="2.2" rx="1" fill="#8A8A8A"/></svg>例えば、こんな場合です</h3>
         <div class="wzexg">${EX.map(([k, t]) => `<div class="wzexc"><img src="${WZ_IC[k]}" alt=""><span>${t}</span></div>`).join("")}</div></section>
       <p class="wznone">該当する人がいなければ、<br>そのまま「次へ」を押してください。</p>
       <div class="wzppl wzppl2">${S.family.map((m, i) => { const on = WZ_CARES().filter(([k]) => wzOn(m, k)).map(([, l]) => l.replace(/（.*）/, "")); return `<div class="wzp${on.length ? " on" : ""}"><div class="wzph"><b>${esc(wzLabel(m))}</b><button type="button" class="wzb${on.length ? " sel" : ""}" data-act="wzPop" data-i="${i}">${on.length ? "✓ 必要" : "必要"}</button></div>${on.length ? `<p class="wzsel">${esc(on.join("、"))}</p>` : ""}</div>`; }).join("")}</div>`;
-    if (pm) body += `<div class="wzmask" data-act="wzPopClose"></div><div class="wzpop" role="dialog" aria-label="${esc(wzLabel(pm))}の助けや配慮"><div class="wzpoph"><b>${esc(wzLabel(pm))}</b><span class="tiny muted">あてはまるものを、すべて選ぶ</span></div>
+    if (pm) body += `<div class="wzmask" data-act="wzPopClose"></div><div class="wzpop" role="dialog" aria-label="${esc(wzLabel(pm))}の助けや配慮"><div class="wzpoph"><b>${esc(wzLabel(pm))}</b><span class="tiny muted">当てはまるものをすべて選ぶ</span></div>
       <div class="opts col wzpopl">${WZ_CARES().filter(([k]) => k !== "pregnant" || ["teen","adult"].includes(pm.age)).map(([k, l]) => `<label class="opt blk"><input type="checkbox" data-act="wzCare" data-i="${pop}" data-k="${k}" ${wzOn(pm, k) ? "checked" : ""}><span>${esc(l)}</span></label>`).join("")}</div>
       <button class="btn block" data-act="wzPopClose">閉じる</button></div>`;
     skip = `<button class="linkbtn" data-act="wzNext">分からないので、あとで入れる</button>`;
   } else if (st === 2){
     const n = S.pets.length;
     body = `<section class="card stack"><h2 class="wzq">ペットはいますか？</h2>
-      <p class="wzhint">いっしょに暮らしているペットの数を、「＋」で入れてください。いなければ、0のまま「次へ」を押してください。</p>
+      <p class="wzhint">一緒に暮らしているペットの数を、「＋」で入れてください。いなければ、0のまま「次へ」を押してください。</p>
       <div class="qflist">${Object.entries(PET_KIND).map(([k, l]) => `<div class="qfrow"><span class="qfn">${esc(l)}</span><button type="button" class="qfb" data-act="wzPetSub" data-kind="${k}" aria-label="${esc(l)}を1匹減らす">－</button><span class="qfc" aria-live="polite">${wzCount(S.pets, "kind", k)}</span><button type="button" class="qfb" data-act="wzPetAdd" data-kind="${k}" aria-label="${esc(l)}を1匹増やす">＋</button></div>`).join("")}</div>
       <p class="qftot">${n ? "合計　" + n + "匹" : "いない"}</p>
     </section>`;
@@ -76,7 +76,7 @@ function wizShell(){
     skip = `<button class="linkbtn" data-act="wzNext">分からないので、あとで入れる</button>`;
   } else if (st === 4){
     body = `<section class="card stack wzfloor"><h2 class="wzq">何階に住んでいますか？</h2>
-      <p class="wzhint">高い階では、エレベーターが止まると、水や物を運ぶのが大変になります。その分の備えが、リストに入ります。</p>
+      <p class="wzhint">高い階では、エレベーターが止まると、水や物を運ぶのが大変になります。その分の備えがリストに入ります。</p>
       ${selv("housingFloor", S.housingFloor, [["","選んでください"]].concat(Array.from({length:60}, (_, i) => [i+1, (i+1) + "階"])))}
     </section>`;
     skip = `<button class="linkbtn" data-act="wzNext">あとで入れる</button>`;
@@ -88,7 +88,7 @@ function wizShell(){
       <div class="wzppl">${pl.length ? pl.map(x => `<div class="wzp on"><div class="wzph"><b>${esc(plTitle(x))}</b></div>${delRow(x.id, "rzDelPlace")}</div>`).join("") : `<p class="small">まだありません。</p>`}</div>
       ${plForm()}
     </section>`;
-    skip = `<p class="tiny muted" style="text-align:center">あとから変えるときは、「わが家のデータ」の「最初の質問に、もう一度答える」から変えられます。</p>`;
+    skip = `<p class="tiny muted" style="text-align:center">あとから変えたい時は、「わが家のデータ」の「最初の質問に、もう一度答える」を押してください。</p>`;
   }
   if (st === wzOrder()[wzOrder().length - 1]) next = "リストを作る";
   return `<div class="wz wzbg${st === 0 ? " wz0" : ""}"><img class="wztop" src="${WZ_TOWN}" alt=""><div class="wrap">

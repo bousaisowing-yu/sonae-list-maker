@@ -5,12 +5,12 @@ const roomsSorted = () => S.rooms.slice().sort((a, b) => roomSortKey(a) - roomSo
 const roomDone = r => r.kind === "path" ? !!r.pass : !!(r.red.length && r.safe && r.exit && (!SLEEP_ROOM(r) || r.sleep));
 const reds = r => r.red.filter(x => x !== "none");
 const rzRoomSteps = r => r.kind === "path" ? ["pass"] : ["red"].concat(reds(r).length ? ["things"] : []).concat(["exit", "safe"]).concat(SLEEP_ROOM(r) ? ["sleep"] : []);
-const RZR_T = {red:"レッドゾーンは、ありますか", things:"それは、何の物ですか", exit:"出入り口は、ふさがれそうですか", safe:"セーフティーゾーンは、多いですか", sleep:"寝ている場所は、レッドゾーンになっていませんか", pass:"地震の時に、通れそうですか"};
+const RZR_T = {red:"レッドゾーンは、ありますか", things:"当てはまる物を選んでください", exit:"出入り口は、ふさがれそうですか", safe:"セーフティーゾーンは、多いですか", sleep:"寝ている場所は、レッドゾーンになっていませんか", pass:"地震の時に、通れそうですか"};
 function rzRoomBody(r, k){
   const i = S.rooms.indexOf(r);
   if (k === "red") return `<p class="wzhint">この部屋を見て、地震の時に、物が「落ちてくる・倒れてくる・移動してくる・飛んでくる」ところがあるか、当てはまるものを、すべて選んでください。</p><div class="redlist">${RED.map(([v, l]) => `<label class="opt blk"><input type="checkbox" data-set="rooms.${i}.red" data-val="${v}" ${r.red.includes(v) ? "checked" : ""}><span>${esc(l)}</span></label>`).join("")}</div>`;
-  if (k === "things") return reds(r).map(v => `<div class="sub"><b class="sub-h">${RED_L[v]}物</b>${sets(`rooms.${i}.things.${v}`, THINGS[v])}${field("そのほか（書いてもよい）", tx(`rooms.${i}.other.${v}`, "例：大きな置き時計"))}</div>`).join("") + `<p class="tiny muted">選んだ物は、備えるコトに「${esc(roomTitle(r))}の本棚が倒れる危険に備える」のように入ります。</p>`;
-  if (k === "exit") return field("出入り口は、地震で、ふさがれそうですか", radsel(`rooms.${i}.exit`, [["yes","ふさがれそう"],["no","ふさがれなさそう"],["unk","分からない"]])) + `<p class="small muted">倒れた家具や、落ちた物で、ドアが開かなくなったり、通れなくなったりしないかを見ます。</p>`;
+  if (k === "things") return reds(r).map(v => `<div class="sub"><b class="sub-h">${RED_L[v]}物</b>${sets(`rooms.${i}.things.${v}`, THINGS[v])}${field("その他（書いてもよい）", tx(`rooms.${i}.other.${v}`, "例：大きな置き時計"))}</div>`).join("") + `<p class="tiny muted">選んだ物は、備えるコトに「${esc(roomTitle(r))}の本棚が倒れる危険に備える」のように入ります。</p>`;
+  if (k === "exit") return field("出入り口は、地震で、ふさがれそうですか", radsel(`rooms.${i}.exit`, [["yes","ふさがれそう"],["no","ふさがれなさそう"],["unk","分からない"]])) + `<p class="small muted">倒れた家具や落ちた物で、ドアが開かなくなったり、通れなくなったりしないかを見ます。</p>`;
   if (k === "safe") return field("この部屋に、セーフティーゾーン（何も落ちてこない・倒れてこない・移動してこない・飛んでこない場所）は", radsel(`rooms.${i}.safe`, [["many","多い"],["few","少ない"],["unk","分からない"]]));
   if (k === "sleep") return field("普段寝ている場所は、レッドゾーンになっていませんか", radsel(`rooms.${i}.sleep`, [["yes","なっている"],["no","なっていない"],["unk","分からない"]])) + `<p class="small muted">寝ている時は、すぐに動けません。頭の近くに、落ちてくる・倒れてくる物がないかを見ます。</p>`;
   if (k === "pass") return field("地震の時に、通れそうですか", radsel(`rooms.${i}.pass`, [["yes","通れそう"],["no","通れなくなりそう"],["unk","分からない"]])) + `<p class="small muted">${esc(roomTitle(r))}は、地震の後に外へ逃げる通り道です。物が置いてあって、通りにくくならないかを見ます。</p>`;
@@ -20,7 +20,7 @@ const placeOf = id => allPlaces().find(p => p.id === id);
 const placeDone = p => { const l = landOf(p.id); return HAZ.some(([k]) => l[k]); };
 const staffDone = p => { const l = landOf(p.id); return !!(l.terrain || l.shindo || l.nankai || l.probNum || l.prob); };
 const rzPlaceSteps = p => (S.ui.rz || {}).staff ? ["terrain", "shindo", "nankai", "prob"] : ["hz"];
-const RZP_T = {hz:"ハザードマップで、色がついていた災害は？", ...Object.fromEntries(HAZ.map(([k, n]) => ["h:" + k, n + "の危険は、ありますか"])), name:"場所の名前", haz:"ハザードマップで、危険はありますか", terrain:"土地の成り立ち", shindo:"想定される最大の震度", nankai:"南海トラフ地震での想定震度", prob:"30年以内に、震度6弱以上の揺れにみまわれる確率"};
+const RZP_T = {hz:"ハザードマップで色がついていた災害は？", ...Object.fromEntries(HAZ.map(([k, n]) => ["h:" + k, n + "の危険は、ありますか"])), name:"場所の名前", haz:"ハザードマップで危険はありますか", terrain:"土地の成り立ち", shindo:"想定される最大の震度", nankai:"南海トラフ地震での想定震度", prob:"30年以内に、震度6弱以上の揺れにみまわれる確率"};
 function rzPlaceBody(p, k){
   if (k === "name"){ const i = S.places.findIndex(x => x.id === p.id); return field("名前", tx(`places.${i}.label`, p.kind === "work" ? "例：夫の職場" : p.kind === "school" ? "例：長女の学校" : p.kind === "nursery" ? "例：次女の保育園" : "例：祖父母の家")) + field("だれの場所ですか", selv(`places.${i}.who`, S.places[i].who || "", S.family.map(m => [m.id, wzLabel(m)]).concat([["", "家族みんな"]]))); }
   const how = (site, what) => `<ol class="rzhow"><li>下のボタンで「${site}」を開く</li><li>この場所の住所を入れて、地図を出す</li><li>${what}</li></ol>`;
@@ -37,7 +37,7 @@ function rzPlaceBody(p, k){
     const parts0 = partsOf("sec-land", "#m-pl-" + p.id + " .membody", [[".rk1", "haz"]], ["pl-" + p.id], screenRisk);
     const tp0 = document.createElement("template"); tp0.innerHTML = parts0.haz || "";
     const row = tp0.content.querySelectorAll(".rkrow")[hi], ic = row && row.querySelector(".hzic"), dt = row && row.querySelector("details.howto"), op = tp0.content.querySelector(".rkopen");
-    return `<div class="rzlite">` + (hi === 0 ? how("重ねるハザードマップ", "「" + HAZ[hi][1] + "」の色がついていれば「あり」") : `<p class="wzhint">開いた地図で、「${HAZ[hi][1]}」を選んで見てください。色がついていれば「あり」です。</p>`)
+    return `<div class="rzlite">` + (hi === 0 ? how("重ねるハザードマップ", "「" + HAZ[hi][1] + "」の色がついていれば「あり」") : `<p class="wzhint">開いた地図で「${HAZ[hi][1]}」を選んで見てください。色がついていれば「あり」です。</p>`)
       + (op ? op.outerHTML : "") + (ic ? `<div class="rzic">${ic.outerHTML}</div>` : "")
       + `<div class="rzbig">${[["yes", "あり"], ["no", "なし"], ["unk", "分からない"]].map(([v, l]) => `<button type="button" class="${cur === v ? "sel" : ""}" data-act="rzHaz" data-k="${hk}" data-v="${v}">${cur === v ? "✓ " : ""}${l}</button>`).join("")}</div>`
       + (dt ? dt.outerHTML : "") + (hi === 0 ? chkb(`consultMap.${MAPS[0].k}`, "地図の見方が分からない") : "") + `</div>`;
@@ -53,7 +53,7 @@ function rzPlaceBody(p, k){
 }
 function rzShell(){
   const z = S.ui.rz; if (!z.mode) z.mode = "place";
-  if (!z.mode) return listShell("災害のリスクを、くわしく入れる", "どちらから入れても大丈夫です。部屋は、家の中を見るだけで答えられます。", `<div class="wzp"><div class="wzph"><b>① 部屋ごとの安全<small class="dzprog">入力済み ${S.rooms.filter(roomDone).length}／${S.rooms.length}部屋</small></b><button type="button" class="wzb" data-act="rzMode" data-v="room">入れる</button></div></div><div class="wzp"><div class="wzph"><b>② 場所ごとのリスク<small class="dzprog">入力済み ${allPlaces().filter(placeDone).length}／${allPlaces().length}か所</small></b><button type="button" class="wzb" data-act="rzMode" data-v="place">入れる</button></div></div>`, "", "");
+  if (!z.mode) return listShell("災害のリスクをくわしく入れる", "どちらから入れても大丈夫です。部屋は、家の中を見るだけで答えられます。", `<div class="wzp"><div class="wzph"><b>① 部屋ごとの安全<small class="dzprog">入力済み ${S.rooms.filter(roomDone).length}／${S.rooms.length}部屋</small></b><button type="button" class="wzb" data-act="rzMode" data-v="room">入れる</button></div></div><div class="wzp"><div class="wzph"><b>② 場所ごとのリスク<small class="dzprog">入力済み ${allPlaces().filter(placeDone).length}／${allPlaces().length}か所</small></b><button type="button" class="wzb" data-act="rzMode" data-v="place">入れる</button></div></div>`, "", "");
   if (z.mode === "room" && !z.who){
     const have = new Set(S.rooms.map(r => r.name));
     return listShell("家の中の安全（部屋ごと）", "入れる部屋を選んでください。寝ている時間が長い、寝室から始めるのがおすすめです。", (S.rooms.length ? roomsSorted().map(r => `<div class="wzp${roomDone(r) ? " on" : ""}"><div class="wzph"><b>${esc(roomTitle(r))}<small class="dzprog">${roomDone(r) ? "入力済み" : "まだ"}</small></b><button type="button" class="wzb${roomDone(r) ? " sel" : ""}" data-act="rzWho" data-id="${r.id}">${roomDone(r) ? "✓ 見直す" : "入れる"}</button></div>${delRow(r.id, "rzDelRoom")}</div>`).join("") : `<p class="small">まだ部屋が入っていません。下から足してください。</p>`)
@@ -65,15 +65,15 @@ function rzShell(){
       return `<div class="wzp${placeDone(p) ? " on" : ""}"><div class="wzph"><b>${p.id === "home" ? "自宅" : esc(plTitle(pl))}</b></div>
         <div class="rz2"><button type="button" class="wzb${placeDone(p) ? " sel" : ""}" data-act="rzWho" data-id="${p.id}">${placeDone(p) ? "✓ " : ""}ハザードマップ<small>${placeDone(p) ? "入力済み" : "未入力"}</small></button><button type="button" class="wzb${staffDone(p) ? " sel" : ""}" data-act="rzStaff" data-id="${p.id}">${staffDone(p) ? "✓ " : ""}揺れやすさ<small>${staffDone(p) ? "入力済み" : "未入力"}</small></button></div></div>`; }).join("");
     z.staff = false;
-    return listShell("場所ごとのリスク", "最初の質問で登録した場所が並んでいます。場所ごとに「ハザードマップ」を入れてください。「揺れやすさ」（土地の成り立ち・震度など）は、分かる範囲でかまいません。分からなければ、相談や訪問のときに、防災Sowingのスタッフが調べて入れます。", rows
-      + `<button class="btn block big" data-act="rzStartPlaces">全部の場所のハザードマップを、順番に入れる（${allPlaces().length}か所）</button><p class="tiny muted">場所を増やしたり消したりするときは、ホームの「最初の質問に、もう一度答える」から変えられます。</p>`, "rzMenu", "← ホームへ");
+    return listShell("場所ごとのリスク", "最初の質問で登録した場所が並んでいます。場所ごとに「ハザードマップ」を入れてください。「揺れやすさ」（土地の成り立ち・震度など）は、分かる範囲でかまいません。分からなければ、相談や訪問の時に、防災Sowingのスタッフが調べて入れます。", rows
+      + `<button class="btn block big" data-act="rzStartPlaces">全部の場所のハザードマップを順番に入れる（${allPlaces().length}か所）</button><p class="tiny muted">場所を増やしたり消したりする時は、「わが家のデータ」の「最初の質問に、もう一度答える」を押してください。</p>`, "rzMenu", "← ホームへ");
   }
   if (z.mode === "room"){ const r = S.rooms.find(x => x.id === z.who); if (!r){ z.who = ""; return rzShell(); } const st = rzRoomSteps(r); let j = st.indexOf(z.k); if (j < 0){ j = 0; z.k = st[0]; } return stepShell(roomTitle(r), RZR_T[z.k], rzRoomBody(r, z.k) + askBox([r.id + ":" + z.k]), j, st.length); }
-  const p = placeOf(z.who); if (!p){ z.who = ""; return rzShell(); } const st = rzPlaceSteps(p); let j = st.indexOf(z.k); if (j < 0){ j = 0; z.k = st[0]; } return stepShell(p.label + (z.staff ? "：揺れやすさ" : ""), RZP_T[z.k], (z.staff && j === 0 ? `<p class="small" style="background:#EEF6FF;border-radius:10px;padding:8px 10px">分かる範囲で入れてください。分からなければ、飛ばしてかまいません。相談や訪問のときに、防災Sowingのスタッフが調べて入れることもできます。</p>` : "") + rzPlaceBody(p, z.k) + askBox((z.staff ? [] : [p.id + ":hz"]).concat(MAPS.map(m => "map:" + m.k))), j, st.length, true);
+  const p = placeOf(z.who); if (!p){ z.who = ""; return rzShell(); } const st = rzPlaceSteps(p); let j = st.indexOf(z.k); if (j < 0){ j = 0; z.k = st[0]; } return stepShell(p.label + (z.staff ? "：揺れやすさ" : ""), RZP_T[z.k], (z.staff && j === 0 ? `<p class="small" style="background:#EEF6FF;border-radius:10px;padding:8px 10px">分かる範囲で入れてください。分からなければ、飛ばしてかまいません。相談や訪問の時に、防災Sowingのスタッフが調べて入れることもできます。</p>` : "") + rzPlaceBody(p, z.k) + askBox((z.staff ? [] : [p.id + ":hz"]).concat(MAPS.map(m => "map:" + m.k))), j, st.length, true);
 }
 /* 災害のリスクのページ：見るだけ */
 function riskView(){
-  let h = pageHead("災害のリスクを知る", "自宅や、普段よく過ごす場所ごとに、災害のリスクを入れて、確かめます。");
+  let h = pageHead("災害のリスクを知る", "自宅や普段よく過ごす場所ごとに、災害のリスクを入れて、確かめます。");
   S.ui.shut = S.ui.shut || {}; if (!S.ui.rShut1){ S.ui.rShut1 = true; S.ui.shut["ssec-dplaces"] = true; }
   h += `<p class="small" style="margin:0 4px">名前の横の「入力する」を押して、1つずつ入れます。名前を押すと、入れた結果が見られます。</p>`;
   if (0) h += sec("sec-maps", "地図で調べる", MAPS.map(m => `<div class="maplink" id="map-${m.k}"><b>${m.n}</b><span class="small">${m.d}</span><a class="btn small" href="${m.u}" target="_blank" rel="noopener">${m.ul}</a></div>`).join(""));
@@ -117,8 +117,8 @@ function dzBody(m, key){
 function dzShell(){
   const z = S.ui.dz, m = S.family.find(x => x.id === z.who);
   if (!m){
-    const body = `<section class="card stack"><h2 class="wzq">家族の情報を、くわしく入れる</h2>
-      <p class="wzhint">入れる人を選んでください。一人ずつ、質問に順番に答えていきます。分からない所は、「あとで入れる」で飛ばせます。</p>
+    const body = `<section class="card stack"><h2 class="wzq">家族の情報をくわしく入れる</h2>
+      <p class="wzhint">入れる人を選んでください。1人ずつ、質問に順番に答えていきます。分からない所は、「あとで入れる」で飛ばせます。</p>
       <div class="wzppl">${S.family.map((m, i) => { const g = gStat(m); return `<div class="wzp${g.n === g.t ? " on" : ""}"><div class="wzph"><b>${esc(wzLabel(m))}${(m.name || "").trim() ? "" : ""}<small class="dzprog">入力済み ${g.n}／${g.t}</small></b><button type="button" class="wzb${g.n === g.t ? " sel" : ""}" data-act="dzWho" data-id="${m.id}">${g.n === g.t ? "✓ 見直す" : g.n ? "続きを入れる" : "入れる"}</button></div>${delRow(m.id, "dzDel")}</div>`; }).join("")}</div>
       <button class="btn ghost block" data-act="dzAdd">＋ 家族を追加する</button>
     </section>`;
@@ -176,7 +176,7 @@ function wzResPop(){
     <div class="wrimg sowimg">${sowSvg()}</div>
     <div class="wrtx">
       <h2>防災の種を、まきました</h2>
-      <p class="small">${["家族" + n + "人", S.pets.length ? "ペット" + S.pets.length + "匹" : "", esc(HOUSING_L[S.housing] || "")].filter(Boolean).join("・")}に合わせた、わが家の備えリストが、できました。備えるたびに、種が育ちます。</p>
+      <p class="small">${["家族" + n + "人", S.pets.length ? "ペット" + S.pets.length + "匹" : "", esc(HOUSING_L[S.housing] || "")].filter(Boolean).join("・")}に合わせた、わが家の備えリストが、できました。備えるたびに種が育ちます。</p>
       <div class="wrrow"><span>備えるコト</span><b>${ks.n}<small>個</small></b></div>
       <p class="tiny muted" style="margin:2px 2px 0">まずは、この${ks.n}個から。できてきたら、自分で足していけます。</p>
       <div class="wrrow"><span>備えるモノ</span><b>${ms.n}<small>個</small></b></div>
@@ -193,12 +193,12 @@ function shell(){
   return `
   <div class="wrap">
     ${saveBar(t==="home" || t==="data")}
-    ${t==="data" ? `<div class="dttop${PENDING_IMP ? "" : " under"}" style="background-image:url(${DT_ART.top})"><img src="${DT_ART.logo}" alt="防災Sowing"><div class="dttx"><h1>わが家のデータ</h1><p><span>家族と住まいを入力すると、</span><span>備えるコトと備えるモノが、</span><span>わが家に合わせて増えます。</span></p></div></div>` : t==="home" ? "" : `<div class="top">
+    ${t==="data" ? `<div class="dttop${PENDING_IMP ? "" : " under"}" style="background-image:url(${DT_ART.top})"><img src="${DT_ART.logo}" alt="防災Sowing"><div class="dttx"><h1>わが家のデータ</h1><p><span>家族と住まいを入力すると、</span><span>備えるコトと備えるモノが</span><span>わが家に合わせて増えます。</span></p></div></div>` : t==="home" ? "" : `<div class="top">
       <div class="logobox"><img src="${IMG.widet}" alt="特定非営利活動法人 防災Sowing"></div>
       <div class="row" style="flex-wrap:nowrap">${(t==="export"||t==="help") ? `<button class="btn ghost small" data-act="tab" data-tab="home">もどる</button>` : ""}${t!=="help" ? `<button class="btn ghost small" data-act="tab" data-tab="help">使い方</button>` : ""}${t!=="export" ? `<button class="btn ghost small" data-act="tab" data-tab="export">印刷する</button>` : ""}</div>
     </div>`}
     ${t==="home" ? `<div class="hero hband${PENDING_IMP ? "" : " under"}"><img src="${IMG.hero}" alt="我が家の備えリストメーカー" width="1704" height="564"></div>` : ""}
-    ${storageOK ? "" : `<div class="note" style="margin-top:10px">この画面では、入力内容を端末に保存できません。入力した内容は、上の「保存する」で保存してください。</div>`}
+    ${storageOK ? "" : `<div class="note" style="margin-top:10px">この画面では、入力内容を端末に保存できません。入力した内容は、上の「保存」で残してください。</div>`}
     <main class="stack" style="margin-top:${t==="home" ? "2px" : "12px"}">${screen}</main>
     ${t==="data" ? `<img class="dtbot" src="${DT_ART.bot}" alt="">` : `<div class="footer">
       <div class="logobox"><img src="${IMG.widet}" alt=""></div>

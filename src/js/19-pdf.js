@@ -33,7 +33,7 @@ const hazYesList = l => HAZ.filter(([k]) => l[k] === "yes").map(h => h[1]).join(
 const riskRows = () => allPlaces().map(p => { const l = landOf(p.id); return [esc(p.label), esc(hazText(l)), esc((SHINDO_L[l.shindo || ""] || "未確認") + (l.nankai ? "／南海トラフ：" + SHINDO_L[l.nankai] : "")), esc(TERRAIN_L[l.terrain || ""] || "未確認"), esc((l.probNum && String(l.probNum).trim()) ? String(l.probNum).trim().replace(/%|％$/, "") + "%" : (PROB_L[l.prob || ""] || "未確認"))]; });
 const RISK_HEAD = ["場所","ハザードマップ","想定震度","土地","30年以内の確率"];
 const evacPdf = () => { const rows = []; allPlaces().forEach(p => EVAC_KINDS.forEach(([k, n]) => { const e = ((S.evac || {})[p.id] || {})[k] || {}; if (e.a || e.b) rows.push([p.label + "：" + (k === "tsunami" ? "津波から逃げる場所" : n + "の時"), [e.a, e.b].filter(Boolean).join(" ／ ")]); })); return rows.length ? withH("避難場所（第一／第二）", [kvBox(rows)]) : []; };
-const worstBlocks = (title, only) => WORST.filter(([k]) => !only || S.worst[k].length).flatMap(([k, n]) => withH(`${title}：${n}`, S.worst[k].length ? S.worst[k].map(x => pText(`<b>いつ：${esc(x.when || "（未入力）")}</b><br>誰がどこにいるとき：${esc(x.text || "（未入力）")}${S.family.map((f, j) => `<br>${esc(famName(f, j))}：${esc((x.acts || {})[f.id] || "—")}`).join("")}`)) : [pText("まだ入力されていません")]));
+const worstBlocks = (title, only) => WORST.filter(([k]) => !only || S.worst[k].length).flatMap(([k, n]) => withH(`${title}：${n}`, S.worst[k].length ? S.worst[k].map(x => pText(`<b>いつ：${esc(x.when || "（未入力）")}</b><br>だれがどこにいる時：${esc(x.text || "（未入力）")}${S.family.map((f, j) => `<br>${esc(famName(f, j))}：${esc((x.acts || {})[f.id] || "—")}`).join("")}`)) : [pText("まだ入力されていません")]));
 const careText = () => CARES_PICK.filter(([k]) => S.care[k]).map(c => c[1]).join("、");
 const careOf = f => CARES_PICK.filter(([k]) => (f.cares || {})[k]).map(c => c[1]).join("、");
 const PET_KIND = {dog:"犬", cat:"猫", other:"その他"};
@@ -92,18 +92,18 @@ function blocksSummary(){
   B.push(...withH("集合場所（地震の時、家族で集まる）", [kvBox([["第一／第二", [S.meet.quake.a, S.meet.quake.b].filter(Boolean).join(" ／ ")]])]));
   B.push(...evacPdf());
   const ks = kotoStats();
-  B.push(...withH("3 備えるコト", [pText(`全体 ${ks.d} / ${ks.n} 件が完了。<br>${ks.per.map(([nm, d, n]) => `${esc(nm)} ${d}/${n}`).join(" ／ ")}`)]));
+  B.push(...withH("4 備えるコト", [pText(`全体 ${ks.d} / ${ks.n} 件が完了。<br>${ks.per.map(([nm, d, n]) => `${esc(nm)} ${d}/${n}`).join(" ／ ")}`)]));
   const kcell = it => esc(it.t) + (S.todo[it.id] && S.todo[it.id].memo ? `<div class="pp-small">メモ：${esc(S.todo[it.id].memo)}</div>` : "");
   { const dc = kotoDecide(); if (dc.length) B.push(...withH("普段から備えておくコト", tbl("44px 1fr 70px", ["優先度","項目","進み具合"], dc.map(it => [pP(kPri(it)), kcell(it), esc(ST[kSt(it)])]), 5))); }
   kotoByPhase().filter(x => x.items.length).forEach(({ph, items}) => {
-    B.push(...withH(`${ph.n}（${ph.s}）`, tbl("44px 1fr 70px", ["優先度","項目","進み具合"], items.map(it => [pP(kPri(it)), kcell(it), esc(ST[kSt(it)])]), 5)));
+    B.push(...withH(`${phName(ph)}`, tbl("44px 1fr 70px", ["優先度","項目","進み具合"], items.map(it => [pP(kPri(it)), kcell(it), esc(ST[kSt(it)])]), 5)));
   });
   kotoByCare().forEach(g => B.push(...withH(`配慮が必要な方向けの備え：${g.name}`, tbl("44px 1fr 70px", ["優先度","項目","進み具合"], g.items.map(it => [pP(kPri(it)), kcell(it), esc(ST[kSt(it)])]), 5))));
   const ms = monoStats();
-  B.push(...withH("4 備えるモノ", [pText(`全体 ${ms.d} / ${ms.n} 件を備えた（必要な物のうち）。<br>${PLACES.map(([k, n]) => { const s = monoStats(k); return `${esc(n)} ${s.d}/${s.n}`; }).join(" ／ ")}`)]));
+  B.push(...withH("5 備えるモノ", [pText(`全体 ${ms.d} / ${ms.n} 件を備えた（必要な物のうち）。<br>${PLACES.map(([k, n]) => { const s = monoStats(k); return `${esc(n)} ${s.d}/${s.n}`; }).join(" ／ ")}`)]));
   PLACES.forEach(([k, n]) => {
     const rows = activeRows().filter(r => r.pl === k).sort((a, b) => PRI_ORDER[rowPri(a)] - PRI_ORDER[rowPri(b)]);
-    B.push(...withH(n, tbl("44px 1fr 54px 80px", ["優先度","品物","備えて","数量・期限"], rows.map(r => [pP(rowPri(r)), esc(r.who ? r.name + "（" + r.who + "）" : r.name), rowHave(r) ? "はい" : "まだ", esc([rowSt(r).qty ? rowSt(r).qty + (r.m.unit || "") : "", rowSt(r).exp || ""].filter(Boolean).join(" ／ ") || "—")]), 7)));
+    B.push(...withH(n, tbl("44px 1fr 54px 80px", ["優先度","品物","用意","数量・期限"], rows.map(r => [pP(rowPri(r)), esc(r.who ? r.name + "（" + r.who + "）" : r.name), rowHave(r) ? "できた" : "まだ", esc([rowSt(r).qty ? rowSt(r).qty + (r.m.unit || "") : "", rowSt(r).exp || ""].filter(Boolean).join(" ／ ") || "—")]), 7)));
   });
   return B;
 }
@@ -117,7 +117,7 @@ function blocksBook(){
   const ill = S.family.map((f, i) => [f, i]).filter(([f]) => (f.conds || []).length && !f.noPdf);
   const hb = [];
   if (ill.length) hb.push(...ill.map(([f, i]) => `<div class="pp-card"><div class="pp-ct">${esc(famName(f, i))}　持病と、飲んでいる薬</div>${tbl("1fr 1.2fr 1.6fr", ["持病","病院","薬（量・時間）"], f.conds.map(cd => [esc(cd.n || "—"), esc([cd.hosp, cd.htel].filter(Boolean).join("　")), (cd.meds || []).map(md => esc([md.n, md.dose, md.time].filter(Boolean).join("　"))).join("<br>") || "—"]), 6)}</div>`));
-  if (S.care.medical) hb.push(kvBox([["使っている医療機器", (S.medical.dev || []).map(k => ({o2:"在宅酸素",vent:"人工呼吸器",suction:"吸引器",dialysis:"人工透析",other:S.medical.devOther || "その他"}[k])).join("、")],["バッテリーの持ち時間", S.medical.battery],["業者", [S.medical.vendor, S.medical.vtel].filter(Boolean).join(" ")],["訪問看護", [S.medical.nurse, S.medical.ntel].filter(Boolean).join(" ")],["訪問介護", [S.medical.helper, S.medical.htel].filter(Boolean).join(" ")],["避難のときの電源と移動", S.medical.think]]));
+  if (S.care.medical) hb.push(kvBox([["使っている医療機器", (S.medical.dev || []).map(k => ({o2:"在宅酸素",vent:"人工呼吸器",suction:"吸引器",dialysis:"人工透析",other:S.medical.devOther || "その他"}[k])).join("、")],["バッテリーの持ち時間", S.medical.battery],["業者", [S.medical.vendor, S.medical.vtel].filter(Boolean).join(" ")],["訪問看護", [S.medical.nurse, S.medical.ntel].filter(Boolean).join(" ")],["訪問介護", [S.medical.helper, S.medical.htel].filter(Boolean).join(" ")],["避難の時の電源と移動", S.medical.think]]));
   S.family.forEach((f, i) => { const e = epiOf(f); if (e.has === "yes") hb.push(kvBox([[famName(f, i) + "　エピペンの置き場所", e.place],["家族が置き場所を知っている", e.know ? "はい" : "まだ"],["使用期限", e.exp]])); });
   if (S.care.pregnant || S.hosp.n) hb.push(kvBox([["産院・医療機関", S.hosp.n],["電話番号", S.hosp.t]]));
   if (hb.length){ B.push(...withH(H("健康・医療"), hb)); }
@@ -128,7 +128,7 @@ function blocksBook(){
   { const ec = evacCells(); if (ec.length) B.push(...withH(H("避難場所"), pChunks(ec, 8).map(pGrid))); }
   B.push(...withH(H("集合場所が使えない・変わった時の知らせ方"), [
     pText("第一候補が使えない時は、第二候補へ移ります。移ったことは、次の方法で家族に知らせます。<br><b>" + (ALT_CONTACT.filter(([k]) => S.contactAlt.includes(k)).map(x => x[1]).concat(S.contactOther ? [S.contactOther] : []).map(esc).join("　／　") || "（まだ決まっていません）") + "</b>"),
-    pText("<b>171の伝言「あいたいよ」</b>　あ：あなたの名前（フルネーム）／い：いまいる場所／た：だれといっしょか／い：痛いところはあるか／よ：よこく（次の連絡はいつか）。録音は30秒まで。通信設備が壊れた時や、携帯・電話が使えない時は、使えません。")]));
+    pText("<b>171の伝言「あいたいよ」</b>　あ：あなたの名前（フルネーム）／い：いまいる場所／た：だれといっしょか／い：痛いところはあるか／よ：よこく（次の連絡はいつか）。伝言は30秒以内。通信設備が壊れた時や携帯・電話が使えない時は、使えません。")]));
   /* 話し合い（最悪の状況など） */
   { const wb = worstBlocks("最悪の状況", true); if (wb.length){ wb[0] = wb[0].replace('pp-h2">最悪の状況', 'pp-h2">' + (++nn) + ' 最悪の状況'); B.push(...wb); } }
   if (S.talkNote.trim()) B.push(...withH(H("家族で話し合ったこと"), [pText(nl(S.talkNote))]));
@@ -136,7 +136,7 @@ function blocksBook(){
   if (S.kaeriNote.trim()) B.push(...withH(H("帰宅方法の話し合い"), [pText(nl(S.kaeriNote))]));
   B.push(...withH(H("災害のリスク"), pChunks(riskCells(), 6).map(pGrid)));
   /* 11 連絡先 */
-  B.push(...withH(H("ライフライン・保険・そのほかの連絡先"), tbl("1fr 1.4fr 1.2fr", ["種類","名前","電話番号"],
+  B.push(...withH(H("ライフライン・保険・その他の連絡先"), tbl("1fr 1.4fr 1.2fr", ["種類","名前","電話番号"],
     [["電力","elec"],["ガス","gas"],["水道","water"],["通信","net"]].map(([n, k]) => [n, esc(D.ll[k + "_n"] || ""), esc(D.ll[k + "_t"] || "")])
       .concat(D.ins.filter(x => x.n || x.t).map(x => ["保険", esc(x.n || ""), esc(x.t || "")]))
       .concat(D.other.filter(x => x.n || x.t).map(x => ["その他", esc(x.n || ""), esc(x.t || "")])), 7)));
@@ -147,7 +147,7 @@ function blocksBook(){
   /* 連絡先と集合場所（財布に入れる） */
   cuts.push(ccard("家族の連絡先", cl(S.family.map((f, i) => famName(f, i) + "　" + (f.tel || "")).concat(["伝言（171）　" + (S.msgTel || ""), "集合場所　" + [S.meet.quake.a, S.meet.quake.b].filter(Boolean).join(" ／ ")]))));
   cuts.push(ccard("逃げる場所と、知らせ方", cl([].concat(allPlaces().flatMap(p => EVAC_KINDS.map(([k, n]) => { const e = ((S.evac || {})[p.id] || {})[k] || {}; return (e.a || e.b) ? p.label + "・" + (k === "tsunami" ? "津波" : n) + "：" + [e.a, e.b].filter(Boolean).join(" ／ ") : ""; })), [ALT_CONTACT.filter(([k]) => S.contactAlt.includes(k)).map(x => x[1]).concat(S.contactOther ? [S.contactOther] : []).join("、") ? "知らせ方：" + ALT_CONTACT.filter(([k]) => S.contactAlt.includes(k)).map(x => x[1]).concat(S.contactOther ? [S.contactOther] : []).join("、") : ""]))));
-  cuts.push(ccard("171の伝言「あいたいよ」", cl(["171に電話 → 録音は 1、再生は 2", "電話番号を入れる（市外局番から）", "あ：あなたの名前（フルネーム）", "い：いまいる場所", "た：だれといっしょか", "い：痛いところはあるか", "よ：よこく（次の連絡はいつか）", "録音は30秒まで"])));
+  cuts.push(ccard("171の伝言「あいたいよ」", cl(["171に電話 → 録音は 1、再生は 2", "電話番号を入れる（市外局番から）", "あ：あなたの名前（フルネーム）", "い：いまいる場所", "た：だれといっしょか", "い：痛いところはあるか", "よ：よこく（次の連絡はいつか）", "伝言は30秒以内"])));
   /* 一人ひとりのカード */
   S.family.forEach((f, i) => { const med = !f.noPdf, conds = (f.conds || []).filter(c => c.n);
     const kid = ["toddler", "child", "teen"].includes(f.age), others = S.family.filter(x => x !== f && x.tel).map(x => famName(x, S.family.indexOf(x)) + " " + x.tel);
@@ -267,7 +267,7 @@ async function makePDF(kind){
     if (document.fonts && document.fonts.ready) await document.fonts.ready;
     stage = document.createElement("div"); stage.className = "pdfstage"; document.body.appendChild(stage);
     const cover = kind === "sheet" || kind === "mono" ? null : coverPage(stage, title, kind === "book"
-      ? "この手帳には、家族の電話番号や、持病・薬が入っています。他の人に渡す前に、載せてよいか確認してください。"
+      ? "この手帳には、家族の電話番号や持病・薬が入っています。他の人に渡す前に、載せてよいか確認してください。"
       : "相談する時に見せるための、いまの入力内容のまとめです。");
     const blocks = kind === "book" ? blocksBook() : kind === "mono" ? blocksMono() : kind === "sheet" ? blocksSheet(sf, sfi) : blocksSummary();
     await pdfFonts(blocks);
@@ -294,7 +294,7 @@ async function makePDF(kind){
     ov.style.alignItems = "flex-start"; ov.style.overflow = "auto";
   }catch(e){
     if (stage) stage.remove();
-    ov.innerHTML = `<div class="card stack"><h2>PDFを作れませんでした</h2><p class="small">もう一度お試しください。うまくいかない時は、「ファイルに保存する」で保存してください。</p><button class="btn" data-act="closeOverlay">閉じる</button></div>`;
+    ov.innerHTML = `<div class="card stack"><h2>PDFを作れませんでした</h2><p class="small">もう一度お試しください。うまくいかない時は、上の「保存」で入力した内容を残してください。</p><button class="btn" data-act="closeOverlay">閉じる</button></div>`;
     console.error(e);
   }
 }

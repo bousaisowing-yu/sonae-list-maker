@@ -6,7 +6,7 @@ function screenExport(){
     <div class="note">② の手帳には、家族の電話番号が入ります。人に渡す前に、載せてよいか確認してください。</div>
     <button class="btn block" data-act="pdf" data-kind="mono">③ 備えるモノリストを作る</button></section>
   <section class="card stack" id="sec-sheet"><h2 class="band">1人ずつ</h2>
-    ${S.family.length ? `<p class="small">1人分の情報を、A4の1枚にまとめます。</p>
+    ${S.family.length ? `<p class="small">1人分の情報をA4の1枚にまとめます。</p>
     ${field("だれのシートを作りますか？", selv("ui.sheetWho", (S.family.find(f => f.id === S.ui.sheetWho) || S.family[0]).id, S.family.map((f, i) => [f.id, famName(f, i)])))}
     <button class="btn block" data-act="pdf" data-kind="sheet">④ 本人情報シートを作る</button>
     <div class="note">持病・薬が入ります。「この人の持病と薬は、防災手帳のPDFに載せない」を選んでいても、このシートには入ります。人に渡す前に、載せてよいか確認してください。</div>` : `<p class="small">「わが家のデータ」で、家族を入れると、作れます。</p>`}</section>
@@ -14,14 +14,14 @@ function screenExport(){
 }
 
 function timingBlock(){
-  return field("逃げるタイミング", selv("timing.all.when", val("timing.all.when") || "", TIMING)) + field("メモ（誰が付き添う・どこへ・どうやって）", ta("timing.all.note", "例：レベル3が出たら、長男が車で迎えに来て、小学校へ行く", 3));
+  return field("逃げるタイミング", selv("timing.all.when", val("timing.all.when") || "", TIMING)) + field("メモ（だれが付き添う・どこへ・どうやって）", ta("timing.all.note", "例：レベル3が出たら、長男が車で迎えに来て、小学校へ行く", 3));
 }
 
 function rvField(pl){ const v = (S.stash && S.stash["rv" + pl]) || ((S.todo[pl === "s" ? "stock" : "bagcheck"] || {}).rvt) || ""; return field("見直す時期（日付や、見直すきっかけを書く）", `<input type="text" data-p="stash.rv${pl}" value="${esc(v)}" placeholder="例：防災の日（9月1日）、期限の1か月前">`); }
 function bagNearest(pl, id){
   let e = null;
   try { e = monoListEntries(monoRows().filter(r => r.pl === pl)).filter(x => x.exp).sort((a, b) => a.exp.localeCompare(b.exp))[0]; } catch(x){}
-  return `<div class="note"><b>${pl === "s" ? "備蓄" : "持ち出し袋"}の中で、期限がいちばん近い物</b><br>${e ? `${esc(e.name)}（${esc(e.exp.replace(/^(\d{4})-(\d{2})$/, "$1年$2月"))}）` : `まだ、期限が入っている物がありません。「備えるモノ」の${pl === "s" ? "備蓄" : "非常持ち出し袋"}で、期限（年月）を入れると、ここに出ます。`}</div>`;
+  return `<div class="note"><b>${pl === "s" ? "備蓄" : "持ち出し袋"}の中で期限がいちばん近い物</b><br>${e ? `${esc(e.name)}（${esc(e.exp.replace(/^(\d{4})-(\d{2})$/, "$1年$2月"))}）` : `まだ、期限が入っている物がありません。「備えるモノ」の${pl === "s" ? "備蓄" : "非常持ち出し袋"}で、期限（年月）を入れると、ここに出ます。`}</div>`;
 }
 
 
@@ -63,7 +63,7 @@ async function copyJson(){
   const old = document.getElementById("ov"); if (old) old.remove();
   const ov = document.createElement("div"); ov.className = "overlay"; ov.id = "ov";
   ov.innerHTML = `<div class="card stack"><h2>控えを残す</h2>
-    <p class="small">この画面では、ファイルにできません。かわりに、入力した内容を、文字にしました。</p>
+    <p class="small">この画面では、ファイルにできません。かわりに、入力した内容を文字にしました。</p>
     <p class="small"><b>${ok ? "コピーしました。" : "下の文字を、すべて選んで、コピーしてください。"}</b>メモなどを開いて、貼りつけて、消さずに残してください。</p>
     <p class="small muted">あとで元に戻す時は、「読み込む」を押して、メモに残した文字を貼りつけます。</p>
     <textarea id="cp-t" rows="5" readonly></textarea>

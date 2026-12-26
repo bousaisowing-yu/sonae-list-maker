@@ -1,4 +1,4 @@
-/* ===== 家族の情報を、一人ずつ順番に入れる ===== */
+/* ===== 家族の情報を、1人ずつ順番に入れる ===== */
 let DZR = false;
 const FV_SUM = {gb:(m, i) => sumBasic(m, i), gp:m => sumPreg(m), gt:m => sumTel(m), gf:m => sumEat(m), gm:m => sumConds(m), gr:m => sumHist(m), ga:m => sumAllergy(m), gc:m => sumCares(m), gh:m => sumMcare(m), gw:m => sumWf(m), gd:m => sumAdl(m), gn:m => sumTrait(m), gk:m => sumTeam(m)};
 function famView(){
@@ -75,11 +75,11 @@ function hzBody(k){
   if (k === "h1") return field("住まい", radios("housing", HOUSING, {col:true, blk:true})) + (isM ? `<div class="grid2">${field("何階建て", selv("housingTotal", S.housingTotal, [["","選ぶ"]].concat(Array.from({length:60}, (_, i) => [i+1, (i+1) + "階建て"]))))}${field("何階に住んでいる", selv("housingFloor", S.housingFloor, [["","選ぶ"]].concat(Array.from({length:60}, (_, i) => [i+1, (i+1) + "階"]))))}</div>` : "");
   if (k === "h2") return field("構造", selv("bldg.structure", b.structure, STRUCT)) + (b.structure === "other" ? field("どんな構造か（分かれば書く）", tx("bldg.structureOther", "例：木造と鉄骨の混構造")) : "") + `<p class="small muted">木造かどうかで、2000年の基準が関係するかが変わります。</p>`;
   if (k === "h3") return `<div class="grid2">${field("建築確認日の年（西暦）", tx("bldg.year", "例：1985", "number", 'inputmode="numeric"') + unkChk("b_year", "分からない", S.bldg.year))}${askBox(["h3"])}${field("月", tx("bldg.month", "例：4", "number", 'inputmode="numeric"'))}</div>
-    <p class="small muted">建築確認日は、建築確認済証や検査済証などの書類に書いてあります。建てた年ではなく、この日付で、どの耐震基準で建てられたかが決まります。分からないときは、「分からない」を選びます。</p>
+    <p class="small muted">建築確認日は、建築確認済証や検査済証などの書類に書いてあります。建てた年ではなく、この日付で、どの耐震基準で建てられたかが決まります。分からない時は、「分からない」を選びます。</p>
     <div class="stdbox">${stdHtml()}</div>
-    ${field("建築確認日を、書類で確認できましたか", radsel("bldg.kakunin", [["yes","確認した"],["no","確認できていない"]]))}`;
-  if (k === "h5") return field(b.retro === "done" && !gradeEarly() ? "耐震改修のあと、耐震等級は分かりますか" : "耐震等級（住宅性能評価書がある家だけ）", selv("bldg.grade", b.grade || "", GRADE)) + `<p class="small muted">耐震等級は、住宅性能評価書や、長期優良住宅の書類、耐震改修の証明書などで分かります。建築確認日からは分かりません。</p>`;
-  if (k === "h6") return field("耐震診断を、受けたことがありますか", radsel("bldg.diag", [["done","受けた"],["not","受けていない"],["unk","分からない"]])) + (b.diag === "done" && b.structure === "wood" ? field("診断の評点（上部構造評点）", selv("bldg.score", b.score || "", SCORE)) + `<p class="small muted">木造住宅の耐震診断の結果に書いてある数字です。</p>` : "") + (b.diag === "done" ? field("診断の結果（メモ。分かれば）", tx("bldg.diagNote")) : "");
+    ${field("建築確認日を書類で確認できましたか", radsel("bldg.kakunin", [["yes","確認した"],["no","確認できていない"]]))}`;
+  if (k === "h5") return field(b.retro === "done" && !gradeEarly() ? "耐震改修のあと、耐震等級は分かりますか" : "耐震等級（住宅性能評価書がある家だけ）", selv("bldg.grade", b.grade || "", GRADE)) + `<p class="small muted">耐震等級は、住宅性能評価書や長期優良住宅の書類、耐震改修の証明書などで分かります。建築確認日からは分かりません。</p>`;
+  if (k === "h6") return field("耐震診断を受けたことがありますか", radsel("bldg.diag", [["done","受けた"],["not","受けていない"],["unk","分からない"]])) + (b.diag === "done" && b.structure === "wood" ? field("診断の評点（上部構造評点）", selv("bldg.score", b.score || "", SCORE)) + `<p class="small muted">木造住宅の耐震診断の結果に書いてある数字です。</p>` : "") + (b.diag === "done" ? field("診断の結果（メモ。分かれば）", tx("bldg.diagNote")) : "");
   if (k === "h7") return field("耐震改修（補強の工事）を、しましたか", radsel("bldg.retro", [["done","した"],["not","していない"],["unk","分からない"]])) + (b.retro === "done" ? field("した時期", tx("bldg.retroYear", "例：2015年")) + field("改修の書類", selv("bldg.retroCert", b.retroCert || "", RCERT)) : "");
   if (k === "h6m") return field(isM && !isR ? "耐震診断や耐震改修について、管理組合（理事会）や管理会社に確認しましたか" : "耐震診断や耐震改修について、大家さんや管理会社に確認しましたか", radsel("bldg.askMgr", [["yes","確認した"],["no","まだ確認していない"]])) + (b.askMgr === "yes" ? field("聞いた内容（分かれば）", tx("bldg.askNote", "例：2010年に耐震改修済み")) : "");
   if (k === "h8") return field("増築したことがありますか", radsel("bldg.ext", [["yes","あり"],["no","なし"],["unk","分からない"]])) + (b.ext === "yes" ? field("増築の時期や内容（分かれば）", tx("bldg.extNote")) : "");
@@ -109,14 +109,14 @@ function listShell(title, lead, items, addAct, addLabel){
 const delRow = (id, act) => S.ui.zDel === id ? `<div class="zdel"><span>本当に消しますか？元には戻せません。</span><button class="btn small bad" data-act="${act}" data-id="${id}">消す</button><button class="btn small ghost" data-act="zDelNo">やめる</button></div>` : `<button class="linkbtn bad zdelb" data-act="zDelAsk" data-id="${id}">この${act === "pzDel" ? "ペット" : act === "rzDelPlace" ? "場所" : act === "rzDelRoom" ? "部屋" : "人"}を消す</button>`;
 function pzShell(){
   const z = S.ui.pz, p = S.pets.find(x => x.id === z.who);
-  if (!p) return listShell("ペットの情報を、くわしく入れる", "入れるペットを選んでください。1匹ずつ、質問に順番に答えていきます。",
+  if (!p) return listShell("ペットの情報をくわしく入れる", "入れるペットを選んでください。1匹ずつ、質問に順番に答えていきます。",
     S.pets.length ? S.pets.map((p, i) => { const g = petStat(p); return `<div class="wzp"><div class="wzph"><b>${esc(petName(p, i))}<small class="dzprog">入力済み ${g.n}／${g.t}</small></b><button type="button" class="wzb" data-act="pzWho" data-id="${p.id}">${g.n ? "続きを入れる" : "入れる"}</button></div>${delRow(p.id, "pzDel")}</div>`; }).join("") : `<p class="small">ペットは入っていません。</p>`, "pzAdd", "＋ ペットを追加する");
   const st = pzSteps(p); let j = st.indexOf(z.k); if (j < 0){ j = 0; z.k = st[0]; }
   return stepShell(petName(p, S.pets.indexOf(p)), PZ_T[z.k], pzBody(p, z.k) + askBox([p.id + ":" + z.k]), j, st.length);
 }
 function hzShell(){
   const z = S.ui.hz, st = hzSteps(); let j = st.indexOf(z.k); if (j < 0){ j = 0; z.k = st[0]; }
-  return stepShell("おうちのデータ", HZ_T[z.k], hzBody(z.k) + (z.k === "h3" ? "" : askBox([z.k])), j, st.length);
+  return stepShell("自宅の建物", HZ_T[z.k], hzBody(z.k) + (z.k === "h3" ? "" : askBox([z.k])), j, st.length);
 }
 const plKindL = k => ({work:"職場", school:"学校など", nursery:"保育園・幼稚園", other:"その他の場所"})[k] || "場所";
 const plWho = pl => (Array.isArray(pl.whos) ? pl.whos : pl.who ? [pl.who] : []).map(id => S.family.find(x => x.id === id)).filter(Boolean).map(wzLabel).join("・");
