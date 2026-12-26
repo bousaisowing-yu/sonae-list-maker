@@ -24,7 +24,19 @@ const SOURCES = [
     ["内閣府", "避難情報に関するガイドライン", "2026年", "https://www.bousai.go.jp/oukyu/hinanjouhou/r3_hinanjouhou_guideline/pdf/hinan_guideline_r8_3.pdf"],
     ["気象庁", "津波から身を守るために", "", "https://www.jma.go.jp/jma/kishou/know/jishin/tsunami_bosai/"],
     ["消防庁", "防災気象情報・避難情報等に基づく避難行動（風水害編）", "", "https://www.fdma.go.jp/relocation/e-college/cat63/cat38/cat69/2-33.html"],
-    ["NTT東日本", "災害用伝言ダイヤル（171）", "", "https://www.ntt-east.co.jp/saigai/voice171s/intro.html"]]],
+    ["NTT東日本", "災害用伝言ダイヤル（171）", "", "https://www.ntt-east.co.jp/saigai/voice171s/intro.html"],
+    ["国土地理院", "指定緊急避難場所・指定避難所データ", "", "https://www.gsi.go.jp/bousaichiri/hinanbasho.html"],
+    ["京都府", "避難行動判定フロー", "", "https://www.pref.kyoto.jp/kikikanri/news/documents/hinannhannteiflour.pdf"],
+    ["臼杵市", "おおいたマイ・タイムライン ガイドブック", "2021年", "https://www.city.usuki.oita.jp/docs/2022051000011/file_contents/04guidebook.pdf"],
+    ["千葉県教育委員会", "大雨が発生した時の、学校の対応のマニュアル", "", "https://www.pref.chiba.lg.jp/kyouiku/anzen/kodomo-anzen/documents/08oamehasseijimanyuaru.pdf"]]],
+  ["家族で決めておくこと", [
+    ["政府広報オンライン", "発災時の行動", "", "https://www.gov-online.go.jp/tokusyu/bousai/disaster.html"],
+    ["東京都", "東京防災（いる場所ごとの行動）", "2023年", "https://www.bousai.metro.tokyo.lg.jp/_res/common/2023_bk/kb/kb2023_090_151.pdf"],
+    ["東京都", "東京防災（家の中での行動）", "", "https://www.bousai.metro.tokyo.lg.jp/book/pdf/jp/20p7o402.pdf"],
+    ["栃木県", "家族で確認しておくこと", "", "https://www.pref.tochigi.lg.jp/l01/2025panfsennyoupage/kazakudehanasiai.html"],
+    ["内閣府", "広報ぼうさい（家族との連絡の方法）", "2011年", "https://www.bousai.go.jp/kohou/kouhoubousai/h23/66/special_01.html"],
+    ["東京都教育委員会", "小学生向けの、地震の時の行動の教材", "", "https://www.kyoiku.metro.tokyo.lg.jp/documents/d/kyoiku/shou04"],
+    ["岐阜県", "小学校4・5・6年生用の、防災の教材", "2021年", "https://www.pref.gifu.lg.jp/uploaded/attachment/293272.pdf"]]],
   ["家の中・建物・火事", [
     ["東京消防庁", "地震 その時10のポイント", "", "https://www.tfd.metro.tokyo.lg.jp/lfe/bou_topic/jisin/point10.html"],
     ["東京消防庁", "家具類の転倒・落下・移動防止対策ハンドブック", "2024年", "https://www.tfd.metro.tokyo.lg.jp/content/000010472.pdf"],
@@ -72,6 +84,7 @@ const SOURCES = [
     ["環境省", "人とペットの災害対策ガイドライン", "2026年", "https://www.env.go.jp/nature/dobutsu/aigo/2_data/saigai_guide_pet/r08_05/mat02.pdf"],
     ["NPO法人 人と動物の共生センター", "ペット防災", "", "https://human-animal.jp/actions/pet-bousai"]]],
   ["職場・帰宅", [
+    ["内閣府", "大規模地震の発生に伴う帰宅困難者等対策のガイドライン（愛知県のページ）", "", "https://www.pref.aichi.jp/uploaded/life/573008_2634386_misc.pdf"],
     ["大阪府", "社員と会社を守る防災ガイド", "2025年", "https://www.pref.osaka.lg.jp/documents/27/kigyobosai_guide070401.pdf"],
     ["東京都", "東京都帰宅困難者対策ハンドブック", "2023年", "https://www.bousai.metro.tokyo.lg.jp/content/kitakukonnansya-handbook/original.pdf"],
     ["堺市", "堺市帰宅困難者対策ガイドライン", "2016年", "https://www.city.sakai.lg.jp/kurashi/bosai/kojo/kitakukonnan.files/02.pdf"]]]
