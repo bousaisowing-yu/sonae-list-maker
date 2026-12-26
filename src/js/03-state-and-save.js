@@ -10,7 +10,7 @@ function defaults(){
     v: 1,
     family: [], care: {}, housing: "", housingTotal: "", housingFloor: "", days: 3,
     places: [], shelter: "", msgTel: "",
-    worst: {apart:[], night:[], kids:[]}, talkNote: "", kaeriNote: "", shelterNote: "", contactAlt: [], contactOther: "", evac: {},
+    worst: {apart:[], night:[], kids:[]}, talkNote: "", safeAt: {}, kaeriNote: "", shelterNote: "", contactAlt: [], contactOther: "", evac: {},
     hosp: {n:"", t:""}, epi: {place:"", know:false, exp:""}, alarm: {since:"", has:""}, breaker: {since:"", has:""}, fext: {has:"", since:"", exp:""}, acard: {allergy:"", meds:"", name:"", tel:""},
     meet: {quake:{a:"",b:""}, tsunami:{a:"",b:""}, flood:{a:"",b:""}, landslide:{a:"",b:""}},
     land: {home:{tsunami:"",flood:"",landslide:"",shindo:""}},
@@ -172,8 +172,8 @@ function mergeKoto(o){
   { const has = ks => (o.family || []).some(f => ks.some(k => (f.cares || {})[k] || f.age === k || (k === "infant" && ["milk","wean"].includes(f.age)))), y = td["s-read"];
     const need = [["i-know",["infant","toddler"]],["i-car",["infant","toddler"]],["p-know",["pregnant"]],["sr-mouth",["senior"]]].filter(x => has(x[1]));
     if (y && y.st === 3 && need.some(([k]) => (td[k] || {}).st !== 3)){ y.st = 2; y.was = [KOTO_TOP["s-read"]]; } }
-  /* 「セーフティーゾーンを理解する」は、「家の中のセーフティーゾーンを見つける」に変えた。場所はまだ書いていないので、「完了」は「準備中」にもどす */
-  if (td.zone && td.zone.st === 3){ td.zone.st = 2; td.zone.was = ["セーフティーゾーンを理解する"]; }
+  /* 「セーフティーゾーンを理解する」と「家族で話し合う」は、「揺れた時に、身を守る場所を決める」にした。場所はまだ書いていないので、「完了」は引きつがず、前に「完了」にした物として見せる */
+  { const w = [["zone","セーフティーゾーンを理解する"],["talk","家族で話し合う"]].filter(([k]) => (td[k] || {}).st === 3).map(x => x[1]); if (td.talk) delete td.talk.st; if (w.length){ td.talk = td.talk || {}; td.talk.was = w; } }
   /* メモを、同じ意味の欄へ */
   const mv = (k, f) => { const v = t1((td[k] || {})[f]); if (v) td[k][f] = ""; return v; };
   { const b = mv("p-route", "memo"); if (b) o.shelterNote = add(o.shelterNote, "妊産婦専用の避難所：" + b); }

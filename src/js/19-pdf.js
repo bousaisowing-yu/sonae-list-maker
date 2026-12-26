@@ -138,6 +138,7 @@ function blocksBook(){
     pText("<b>171の伝言「あいたいよ」</b>　あ：あなたの名前（フルネーム）／い：いまいる場所／た：だれといっしょか／い：痛いところはあるか／よ：予告（これからどう行動するか）。伝言は30秒以内。通信設備が壊れた時や携帯・電話が使えない時は、使えません。")]));
   /* 話し合い（最悪の状況など） */
   { const wb = worstBlocks("最悪の状況", true); if (wb.length){ wb[0] = wb[0].replace('pp-h2">最悪の状況', 'pp-h2">' + (++nn) + ' 最悪の状況'); B.push(...wb); } }
+  { const sp = safeSpots().filter(x => x[3]); if (sp.length) B.push(...withH(H("揺れた時に、身を守る場所"), tbl("1fr 1.8fr", ["どこにいる時","身を守る場所"], sp.map(x => [esc(x[1]), esc(x[3])]), 6))); }
   if (S.talkNote.trim()) B.push(...withH(H("家族で話し合ったこと"), [pText(nl(S.talkNote))]));
   if ((S.shelterNote || "").trim()) B.push(...withH(H("避難所のメモ"), [pText(nl(S.shelterNote))]));
   if (readRows().length) B.push(...withH(H("災害の時に、気をつけること"), pChunks(readGroups().map(g => `<div class="pp-cell"><b>${esc(g.who)}${g.names ? `（${esc(g.names)}）` : ""}</b>${g.rows.flatMap(x => x.s).map(l => `<div class="pp-li">・${esc(l)}</div>`).join("")}</div>`), 2).map(pGrid)));

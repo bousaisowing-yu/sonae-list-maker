@@ -26,7 +26,7 @@ function kotoCard(it){
     if (it.ui === "rvtext") body += bagNearest(it.pl || "b", it.id);
     if (it.id === "bag") body += field("非常持ち出し袋の置き場所", tx("stash.bag", "例：玄関の靴箱の上"));
     if (it.ui === "docs") body += `<button type="button" class="btn ghost block" data-act="toggle" data-id="docs" aria-expanded="${!!S.ui.open.docs}">${S.ui.open.docs ? "▲ 連絡先と書類の欄を閉じる" : "連絡先と、書類の置き場所を書く"}</button>` + (S.ui.open.docs ? docsUI() : "");
-    if (it.ui === "talk") body += field("話し合った内容", ta("talkNote", "例：揺れたら、丈夫なテーブルの下に入る。寝室では、物が落ちてこない・倒れてこない場所に身を寄せる。", 4));
+    if (it.ui === "safeat") body += safeBlock();
     if (it.ui === "hosp") body += hospBlock();
     if (it.ui === "wstock") body += wstockBlock(it.wp);
     if (it.ui === "wstay") { const wi = S.places.findIndex(x => x.id === it.wp); const WF = {handover:["預け先の連絡と引き渡しの方法（分かったこと）", "例：連絡は、園のアプリで届く。迎えに行く人は、家族で先に決めておく"], srule:["学校の災害時のルール（分かったこと）", "例：引き渡しの方法と、連絡の方法は、学校のお便りに書いてある。登下校中の決まりは、先生に聞く"], rule:["会社の災害時のルール（分かったこと）", "例：地震の時は、会社で待機する。安否は、アプリで報告する"]}[it.wf]; if (wi >= 0 && WF) body += field(WF[0], ta(`places.${wi}.${it.wf}`, WF[1], 3)); if (wi >= 0 && it.wf2) body += field("会社の備蓄（分かったこと）", ta(`places.${wi}.${it.wf2}`, "例：水と食料は、3日分。2階の倉庫にある。毛布はない", 3)); }
@@ -57,7 +57,7 @@ function kotoCard(it){
     if (it.memo) body += field("メモ", ta(`todo.${id}.memo`, "短く書く", 2));
     if (it.go) body += `<button class="btn small" data-act="goto" data-tab="${it.go.tab}" data-anchor="${it.go.anchor || ""}" ${it.go.mtab ? `data-mtab="${it.go.mtab}"` : ""}>${esc(it.go.label)}</button>`;
     if (it.id === "ask-all") body += `<div class="rvrow"><div class="field"></div><button class="btn ghost closek" data-act="closeK" data-id="${key}" data-card="kc-${esc(id)}">▲ 閉じる</button></div>`;
-    else body += (it.ui === "read" ? `<button type="button" class="btn block${st === 3 ? " ghost" : ""}" data-act="readDone" aria-pressed="${st === 3}">${st === 3 ? "✓ 家族で読んだ（押すと、もどせます）" : "家族で読んだ"}</button>` : `<div class="field"><span class="lbl">進み具合</span>${segRadios(`todo.${id}.st`, t.st === undefined || t.st === null || t.st === "" ? "none" : st, ST.map((s, i) => [i, s, "s" + i]), "sst")}</div>`) + `
+    else body += (it.ui === "read" ? `<button type="button" class="btn block${st === 3 ? " ghost" : ""}" data-act="readDone" aria-pressed="${st === 3}">${st === 3 ? "✓ 家族で読んだ（押すと、もどせます）" : "家族で読んだ"}</button>` : `<div class="field"><span class="lbl">進み具合</span>${segRadios(`todo.${id}.st`, t.st === undefined || t.st === null || t.st === "" ? (st || "none") : st, ST.map((s, i) => [i, s, "s" + i]), "sst")}</div>`) + `
       <div class="rvrow"><div class="field">${kRvOwn(it) && it.ui !== "rvtext" ? `<span class="lbl">見直す時期（日付や、見直すきっかけを書く）</span>${tx(`todo.${id}.rvt`, "例：防災の日（9月1日）、期限の1か月前")}` : ""}</div>${it.custom ? "" : `<button class="linkbtn bad" data-act="hideK" data-id="${esc(id)}">一覧からはずす</button>`}<button class="btn ghost closek" data-act="closeK" data-id="${key}" data-card="kc-${esc(id)}">▲ 閉じる</button></div>`;
     if (it.custom) body += `<button class="linkbtn bad" data-act="delCustomKoto" data-id="${id}">この項目を削除</button>`;
   }
