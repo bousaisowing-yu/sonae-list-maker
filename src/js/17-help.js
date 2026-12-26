@@ -21,6 +21,8 @@ const SOURCES = [
     ["中央防災会議", "大規模地震防災・減災対策大綱", "2014年", "https://www.bousai.go.jp/jishin/pdf/daikibo.pdf"],
     ["国土地理院", "地形分類（自然災害と地形の表）", "", "https://www.gsi.go.jp/bousaichiri/lc_configuration.html"],
     ["政府広報オンライン", "「レベル4」までに危険な場所から全員避難", "2026年", "https://www.gov-online.go.jp/article/202607/entry-11422.html"],
+    ["内閣府", "避難情報に関するガイドライン", "2026年", "https://www.bousai.go.jp/oukyu/hinanjouhou/r3_hinanjouhou_guideline/pdf/hinan_guideline_r8_3.pdf"],
+    ["気象庁", "津波から身を守るために", "", "https://www.jma.go.jp/jma/kishou/know/jishin/tsunami_bosai/"],
     ["消防庁", "防災気象情報・避難情報等に基づく避難行動（風水害編）", "", "https://www.fdma.go.jp/relocation/e-college/cat63/cat38/cat69/2-33.html"],
     ["NTT東日本", "災害用伝言ダイヤル（171）", "", "https://www.ntt-east.co.jp/saigai/voice171s/intro.html"]]],
   ["家の中・建物・火事", [
@@ -49,7 +51,17 @@ const SOURCES = [
     ["日本産科婦人科学会", "妊娠高血圧症候群", "", "https://www.jsog.or.jp/citizen/5709/"],
     ["国立成育医療研究センター", "妊娠高血圧症候群", "", "https://www.ncchd.go.jp/hospital/sickness/children/037.html"],
     ["日本血栓止血学会誌", "産科領域の血栓・出血への対応，臨床的な側面から（安達知子）", "2021年", "https://www.jstage.jst.go.jp/article/jjsth/32/5/32_2021_JJTH_32_5_582-593/_html/-char/ja"]]],
-  ["高齢の人・障害のある人", [
+  ["高齢の人・障害や病気のある人", [
+    ["内閣府", "避難行動要支援者の避難行動支援に関する取組指針", "2021年", "https://www.bousai.go.jp/taisaku/hisaisyagyousei/pdf/sanko2-02.pdf"],
+    ["静岡県", "災害時要配慮者支援の手引き", "2021年", "https://www.pref.shizuoka.jp/_res/projects/default_project/_page_/001/013/768/saigaiji.pdf"],
+    ["東京都心身障害者福祉センター", "目の不自由な方のための防災マニュアル", "", "https://www.fukushi.metro.tokyo.lg.jp/shinsho/saigai/saigaimanual/menofujiyuu.files/Bousai10.25-2.html"],
+    ["東京都心身障害者福祉センター", "耳の不自由な方のための災害時初動行動マニュアル", "2013年", "https://www.fukushi.metro.tokyo.lg.jp/shinsho/saigai/saigaimanual/choukaku.files/choukaku-2.html"],
+    ["京都府", "避難所のユニバーサルデザインに向けた取組ガイドライン（内部障害のある人）", "2013年", "https://www.pref.kyoto.jp/fukushi-hinan/documents/3-5.pdf"],
+    ["新宿区保健所", "精神障害者保健福祉手帳をお持ちの方へ（大地震への備え）", "", "https://www.city.shinjuku.lg.jp/content/000436481.pdf"],
+    ["厚生労働省の研究班", "災害時難病患者個別支援計画を策定するための指針（改訂版）", "2022年", "https://www.bousai.go.jp/taisaku/hisaisyagyousei/pdf/r4_sanko02.pdf"],
+    ["国立障害者リハビリテーションセンター", "もしものときのために、そなえておきたいこと", "2026年", "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/016/627/saigai.pdf"],
+    ["認知症介護研究・研修東京センター", "避難所でがんばっている認知症の人・家族等への支援ガイド", "", "https://www.dcnet.gr.jp/pdf/earthquake/support_guide.pdf"],
+    ["認知症の人と家族の会", "認知症の人の家族に向けた、災害の備えの冊子（令和7年度の事業）", "", "https://www.pref.aichi.jp/uploaded/attachment/611256.pdf"],
     ["厚生労働省", "熊本地震の避難所での、心身の機能の低下の予防と認知症の人への支援（事務連絡）", "2026年", "https://www.mhlw.go.jp/content/001742615.pdf"],
     ["内閣府", "「避難生活支援」リーダー／サポーター研修テキスト", "2025年", "https://www.bousai.go.jp/kyoiku/bousai-vol/pdf/r7kensyu.pdf"],
     ["新潟県", "災害時の口腔ケアについて", "2025年", "https://www.pref.niigata.lg.jp/sec/kenko/disaster-oral-care.html"],
