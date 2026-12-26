@@ -69,7 +69,7 @@ function screenRisk(){
     <div class="plainnote"><p><b>部屋ごとに地震の時の危険を確認します。</b></p>
       <ol class="howlist"><li>部屋を見て、レッドゾーン（落ちてくる・倒れてくる・移動してくる・飛んでくる）に、当てはまるものを選びます。</li>
       <li>選んだものは、何の物かを選びます。</li>
-      <li>最後に、セーフティーゾーンが多いか、少ないかを選びます。</li></ol>
+      <li>最後に、セーフティーゾーンが多いか、少ないかを選び、身を守る場所を1つ書きます。</li></ol>
       <p>廊下・玄関・土間は、物が置いてあって、通りにくいかだけを選びます。</p>
       <p>選んだ物は、備えるコトに、「リビングの本棚が倒れる危険に備える」のように入ります。</p></div>
     <div class="zone zone-red"><b>レッドゾーン</b>：地震の時に、物が落ちてくる・倒れてくる・移動してくる・飛んでくる場所。</div>
@@ -85,13 +85,13 @@ function screenRisk(){
              ${field("その他（書いてもよい）", tx(`rooms.${i}.other.${k}`, "例：大きな置き時計"))}</div>` : ""); }).join("")}</div>`)}
            ${r.kind === "path"
              ? field("地震の時に、通れそうですか", radsel(`rooms.${i}.pass`, [["yes","通れそう"],["no","通れなくなりそう"],["unk","分からない"]])) + '<p class="tiny muted">' + esc(roomTitle(r)) + 'は、地震の後に、外へ逃げる通り道です。選んだ物を見て、判断します。</p>'
-             : field("セーフティーゾーンは", radsel(`rooms.${i}.safe`, [["many","多い"],["few","少ない"],["unk","分からない"]])) + field("出入り口は、地震で、ふさがれそうですか", radsel(`rooms.${i}.exit`, [["yes","ふさがれそう"],["no","ふさがれなさそう"],["unk","分からない"]]))
+             : field("セーフティーゾーンは", radsel(`rooms.${i}.safe`, [["many","多い"],["few","少ない"],["unk","分からない"]])) + spotField(r) + field("出入り口は、地震で、ふさがれそうですか", radsel(`rooms.${i}.exit`, [["yes","ふさがれそう"],["no","ふさがれなさそう"],["unk","分からない"]]))
                + (SLEEP_ROOM(r) ? field("普段寝ている場所は、レッドゾーンになっていませんか", radsel(`rooms.${i}.sleep`, [["yes","なっている"],["no","なっていない"],["unk","分からない"]])) : "")}
       <p class="tiny muted">選んだ物は、備えるコトに「リビングの本棚が倒れる危険に備える」のように入ります。</p>
     <button class="btn ghost block closeb" data-act="closeBlock" data-id="${r.id}" data-card="m-${r.id}">▲ 閉じる</button></div></div>`; }).join("")}
     <div class="stack"><span class="lbl">部屋を追加する</span><div class="opts">${ROOM_PRESETS.map(([n, k]) => `<button class="btn ghost small" data-act="addRoom" data-name="${n}" data-kind="${k}">＋ ${n}</button>`).join("")}<button class="btn ghost small" data-act="addRoom" data-name="" data-kind="room">＋ その他</button></div></div>`, "", S.rooms.length ? S.rooms.map(r => { const reds = r.red.filter(x => x !== "none").map(k => RED_L[k]).join("、");
       const rows = r.kind === "path" ? [["地震の時に通れるか", r.pass === "yes" ? "通れそう" : r.pass === "no" ? "通れなくなりそう" : r.pass === "unk" ? "分からない" : "未確認"]]
-        : [["レッドゾーン", r.red.includes("none") && !reds ? "なし" : (reds || "未確認")], ["セーフティーゾーン", r.safe === "many" ? "多い" : r.safe === "few" ? "少ない" : r.safe === "unk" ? "分からない" : "未確認"], ["出入り口", r.exit === "yes" ? "ふさがれそう" : r.exit === "no" ? "ふさがれなさそう" : r.exit === "unk" ? "分からない" : "未確認"]];
+        : [["レッドゾーン", r.red.includes("none") && !reds ? "なし" : (reds || "未確認")], ["セーフティーゾーン", r.safe === "many" ? "多い" : r.safe === "few" ? "少ない" : r.safe === "unk" ? "分からない" : "未確認"], ["身を守る場所", roomSpot(r) || "未確認"], ["出入り口", r.exit === "yes" ? "ふさがれそう" : r.exit === "no" ? "ふさがれなさそう" : r.exit === "unk" ? "分からない" : "未確認"]];
       return `<div class="sumplace"><b>${esc(roomTitle(r))}</b><dl>${rows.map(([a, b]) => `<dt>${a}</dt><dd>${esc(b)}</dd>`).join("")}</dl></div>`; }).join("") : "（部屋は、まだ入れていません）");
   return h;
 }

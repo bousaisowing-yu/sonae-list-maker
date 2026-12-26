@@ -28,7 +28,7 @@ const hazText = l => { const g = f => HAZ.filter(([k]) => f(l[k])).map(h => h[1]
   const y = g(v => v === "yes"), u = g(v => v === "unk"), e = g(v => !v), n = g(v => v === "no");
   return [y && "危険あり：" + y, u && "分からない：" + u, e && "まだ確認していない：" + e, !y && n && "色なし：" + n].filter(Boolean).join("／"); };
 const redText = r => { const reds = (r.red || []).filter(x => x !== "none"); return reds.length ? reds.map(x => RED_L[x]).join("、") : (r.red || []).includes("none") ? "見た範囲では、なし" : NOTYET; };
-const safeText = r => r.kind === "path" ? ({yes:"通れそう", no:"通れなくなりそう", unk:"分からない"}[r.pass] || NOTYET) : ({many:"多い", few:"少ない", unk:"分からない"}[r.safe] || NOTYET);
+const safeText = r => r.kind === "path" ? ({yes:"通れそう", no:"通れなくなりそう", unk:"分からない"}[r.pass] || NOTYET) : ({many:"多い", few:"少ない", unk:"分からない"}[r.safe] || NOTYET) + (roomSpot(r) ? "（" + roomSpot(r) + "）" : "");
 const hazYesList = l => HAZ.filter(([k]) => l[k] === "yes").map(h => h[1]).join("、");
 const riskRows = () => allPlaces().map(p => { const l = landOf(p.id); return [esc(p.label), esc(hazText(l)), esc((SHINDO_L[l.shindo || ""] || "未確認") + (l.nankai ? "／南海トラフ：" + SHINDO_L[l.nankai] : "")), esc(TERRAIN_L[l.terrain || ""] || "未確認"), esc((l.probNum && String(l.probNum).trim()) ? String(l.probNum).trim().replace(/%|％$/, "") + "%" : (PROB_L[l.prob || ""] || "未確認"))]; });
 const RISK_HEAD = ["場所","ハザードマップ","想定震度","土地","30年以内の確率"];
@@ -138,7 +138,7 @@ function blocksBook(){
     pText("<b>171の伝言「あいたいよ」</b>　あ：あなたの名前（フルネーム）／い：いまいる場所／た：だれといっしょか／い：痛いところはあるか／よ：予告（これからどう行動するか）。伝言は30秒以内。通信設備が壊れた時や携帯・電話が使えない時は、使えません。")]));
   /* 話し合い（最悪の状況など） */
   { const wb = worstBlocks("最悪の状況", true); if (wb.length){ wb[0] = wb[0].replace('pp-h2">最悪の状況', 'pp-h2">' + (++nn) + ' 最悪の状況'); B.push(...wb); } }
-  { const sp = safeSpots().filter(x => x[3]); if (sp.length) B.push(...withH(H("揺れた時に、身を守る場所"), tbl("1fr 1.8fr", ["どこにいる時","身を守る場所"], sp.map(x => [esc(x[1]), esc(x[3])]), 6))); }
+  { const sp = roomsSorted().filter(r => r.kind !== "path" && roomSpot(r)); if (sp.length) B.push(...withH(H("揺れた時に、身を守る場所"), tbl("1fr 1.8fr", ["部屋","身を守る場所"], sp.map(r => [esc(roomTitle(r)), esc(roomSpot(r))]), 6))); }
   if (S.talkNote.trim()) B.push(...withH(H("家族で話し合ったこと"), [pText(nl(S.talkNote))]));
   if ((S.shelterNote || "").trim()) B.push(...withH(H("避難所のメモ"), [pText(nl(S.shelterNote))]));
   if (readRows().length) B.push(...withH(H("災害の時に、気をつけること"), pChunks(readGroups().map(g => `<div class="pp-cell"><b>${esc(g.who)}${g.names ? `（${esc(g.names)}）` : ""}</b>${g.rows.flatMap(x => x.s).map(l => `<div class="pp-li">・${esc(l)}</div>`).join("")}</div>`), 2).map(pGrid)));

@@ -5,18 +5,17 @@ const worstBlock = () => '<p class="small">最悪の状況を考えて、一人�
       <div class="room-h"><b class="item-t">状況 ${i+1}</b><button class="linkbtn bad" data-act="delWorst" data-w="${k}" data-i="${i}">削除</button></div>
       ${field("いつ", tx(`worst.${k}.${i}.when`, "例：" + WEX[k][0]))}
       ${field("だれがどこにいる時", ta(`worst.${k}.${i}.text`, "例：" + WEX[k][1], 2))}
-      ${S.family.length ? `<span class="lbl">その時、それぞれがどう動くか</span>` + S.family.map((f, j) => field(famName(f, j), ta(`worst.${k}.${i}.acts.${f.id}`, WEX[k][2][j] ? "例：" + WEX[k][2][j] : "どう動くかを書く", 3))).join("") : '<p class="small muted">先に、「わが家のデータ」で家族を入れてください。</p>'}
+      ${S.family.length ? `<span class="lbl">その時、どこで身を守り、どう動くか</span>` + S.family.map((f, j) => field(famName(f, j), ta(`worst.${k}.${i}.acts.${f.id}`, WEX[k][2][j] ? "例：" + WEX[k][2][j] : "どこで身を守り、どう動くかを書く", 3))).join("") : '<p class="small muted">先に、「わが家のデータ」で家族を入れてください。</p>'}
     </div>`).join("")}
     <button class="btn ghost block" data-act="addWorst" data-w="${k}">＋ 「${n}」の状況を書く</button></div>`).join("");
-/* 揺れた時に、身を守る場所：入れてある部屋と場所ごとに書く（保存先は S.safeAt[部屋や場所の id]）。部屋がまだない時は、寝る部屋とよくいる部屋の2つ。保育園・幼稚園は、園に聞く項目がある */
-const safeSpots = () => { const v = id => String((S.safeAt || {})[id] || "").trim(), rs = roomsSorted().filter(r => r.kind !== "path"), base = [["d-sleep","寝る部屋","例：たんすから離れた、ベッドの右側"],["d-live","よくいる部屋","例：丈夫なテーブルの下"]];
-  return (rs.length ? base.filter(x => v(x[0])) : base).concat(rs.map(r => [r.id, roomTitle(r), SLEEP_ROOM(r) ? base[0][2] : base[1][2]]), S.places.filter(p => p.kind !== "nursery").map(p => [p.id, plName(p), p.kind === "other" ? "例：棚や窓から離れた所" : "例：机の下"])).map(x => x.concat(v(x[0]))); };
-const safeLeft = () => safeSpots().filter(x => !x[3]).length;
-/* 全部書いたら「完了」。自分で進み具合を選んだ時は、そちらを使う */
-const safeSt = () => { const t = S.todo.talk || {}, n = safeSpots().length, l = safeLeft(); return t.st !== undefined && t.st !== null && t.st !== "" ? t.st : !l ? 3 : l < n ? 2 : 0; };
-const safeMsg = () => { const n = safeSpots().length, l = safeLeft(); return l ? `${n}か所のうち、${n - l}か所が決まりました` : "✓ 全部決まりました"; };
-const safeBlock = () => `<div class="sub"><b>身を守る場所</b>${safeSpots().map(x => field(x[1], tx("safeAt." + x[0], x[2]))).join("")}<p class="small" data-safemsg>${safeMsg()}</p></div>` + (S.talkNote.trim() ? field("前に書いた、家族で話し合った内容", ta("talkNote", "", 3)) : "");
-document.addEventListener("input", e => { if (!/^safeAt\./.test((e.target.dataset || {}).p || "")) return; setTimeout(() => { const m = document.querySelector("[data-safemsg]"); if (m) m.textContent = safeMsg(); const r = document.querySelectorAll('input[name="todo.talk.st"]'); if (r.length){ const v = safeSt(); r.forEach(x => { x.checked = v > 0 && x.value === String(v); }); const c = document.querySelector("#kc-talk .stc"); if (c){ c.className = "chip stc s" + v; c.textContent = ST[v]; } } }, 0); });
+/* 部屋ごとの危険な物と、身を守る場所（保存先は rooms[].spot）。全部の部屋に入れたら「完了」。自分で進み具合を選んだ時は、そちらを使う */
+const roomSpot = r => String(r.spot || "").trim();
+const roomFull = r => roomDone(r) && (r.kind === "path" || !!roomSpot(r));
+const roomsSt = () => { const t = S.todo.rooms || {}; return S.rooms.length && S.rooms.every(roomFull) ? 3 : t.st !== undefined && t.st !== null && t.st !== "" ? t.st : S.rooms.some(r => r.red.length || r.pass || roomSpot(r)) ? 2 : 0; };
+const spotField = r => field("この部屋で、身を守る場所", tx(`rooms.${S.rooms.indexOf(r)}.spot`, SLEEP_ROOM(r) ? "例：たんすから離れた、ベッドの右側" : "例：丈夫なテーブルの下")) + '<p class="small muted">落ちてくる・倒れてくる・動いてくる・飛んでくる物がない所を、1つ決めます。ない時は「なし」と書いてください。</p>';
+const roomsBlock = () => S.rooms.length ? `<div class="sub"><b>部屋ごとの、身を守る場所</b>${roomsSorted().map(r => `<p class="small">${esc(roomTitle(r))}：${esc(r.kind === "path" ? (r.pass ? "入力済み（通り道）" : "まだ") : roomSpot(r) ? roomSpot(r) + (roomDone(r) ? "" : "（危険な物は、まだ）") : "まだ")}</p>`).join("")}</div>` : "";
+/* 前の「家族で話し合う」に書いた内容 */
+const oldTalk = () => S.talkNote.trim() ? field("前に書いた、家族で話し合った内容", ta("talkNote", "", 3)) : "";
 const meetBlock = () => `<div class="sub"><b>地震の時</b>
   ${field("第一候補", tx("meet.quake.a", "例：○○公園"))}${field("第二候補", tx("meet.quake.b", "第一候補が使えない時の場所"))}</div>
   ${field("電話が使えない時や、集まれない時に、どう知らせるか", ta("contactOther", "例：集合場所にメモを残す。避難所の掲示板に、名前を書いておく", 3))}`;
@@ -51,6 +50,7 @@ const roomRows = r => { if (r.kind === "path") return [["地震の時に通れ�
   reds.forEach(k => { const labs = ((r.things || {})[k] || []).map(v => ((THINGS[k] || []).find(t => t[0] === v) || ["", v])[1]); const o = ((r.other || {})[k] || "").trim(); if (o) labs.push(o); rows.push([RED_L[k], labs.length ? labs.join("、") : "（物は未選択）"]); });
   if (!reds.length) rows.push(["レッドゾーン", (r.red || []).includes("none") ? "見た範囲では、なし" : "未確認"]);
   rows.push(["セーフティーゾーン", r.safe === "many" ? "多い" : r.safe === "few" ? "少ない" : r.safe === "unk" ? "分からない" : "未確認"]);
+  rows.push(["身を守る場所", roomSpot(r) || "未確認"]);
   rows.push(["出入り口", r.exit === "yes" ? "ふさがれそう" : r.exit === "no" ? "ふさがれなさそう" : r.exit === "unk" ? "分からない" : "未確認"]);
   if (SLEEP_ROOM(r)) rows.push(["普段寝ている場所", r.sleep === "yes" ? "レッドゾーンになっている" : r.sleep === "no" ? "レッドゾーンではない" : r.sleep === "unk" ? "分からない" : "未確認"]);
   return rows; };

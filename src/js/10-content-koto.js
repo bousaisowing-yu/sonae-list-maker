@@ -120,11 +120,10 @@ function buildKoto(){
   const hasSplitIncomplete = s => !S.family.length || S.family.some(m => !((s.acts || {})[m.id] || "").trim());
 
   /* --- 地震直後 --- */
-  A({id:"talk", ph:0, pri:"h", t:"揺れた時に、身を守る場所を決める",
-    why:"揺れの最中は、考える時間がない。先に決めておくと、とっさに身を守れる。",
-    facts:["身を守る場所は、次の5つがそろった「セーフティーゾーン」から選ぶ\n①何も落ちてこない\n②何も倒れてこない\n③何も移動してこない\n④何も飛んでこない\n⑤建物に耐震性がある","ただし、必ず安全とは限らない。揺れの強さや、建物・家具の状態によっては、安全でなくなることがある"],
-    how:["家族みんなで、家の中を見て回る","部屋ごとに、①〜④がそろう場所を探して、1つ決める。⑤は、「わが家のデータ」の「自宅の建物」で確認する","会社や学校などは、そこにいる人が決める","決めた場所を、下の欄に書く。場所がない部屋は「なし」と書いて、倒れる物や落ちる物を減らす"],
-    links:[{t:"東京消防庁「地震 その時10のポイント」のページを開く", u:"https://www.tfd.metro.tokyo.lg.jp/lfe/bou_topic/jisin/point10.html"}], ui:"safeat"});
+  A({id:"zone", ph:0, pri:"h", t:"セーフティーゾーンを、家族みんなで覚える",
+    why:"地震の揺れの中では、考える時間がない。覚えておくと、家でも、お店でも、どこにいても、身を守る場所をすぐに選べる。",
+    facts:["セーフティーゾーンとは、次の5つがそろった場所\n①何も落ちてこない\n②何も倒れてこない\n③何も移動してこない\n④何も飛んでこない\n⑤建物に耐震性がある","ただし、必ず安全とは限らない。揺れの強さや、建物・家具の状態によっては、安全でなくなることがある"],
+    how:["家族みんなで、上の「知っておくこと」を読む","読んだら、「家族みんなで読んだ」を押す"], ui:"readall"});
   /* 「建築確認日が分かる書類を探す」が出ている時は、同じことなので出さない */
   if ((!S.bldg.qual || S.bldg.qual === "unknown") && !bldgOpts().some(o => o.key === "papers"))
     A({id:"bldg", ph:0, pri:"h", src:"input", t:"自宅の耐震性能を確認する",
@@ -142,11 +141,10 @@ function buildKoto(){
       why:"入れると、わが家に合った備えが増える。けがや病気で話せない時も、本人情報シートや防災手帳で、まわりの人に伝えられる。",
       how:rows.map(r => r[0] + "：" + r[1]).concat("分かるところから入れる。ない物は「なし」を選ぶ"),
       gos:rows.map(r => ({tab:"data", anchor:r[2], label:r[0] + "の情報を入れる"}))}); }
-  if (!S.rooms.some(r => r.red.length && r.safe))
-    A({id:"rooms", ph:0, pri:"h", src:"input", t:"家の中の危険な物を、部屋ごとに入力する",
-      why:"先に危険な物を把握しておくと、どこから対策するかを決められる。",
-      how:["部屋ごとに、落ちる・倒れる・動く・飛んでくる物を選ぶ","安全な場所（セーフティーゾーン）が、多いか少ないかを選ぶ"],
-      go:{tab:"risk", anchor:"sec-rooms", label:"部屋の安全を入力する"}});
+  A({id:"rooms", ph:0, pri:"h", src:"input", t:"家の中の危険な物と、身を守る場所を、部屋ごとに入力する",
+    why:"揺れの最中は、考える時間がない。先に見ておくと、どこから対策するかが決まり、とっさに身を守れる。",
+    how:["家族みんなで、部屋を1つずつ見て回る","落ちる・倒れる・動く・飛んでくる物を選ぶ","その部屋で、身を守る場所を1つ決めて書く。セーフティーゾーンの①〜④がそろう所を探す。ない時は「なし」と書いて、危ない物を減らす","全部の部屋を入れると、完了になる"],
+    jump:[["zone","セーフティーゾーンの5つの条件を見る"]], go:{tab:"risk", anchor:"sec-rooms", label:"部屋ごとに入力する"}, ui:"rooms"});
   S.rooms.forEach(r => roomThingItems(r).forEach(it => A(Object.assign({ph:0, src:"input", treat:true, go:{tab:"risk", anchor:"m-" + r.id, label:"この部屋の入力を見る"}}, it))));
   bldgOpts().filter(op => op.auto || S.bpick.includes(op.key)).forEach(op =>
     A({id:`b:${op.key}`, ph:0, pri:op.key === "diag" || op.key === "papers" ? "h" : "m", src:"input", t:op.label,
@@ -172,9 +170,10 @@ function buildKoto(){
     A({id:"cm-" + m.k, ph:1, pri:"m", t:`${m.n}の見方を、防災Sowingの公式LINEで相談する`,
       why:"地図の見方が分からないと、リスクを入力できない。", how:["見方が分からない点（どの色が何を表すか、など）を、メモしておく","防災Sowingの公式LINEで、そのメモの内容を相談する"], consult:true,
       go:{tab:"risk", anchor:"map-" + m.k, label:"この地図の欄を見る"}}); });
-  A({id:"worst", ph:1, pri:"h", t:"もし一番困る時に地震が来たら、どうなるかを考える",
-    why:"最悪の場合を先に考えておくと、実際に起きた時に、落ち着いて動ける。家族はいつも一緒にいるわけではない。寝ている時や、連絡が取れず、すぐに会えない時に、1人ずつ何をするかが決まっていると、迷わず動ける。",
-    how:["「いつ、だれがどこにいる時」を、最悪の場合を考えて書く（寝ている時・仕事や学校の時・移動中など）","登録した家族1人ずつ、「どう動くか」を書く"], ui:"worst"});
+  A({id:"worst", ph:1, pri:"h", t:"一番困る時に地震が来たら、1人ずつどう動くかを決める",
+    why:"家族は、いつも一緒にいるわけではない。寝ている時や、すぐに会えない時に、1人ずつ何をするかが決まっていると、迷わず動ける。",
+    how:["下のボタンから、「地震 その時10のポイント」を開いて、動き方の基本を見る","「いつ、だれがどこにいる時」を、最悪の場合を考えて書く（寝ている時・仕事や学校の時・移動中など）","家族1人ずつ、どこで身を守り、そのあとどう動くかを決めて書く"],
+    links:[{t:"東京消防庁「地震 その時10のポイント」のページを開く", u:"https://www.tfd.metro.tokyo.lg.jp/lfe/bou_topic/jisin/point10.html"}], ui:"worst"});
   A({id:"meet", ph:1, pri:"h", t:"家族で集まる場所と、知らせ方を決める",
     why:"家族が離れている時に地震が来ると、電話がつながらず、探し合うことになる。先に決めておくと、会える。", ui:"meet"});
   A({id:"evacplace", ph:1, pri:"h", t:"避難する場所を決める",
@@ -416,7 +415,7 @@ function buildKoto(){
   return L;
 }
 const kPri = it => (S.todo[it.id] && S.todo[it.id].pri) || it.pri;
-const kSt = it => it.id === "ask-all" ? 0 : it.id === "s-read" ? readSt() : it.id === "talk" ? safeSt() : (S.todo[it.id] && S.todo[it.id].st) || 0;
+const kSt = it => it.id === "ask-all" ? 0 : it.id === "s-read" ? readSt() : it.id === "rooms" ? roomsSt() : (S.todo[it.id] && S.todo[it.id].st) || 0;
 const RV_OWN = new Set(["bagcheck","stock","alarm","alarmchk","fext","epi","breakerchk","fextchk","stockchk"]);
 const kRvOwn = it => RV_OWN.has(it.id) || it.ui === "rvtext";
 const kRv = it => kRvOwn(it) ? ((S.todo[it.id] && S.todo[it.id].rv) || it.rv0 || "12m") : ((S.review && S.review.when) || "12m");
@@ -460,7 +459,7 @@ const fmtJ = d => d.getFullYear() + "年" + (d.getMonth() + 1) + "月" + d.getDa
 
 const kHidden = it => !!(S.todo[it.id] && S.todo[it.id].hide);
 /* はじめから一覧に出すコト（この5つだけ）。残りは「＋ コトを追加する」の候補に入れる */
-const KOTO_BASE = ["hazard","rooms","talk","meet","evacplace"];
+const KOTO_BASE = ["hazard","zone","rooms","meet","evacplace"];
 /* 一覧に入っているか：自分で足した物・はじめの5つ・手をつけた物（進み具合やメモがある）・部屋の危険で自分が選んだ物・自分で書いた項目 */
 function kIn(it){
   if (it.id === "ask-all") return true;
@@ -468,7 +467,7 @@ function kIn(it){
   const t = S.todo[it.id] || {};
   if (typeof t.on === "boolean") return t.on;
   if ((OLD_IDS[it.id] || []).concat((KOTO_OLD[String(it.id).split(":")[0]] || []).map(x => x[0] + String(it.id).replace(/^[^:]*/, ""))).some(k => { const o = S.todo[k] || {}; return !o.hide && (typeof o.on === "boolean" ? o.on : o.st > 0 || (k === "mom-calm" && calmOld())); })) return true;
-  if (noteLines(it).length || (it.id === "d-with" && goRows().length) || (it.id === "m-plan" && planRows().some(x => x[2]))) return true;
+  if (noteLines(it).length || (it.id === "worst" && S.talkNote.trim()) || (it.id === "d-with" && goRows().length) || (it.id === "m-plan" && planRows().some(x => x[2]))) return true;
   return !!(it.custom || it.treat || KOTO_BASE.includes(it.id) || kSt(it) > 0 || (t.memo || "").trim());
 }
 
