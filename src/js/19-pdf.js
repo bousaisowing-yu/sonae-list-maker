@@ -93,7 +93,7 @@ function blocksSummary(){
   B.push(...evacPdf());
   const ks = kotoStats();
   B.push(...withH("4 備えるコト", [pText(`全体 ${ks.d} / ${ks.n} 件が完了。<br>${ks.per.map(([nm, d, n]) => `${esc(nm)} ${d}/${n}`).join(" ／ ")}`)]));
-  const kcell = it => esc(it.t) + (S.todo[it.id] && S.todo[it.id].memo ? `<div class="pp-small">メモ：${esc(S.todo[it.id].memo)}</div>` : "");
+  const kcell = it => esc(it.t) + (noteOf(it) ? (noteLines(it).length ? `<div class="pp-small">${noteLines(it).map(nl).join("<br>")}</div>` : "") : S.todo[it.id] && S.todo[it.id].memo ? `<div class="pp-small">メモ：${esc(S.todo[it.id].memo)}</div>` : "");
   { const dc = kotoDecide(); if (dc.length) B.push(...withH("普段から備えておくコト", tbl("44px 1fr 70px", ["優先度","項目","進み具合"], dc.map(it => [pP(kPri(it)), kcell(it), esc(ST[kSt(it)])]), 5))); }
   kotoByPhase().filter(x => x.items.length).forEach(({ph, items}) => {
     B.push(...withH(`${phName(ph)}`, tbl("44px 1fr 70px", ["優先度","項目","進み具合"], items.map(it => [pP(kPri(it)), kcell(it), esc(ST[kSt(it)])]), 5)));
@@ -133,7 +133,8 @@ function blocksBook(){
   { const wb = worstBlocks("最悪の状況", true); if (wb.length){ wb[0] = wb[0].replace('pp-h2">最悪の状況', 'pp-h2">' + (++nn) + ' 最悪の状況'); B.push(...wb); } }
   if (S.talkNote.trim()) B.push(...withH(H("家族で話し合ったこと"), [pText(nl(S.talkNote))]));
   if ((S.shelterNote || "").trim()) B.push(...withH(H("避難所のメモ"), [pText(nl(S.shelterNote))]));
-  if (readRows().length) B.push(...withH(H("避難所で伝えること・すること"), tbl("1fr 2fr 2fr", ["だれ","伝えること・すること","理由"], readRows().map(x => [esc(x.who), x.t.map(esc).join("<br>"), esc(x.why)]), 5)));
+  if (readRows().length) B.push(...withH(H("避難所で伝えること・すること"), pChunks(readGroups().map(g => `<div class="pp-cell"><b>${esc(g.who)}${g.names ? `（${esc(g.names)}）` : ""}</b>${g.rows.flatMap(x => x.s).map(l => `<div class="pp-li">・${esc(l)}</div>`).join("")}</div>`), 4).map(pGrid)));
+  { const bn = bookNotes(); if (bn.length) B.push(...withH(H("決めたこと・聞いたこと"), tbl("1fr 1.8fr", ["何のことか","決めたこと・聞いたこと"], bn.map(([t, ls]) => [esc(t), ls.map(nl).join("<br>")]), 6))); }
   if (S.kaeriNote.trim()) B.push(...withH(H("帰宅方法の話し合い"), [pText(nl(S.kaeriNote))]));
   B.push(...withH(H("災害のリスク"), pChunks(riskCells(), 6).map(pGrid)));
   /* 11 連絡先 */

@@ -385,5 +385,8 @@ details.whyd[open] > summary{margin-bottom:4px}
 .rdrow{display:flex;flex-direction:column;gap:4px;padding:8px 0}
 .rdrow + .rdrow{border-top:1px dashed #CFE3C2}
 .rdrow p{margin:0}
-.rdt{font-weight:700;font-size:16px;line-height:1.6}
+.rdbox h4 small{font-size:14px;font-weight:600}
+.rds{font-size:16px;line-height:1.55;margin-bottom:8px}
+.rdt{font-weight:700;font-size:15px;line-height:1.6}
+.pp-cell .pp-li{white-space:normal;padding-left:1em;text-indent:-1em}
 .pp-cut .pp-cut-big{white-space:normal;font-weight:900;font-size:19px;line-height:1.5;text-align:center;padding:8px 0}

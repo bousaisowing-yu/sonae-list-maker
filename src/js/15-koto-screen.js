@@ -40,6 +40,7 @@ function kotoCard(it){
     if (it.ui === "ask") body += `<p class="asktext" id="asktext">${esc(askText())}</p><button type="button" class="btn block" data-act="askCopy">まとめてコピー</button><button type="button" class="btn ghost block" data-act="goto" data-tab="home" data-anchor="sec-line"><span><span class="nb">防災Sowingの</span><span class="nb">公式LINEへ</span></span></button><button type="button" class="linkbtn asklink" data-act="goto" data-tab="data">答えが分かったので、入れる</button>`;
     if (it.consult) body += consultBox();
     if (it.treat) body += field("どのように対策をするか、どのように対策したか", ta(`todo.${id}.treat`, "例：本棚を、L字金具で壁に固定する（した）", 3));
+    body += noteBlock(it);
     if (it.memo) body += field("メモ", ta(`todo.${id}.memo`, "短く書く", 2));
     if (it.go) body += `<button class="btn small" data-act="goto" data-tab="${it.go.tab}" data-anchor="${it.go.anchor || ""}" ${it.go.mtab ? `data-mtab="${it.go.mtab}"` : ""}>${esc(it.go.label)}</button>`;
     if (it.id === "ask-all") body += `<div class="rvrow"><div class="field"></div><button class="btn ghost closek" data-act="closeK" data-id="${key}" data-card="kc-${esc(id)}">▲ 閉じる</button></div>`;
@@ -54,8 +55,8 @@ function kotoCard(it){
       <span aria-hidden="true">${open ? "▲" : "▼"}</span></button>
     ${body ? `<div class="kbody">${body}</div>` : ""}</div>`;
 }
-/* 読んでおくコト：だれ・すること・理由。細かいことは「くわしく見る」の中 */
-const readBlock = () => `<div class="rdlist">${readGroups().map(g => `<section class="rdbox"><h4>${esc(g.who)}</h4>${g.rows.map(x => `<div class="rdrow">${x.t.map(l => `<p class="rdt">${esc(l)}</p>`).join("")}<p class="kwhy"><b>理由：</b>${esc(x.why)}</p>${readWas(x) ? `<p class="small">✓ 前に「完了」にしています</p>` : ""}${x.more || x.link ? `<details class="howto"><summary>くわしく見る</summary>${x.more ? `<ul class="howlist">${x.more.map(l => `<li>${esc(l)}</li>`).join("")}</ul>` : ""}${x.link ? `<a class="btn small ghost" href="${x.link.u}" target="_blank" rel="noopener">${esc(x.link.t)}</a>` : ""}</details>` : ""}</div>`).join("")}</section>`).join("")}<p class="small muted">同じ内容が、防災手帳のPDFにも載ります。</p></div>`;
+/* 読んでおくコト：人ごとに「すること」だけを見せる。理由とくわしい説明は、押すと出る */
+const readBlock = () => `<div class="rdlist">${readGroups().map(g => `<section class="rdbox"><h4>${esc(g.who)}${g.names ? `<small>（${esc(g.names)}）</small>` : ""}</h4><ul class="howlist rds">${g.rows.map(x => x.s.map(l => `<li>${esc(l)}</li>`).join("")).join("")}</ul>${g.rows.some(readWas) ? `<p class="small">✓ 前に「完了」にした物があります</p>` : ""}<details class="howto"><summary>理由とくわしい説明</summary>${g.rows.map(x => `<div class="rdrow">${g.rows.length > 1 ? `<p class="rdt">${esc(x.s.join("。"))}</p>` : ""}<p class="kwhy"><b>理由：</b>${esc(x.why)}</p>${x.more ? `<ul class="howlist">${x.more.map(l => `<li>${esc(l)}</li>`).join("")}</ul>` : ""}${x.link ? `<a class="btn small ghost" href="${x.link.u}" target="_blank" rel="noopener">${esc(x.link.t)}</a>` : ""}</div>`).join("")}</details></section>`).join("")}<p class="small muted">「すること」は、防災手帳のPDFにも載ります。</p></div>`;
 function kotoChoice(it){
   const c = it.ch, p = "choice." + c.key;
   if (c.single){
