@@ -16,18 +16,20 @@ function kotoCard(it){
     const li = x => `<li>${nl(x)}</li>`, fl = it.know ? it.how : it.facts;
     if (fl && fl.length) body += `<div><b>知っておくこと</b><ul class="howlist">${fl.map(li).join("")}</ul></div>`;
     if (!it.know && it.how && it.how.length) body += `<div><b>何をするか</b><ol class="howlist">${it.how.map(li).join("")}</ol></div>`;
+    if (it.after) body += `<div><b>${it.id === "fext" ? "用意した" : "取り付けた"}あとにすること</b><ul class="howlist">${it.after.map(li).join("")}</ul></div>`;
+    body += wasDone(it);
     if (it.small) body += `<p class="small muted">${esc(it.small)}</p>`;
     if (it.ui === "read") body += readBlock();
     (it.links || []).forEach(l => body += `<a class="btn small ghost" href="${l.u}" target="_blank" rel="noopener">${esc(l.t)}</a>`);
     (it.jump || []).forEach(([k, l]) => body += `<button type="button" class="btn small ghost" data-act="kotoJump" data-id="${k}">${esc(l)}</button>`);
     if (it.warn) body += `<div class="note">${esc(it.warn)}</div>`;
     if (it.ui === "choice") body += kotoChoice(it);
-    if (it.ui === "rvtext") body += bagNearest(it.pl || "b", it.id);
-    if (it.ui === "docs") body += docsUI();
+    if (it.ui === "rvtext") body += bagNearest(it.pl || "b", it.id) + (it.id === "bag" ? field("非常持ち出し袋の置き場所", tx("stash.bag", "例：玄関の靴箱の上")) : "") + rvField(it.pl || "b");
+    if (it.ui === "docs") body += `<button type="button" class="btn ghost block" data-act="toggle" data-id="docs" aria-expanded="${!!S.ui.open.docs}">${S.ui.open.docs ? "▲ 連絡先と書類の欄を閉じる" : "連絡先と、書類の置き場所を書く"}</button>` + (S.ui.open.docs ? docsUI() : "");
     if (it.ui === "talk") body += field("話し合った内容", ta("talkNote", "例：揺れたら、丈夫なテーブルの下に入る。寝室では、物が落ちてこない・倒れてこない場所に身を寄せる。", 4));
     if (it.ui === "hosp") body += hospBlock();
     if (it.ui === "wstock") body += wstockBlock(it.wp);
-    if (it.ui === "wstay") { const wi = S.places.findIndex(x => x.id === it.wp); const WF = {handover:["預け先の連絡と引き渡しの方法（分かったこと）", "例：連絡は、園のアプリで届く。迎えに行く人は、家族で先に決めておく"], srule:["学校の災害時のルール（分かったこと）", "例：引き渡しの方法と、連絡の方法は、学校のお便りに書いてある。登下校中の決まりは、先生に聞く"], rule:["会社の災害時のルール（分かったこと）", "例：地震の時は、会社で待機する。安否は、アプリで報告する"], cstock:["会社の備蓄（分かったこと）", "例：水と食料は、3日分。2階の倉庫にある。毛布はない"]}[it.wf]; if (wi >= 0 && WF) body += field(WF[0], ta(`places.${wi}.${it.wf}`, WF[1], 3)); }
+    if (it.ui === "wstay") { const wi = S.places.findIndex(x => x.id === it.wp); const WF = {handover:["預け先の連絡と引き渡しの方法（分かったこと）", "例：連絡は、園のアプリで届く。迎えに行く人は、家族で先に決めておく"], srule:["学校の災害時のルール（分かったこと）", "例：引き渡しの方法と、連絡の方法は、学校のお便りに書いてある。登下校中の決まりは、先生に聞く"], rule:["会社の災害時のルール（分かったこと）", "例：地震の時は、会社で待機する。安否は、アプリで報告する"]}[it.wf]; if (wi >= 0 && WF) body += field(WF[0], ta(`places.${wi}.${it.wf}`, WF[1], 3)); if (wi >= 0 && it.wf2) body += field("会社の備蓄（分かったこと）", ta(`places.${wi}.${it.wf2}`, "例：水と食料は、3日分。2階の倉庫にある。毛布はない", 3)); }
     if (it.ui === "sheet") { const x = S.family.find(f => f.id === it.sheetWho); if (x) body += (() => { const g = gStat(x), ok = g.n === g.t; return `<button class="btn ghost block shbtn${ok ? " ok" : ""}" data-act="goSheet" data-id="${x.id}"><span>シートを作る画面へ</span><span class="shprog"><i><u style="width:${Math.round(g.n / g.t * 100)}%"></u></i><b>入力 ${g.n}／${g.t}</b></span><small>${ok ? "✓ そろっています" : "未入力：" + esc(g.miss.join("、"))}</small></button>`; })(); }
     if (it.ui === "gowith") body += goBlock() + oldDone(GO_OLD);
     if (it.ui === "rosterold") body += oldDone(ROSTER_OLD);
@@ -35,7 +37,6 @@ function kotoCard(it){
     if (it.ui === "alarm") body += hasSeg("alarm") + `<p class="tiny">取り付ける場所：<a href="https://www.fdma.go.jp/relocation/html/life/yobou_contents/qa/" target="_blank" rel="noopener">消防庁「住宅用火災警報器Q＆A」</a><br>取り付け方：<a href="https://www.fdma.go.jp/relocation/html/life/yobou_contents/materials/pdf/21_kasaikeihou_manual.pdf" target="_blank" rel="noopener">消防庁のサイトにある「住宅用火災警報器の適正な設置と維持管理マニュアル」（平成25年の資料。6〜7ページ）</a></p>` + field("取り付けた年月", `<input type="month" data-p="alarm.since" value="${esc((S.alarm && S.alarm.since) || "")}">`) + (alarmDue() ? `<p class="small">交換の目安：${alarmDue()}（取り付けから10年）</p>` : "");
     if (it.ui === "breaker") body += hasSeg("breaker") + field("取り付けた日付（タップして、日付を選ぶ）", `<input type="date" data-p="breaker.since" value="${/^\d{4}-\d{2}-\d{2}$/.test((S.breaker && S.breaker.since) || "") ? esc(S.breaker.since) : ""}" min="1990-01-01" max="${new Date().toISOString().slice(0,10)}">`);
     if (it.ui === "fext") body += hasSeg("fext") + field("設置した年月日（タップして、日付を選ぶ）", `<input type="date" data-p="fext.since" value="${/^\d{4}-\d{2}-\d{2}$/.test((S.fext && S.fext.since) || "") ? esc(S.fext.since) : ""}" min="1990-01-01" max="${new Date().toISOString().slice(0,10)}">`) + field("使用期限（本体に書いてある年月）", `<input type="month" data-p="fext.exp" value="${esc((S.fext && S.fext.exp) || "")}">`);
-    if (it.ui === "alarmchk") body += `<p class="tiny">点検の方法：<a href="https://www.fdma.go.jp/relocation/html/life/yobou_contents/qa/" target="_blank" rel="noopener">消防庁「住宅用火災警報器Q＆A」</a></p>` + (alarmDue() ? `<p class="small">交換の目安：${alarmDue()}（取り付けから10年）</p>` : `<p class="small">「住宅用火災警報器を取り付ける」に、取り付けた年月を書くと、交換の目安が出ます。</p>`);
     if (it.ui === "acard") body += acardBlock();
     if (it.ui === "helpcard") body += helpBlock();
     if (it.ui === "route") body += routeBlock() + oldDone(ROUTE_OLD);
@@ -44,13 +45,13 @@ function kotoCard(it){
     if (it.ui === "worst") body += worstBlock();
     if (it.ui === "meet") body += meetBlock() + oldDone([["k171alt","電話やスマホが使えない時の連絡方法を決める"]]);
     if (it.ui === "evac") body += evacBlock();
-    if (it.ui === "shnote") body += field("聞いて分かったこと", ta("shelterNote", "例：向かう避難所は〇〇小学校。体育館に毛布の備蓄があると聞いた", 4));
-    if (it.ui === "kaeri") body += field("話し合った内容", ta("kaeriNote", "例：駅から歩いて帰る道を家族で決める", 3));
+    if (it.ui === "shnote") body += field("避難所について、分かったこと", ta("shelterNote", "例：向かう避難所は〇〇小学校。体育館に毛布の備蓄があると聞いた", 4));
     if (it.ui === "ask") body += `<p class="asktext" id="asktext">${esc(askText())}</p><button type="button" class="btn block" data-act="askCopy">まとめてコピー</button><button type="button" class="btn ghost block" data-act="goto" data-tab="home" data-anchor="sec-line"><span><span class="nb">防災Sowingの</span><span class="nb">公式LINEへ</span></span></button><button type="button" class="linkbtn asklink" data-act="goto" data-tab="data">答えが分かったので、入れる</button>`;
     if (it.consult) body += consultBox();
     if (it.treat) body += field("どのように対策をするか、どのように対策したか", ta(`todo.${id}.treat`, "例：本棚を、L字金具で壁に固定する（した）", 3));
     body += noteBlock(it);
     if (it.ui === "evac") body += evacMore() + oldDone([["alt","避難所以外の避難先を考える"],["zai","在宅避難できるかどうかの判断基準を確認しておく"]]);
+    if (it.gos) body += it.gos.map(g => `<button type="button" class="btn small" data-act="goto" data-tab="${g.tab}" data-anchor="${g.anchor}">${esc(g.label)}</button>`).join("");
     if (it.memo) body += field("メモ", ta(`todo.${id}.memo`, "短く書く", 2));
     if (it.go) body += `<button class="btn small" data-act="goto" data-tab="${it.go.tab}" data-anchor="${it.go.anchor || ""}" ${it.go.mtab ? `data-mtab="${it.go.mtab}"` : ""}>${esc(it.go.label)}</button>`;
     if (it.id === "ask-all") body += `<div class="rvrow"><div class="field"></div><button class="btn ghost closek" data-act="closeK" data-id="${key}" data-card="kc-${esc(id)}">▲ 閉じる</button></div>`;
@@ -66,7 +67,7 @@ function kotoCard(it){
     ${body ? `<div class="kbody">${body}</div>` : ""}</div>`;
 }
 /* 読んでおくコト：人ごとに「すること」だけを見せる。理由とくわしい説明は、押すと出る */
-const readBlock = () => `<div class="rdlist">${readGroups().map(g => `<section class="rdbox"><h4>${esc(g.who)}${g.names ? `<small>（${esc(g.names)}）</small>` : ""}</h4><ul class="howlist rds">${g.rows.map(x => x.s.map(l => `<li>${esc(l)}</li>`).join("")).join("")}</ul>${g.rows.some(readWas) ? `<p class="small">✓ 前に「完了」にした物があります</p>` : ""}<details class="howto"><summary>理由とくわしい説明</summary>${g.rows.map(x => `<div class="rdrow">${g.rows.length > 1 ? `<p class="rdt">${esc(x.s.join("。"))}</p>` : ""}<p class="kwhy"><b>理由：</b>${esc(x.why)}</p>${x.more ? `<ul class="howlist">${x.more.map(l => `<li>${esc(l)}</li>`).join("")}</ul>` : ""}${x.link ? `<a class="btn small ghost" href="${x.link.u}" target="_blank" rel="noopener">${esc(x.link.t)}</a>` : ""}</div>`).join("")}</details></section>`).join("")}${calmOld() ? field("前に書いた、自分が落ち着ける方法", ta("todo.mom-calm.memo", "", 2)) : ""}<p class="small muted">「すること」は、防災手帳のPDFにも載ります。</p></div>`;
+const readBlock = () => `<div class="rdlist">${readGroups().map(g => `<section class="rdbox"><h4>${esc(g.who)}${g.names ? `<small>（${esc(g.names)}）</small>` : ""}</h4><ul class="howlist rds">${g.rows.map(x => x.s.map(l => `<li>${esc(l)}</li>`).join("")).join("")}</ul>${g.rows.some(readWas) ? `<p class="small">✓ 前に「完了」にした物があります</p>` : ""}<details class="howto"><summary>理由とくわしい説明</summary>${g.rows.map(x => `<div class="rdrow">${g.rows.length > 1 ? `<p class="rdt">${esc(x.s.join("。"))}</p>` : ""}<p class="kwhy"><b>理由：</b>${esc(x.why)}</p>${x.more ? `<ul class="howlist">${x.more.map(l => `<li>${esc(l)}</li>`).join("")}</ul>` : ""}${[].concat(x.link || []).map(l => `<a class="btn small ghost" href="${l.u}" target="_blank" rel="noopener">${esc(l.t)}</a>`).join("")}</div>`).join("")}</details></section>`).join("")}${calmOld() ? field("前に書いた、自分が落ち着ける方法", ta("todo.mom-calm.memo", "", 2)) : ""}<p class="small muted">「すること」は、防災手帳のPDFにも載ります。</p></div>`;
 function kotoChoice(it){
   const c = it.ch, p = "choice." + c.key;
   if (c.single){

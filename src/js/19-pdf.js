@@ -140,7 +140,7 @@ function blocksBook(){
   { const wb = worstBlocks("最悪の状況", true); if (wb.length){ wb[0] = wb[0].replace('pp-h2">最悪の状況', 'pp-h2">' + (++nn) + ' 最悪の状況'); B.push(...wb); } }
   if (S.talkNote.trim()) B.push(...withH(H("家族で話し合ったこと"), [pText(nl(S.talkNote))]));
   if ((S.shelterNote || "").trim()) B.push(...withH(H("避難所のメモ"), [pText(nl(S.shelterNote))]));
-  if (readRows().length) B.push(...withH(H("避難所で伝えること・すること"), pChunks(readGroups().map(g => `<div class="pp-cell"><b>${esc(g.who)}${g.names ? `（${esc(g.names)}）` : ""}</b>${g.rows.flatMap(x => x.s).map(l => `<div class="pp-li">・${esc(l)}</div>`).join("")}</div>`), 2).map(pGrid)));
+  if (readRows().length) B.push(...withH(H("災害の時に、気をつけること"), pChunks(readGroups().map(g => `<div class="pp-cell"><b>${esc(g.who)}${g.names ? `（${esc(g.names)}）` : ""}</b>${g.rows.flatMap(x => x.s).map(l => `<div class="pp-li">・${esc(l)}</div>`).join("")}</div>`), 2).map(pGrid)));
   { const bn = bookNotes(); if (bn.length) B.push(...withH(H("決めたこと・聞いたこと"), tbl("1fr 1.8fr", ["何のことか","決めたこと・聞いたこと"], bn.map(([t, ls]) => [esc(t), ls.map(nl).join("<br>")]), 6))); }
   if (S.kaeriNote.trim()) B.push(...withH(H("帰宅方法の話し合い"), [pText(nl(S.kaeriNote))]));
   B.push(...withH(H("災害のリスク"), pChunks(riskCells(), 2).map(pGrid)));
