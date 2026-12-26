@@ -117,9 +117,12 @@ function blocksBook(){
   const ill = S.family.map((f, i) => [f, i]).filter(([f]) => (f.conds || []).length && !f.noPdf);
   const hb = [];
   if (ill.length) hb.push(...ill.map(([f, i]) => `<div class="pp-card"><div class="pp-ct">${esc(famName(f, i))}　持病と、飲んでいる薬</div>${tbl("1fr 1.2fr 1.6fr", ["持病","病院","薬（量・時間）"], f.conds.map(cd => [esc(cd.n || "—"), esc([cd.hosp, cd.htel].filter(Boolean).join("　")), (cd.meds || []).map(md => esc([md.n, md.dose, md.time].filter(Boolean).join("　"))).join("<br>") || "—"]), 6)}</div>`));
-  if (S.care.medical) hb.push(kvBox([["使っている医療機器", (S.medical.dev || []).map(k => ({o2:"在宅酸素",vent:"人工呼吸器",suction:"吸引器",dialysis:"人工透析",other:S.medical.devOther || "その他"}[k])).join("、")],["バッテリーの持ち時間", S.medical.battery],["業者", [S.medical.vendor, S.medical.vtel].filter(Boolean).join(" ")],["訪問看護", [S.medical.nurse, S.medical.ntel].filter(Boolean).join(" ")],["訪問介護", [S.medical.helper, S.medical.htel].filter(Boolean).join(" ")],["避難の時の電源と移動", S.medical.think]]));
+  if (S.care.medical){ const ts = medTels(), pl = planRows();
+    hb.push(kvBox([["使っている医療機器", medDevs()], pl[0].slice(1)].concat(ts.length ? ts.map(x => [x[1], x[2]]) : [["医療機器の会社", ""],["訪問看護", ""]])));
+    const pw = pl.slice(1).filter(x => x[2]); if (pw.length) hb.push(tbl("1fr 1.8fr", ["停電や避難の時","決めたこと"], pw.map(x => [esc(x[1]), nl(x[2])]), 6)[0]); }
   S.family.forEach((f, i) => { const e = epiOf(f); if (e.has === "yes") hb.push(kvBox([[famName(f, i) + "　エピペンの置き場所", e.place],["家族が置き場所を知っている", e.know ? "はい" : "まだ"],["使用期限", e.exp]])); });
-  if (S.care.pregnant || S.hosp.n) hb.push(kvBox([["産院・医療機関", S.hosp.n],["電話番号", S.hosp.t]]));
+  const hs = hospRows().map(x => [x[1], x[2]]).concat(hospOld() ? [[S.hosp.n, S.hosp.t]] : []).filter(x => x[0] || x[1]);
+  if (S.care.pregnant || hs.length) (hs.length ? hs : [["", ""]]).forEach(x => hb.push(kvBox([["産院・医療機関", x[0]],["電話番号", x[1]]])));
   if (hb.length){ B.push(...withH(H("健康・医療"), hb)); }
   /* 2 ペット */
   if (S.pets.length) B.push(...withH(H("ペットの情報（顔と全身の写真を、1枚ずつ貼る）"), petBlocks()));
@@ -156,14 +159,24 @@ function blocksBook(){
     const kid = ["toddler", "child", "teen"].includes(f.age), others = S.family.filter(x => x !== f && x.tel).map(x => famName(x, S.family.indexOf(x)) + " " + x.tel);
     cuts.push(ccard(famName(f, i) + " のカード" + (kid ? "（子ども用）" : ""), cl([(f.ageSet === false ? "" : AGE_SHORT[f.age]) || "", f.birth ? "生年月日：" + dstr(f.birth) : "", f.tel ? "電話：" + f.tel : "", emText(f) ? "緊急連絡先：" + emText(f) : "", careOf(f) ? "配慮：" + careOf(f) : "", med && conds.length ? "持病：" + conds.map(c => c.n).join("、") : "", med && conds.some(c => (c.meds || []).length) ? "薬：" + conds.flatMap(c => (c.meds || []).map(m => [m.n, m.dose, m.time].filter(Boolean).join(" "))).join("、") : "", med && conds.some(c => c.hosp) ? "病院：" + conds.filter(c => c.hosp).map(c => [c.hosp, c.htel].filter(Boolean).join(" ")).join("、") : ""].concat(kid ? (others.length ? others.map(o => "家族：" + o) : ["家族の電話：—"]).concat(["集合場所：" + ([S.meet.quake.a, S.meet.quake.b].filter(Boolean).join(" ／ ") || "—"), "伝言（171）：" + (S.msgTel || "—")]) : [])))); });
   if (S.care.hearing) cuts.push(ccard("筆談を頼むカード", `<div class="pp-cut-big">耳が聞こえません。<br>筆談をお願いします。</div>`));
-  if (S.care.allergy || S.acard.allergy || S.acard.meds) cuts.push(ccard("アレルギー・服薬カード", cl(["アレルギー：" + (S.acard.allergy || ""), "飲んでいる薬：" + (S.acard.meds || ""), "緊急連絡先：" + [S.acard.name, S.acard.tel].filter(Boolean).join(" ")])));
-  if (S.care.pregnant || S.hosp.n) cuts.push(ccard("産院・医療機関", cl([S.hosp.n, S.hosp.t ? "電話：" + S.hosp.t : ""])));
+  allergyPeople().forEach(f => cuts.push(ccard(famName(f, S.family.indexOf(f)) + " のアレルギー・服薬カード", cl((cutLines("アレルギー：", f.allergy).length ? cutLines("アレルギー：", f.allergy) : ["アレルギー："]).concat(f.noPdf ? [] : cutLines("飲んでいる薬：", medsText(f)).length ? cutLines("飲んでいる薬：", medsText(f)) : ["飲んでいる薬："], epiOf(f).has === "yes" ? cutLines("エピペン：", epiOf(f).place || "あり") : [], ["緊急連絡先：" + emText(f)])))));
+  if (acardOld()) cuts.push(ccard("アレルギー・服薬カード（前に書いた分）", cl(cutLines("アレルギー：", S.acard.allergy).concat(cutLines("飲んでいる薬：", S.acard.meds), ["緊急連絡先：" + [S.acard.name, S.acard.tel].filter(Boolean).join(" ")]))));
+  if (S.care.pregnant || hs.length) (hs.length ? hs : [["", ""]]).forEach(x => cuts.push(ccard("産院・医療機関", cl([x[0], x[1] ? "電話：" + x[1] : ""]))));
   S.pets.forEach((pt, i) => cuts.push(ccard((pt.name || "ペット " + (i + 1)) + " のカード", cl([PET_KIND[pt.kind] || "", pt.chip === "yes" ? "マイクロチップ：" + (pt.chipNo || "あり") : "", pt.kind === "dog" && pt.tag ? "鑑札：" + pt.tag : "", [pt.illness, pt.meds, pt.allergy].filter(Boolean).length ? "持病・薬・アレルギー：" + [pt.illness, pt.meds, pt.allergy].filter(Boolean).join(" ／ ") : "", (pt.hosp || pt.htel) ? "病院：" + [pt.hosp, pt.htel].filter(Boolean).join(" ") : "", "飼い主：" + S.family.filter(f => f.tel).slice(0, 2).map((f, j) => famName(f, S.family.indexOf(f)) + " " + f.tel).join(" ／ ")]))));
   if (BOOK_CUT){ B.push(PB); B.push(...withH("切り取りカード（切り取って、子どもや家族に持たせる）", pChunks(cuts, 6).map(pGrid))); }
   B.push(...withH("メモ", [`<div>${Array.from({length:14}, () => '<div class="pp-line"></div>').join("")}</div>`]));
   return B;
 }
 
+
+/* ===== 医療機器の近くに貼る紙（1枚） =====
+   書いていない所は、手で書けるように、線だけを出す */
+function blocksMed(){
+  const row = ([, l, v]) => `<div class="md-row"><b>${esc(l)}</b>${v ? `<div class="md-v">${nl(v)}</div>` : `<div class="md-line"></div>`}</div>`;
+  const ts = medTels(), rows = planRows(), who = medPeople().map(f => famName(f, S.family.indexOf(f)) + "さん").join("・");
+  return [`<div class="md-top">停電した時に、見る紙</div>`, row(["", "使う人と、医療機器", [who, medDevs()].filter(Boolean).join("　")])]
+    .concat(rows.slice(0, 2).map(row), ts.length ? [`<div class="md-row"><b>電話番号</b>${ts.map(x => `<div class="md-t"><span>${esc(x[1])}</span><span>${esc(x[2])}</span></div>`).join("")}</div>`] : [row(["", "医療機器の会社の電話番号", ""])], rows.slice(2).map(row));
+}
 
 /* ===== 本人情報シート（1人1枚） ===== */
 function blocksSheet(f, i){
@@ -260,7 +273,7 @@ async function giveFonts(doc){
   }catch(e){ console.warn(e); }
 }
 async function makePDF(kind){
-  const title = kind === "book" ? "防災手帳" : kind === "mono" ? "備えるモノリスト" : kind === "sheet" ? "本人情報シート" : "現状まとめ";
+  const title = kind === "book" ? "防災手帳" : kind === "mono" ? "備えるモノリスト" : kind === "sheet" ? "本人情報シート" : kind === "med" ? "医療機器の近くに貼る紙" : "現状まとめ";
   const sf = kind === "sheet" ? (S.family.find(f => f.id === S.ui.sheetWho) || S.family[0]) : null; if (kind === "sheet" && !sf) return;
   const sfi = sf ? S.family.indexOf(sf) : 0;
   const ov = overlay("PDFを作っています"); const setP = t => { const e = document.getElementById("ov-p"); if (e) e.textContent = t; };
@@ -270,10 +283,10 @@ async function makePDF(kind){
     await ensureLibs();
     if (document.fonts && document.fonts.ready) await document.fonts.ready;
     stage = document.createElement("div"); stage.className = "pdfstage"; document.body.appendChild(stage);
-    const cover = kind === "sheet" || kind === "mono" ? null : coverPage(stage, title, kind === "book"
+    const cover = ["sheet","mono","med"].includes(kind) ? null : coverPage(stage, title, kind === "book"
       ? "この手帳には、家族の電話番号や持病・薬が入っています。他の人に渡す前に、載せてよいか確認してください。"
       : "相談する時に見せるための、いまの入力内容のまとめです。");
-    const blocks = kind === "book" ? blocksBook() : kind === "mono" ? blocksMono() : kind === "sheet" ? blocksSheet(sf, sfi) : blocksSummary();
+    const blocks = kind === "book" ? blocksBook() : kind === "mono" ? blocksMono() : kind === "sheet" ? blocksSheet(sf, sfi) : kind === "med" ? blocksMed() : blocksSummary();
     await pdfFonts(blocks);
     const pages = (cover ? [cover] : []).concat(paginate(stage, kind === "sheet" ? "本人情報シート　" + famName(sf, sfi) : title, blocks));
     pages.forEach((p, i) => { const n = p.querySelector(".pp-pn"); if (n) n.textContent = `${i + 1} / ${pages.length}`; });

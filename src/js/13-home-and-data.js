@@ -311,9 +311,7 @@ function screenData(){
       <span class="lbl">使っている機器</span>${sets("medical.dev", [["o2","在宅酸素"],["vent","人工呼吸器"],["suction","吸引器"],["dialysis","人工透析"],["other","その他"]])}
       ${(S.medical.dev || []).includes("other") ? field("その他の機器の名前", tx("medical.devOther", "機器の名前を書く")) : ""}
       ${field("内蔵バッテリーの持ち時間（確認できたら）", tx("medical.battery", "例：約4時間（説明書で確認）"))}
-      ${field("業者の名前", tx("medical.vendor"))}${field("業者の電話番号", tel("medical.vtel"))}
-      ${field("訪問看護の名前", tx("medical.nurse"))}${field("訪問看護の電話番号", tel("medical.ntel"))}
-      ${field("訪問介護の名前", tx("medical.helper"))}${field("訪問介護の電話番号", tel("medical.htel"))}</div>` : ""}`,
+      <p class="small">医療機器の会社・訪問看護・訪問介護の電話番号は、家族の「かかわる人・機関」に入れます。</p>${medPeople().map(f => `<button type="button" class="btn small ghost" data-act="goto" data-tab="data" data-anchor="g-gk${f.id}">${esc(famName(f, S.family.indexOf(f)))}さんの「かかわる人・機関」へ</button>`).join("")}${medOldBlock()}</div>` : ""}`,
     "名前と年代を入れると、一人ひとりに合わせた備えが出ます。");
 
   /* ペット */

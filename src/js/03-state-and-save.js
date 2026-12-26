@@ -90,6 +90,18 @@ function mergeOld(o){
   if (c.length){ o.contactOther = add(o.contactOther, c); o.contactAlt = []; }
   if (a.length){ td.evacplace = td.evacplace || {}; td.evacplace.n = add(td.evacplace.n, a); ch.alt = []; }
   if (l.length){ td.life = td.life || {}; td.life.memo = add(td.life.memo, ["やってみたもの：" + l.join("、")]); ch.life = []; }
+  /* 2か所に書く形だった物を、「わが家のデータ」の1か所に移す。違う内容が両方にある時は、どちらも残す */
+  const t1 = v => String(v || "").trim(), fam = o.family || [];
+  const move = (from, a, b, to, c, d) => { /* from[a]=名前・from[b]=電話 を、to[c]・to[d] へ */
+    const n = t1(from[a]), t = t1(from[b]); if (!n && !t) return false;
+    if ((n && t1(to[c]) && t1(to[c]) !== n) || (t && t1(to[d]) && t1(to[d]) !== t)) return false;
+    if (n) to[c] = n; if (t) to[d] = t; return true; };
+  const pr = fam.find(f => f.preg && f.preg.state === "pregnant");
+  if (pr && o.hosp && move(o.hosp, "n", "t", pr.preg, "hosp", "htel")){ o.hosp.n = ""; o.hosp.t = ""; }
+  const md = fam.filter(f => (f.cares || {}).medical);
+  if (md.length && o.medical) [["vendor","vtel"],["nurse","ntel"],["helper","htel"]].forEach(([a, b]) => {
+    const moved = md.map(f => { f.team = f.team || {}; const ok = move(o.medical, a, b, f.team, a, a + "Tel"); if (ok && f.teamNone) f.teamNone[a] = false; return ok; });
+    if (moved.every(Boolean)){ o.medical[a] = ""; o.medical[b] = ""; } });
   /* 前の項目が一覧にあったのに、まとめた先を一覧からはずしていた時は、1回だけ一覧にもどす */
   if (!o.merged1){
     MERGED.forEach(([k, to]) => { const x = td[k] || {}, y = td[to]; if (y && !x.hide && (typeof x.on === "boolean" ? x.on : x.st > 0) && (y.on === false || y.hide)){ y.on = true; y.hide = false; } });

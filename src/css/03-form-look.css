@@ -390,3 +390,11 @@ details.whyd[open] > summary{margin-bottom:4px}
 .rdt{font-weight:700;font-size:15px;line-height:1.6}
 .pp-cell .pp-li{white-space:normal;padding-left:1em;text-indent:-1em}
 .pp-cut .pp-cut-big{white-space:normal;font-weight:900;font-size:19px;line-height:1.5;text-align:center;padding:8px 0}
+/* 医療機器の近くに貼る紙：離れていても読める大きさにする */
+.md-top{font-size:30px;font-weight:900;color:#1D6B35;text-align:center;padding:2px 0 6px}
+.md-row{border:2px solid #9CCB8A;border-radius:12px;padding:10px 16px}
+.md-row>b{display:block;font-size:16px;color:#1D6B35}
+.md-v{font-size:22px;font-weight:700;line-height:1.5;overflow-wrap:anywhere}
+.md-line{height:44px;border-bottom:1.5px solid #9AA79B;margin:0 0 8px}
+.md-t{display:grid;grid-template-columns:240px 1fr;gap:10px;font-size:19px;line-height:1.6;border-top:1px solid #DCE8CD}
+.md-t span:last-child{font-weight:700;overflow-wrap:anywhere}

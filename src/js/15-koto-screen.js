@@ -18,7 +18,7 @@ function kotoCard(it){
     if (it.ui === "rvtext") body += bagNearest(it.pl || "b", it.id);
     if (it.ui === "docs") body += docsUI();
     if (it.ui === "talk") body += field("話し合った内容", ta("talkNote", "例：揺れたら、丈夫なテーブルの下に入る。寝室では、物が落ちてこない・倒れてこない場所に身を寄せる。", 4));
-    if (it.ui === "hosp") body += `<div class="grid2">${field("産院・医療機関の名前", tx("hosp.n"))}${field("電話番号", tel("hosp.t"))}</div>`;
+    if (it.ui === "hosp") body += hospBlock();
     if (it.ui === "wstock") body += wstockBlock(it.wp);
     if (it.ui === "wstay") { const wi = S.places.findIndex(x => x.id === it.wp); const WF = {handover:["預け先の連絡と引き渡しの方法（分かったこと）", "例：連絡は、園のアプリで届く。迎えに行く人は、家族で先に決めておく"], srule:["学校の災害時のルール（分かったこと）", "例：引き渡しの方法と、連絡の方法は、学校のお便りに書いてある。登下校中の決まりは、先生に聞く"], rule:["会社の災害時のルール（分かったこと）", "例：地震の時は、会社で待機する。安否は、アプリで報告する"], cstock:["会社の備蓄（分かったこと）", "例：水と食料は、3日分。2階の倉庫にある。毛布はない"]}[it.wf]; if (wi >= 0 && WF) body += field(WF[0], ta(`places.${wi}.${it.wf}`, WF[1], 3)); }
     if (it.ui === "sheet") { const x = S.family.find(f => f.id === it.sheetWho); if (x) body += (() => { const g = gStat(x), ok = g.n === g.t; return `<button class="btn ghost block shbtn${ok ? " ok" : ""}" data-act="goSheet" data-id="${x.id}"><span>シートを作る画面へ</span><span class="shprog"><i><u style="width:${Math.round(g.n / g.t * 100)}%"></u></i><b>入力 ${g.n}／${g.t}</b></span><small>${ok ? "✓ そろっています" : "未入力：" + esc(g.miss.join("、"))}</small></button>`; })(); }
@@ -28,8 +28,8 @@ function kotoCard(it){
     if (it.ui === "breaker") body += hasSeg("breaker") + field("取り付けた日付（タップして、日付を選ぶ）", `<input type="date" data-p="breaker.since" value="${/^\d{4}-\d{2}-\d{2}$/.test((S.breaker && S.breaker.since) || "") ? esc(S.breaker.since) : ""}" min="1990-01-01" max="${new Date().toISOString().slice(0,10)}">`);
     if (it.ui === "fext") body += hasSeg("fext") + field("設置した年月日（タップして、日付を選ぶ）", `<input type="date" data-p="fext.since" value="${/^\d{4}-\d{2}-\d{2}$/.test((S.fext && S.fext.since) || "") ? esc(S.fext.since) : ""}" min="1990-01-01" max="${new Date().toISOString().slice(0,10)}">`) + field("使用期限（本体に書いてある年月）", `<input type="month" data-p="fext.exp" value="${esc((S.fext && S.fext.exp) || "")}">`);
     if (it.ui === "alarmchk") body += `<p class="tiny">点検の方法：<a href="https://www.fdma.go.jp/relocation/html/life/yobou_contents/qa/" target="_blank" rel="noopener">消防庁「住宅用火災警報器Q＆A」</a></p>` + (alarmDue() ? `<p class="small">交換の目安：${alarmDue()}（取り付けから10年）</p>` : `<p class="small">「住宅用火災警報器を取り付ける」に、取り付けた年月を書くと、交換の目安が出ます。</p>`);
-    if (it.ui === "acard") body += field("アレルギーの内容", ta("acard.allergy", "例：卵、そば。食べると息が苦しくなる", 2)) + field("飲んでいる薬", ta("acard.meds", "空欄なら、家族の「飲んでいる薬」を載せます", 2)) + `<div class="grid2">${field("緊急連絡先の名前", tx("acard.name"))}${field("電話番号", tel("acard.tel"))}</div>`;
-    if (it.ui === "medthink") body += field("考えたこと", ta("medical.think", "例：予備バッテリーは4時間。避難先に電源があるか、市区町村に聞く", 4));
+    if (it.ui === "acard") body += acardBlock();
+    if (it.ui === "medplan") body += planBlock() + oldDone(PLAN_OLD);
     if (it.ui === "msgtel") body += msgBlock();
     if (it.ui === "worst") body += worstBlock();
     if (it.ui === "meet") body += meetBlock() + oldDone([["k171alt","電話やスマホが使えない時の連絡方法を決める"]]);

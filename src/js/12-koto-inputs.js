@@ -44,3 +44,49 @@ const roomRows = r => { if (r.kind === "path") return [["地震の時に通れ�
   rows.push(["出入り口", r.exit === "yes" ? "ふさがれそう" : r.exit === "no" ? "ふさがれなさそう" : r.exit === "unk" ? "分からない" : "未確認"]);
   if (SLEEP_ROOM(r)) rows.push(["普段寝ている場所", r.sleep === "yes" ? "レッドゾーンになっている" : r.sleep === "no" ? "レッドゾーンではない" : r.sleep === "unk" ? "分からない" : "未確認"]);
   return rows; };
+
+/* ===== 医療機器：停電や避難の時に、どう使い続けるか =====
+   電話番号は「わが家のデータ」の「かかわる人・機関」から選ぶ（ここでは書かない）。書いた物は S.todo["m-plan"]、バッテリーの持ち時間は S.medical.battery */
+const MED_DEV = {o2:"在宅酸素", vent:"人工呼吸器", suction:"吸引器", dialysis:"人工透析"};
+const medDevs = () => (S.medical.dev || []).map(k => MED_DEV[k] || S.medical.devOther || "その他").join("、");
+const medPeople = () => S.family.filter(f => (f.cares || {}).medical);
+const MED_TEAM = [["vendor","医療機器の会社"],["nurse","訪問看護"],["helper","訪問介護"],["visit","訪問診療医"]];
+/* ［選ぶ時の名前, 見出し, 「名前 電話」］。同じ相手は1回だけ。まとめる前の欄に、違う内容が残っている時は、それも出す */
+function medTels(){
+  const ppl = medPeople(), out = [], add = (k, l, n, t) => { const v = [n, t].map(x => String(x || "").trim()).filter(Boolean).join(" "); if (v && !out.some(x => x[1].split("（")[0] === l.split("（")[0] && x[2] === v)) out.push([k, l, v]); };
+  ppl.forEach(f => { const who = ppl.length > 1 ? "（" + famName(f, S.family.indexOf(f)) + "）" : "";
+    MED_TEAM.forEach(([k, l]) => add(f.id + "-" + k, l + who, (f.team || {})[k], (f.team || {})[k + "Tel"]));
+    if (mainHospOk(f)) add(f.id + "-doc", "かかりつけ医" + who, f.mainHosp, f.mainTel); });
+  medOld().forEach(([k, l, , , v]) => add("old-" + k, l + "（前に書いた分）", v, ""));
+  return out;
+}
+/* 「医療機器について」の欄に、前に書いた電話番号のうち、移せなかった物 */
+const medOld = () => [["vendor","医療機器の会社","vendor","vtel"],["nurse","訪問看護","nurse","ntel"],["helper","訪問介護","helper","htel"]].map(x => x.concat([[S.medical[x[2]], S.medical[x[3]]].map(v => String(v || "").trim()).filter(Boolean).join(" ")])).filter(x => x[4]);
+const medOldBlock = () => medOld().length ? `<p class="small">前にここに書いた連絡先です。「かかわる人・機関」と違うので、残しています。いらない時は、消してください。</p>` + medOld().map(([, l, a, b]) => field(l + "の名前", tx("medical." + a)) + field(l + "の電話番号", tel("medical." + b))).join("") : "";
+const planV = k => String((S.todo["m-plan"] || {})[k] || "").trim();
+const planCall = () => { const c = planV("call"), x = medTels().find(y => y[0] === c); return x ? x[1] + "　" + x[2] : c === "other" ? [planV("n"), planV("tel")].filter(Boolean).join(" ") : ""; };
+/* ［しるし, 見出し, 書いた内容］。画面・防災手帳・貼る紙で、同じ並びにする */
+const planRows = () => [["bat","バッテリーの持ち時間",String(S.medical.battery || "").trim()],["call","停電したら、最初に電話する相手",planCall()],["move","何時間たったら、どこへ移動するか",planV("move")],["carry","機器の運び方と、手伝ってくれる人",planV("carry")],["think","聞いたこと・そのほかに決めたこと",String(S.medical.think || "").trim()]];
+function planBlock(){
+  const ts = medTels(), p0 = medPeople()[0], P = "todo.m-plan.";
+  return field("バッテリーの持ち時間", tx("medical.battery", "例：約○時間（会社に確認した）"))
+    + `<div class="field"><span class="lbl">停電したら、最初に電話する相手</span>${ts.length ? "" : `<p class="small">「わが家のデータ」に、医療機器の会社や訪問看護の電話番号を入れると、ここで選べます。</p>`}${radios(P + "call", ts.map(x => [x[0], x[1] + "　" + x[2].replace(/-/g, "-\u2060")]).concat([["other","ほかの人"]]), {col:true, blk:true})}</div>`
+    + (planV("call") === "other" ? `<div class="grid2">${field("名前", tx(P + "n", "例：姉の○○"))}${field("電話番号", tel(P + "tel"))}</div>` : "")
+    + (p0 ? `<button type="button" class="btn small ghost" data-act="goto" data-tab="data" data-anchor="g-gk${p0.id}">「わが家のデータ」で、電話番号を入れる</button>` : "")
+    + field("何時間たったら、どこへ移動するか", ta(P + "move", "例：停電して○時間たったら、○○病院へ行く", 2))
+    + field("機器の運び方と、手伝ってくれる人", ta(P + "carry", "例：専用のかばんに入れて、となりの○○さんと車で運ぶ", 2))
+    + field("聞いたこと・そのほかに決めたこと", ta("medical.think", "例：避難したら、会社に電話して、今いる場所を伝える", 4))
+    + `<button type="button" class="btn ghost block" data-act="pdf" data-kind="med">機器の近くに貼る紙を作る（PDF）</button>`;
+}
+/* アレルギーのカードの中身は、「わが家のデータ」から出す */
+const allergyPeople = () => S.family.filter(f => (f.cares || {}).allergy);
+const medsText = f => (f.conds || []).flatMap(c => (c.meds || []).map(m => [m.n, m.dose, m.time].filter(Boolean).join(" "))).filter(Boolean).join("、");
+const acardOld = () => ["allergy","meds","name","tel"].some(k => String(S.acard[k] || "").trim());
+const acardBlock = () => allergyPeople().map(f => { const i = S.family.indexOf(f), r = [["アレルギー", (f.allergy || "").trim()],["飲んでいる薬", f.noPdf ? "カードに載せない設定です" : medsText(f)],["緊急連絡先", emText(f)]];
+    return `<div class="sub"><b>${esc(famName(f, i))}さんのカードに出る内容</b>${r.map(([k, v]) => `<p class="small">${k}：${v ? esc(v) : "まだ入っていません"}</p>`).join("")}<button type="button" class="btn small ghost" data-act="goto" data-tab="data" data-anchor="g-ga${f.id}">「わが家のデータ」で入れる</button></div>`; }).join("")
+  + (acardOld() ? `<div class="sub"><b>前にここに書いた内容</b><p class="small">このまま、別のカードとして防災手帳に載ります。「わが家のデータ」に入れ直したら、消してかまいません。</p>${field("アレルギーの内容", ta("acard.allergy", "", 2))}${field("飲んでいる薬", ta("acard.meds", "", 2))}<div class="grid2">${field("緊急連絡先の名前", tx("acard.name"))}${field("電話番号", tel("acard.tel"))}</div></div>` : "");
+/* 産院の名前と電話番号は、「わが家のデータ」の妊娠の欄から出す */
+const hospRows = () => S.family.filter(f => pregOf(f).state === "pregnant").map(f => [f, String(pregOf(f).hosp || "").trim(), String(pregOf(f).htel || "").trim()]);
+const hospOld = () => [S.hosp.n, S.hosp.t].some(v => String(v || "").trim());
+const hospBlock = () => hospRows().map(([f, n, t]) => `<div class="sub"><b>${esc(famName(f, S.family.indexOf(f)))}さんの産院</b><p class="small">名前：${n ? esc(n) : "まだ入っていません"}</p><p class="small">電話番号：${t ? esc(t) : "まだ入っていません"}</p><button type="button" class="btn small ghost" data-act="goto" data-tab="data" data-anchor="g-gp${f.id}">「わが家のデータ」で入れる</button></div>`).join("")
+  + (hospOld() || !hospRows().length ? `<div class="sub">${hospRows().length ? `<b>前にここに書いた内容</b><p class="small">「わが家のデータ」と違うので、残しています。いらない時は、消してください。</p>` : ""}<div class="grid2">${field("産院・医療機関の名前", tx("hosp.n"))}${field("電話番号", tel("hosp.t"))}</div></div>` : "");
