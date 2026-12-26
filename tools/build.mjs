@@ -14,6 +14,8 @@ for (const bad of ["cdnjs", "googleapis", "gstatic", "window.claude"]) if (page.
 fs.rmSync(P("dist"), {recursive: true, force: true});
 fs.cpSync(P("public"), P("dist"), {recursive: true});
 fs.writeFileSync(P("dist/index.html"), page);
+// アイコンの絵が変わった時に、入れてあるスマホが気づけるように、絵ごとの番号を付ける
+fs.writeFileSync(P("dist/manifest.webmanifest"), rd(P("public/manifest.webmanifest")).replace(/icon\/[\w-]+\.png/g, f => f + "?v=" + crypto.createHash("sha256").update(fs.readFileSync(P("public", f))).digest("hex").slice(0, 8)));
 
 // 電波がない時のための一覧。アプリの文に出る文字の書体だけ、先に端末へ置く
 const chars = new Set([...text].map(c => c.codePointAt(0)));
