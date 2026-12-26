@@ -278,6 +278,18 @@ nav.tabbar .tabbar-in{grid-template-columns:repeat(3,1fr)!important}
 .wz0 .wzsave{margin:30px 4px 0;font-size:14px}
 .wz0 .wzskip{margin-top:8px}
 .wztown.bot{opacity:.55}
+/* 最初のページは、画面の高さにぴったり合わせる。上下の安全な余白（時計や、下の横線の所）の分を引かないと、下に何もない帯ができて動いてしまう。
+   背の高いスマホで余った高さは、カードの中と、下のリンクのまわりに分ける */
+.wz0{min-height:calc(100vh - env(safe-area-inset-top,0px));min-height:calc(100dvh - env(safe-area-inset-top,0px));margin-bottom:calc(-1*env(safe-area-inset-bottom,0px))}
+.wz0 .wrap{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+.wz0 main{flex:3 0 auto;display:flex;flex-direction:column}
+.wz0 .wzintro{flex:1 0 auto}.wz0 .wzt{margin-top:auto}.wz0 .wzlead{margin:auto 0}
+.wz0 .wzskip{flex:1 0 auto;display:flex;align-items:center;justify-content:center;margin-bottom:0}
+.wztown.bot{height:calc(90px + env(safe-area-inset-bottom,0px))}
+/* 背が高く幅もあるスマホでは、文字とボタン、町の絵を少し大きくする */
+@media (min-width:400px) and (min-height:880px){.wz0 .wzt{font-size:32px}.wz0 .wzlead{font-size:20.5px}.wzlead .min b{font-size:31px}.wz0 .wzgo{min-height:74px;font-size:27px}.wz0 .wzsave{font-size:15px}.wzskip .linkbtn{font-size:17.5px}.wztown.bot{height:calc(112px + env(safe-area-inset-bottom,0px))}.wz0 .wrap{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}}
+/* hidden のままだと、上の「保存」の帯が、時計の高さの分だけ下にずれて、ロゴに重なる */
+@supports (overflow:clip){.wz0{overflow:clip}}
 @media (max-width:374px){.wz0 .wzintro{padding-left:12px;padding-right:12px}.wz0 .wzfam{width:calc(100% + 24px);margin-left:-12px;margin-right:-12px}.wz0 .wzt{font-size:23.5px}.wz0 .wzlead{font-size:15.5px}.wzbg .wzsub{font-size:13.5px}.wz0 .wzsave{font-size:12.5px}.wzbg .wznx{font-size:17px;padding-right:30px}.wznx i{right:12px}.wzspk{left:6px;top:4px;width:26px;height:26px}}
 
 /* わが家のデータ：空・街並みの帯と、5つの大きなボタン */
