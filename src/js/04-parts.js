@@ -26,6 +26,8 @@ const meter = (label, n, d, pre) => `<div class="meter"><div class="mh"><span cl
 /* ===== 取り出し役 ===== */
 const nPeople = () => Math.max(1, S.family.length);
 const famName = (m, i) => wzLabel(m); /* 名前がない時は「大人1」「小学生」のように、年代で呼ぶ */
+/* 「一緒に避難する人」の欄を出す人（発達障害・自閉症） */
+const needsGoWith = f => !!((f.cares || {}).dev || (f.cares || {}).autism);
 const allPlaces = () => [{id:"home", kind:"home", label:"自宅"}].concat(S.places.map(p => ({id:p.id, kind:p.kind, label:plName(p)})));
 const landOf = id => S.land[id] || {};
 const hazYes = k => allPlaces().some(p => landOf(p.id)[k] === "yes");

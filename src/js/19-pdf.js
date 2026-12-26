@@ -44,7 +44,7 @@ const pText = (t) => `<div class="pp-box">${t}</div>`;
 /* ===== 防災手帳用：2列の部品 ===== */
 const cut = (s, n) => { s = String(s == null ? "" : s); return s.length > n ? s.slice(0, n - 1) + "…" : s; };
 const shortYm = e => String(e || "").replace(/^(\d{4})-(\d{2})$/, (_, y, m) => y + "." + Number(m));
-const pCell = (title, lines) => `<div class="pp-cell"><b>${esc(cut(title, 20))}</b>${(lines || []).filter(l => l !== "" && l != null).map(t => `<div>${esc(cut(t, 26))}</div>`).join("")}</div>`;
+const pCell = (title, lines) => `<div class="pp-cell"><b>${esc(cut(title, 20))}</b>${(lines || []).filter(l => l !== "" && l != null).map(t => t.full ? `<div style="white-space:normal">${esc(t.full)}</div>` : `<div>${esc(cut(t, 26))}</div>`).join("")}</div>`; /* {full:…} は、切らずに折り返す */
 const pGrid = cells => `<div class="pp-2c">${cells.join("")}</div>`;
 const pChunks = (arr, n) => { const o = []; for (let i = 0; i < arr.length; i += n) o.push(arr.slice(i, i + n)); return o.length ? o : [[]]; };
 const evacCells = () => { const c = []; allPlaces().forEach(p => EVAC_KINDS.forEach(([k, n]) => { const e = ((S.evac || {})[p.id] || {})[k] || {}; if (e.a || e.b) c.push(pCell(p.label + "：" + (k === "tsunami" ? "津波" : n), ["第一：" + (e.a || "—"), "第二：" + (e.b || "—")])); })); return c; };
@@ -111,7 +111,7 @@ function blocksBook(){
   const B = [], D = S.docs; let nn = 0; const H = x => (++nn) + " " + x;
   const dstr = v => /^(\d{4})-(\d{2})-(\d{2})$/.exec(v || "") ? v.replace(/^(\d{4})-(\d{2})-(\d{2})$/, (_, y, m, d) => y + "年" + Number(m) + "月" + Number(d) + "日") : (v || "");
   /* 1 家族の情報（連絡先を含む）と、伝言の電話番号 */
-  B.push(...withH(H("家族の情報"), pChunks(S.family.map((f, i) => pCell(famName(f, i), [(f.ageSet === false ? "" : AGE_SHORT[f.age]) || "", "電話：" + (f.tel || "—"), f.birth ? "生年月日：" + dstr(f.birth) : "", emText(f) ? "緊急連絡先：" + emText(f) : "", careOf(f) ? "配慮：" + careOf(f) : "", (!eatsPicked(f).length || (eatsPicked(f).length === 1 && eatsPicked(f)[0] === "usual")) ? "" : "食べるもの：" + eatsPicked(f).map(eatsName).join("・"), (eatsOf(f).includes("milk") && Number(f.mlOnce) && Number(f.mlTimes)) ? "ミルク：1回" + f.mlOnce + "ml × 1日" + f.mlTimes + "回" : ""])), 8).map(pGrid)));
+  B.push(...withH(H("家族の情報"), pChunks(S.family.map((f, i) => pCell(famName(f, i), [(f.ageSet === false ? "" : AGE_SHORT[f.age]) || "", "電話：" + (f.tel || "—"), f.birth ? "生年月日：" + dstr(f.birth) : "", emText(f) ? "緊急連絡先：" + emText(f) : "", careOf(f) ? "配慮：" + careOf(f) : "", needsGoWith(f) && (f.goWith || "").trim() ? {full:"一緒に避難する人：" + f.goWith.trim()} : "", (!eatsPicked(f).length || (eatsPicked(f).length === 1 && eatsPicked(f)[0] === "usual")) ? "" : "食べるもの：" + eatsPicked(f).map(eatsName).join("・"), (eatsOf(f).includes("milk") && Number(f.mlOnce) && Number(f.mlTimes)) ? "ミルク：1回" + f.mlOnce + "ml × 1日" + f.mlTimes + "回" : ""])), 8).map(pGrid)));
   B.push(kvBox([["伝言を残す電話番号（171）", S.msgTel]]));
   /* 10 健康・医療 */
   const ill = S.family.map((f, i) => [f, i]).filter(([f]) => (f.conds || []).length && !f.noPdf);
