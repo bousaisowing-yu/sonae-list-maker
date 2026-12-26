@@ -61,6 +61,7 @@ const READ = [
     more:["もとにした資料：こども家庭庁「避難所等で生活している妊産婦、乳幼児の支援のポイント」（令和5年5月版）、防災庁・内閣府の体験談"]},
   {care:["infant","toddler"], old:"i-bed", who:"赤ちゃんや小さい子がいる人", s:["段ボールなどの簡易ベッドに、小さい子を1人で寝かせない"], why:"高さがあるので、落ちてけがをすることがある。床にマットを敷いて寝る方法もある。",
     more:["もとにした資料：防災庁・内閣府の体験談"]},
+  {care:["infant","toddler"], who:"赤ちゃんや小さい子がいる人", s:["子どもを預かってくれる場所ができることがある。受付で聞いて、休める時は休む"], why:"お母さんやお父さんが休めないと、体調をくずしやすい。"},
   {care:"hearing", old:"h-shelter", who:"耳が聞こえにくい人", s:["受付で、筆談を頼むカードを見せる"], why:"避難所の放送は音なので、聞こえないと、食事や入浴の知らせを逃す。",
     more:["筆談ボードで、食事・入浴・配給の時間を聞く"]},
   {care:"senior", old:"sr-move", who:"高齢の人", s:["立つ、歩くなど、こまめに体を動かす"], why:"体を動かさない状態が続くと、心身の機能が落ちる（生活不活発病）。",
@@ -79,9 +80,11 @@ const READ = [
 const READ_OLD = READ.map(x => x.old).filter(Boolean);
 const PLAN_OLD = [["m-bat","バッテリーの持ち時間の確認"],["m-vendor","停電の時の連絡先"],["m-gen","使ってよい電源の確認"],["m-evac","避難の時の電源と移動"],["m-note","避難先の知らせ方"]];
 /* 前の項目が一覧に入っていたら、まとめた項目も、はじめから一覧に入れる */
-const OLD_IDS = {"s-read":READ_OLD, "m-plan":PLAN_OLD.map(x => x[0])};
+const OLD_IDS = {"s-read":READ_OLD.concat("mom-calm"), "m-plan":PLAN_OLD.map(x => x[0])};
 const readRows = () => READ.filter(x => [].concat(x.care).some(k => S.care[k]));
 const readWas = x => !!x.old && (S.todo[x.old] || {}).st === 3;
+/* 「落ち着ける方法を書いておく」の項目はなくした。前に書いた分は、消さずに見せる */
+const calmOld = () => ((S.todo["mom-calm"] || {}).memo || "").trim();
 /* 前の項目が全部「完了」なら、まとめた項目も「完了」で始める */
 const readSt = () => { const t = S.todo["s-read"] || {}, rs = readRows(); return t.st !== undefined && t.st !== null && t.st !== "" ? t.st : rs.length && rs.every(readWas) ? 3 : 0; };
 /* だれのことかが分かるように、入れてある名前を付ける。授乳中の人と、小さい子の親は、だれかを聞いていないので付けない */
@@ -200,7 +203,7 @@ function buildKoto(){
     links:[{t:"政府広報「レベル4までに、危険な場所から全員避難」のページを開く", u:"https://www.gov-online.go.jp/article/202607/entry-11422.html"}]});
   A({id:"k171a", know:true, ph:1, pri:"m", t:"災害用伝言ダイヤル171は、「いつ使えて、いつ使えないか」を知る",
     why:"地震の直後にかけても、使えないことがある。使える条件と、使えない場合を知っていると、あわてずに連絡できる。",
-    how:["災害で電話がつながりにくくなった時に始まる、声の伝言板","いつ始まるかや使える条件は、テレビ・ラジオ・NTTの公式サイトで知らされる","通信設備が壊れた時や携帯・電話そのものが使えない時は、使えない","使えない時の連絡方法は、別の項目で決める"],
+    how:["災害で電話がつながりにくくなった時に始まる、声の伝言板","いつ始まるかや使える条件は、テレビ・ラジオ・NTTの公式サイトで知らされる","通信設備が壊れた時や携帯・電話そのものが使えない時は、使えない","使えない時の連絡方法は、「家族で集まる場所と、知らせ方を決める」で決める"],
     links:[{t:"NTT東日本・西日本の公式情報を調べる", u:sl("災害用伝言ダイヤル171 NTT")}]});
   A({id:"k171tel", ph:1, pri:"m", t:"災害用伝言ダイヤル171で、伝言を残す電話番号を決める",
     why:"伝言は、被災地の方の電話番号を入力して、残したり、聞いたりする。1つの番号に、複数の伝言を残せる（NTT東日本）。家族で、どの番号を使うかを決めておくと、お互いの伝言を聞ける。",
@@ -360,8 +363,6 @@ function buildKoto(){
       how:["妊娠後期は、お腹で足元が見えず、段差に気づかないことがある。だれかと一緒に逃げる","妊娠中は、血圧が高くなる病気（妊娠高血圧症候群）になることがある。血圧が高くなると、赤ちゃんの発育が遅れるなど、悪い影響が出ることがある。災害のストレスでも、血圧は上がりやすい。寒さを避け、水分をとり、足を伸ばして横になれる場所をもらう","妊娠中は、血栓（血のかたまり）ができやすい状態。動かない、水分が足りない状態は、さらにリスクを上げる。エコノミークラス症候群に気をつけ、こまめに水分をとり、体を動かす"],
       links:[{t:"日本産科婦人科学会 妊娠高血圧症候群", u:"https://www.jsog.or.jp/citizen/5709/"},{t:"国立成育医療研究センター 妊娠高血圧症候群", u:"https://www.ncchd.go.jp/hospital/sickness/children/037.html"},{t:"産科領域の血栓・出血への対応（日本血栓止血学会誌 2021）", u:"https://www.jstage.jst.go.jp/article/jjsth/32/5/32_2021_JJTH_32_5_582-593/_html/-char/ja"}]});
   }
-  if (C.infant || C.toddler || C.pregnant) A({id:"mom-calm", ph:2, pri:"m", src:"care", cares:careIntersect(["pregnant","infant","toddler"]), t:"ママ自身の落ち着ける方法を前もって書いておく", why:"子どもを守りたい気持ちから、想像以上のストレスがかかることがある。自分のケアも大切。（" + BOUSAI_NOTE + "）",
-    how:["深呼吸する、「大丈夫」と口にする、など、自分が落ち着けることを「メモ」に書く"], memo:true});
 
   /* 保育園・幼稚園、学校 */
   S.places.filter(p => p.kind === "nursery").forEach(np => {
@@ -469,9 +470,9 @@ function buildKoto(){
     A({id:"sr-neigh", ph:1, pri:"h", src:"care", cares:careIntersect(SR), t:"近所の人と顔なじみになり、避難の時に助けてもらう方法を決めておく",
       why:"避難に助けが必要な人は、事前に周りの人と、具体的な避難のしかたを決めておくと、動きやすい。",
       how:["近所の人に、あいさつをして、顔なじみになる","避難の時に、だれがどう助けてくれるかを話し合う","地域の防災訓練に参加する"]});
-    A({id:"sr-mouth", know:true, ph:2, pri:"h", src:"care", cares:careIntersect(SR), t:"水が少ない時の、口の中を清潔にする方法を知っておく",
+    A({id:"sr-mouth", know:true, ph:2, pri:"h", src:"care", cares:careIntersect(SR), t:"水が少ない時に、口の中を清潔にする方法を知っておく",
       why:"飲み込む力や咳の力が弱くなると、誤嚥して肺炎になるおそれがある。口の中を清潔にすると、防ぎやすくなる。",
-      how:["約30mlの水で歯ブラシをぬらして磨き、少しずつ口に含んで、2〜3回に分けてすすぐ","液体ハミガキや洗口液があれば、水の代わりに使う","入れ歯は、食後にきれいにして、夜は外して寝る"],
+      how:["約30ml（大さじ2杯）の水で歯ブラシをぬらして、みがく。途中で、歯ブラシの汚れをティッシュでふき取る","最後に、少しずつ水を口に含んで、何回かに分けてすすぐ","液体ハミガキや洗口液があれば、水の代わりに使う","入れ歯は、食後にきれいにして、夜は外して寝る"],
       links:[{t:"新潟県「災害時の口腔ケア」を開く", u:"https://www.pref.niigata.lg.jp/sec/kenko/disaster-oral-care.html"}]});
     A({id:"sr-care", ph:2, pri:"m", src:"care", cares:careIntersect(SR), t:"地域包括支援センターやケアマネジャーに、災害の時に相談できるようにしておく",
       why:"家族が1人で抱え込まず、介護や福祉の相談先につながっていると、避難生活が長引いた時に助けを借りやすい。",
@@ -497,7 +498,7 @@ function buildKoto(){
     how:["家の外観・各部屋・家具の配置を撮る","建物のひび割れやゆがみがある所も撮る","写真は、スマホのほかに、家族の端末やクラウドにも残す"]});
 
   S.customKoto.forEach(c => {
-    const w = c.where || "", base = {id:c.id, ph:c.ph, pri:"m", src:"custom", t:c.t, why:c.why || "自分で追加した項目。", custom:true};
+    const w = c.where || "", base = {id:c.id, ph:c.ph, pri:"m", src:"custom", t:c.t, why:c.why || "", custom:true};
     if (w === "d") base.grp = "decide";
     if (w.startsWith("c:")){ base.src = "care"; base.cares = [w.slice(2)]; base.ph = 1; }
     A(base); });
@@ -555,7 +556,7 @@ function kIn(it){
   if (kHidden(it)) return false;
   const t = S.todo[it.id] || {};
   if (typeof t.on === "boolean") return t.on;
-  if ((OLD_IDS[it.id] || []).some(k => { const o = S.todo[k] || {}; return !o.hide && (typeof o.on === "boolean" ? o.on : o.st > 0); })) return true;
+  if ((OLD_IDS[it.id] || []).some(k => { const o = S.todo[k] || {}; return !o.hide && (typeof o.on === "boolean" ? o.on : o.st > 0 || (k === "mom-calm" && calmOld())); })) return true;
   if (noteLines(it).length || (it.id === "m-plan" && planRows().some(x => x[2]))) return true;
   return !!(it.custom || it.treat || KOTO_BASE.includes(it.id) || kSt(it) > 0 || (t.memo || "").trim());
 }

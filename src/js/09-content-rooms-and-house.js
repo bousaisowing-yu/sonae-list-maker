@@ -45,14 +45,15 @@ function thingHow(kind, k, rent, sleep){
   if (k === "glass") return ["飛散防止フィルムを貼る。両面に貼るのが効果的","片面だけの時は、外側のガラス面に貼る。霧吹きで水をたっぷりかけてから貼る","窓際には、背の高い家具や倒れやすい物を置かない（窓から外に落ちて、通る人がけがをすることもある）","厚手のカーテンを閉める"];
   return ["飛散防止フィルムを貼る","割れた時に、人にかからない位置に置く"];
 }
+const fixNear = place => `${place}の近くにある、本棚やタンスなどを固定する（固定のやり方は、「本棚が倒れる危険に備える」などの項目に書いてあります）`;
 function roomThingItems(r){
   const rent = S.housing.startsWith("rent"), title = roomTitle(r), out = [];
   if (r.kind === "path" && r.pass === "no")
-    out.push({id:`r:${r.id}:clear`, t:`${title}：地震の時に、通り道がふさがれないようにする`, pri:"h", why:`${title}は、通り道・出口になる。地震の後に通れなくならないようにする。`, how:["選んだ物の対策をする（物ごとの項目）","通り道に、倒れたり落ちたりしそうな物を置かない","人が横向きで通れる幅を、あけておく"]});
+    out.push({id:`r:${r.id}:clear`, t:`${title}：地震の時に、通り道がふさがれないようにする`, pri:"h", why:`${title}は、通り道・出口になる。地震の後に通れなくならないようにする。`, how:[fixNear("通り道"),"通り道に、倒れたり落ちたりしそうな物を置かない","人が横向きで通れる幅を、あけておく"]});
   if (r.kind !== "path" && r.exit === "yes")
-    out.push({id:`r:${r.id}:exit`, t:`${title}：地震の時に、出入り口がふさがれないようにする`, pri:"h", why:`${title}の出入り口がふさがれると、部屋から出られない。`, how:["選んだ物の対策をする（物ごとの項目）","出入り口の近くに、倒れたり落ちたりしそうな物を置かない","人が横向きで通れる幅を、あけておく"]});
+    out.push({id:`r:${r.id}:exit`, t:`${title}：地震の時に、出入り口がふさがれないようにする`, pri:"h", why:`${title}の出入り口がふさがれると、部屋から出られない。`, how:[fixNear("出入り口"),"出入り口の近くに、倒れたり落ちたりしそうな物を置かない","人が横向きで通れる幅を、あけておく"]});
   if (r.kind !== "path" && r.sleep === "yes")
-    out.push({id:`r:${r.id}:sleep`, t:`${title}：普段寝ている場所をセーフティーゾーンにする`, pri:"h", why:`寝ている間は、地震の時に、すぐに動けない。`, how:["選んだ物の対策をする（物ごとの項目）","寝ている場所の近くに、倒れたり落ちたりしそうな物を置かない"]});
+    out.push({id:`r:${r.id}:sleep`, t:`${title}：普段寝ている場所をセーフティーゾーンにする`, pri:"h", why:`寝ている間は、地震の時に、すぐに動けない。`, how:[fixNear("寝ている場所"),"寝ている場所の近くに、倒れたり落ちたりしそうな物を置かない"]});
   const why = `${title}のレッドゾーンを減らし、セーフティーゾーンを広げる。`;
   ["drop","fall","move","fly"].forEach(kind => {
     if (!r.red.includes(kind)) return;
@@ -61,9 +62,11 @@ function roomThingItems(r){
       t: kind === "fly" && k === "shard" ? `${title}：割れた物の破片が飛ぶ危険に備える` : `${title}の${lab[k]}が${VERB[kind]}危険に備える`,
       pri:thingPri(kind, k), why, how:thingHow(kind, k, rent, SLEEP_ROOM(r))}));
     const ot = (((r.other || {})[kind]) || "").trim();
-    const ADJ = {fly:"飛んでくる", drop:"落ちてくる", fall:"倒れてくる", move:"動く"}, ott = `${title}の${ADJ[kind]}${ot}の対策をする`;
-    if (ot && !out.some(o => o.t === ott))
-      out.push({id:`r:${r.id}:${kind}:o`, t:ott, pri:"m", why,
+    const oid = `r:${r.id}:${kind}:o`, ott = `${title}の${ot}が${kind === "fly" ? "飛ぶ" : VERB[kind]}危険に備える`;
+    /* 選んだ物と同じ名前なら、2つは出さない。もう対策を書いてある時は、書いた分が見えなくならないように残す */
+    const same = out.some(o => o.t === ott), was = S.todo[oid] || {};
+    if (ot && (!same || was.st > 0 || (was.treat || "").trim()))
+      out.push({id:oid, t:same ? ott + "（自分で書いた物）" : ott, pri:"m", why,
         how: (kind === "fly" ? ["地震で動いたり落ちたりしにくい置き方にする","寝る場所や出口の近くには、置かない"] : thingHow(kind, "other", rent)).concat(kind === "fall" || kind === "move" ? [ASK] : [])});
   });
   return out;

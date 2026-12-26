@@ -5,7 +5,7 @@ const worstBlock = () => '<p class="small">最悪の状況を考えて、一人�
       <div class="room-h"><b class="item-t">状況 ${i+1}</b><button class="linkbtn bad" data-act="delWorst" data-w="${k}" data-i="${i}">削除</button></div>
       ${field("いつ", tx(`worst.${k}.${i}.when`, "例：" + WEX[k][0]))}
       ${field("だれがどこにいる時", ta(`worst.${k}.${i}.text`, "例：" + WEX[k][1], 2))}
-      ${S.family.length ? `<span class="lbl">その時、それぞれがどう動くか</span>` + S.family.map((f, j) => field(famName(f, j), ta(`worst.${k}.${i}.acts.${f.id}`, WEX[k][2][j] ? "例：" + WEX[k][2][j] : "どう動くかを書く", 3))).join("") : '<p class="small muted">先に「1 家族」を入力してください。</p>'}
+      ${S.family.length ? `<span class="lbl">その時、それぞれがどう動くか</span>` + S.family.map((f, j) => field(famName(f, j), ta(`worst.${k}.${i}.acts.${f.id}`, WEX[k][2][j] ? "例：" + WEX[k][2][j] : "どう動くかを書く", 3))).join("") : '<p class="small muted">先に、「わが家のデータ」で家族を入れてください。</p>'}
     </div>`).join("")}
     <button class="btn ghost block" data-act="addWorst" data-w="${k}">＋ 「${n}」の状況を書く</button></div>`).join("");
 const meetBlock = () => `<div class="sub"><b>地震の時</b>

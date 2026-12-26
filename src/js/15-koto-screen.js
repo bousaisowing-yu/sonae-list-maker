@@ -1,10 +1,18 @@
 /* ===== 3 備えるコト ===== */
+/* 自分で追加した項目の理由：書いてある時だけ見せる。書きたい時は、ボタンを押すと欄が出る */
+function ownWhy(it){
+  const i = S.customKoto.findIndex(c => c.id === it.id);
+  if (S.ui.kwhy === it.id) return field("理由（書かなくてもよい）", ta(`customKoto.${i}.why`, "例：近所の人と、助け合えるようにするため", 2)) + `<button type="button" class="btn small ghost" data-act="ownWhy" data-id="">理由の欄を閉じる</button>`;
+  const why = (it.why || "").trim();
+  return (why ? `<p class="kwhy"><b>理由：</b>${nl(why)}</p>` : "") + `<button type="button" class="btn small ghost" data-act="ownWhy" data-id="${esc(it.id)}">${why ? "理由を直す" : "＋ 理由を書く"}</button>`;
+}
 function kotoCard(it){
   const id = it.id, key = "k:" + id, open = !!S.ui.open[key], st = kSt(it), pri = kPri(it), t = S.todo[id] || {};
   const cares = (it.grp === "decide" ? `<span class="chip st phchip kc-d">普段から</span>` : PHASES[it.ph] ? `<span class="chip st phchip kc-p${it.ph}">${PHASES[it.ph].n}</span>` : "") + ((it.src === "care" || it.src === "work") ? "" : (it.cares || []).map(c => `<span class="chip tag">${CARE_TAG[c]}</span>`).join(""));
   let body = "";
   if (open){
-    if (it.why) body += `<p class="kwhy"><b>理由：</b>${esc(it.why)}</p>`;
+    if (it.custom) body += ownWhy(it);
+    else if (it.why) body += `<p class="kwhy"><b>理由：</b>${esc(it.why)}</p>`;
     const li = x => `<li>${nl(x)}</li>`, fl = it.know ? it.how : it.facts;
     if (fl && fl.length) body += `<div><b>知っておくこと</b><ul class="howlist">${fl.map(li).join("")}</ul></div>`;
     if (!it.know && it.how && it.how.length) body += `<div><b>何をするか</b><ol class="howlist">${it.how.map(li).join("")}</ol></div>`;
@@ -57,7 +65,7 @@ function kotoCard(it){
     ${body ? `<div class="kbody">${body}</div>` : ""}</div>`;
 }
 /* 読んでおくコト：人ごとに「すること」だけを見せる。理由とくわしい説明は、押すと出る */
-const readBlock = () => `<div class="rdlist">${readGroups().map(g => `<section class="rdbox"><h4>${esc(g.who)}${g.names ? `<small>（${esc(g.names)}）</small>` : ""}</h4><ul class="howlist rds">${g.rows.map(x => x.s.map(l => `<li>${esc(l)}</li>`).join("")).join("")}</ul>${g.rows.some(readWas) ? `<p class="small">✓ 前に「完了」にした物があります</p>` : ""}<details class="howto"><summary>理由とくわしい説明</summary>${g.rows.map(x => `<div class="rdrow">${g.rows.length > 1 ? `<p class="rdt">${esc(x.s.join("。"))}</p>` : ""}<p class="kwhy"><b>理由：</b>${esc(x.why)}</p>${x.more ? `<ul class="howlist">${x.more.map(l => `<li>${esc(l)}</li>`).join("")}</ul>` : ""}${x.link ? `<a class="btn small ghost" href="${x.link.u}" target="_blank" rel="noopener">${esc(x.link.t)}</a>` : ""}</div>`).join("")}</details></section>`).join("")}<p class="small muted">「すること」は、防災手帳のPDFにも載ります。</p></div>`;
+const readBlock = () => `<div class="rdlist">${readGroups().map(g => `<section class="rdbox"><h4>${esc(g.who)}${g.names ? `<small>（${esc(g.names)}）</small>` : ""}</h4><ul class="howlist rds">${g.rows.map(x => x.s.map(l => `<li>${esc(l)}</li>`).join("")).join("")}</ul>${g.rows.some(readWas) ? `<p class="small">✓ 前に「完了」にした物があります</p>` : ""}<details class="howto"><summary>理由とくわしい説明</summary>${g.rows.map(x => `<div class="rdrow">${g.rows.length > 1 ? `<p class="rdt">${esc(x.s.join("。"))}</p>` : ""}<p class="kwhy"><b>理由：</b>${esc(x.why)}</p>${x.more ? `<ul class="howlist">${x.more.map(l => `<li>${esc(l)}</li>`).join("")}</ul>` : ""}${x.link ? `<a class="btn small ghost" href="${x.link.u}" target="_blank" rel="noopener">${esc(x.link.t)}</a>` : ""}</div>`).join("")}</details></section>`).join("")}${calmOld() ? field("前に書いた、自分が落ち着ける方法", ta("todo.mom-calm.memo", "", 2)) : ""}<p class="small muted">「すること」は、防災手帳のPDFにも載ります。</p></div>`;
 function kotoChoice(it){
   const c = it.ch, p = "choice." + c.key;
   if (c.single){

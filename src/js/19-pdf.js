@@ -96,7 +96,7 @@ function blocksSummary(){
   B.push(...evacPdf());
   const ks = kotoStats();
   B.push(...withH("4 備えるコト", [pText(`全体 ${ks.d} / ${ks.n} 件が完了。<br>${ks.per.map(([nm, d, n]) => `${esc(nm)} ${d}/${n}`).join(" ／ ")}`)]));
-  const kcell = it => esc(it.t) + (noteOf(it) ? (noteLines(it).length ? `<div class="pp-small">${noteLines(it).map(nl).join("<br>")}</div>` : "") : S.todo[it.id] && S.todo[it.id].memo ? `<div class="pp-small">メモ：${esc(S.todo[it.id].memo)}</div>` : "");
+  const kcell = it => esc(it.t) + (it.id === "s-read" && calmOld() ? `<div class="pp-small">自分が落ち着ける方法：${nl(calmOld())}</div>` : noteOf(it) ? (noteLines(it).length ? `<div class="pp-small">${noteLines(it).map(nl).join("<br>")}</div>` : "") : S.todo[it.id] && S.todo[it.id].memo ? `<div class="pp-small">メモ：${esc(S.todo[it.id].memo)}</div>` : "");
   { const dc = kotoDecide(); if (dc.length) B.push(...withH("普段から備えておくコト", tbl("44px 1fr 70px", ["優先度","項目","進み具合"], dc.map(it => [pP(kPri(it)), kcell(it), esc(ST[kSt(it)])]), 5))); }
   kotoByPhase().filter(x => x.items.length).forEach(({ph, items}) => {
     B.push(...withH(`${phName(ph)}`, tbl("44px 1fr 70px", ["優先度","項目","進み具合"], items.map(it => [pP(kPri(it)), kcell(it), esc(ST[kSt(it)])]), 5)));
