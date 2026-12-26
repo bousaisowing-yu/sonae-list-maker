@@ -4,16 +4,19 @@ const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), ".."), P = 
 const join = ext => fs.readdirSync(P("src", ext)).filter(f => f.endsWith("." + ext)).sort().map(f => rd(P("src", ext, f)).replace(/\n$/, "")).join("\n");
 
 // 1つのページにまとめる
-let page = rd(P("src/page.html")).replace("{{splash}}", () => rd(P("src/splash.html")).trim()).replace("{{css}}", () => join("css")).replace("{{js}}", () => join("js"));
-const text = page;                                   // 文字の部品を選ぶのに使う（絵を入れる前）
-page = page.replace(/\{\{img:([^}|]+)(\|nopad)?\}\}/g, (_, f, np) => { const b = fs.readFileSync(P("src/img", f)).toString("base64"); return np ? b.replace(/=+$/, "") : b; });
-const left = page.match(/\{\{(img|css|js|splash)[^}]*\}\}/); if (left) throw new Error("入っていない部品があります：" + left[0]);
+let page = rd(P("src/page.html")).replace("{{splash}}", () => rd(P("src/splash.html")).trim()).replace("{{css}}", () => join("css")); let js = join("js");
+const text = page + js;                                   // 文字の部品を選ぶのに使う（絵を入れる前）
+const img = s => s.replace(/\{\{img:([^}|]+)(\|nopad)?\}\}/g, (_, f, np) => { const b = fs.readFileSync(P("src/img", f)).toString("base64"); return np ? b.replace(/=+$/, "") : b; });
+page = img(page); js = img(js);
+// アプリの本体は別のファイル。中身ごとの番号を付けて、前の版とまざらないようにする
+const APP = "app.js?v=" + crypto.createHash("sha256").update(js).digest("hex").slice(0, 12); page = page.replaceAll("{{app}}", APP);
+const left = (page + js).match(/\{\{(img|css|js|splash|app)[^}]*\}\}/); if (left) throw new Error("入っていない部品があります：" + left[0]);
 new Function(join("js").replace(/\{\{img:[^}]+\}\}/g, ""));   // 書き間違いがあれば、ここで止まる
-for (const bad of ["cdnjs", "googleapis", "gstatic", "window.claude"]) if (page.includes(bad)) throw new Error("外とつながる部品が残っています：" + bad);
+for (const bad of ["cdnjs", "googleapis", "gstatic", "window.claude"]) if ((page + js).includes(bad)) throw new Error("外とつながる部品が残っています：" + bad);
 
 fs.rmSync(P("dist"), {recursive: true, force: true});
 fs.cpSync(P("public"), P("dist"), {recursive: true});
-fs.writeFileSync(P("dist/index.html"), page);
+fs.writeFileSync(P("dist/index.html"), page); fs.writeFileSync(P("dist/app.js"), js);
 // アイコンの絵が変わった時に、入れてあるスマホが気づけるように、絵ごとの番号を付ける
 fs.writeFileSync(P("dist/manifest.webmanifest"), rd(P("public/manifest.webmanifest")).replace(/icon\/[\w-]+\.png/g, f => f + "?v=" + crypto.createHash("sha256").update(fs.readFileSync(P("public", f))).digest("hex").slice(0, 8)));
 
@@ -23,7 +26,7 @@ const fonts = [...rd(P("public/font/font.css")).matchAll(/@font-face\s*\{([^}]*)
   const r = b.match(/unicode-range:\s*([^;]+);/); if (!r) return true;
   return r[1].split(",").some(x => { const [a, z] = x.trim().replace(/^U\+/i, "").split("-").map(h => parseInt(h, 16)); for (let i = a; i <= (z ?? a); i++) if (chars.has(i)) return true; return false; });
 }).map(([, b]) => "font/" + b.match(/url\(\.\/([^)]+)\)/)[1]);
-const core = ["./", "manifest.webmanifest", "font/font.css", "lib/html2canvas.min.js", "lib/jspdf.umd.min.js", "icon/icon-192.png", "icon/apple-touch-icon.png"];
-const h = crypto.createHash("sha256").update(page); for (const f of core.slice(1)) h.update(fs.readFileSync(P("dist", f)));
-fs.writeFileSync(P("dist/sw.js"), rd(P("public/sw.js")).replace("{{hash}}", h.digest("hex").slice(0, 12)).replace("{{core}}", JSON.stringify(core)).replace("{{fonts}}", JSON.stringify(fonts)));
-console.log(`できました：dist/（ページ ${(page.length / 1e6).toFixed(1)}MB、先に置く書体 ${fonts.length}個 ${(fonts.reduce((n, f) => n + fs.statSync(P("dist", f)).size, 0) / 1e6).toFixed(1)}MB）`);
+const core = ["./", APP, "manifest.webmanifest", "font/font.css", "lib/html2canvas.min.js", "lib/jspdf.umd.min.js", "icon/icon-192.png", "icon/apple-touch-icon.png"];
+const h = crypto.createHash("sha256").update(page); for (const f of core.slice(2)) h.update(fs.readFileSync(P("dist", f)));
+fs.writeFileSync(P("dist/sw.js"), rd(P("public/sw.js")).replace("{{hash}}", h.digest("hex").slice(0, 12)).replaceAll("{{app}}", APP).replace("{{core}}", JSON.stringify(core)).replace("{{fonts}}", JSON.stringify(fonts)));
+console.log(`できました：dist/（最初のページ ${(page.length / 1e6).toFixed(2)}MB、本体 ${(js.length / 1e6).toFixed(1)}MB、先に置く書体 ${fonts.length}個 ${(fonts.reduce((n, f) => n + fs.statSync(P("dist", f)).size, 0) / 1e6).toFixed(1)}MB）`);

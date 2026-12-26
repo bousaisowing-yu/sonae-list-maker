@@ -1,4 +1,4 @@
-<!-- 開いた時のアニメーション（約16秒）。アプリの準備ができると「タップして進む」が出て、いつでもタップで進める。勝手には進まない。動きを減らす設定の端末と、同じ画面の読み直しでは出さない。文字は書体（M PLUS Rounded 1c）を線にした物 -->
+<!-- 開いた時のアニメーション（約16秒）。すぐに動き出し、裏でアプリの準備ができると「タップして進む」が出て、いつでもタップで進める。勝手には進まない。動きを減らす設定の端末と、同じ画面の読み直しでは動かさず、準備に時間がかかる時だけ、止まったロゴを出して待つ。文字は書体（M PLUS Rounded 1c）を線にした物 -->
 <style>
 #splash{position:fixed;inset:0;z-index:9999;overflow:hidden;cursor:pointer;outline:0;touch-action:none;-webkit-tap-highlight-color:transparent;background:radial-gradient(ellipse 85% 62% at 50% 45%,#FAFBF8 0,#F6FAF3 50%,#EDF5E6 80%,#E2EED2 100%);transition:opacity .4s}
 #splash.bye{opacity:0;pointer-events:none}
@@ -13,14 +13,16 @@
 #splash.go .tx{animation:spText .6s ease-out var(--d) forwards}
 #splash.go .sd{animation:spSeed 3.6s linear var(--d) forwards}
 #splash.go .lf{animation:spLeaf .7s ease-out calc(3.45s + var(--d)) forwards}
-#splash.go .hn{animation:spText .6s ease-out 1.8s forwards,spHint 2.4s ease-in-out 2.4s infinite}
+#splash.go.ready .hn{animation:spText .6s ease-out var(--h,0s) forwards,spHint 2.4s ease-in-out calc(var(--h,0s) + .6s) infinite}
+#splash.still{cursor:default;transition:none}
+#splash.still .lg,#splash.still .tx:not(.hn){animation:spShow .01s .4s forwards}
 @keyframes spHint{0%,100%{opacity:1}50%{opacity:.65}}
 @keyframes spLogo{from{opacity:0;transform:scale(.88)}to{opacity:1;transform:none}}
 @keyframes spSway{0%,100%{transform:none}50%{transform:skewX(-1.6deg)}}
 @keyframes spText{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 @keyframes spSeed{0%{opacity:0;transform:scale(.2)}8%{opacity:1;transform:none;animation-timing-function:cubic-bezier(.4,.2,.75,.7)}95%{opacity:1;transform:translate(var(--x),var(--y))}98%{opacity:1;transform:translate(var(--x),var(--y)) scale(1.4,.7)}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(1.4,.5)}}
 @keyframes spLeaf{0%{opacity:0;transform:scale(.1,.15)}15%{opacity:1}70%{opacity:1;transform:scale(1.06,1.08)}100%{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){#splash{display:none}}
+@keyframes spShow{to{opacity:1}}
 @media print{#splash{display:none}}
 </style>
 <div id="splash" role="button" tabindex="0" aria-label="わが家の備えリストメーカー。タップして進む"><svg aria-hidden="true" viewBox="0 0 1080 1920"><defs><image id="sp-sprout" x="-79.5" y="-69" width="106" height="69" href="data:image/webp;base64,{{img:splash/sprout.webp}}"/><image id="sp-tulip" x="-50.8" y="-92" width="66" height="92" href="data:image/webp;base64,{{img:splash/tulip.webp}}"/><image id="sp-two" x="-39.0" y="-74" width="65" height="74" href="data:image/webp;base64,{{img:splash/two.webp}}"/><image id="sp-bud" x="-19.8" y="-74" width="32" height="74" href="data:image/webp;base64,{{img:splash/bud.webp}}"/></defs>
@@ -43,11 +45,12 @@
 </svg></div>
 <script>
 (() => {
-  const el = document.getElementById("splash"); let seen = false;
+  const el = document.getElementById("splash"), t0 = performance.now(); let seen = false;
   try{ seen = !!sessionStorage.getItem("splash"); sessionStorage.setItem("splash", "1"); }catch(e){}
-  if (seen || matchMedia("(prefers-reduced-motion:reduce)").matches) return el.remove();
+  if (seen || matchMedia("(prefers-reduced-motion:reduce)").matches) { el.classList.add("still"); window.splashReady = () => el.remove(); return; }
   const bye = () => { const a = document.getElementById("app"); if (a) a.inert = false; removeEventListener("keydown", bye); el.classList.add("bye"); setTimeout(() => el.remove(), 420); };
-  /* 後ろの画面ができてから動かし、タップを受ける。後ろで何かあっても、ここは必ず動く */
-  document.addEventListener("DOMContentLoaded", () => { const a = document.getElementById("app"); if (a) a.inert = true; el.classList.add("go"); el.focus({preventScroll:true}); el.addEventListener("click", bye); addEventListener("keydown", bye); });
+  el.classList.add("go");
+  /* 後ろの画面ができてから、タップを受ける（「タップして進む」は、早くても1.8秒から） */
+  window.splashReady = () => { const a = document.getElementById("app"); if (a) a.inert = true; el.style.setProperty("--h", Math.max(0, 1.8 - (performance.now() - t0) / 1000) + "s"); el.classList.add("ready"); el.focus({preventScroll:true}); el.addEventListener("click", bye); addEventListener("keydown", bye); };
 })();
 </script>

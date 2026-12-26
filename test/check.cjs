@@ -3,17 +3,18 @@ const http = require("http"), fs = require("fs"), path = require("path"), { exec
 let pw; try { pw = require("playwright"); } catch (e) { pw = require(execSync("npm root -g").toString().trim() + "/playwright"); }
 const DIST = path.join(__dirname, "..", "dist"), T = {html:"text/html; charset=utf-8", js:"text/javascript", css:"text/css", png:"image/png", woff2:"font/woff2", webmanifest:"application/manifest+json", txt:"text/plain"};
 const srv = http.createServer((q, r) => { let u = decodeURIComponent(q.url.split("?")[0]).replace(/^\/app/, ""); if (u === "" || u === "/") u = "/index.html"; const f = path.join(DIST, u); if (!f.startsWith(DIST) || !fs.existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, {"content-type": T[f.split(".").pop()] || "application/octet-stream"}); r.end(fs.readFileSync(f)); });
+const ready = p => p.waitForFunction(() => { const e = document.getElementById("splash"); return !!document.getElementById("app").firstChild && (!e || e.classList.contains("ready")); });   // アプリの本体は、あとから読まれる
 let bad = 0; const ok = (n, v, x = "") => { console.log((v ? "○ " : "× ") + n, x); if (!v) bad++; };
 (async () => {
   await new Promise(r => srv.listen(0, r)); const URL0 = `http://localhost:${srv.address().port}/app/`;
   const b = await pw.chromium.launch(), c = await b.newContext({viewport:{width:390, height:844}, isMobile:true, hasTouch:true, acceptDownloads:true}), p = await c.newPage();
   const errs = [], out = []; p.on("pageerror", e => errs.push(e.message)); p.on("console", m => { if (m.type() === "error") errs.push(m.text()); }); p.on("request", r => { if (/^https?:/.test(r.url()) && !r.url().startsWith(URL0)) out.push(r.url()); });
-  await p.goto(URL0); await p.waitForTimeout(500);
+  await p.goto(URL0); await ready(p); await p.waitForTimeout(500);
   ok("開いた時のアニメーションが出る", await p.locator("#splash.go").isVisible());
   await p.locator("#splash").click(); await p.waitForTimeout(600); ok("動いている途中でも、タップで進める", await p.locator("#splash").count() === 0);
-  { const q = await (await b.newContext()).newPage(); await q.goto(URL0); await q.waitForTimeout(500); await q.evaluate(() => document.getAnimations().forEach(a => { if (a.effect.getComputedTiming().endTime !== Infinity) a.finish(); })); await q.waitForTimeout(600);
+  { const q = await (await b.newContext()).newPage(); await q.goto(URL0); await ready(q); await q.waitForTimeout(500); await q.evaluate(() => document.getAnimations().forEach(a => { if (a.effect.getComputedTiming().endTime !== Infinity) a.finish(); })); await q.waitForTimeout(600);
     ok("最後まで動いたら、タップを待つ", await q.locator("#splash.go").isVisible() && await q.locator("#splash .hn").evaluate(e => +getComputedStyle(e).opacity > .4) && await q.evaluate(() => document.getElementById("app").inert)); await q.keyboard.press("Enter"); await q.waitForTimeout(600); ok("キーでも進める", await q.evaluate(() => !document.getElementById("splash") && !document.getElementById("app").inert)); await q.context().close(); }
-  { const q = await (await b.newContext({reducedMotion:"reduce"})).newPage(); await q.goto(URL0); ok("動きを減らす設定の時は、アニメーションを出さない", await q.locator("#splash").count() === 0); await q.context().close(); }
+  { const q = await (await b.newContext({reducedMotion:"reduce"})).newPage(); await q.goto(URL0); await ready(q); ok("動きを減らす設定の時は、アニメーションを出さない", await q.locator("#splash").count() === 0); await q.context().close(); }
   ok("最初のページが出る", await p.getByText("始める").first().isVisible());
   await p.evaluate(() => navigator.serviceWorker.ready); await p.waitForTimeout(1500);
   // 質問に答えて、リストを作る
@@ -23,7 +24,7 @@ let bad = 0; const ok = (n, v, x = "") => { console.log((v ? "○ " : "× ") + n
   ok("質問のあと、ホームになる", await p.evaluate(() => S.ui.wiz == null && S.family.length === 2)); await p.evaluate(() => { S.sowDone = true; S.ui.wzRes = null; render(false); });
   for (const t of ["home", "data", "koto", "mono", "export", "help"]) ok("画面：" + t, await p.evaluate(t => { S.ui.tab = t; render(false); return document.documentElement.scrollWidth <= innerWidth && !/undefined|NaN|\[object/.test(document.body.innerText); }, t));
   // 端末に残る
-  await p.evaluate(() => { S.family[0].name = "テスト"; save(); }); await p.waitForTimeout(400); await p.reload(); ok("開き直しても残る", await p.evaluate(() => S.family[0].name === "テスト"));
+  await p.evaluate(() => { S.family[0].name = "テスト"; save(); }); await p.waitForTimeout(400); await p.reload(); await ready(p); ok("開き直しても残る", await p.evaluate(() => S.family[0].name === "テスト"));
   // PDF
   for (const [k, n] of [["summary", "現状まとめ"], ["book", "防災手帳"], ["mono", "備えるモノリスト"], ["sheet", "本人情報シート"]]) {
     await p.evaluate(k => makePDF(k), k); await p.waitForFunction(() => /PDFができました|作れませんでした/.test((document.getElementById("ov") || {}).innerText || ""), null, {timeout:120000});
@@ -37,7 +38,7 @@ let bad = 0; const ok = (n, v, x = "") => { console.log((v ? "○ " : "× ") + n
   if (process.argv[2]) { await load(process.argv[2]); const a = JSON.parse(fs.readFileSync(process.argv[2])), z = await p.evaluate(() => snapshot()); const inc = (x, y) => x && typeof x === "object" ? !!y && Object.keys(x).every(k => inc(x[k], y[k])) : x === y, dif = Object.keys(a).filter(k => k !== "ui" && !inc(a[k], z[k]));   /* 空の欄が増えるのは、よい */ ok("渡されたファイルを読み込んで、同じ内容になる", !dif.length, dif.join()); }
   // 電波がない時（PDFは、電波がある時と同じ見た目になること）
   const one = async () => { await p.evaluate(() => makePDF("mono")); await p.waitForFunction(() => /PDFができました|作れませんでした/.test((document.getElementById("ov") || {}).innerText || ""), null, {timeout:120000}); return p.evaluate(() => { const o = document.getElementById("ov"), i = o.querySelector(".thumbs img"), s = i && i.src; o.remove(); return s; }); }, on = await one();
-  await c.setOffline(true); await p.reload(); await p.waitForTimeout(800); ok("電波がなくても開く", await p.evaluate(async () => S.family.length > 0 && (await document.fonts.load('16px "BIZ UDPGothic"', "備え")).length > 0));
+  await c.setOffline(true); await p.reload(); await ready(p); await p.waitForTimeout(800); ok("電波がなくても開く", await p.evaluate(async () => S.family.length > 0 && (await document.fonts.load('16px "BIZ UDPGothic"', "備え")).length > 0));
   const off = await one(); if (process.env.SHOT && off) fs.writeFileSync(process.env.SHOT, Buffer.from(off.split(",")[1], "base64"));
   ok("電波がなくても、同じPDFができる", !!on && on === off);
   await c.setOffline(false); errs.splice(0, errs.length, ...errs.filter(e => !/ERR_INTERNET_DISCONNECTED/.test(e)));
