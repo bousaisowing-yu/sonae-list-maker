@@ -4,10 +4,10 @@ const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), ".."), P = 
 const join = ext => fs.readdirSync(P("src", ext)).filter(f => f.endsWith("." + ext)).sort().map(f => rd(P("src", ext, f)).replace(/\n$/, "")).join("\n");
 
 // 1つのページにまとめる
-let page = rd(P("src/page.html")).replace("{{css}}", () => join("css")).replace("{{js}}", () => join("js"));
+let page = rd(P("src/page.html")).replace("{{splash}}", () => rd(P("src/splash.html")).trim()).replace("{{css}}", () => join("css")).replace("{{js}}", () => join("js"));
 const text = page;                                   // 文字の部品を選ぶのに使う（絵を入れる前）
 page = page.replace(/\{\{img:([^}|]+)(\|nopad)?\}\}/g, (_, f, np) => { const b = fs.readFileSync(P("src/img", f)).toString("base64"); return np ? b.replace(/=+$/, "") : b; });
-const left = page.match(/\{\{(img|css|js)[^}]*\}\}/); if (left) throw new Error("入っていない部品があります：" + left[0]);
+const left = page.match(/\{\{(img|css|js|splash)[^}]*\}\}/); if (left) throw new Error("入っていない部品があります：" + left[0]);
 new Function(join("js").replace(/\{\{img:[^}]+\}\}/g, ""));   // 書き間違いがあれば、ここで止まる
 for (const bad of ["cdnjs", "googleapis", "gstatic", "window.claude"]) if (page.includes(bad)) throw new Error("外とつながる部品が残っています：" + bad);
 
