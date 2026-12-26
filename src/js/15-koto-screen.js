@@ -38,6 +38,7 @@ function kotoCard(it){
     if (it.ui === "alarmchk") body += `<p class="tiny">点検の方法：<a href="https://www.fdma.go.jp/relocation/html/life/yobou_contents/qa/" target="_blank" rel="noopener">消防庁「住宅用火災警報器Q＆A」</a></p>` + (alarmDue() ? `<p class="small">交換の目安：${alarmDue()}（取り付けから10年）</p>` : `<p class="small">「住宅用火災警報器を取り付ける」に、取り付けた年月を書くと、交換の目安が出ます。</p>`);
     if (it.ui === "acard") body += acardBlock();
     if (it.ui === "helpcard") body += helpBlock();
+    if (it.ui === "route") body += routeBlock() + oldDone(ROUTE_OLD);
     if (it.ui === "medplan") body += planBlock() + oldDone(PLAN_OLD);
     if (it.ui === "msgtel") body += msgBlock();
     if (it.ui === "worst") body += worstBlock();

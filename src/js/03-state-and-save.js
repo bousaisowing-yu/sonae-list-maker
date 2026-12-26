@@ -81,7 +81,7 @@ function migrate(o){
   return o;
 }
 /* まとめた項目へ、前に選んだ内容を移す。［前の id, まとめた先の id］ */
-const MERGED = [["k171alt","meet"],["alt","evacplace"],["zai","evacplace"]];
+const MERGED = [["k171alt","meet"],["alt","evacplace"],["zai","evacplace"],["walkroad","routewalk"],["v-route","routewalk"],["p-walk","routewalk"],["pet-route","routewalk"],["d-route","routewalk"]];
 function mergeOld(o){
   const td = o.todo = o.todo || {}, ch = o.choice = o.choice || {};
   const names = (list, picked) => list.filter(([k]) => Array.isArray(picked) && picked.includes(k)).map(x => x[1]);
@@ -103,6 +103,13 @@ function mergeOld(o){
     const moved = md.map(f => { f.team = f.team || {}; const ok = move(o.medical, a, b, f.team, a, a + "Tel"); if (ok && f.teamNone) f.teamNone[a] = false; return ok; });
     if (moved.every(Boolean)){ o.medical[a] = ""; o.medical[b] = ""; } });
   /* 前の項目が一覧にあったのに、まとめた先を一覧からはずしていた時は、1回だけ一覧にもどす */
+  /* 道を歩く項目に書いたメモを、まとめた項目のメモへ */
+  [["walkroad","memo","車いすや杖で歩く道"],["v-route","a","いつもの道"],["v-route","b","別の道"],["p-walk","memo","お腹が大きい時に歩く道"],["pet-route","memo","ペットと歩く道"],["d-route","memo","迷いやすい所"]].forEach(([k, f, l]) => {
+    const v = t1((td[k] || {})[f]); if (!v) return;
+    const y = td.routewalk = td.routewalk || {};
+    if (f === "b" && !t1(y.b)) y.b = v; else y.memo = add(y.memo, l + "：" + v);
+    td[k][f] = "";
+  });
   /* 妊娠中の人の母子健康手帳とケースは、持ち出し袋から、普段持ち歩くものに移した。前に付けた「備える」「そろえた」のしるしを引きつぐ */
   const moms = fam.filter(f => (f.cares || {}).pregnant).map(f => f.id), kids = fam.some(f => (f.cares || {}).infant || (f.cares || {}).toddler);
   if (moms.length) [["mchcase@b","mchcase@d"]].concat(kids ? [] : [["mch@b","mchd@d"]]).forEach(([a, b]) => {
