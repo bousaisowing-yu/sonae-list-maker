@@ -87,7 +87,7 @@ function applyImport(txt){
   try{
     const o = JSON.parse(txt);
     if (!o || typeof o !== "object" || !o.family) throw 0;
-    S = merge(defaults(), o); S.ui.tab = "data"; S.ui.wipe = false; S.ui.loadedAt = (o.ui && o.ui.exportedAt) || ""; S.ui.exportedAt = ""; save(); render(false); window.scrollTo(0,0); toast("読み込みました");
+    S = migrate(merge(defaults(), o)); S.ui.tab = "data"; S.ui.wipe = false; S.ui.loadedAt = (o.ui && o.ui.exportedAt) || ""; S.ui.exportedAt = ""; save(); render(false); window.scrollTo(0,0); toast("読み込みました");
   }catch(e){ toast("読み込めませんでした。保存した文字をそのまま貼りつけてください"); }
 }
 function importJson(){

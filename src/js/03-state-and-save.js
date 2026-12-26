@@ -77,7 +77,24 @@ function migrate(o){
     o.split.forEach(x => o.worst.apart.push({id:x.id, when:"", text:x.text || "", acts:x.acts || {}}));
     delete o.split;
   }
+  mergeOld(o);
   return o;
+}
+/* まとめた項目へ、前に選んだ内容を移す。［前の id, まとめた先の id］ */
+const MERGED = [["k171alt","meet"],["alt","evacplace"],["zai","evacplace"]];
+function mergeOld(o){
+  const td = o.todo = o.todo || {}, ch = o.choice = o.choice || {};
+  const names = (list, picked) => list.filter(([k]) => Array.isArray(picked) && picked.includes(k)).map(x => x[1]);
+  const add = (cur, more) => [String(cur || "").trim()].concat(more).filter(Boolean).join("\n");
+  const c = names(OLD_PICK.contact, o.contactAlt), a = names(OLD_PICK.alt, ch.alt), l = names(OLD_PICK.life, ch.life);
+  if (c.length){ o.contactOther = add(o.contactOther, c); o.contactAlt = []; }
+  if (a.length){ td.evacplace = td.evacplace || {}; td.evacplace.n = add(td.evacplace.n, a); ch.alt = []; }
+  if (l.length){ td.life = td.life || {}; td.life.memo = add(td.life.memo, ["やってみたもの：" + l.join("、")]); ch.life = []; }
+  /* 前の項目が一覧にあったのに、まとめた先を一覧からはずしていた時は、1回だけ一覧にもどす */
+  if (!o.merged1){
+    MERGED.forEach(([k, to]) => { const x = td[k] || {}, y = td[to]; if (y && !x.hide && (typeof x.on === "boolean" ? x.on : x.st > 0) && (y.on === false || y.hide)){ y.on = true; y.hide = false; } });
+    o.merged1 = true;
+  }
 }
 let PENDING_IMP = "";
 const TSKEY = KEY + ":ts";

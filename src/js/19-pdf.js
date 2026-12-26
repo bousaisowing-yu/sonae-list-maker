@@ -126,9 +126,9 @@ function blocksBook(){
   /* 3〜6 集まる・逃げる・知らせる・リスク */
   B.push(...withH(H("集合場所（地震の時、家族で集まる）"), [pGrid([pCell("第一候補", [S.meet.quake.a || "—"]), pCell("第二候補", [S.meet.quake.b || "—"])])]));
   { const ec = evacCells(); if (ec.length) B.push(...withH(H("避難場所"), pChunks(ec, 8).map(pGrid))); }
-  B.push(...withH(H("集合場所が使えない・変わった時の知らせ方"), [
-    pText("第一候補が使えない時は、第二候補へ移ります。移ったことは、次の方法で家族に知らせます。<br><b>" + (ALT_CONTACT.filter(([k]) => S.contactAlt.includes(k)).map(x => x[1]).concat(S.contactOther ? [S.contactOther] : []).map(esc).join("　／　") || "（まだ決まっていません）") + "</b>"),
-    pText("<b>171の伝言「あいたいよ」</b>　あ：あなたの名前（フルネーム）／い：いまいる場所／た：だれといっしょか／い：痛いところはあるか／よ：よこく（次の連絡はいつか）。伝言は30秒以内。通信設備が壊れた時や携帯・電話が使えない時は、使えません。")]));
+  B.push(...withH(H("電話が使えない時や、集まれない時の知らせ方"), [
+    pText("集合場所の第一候補が使えない時は、第二候補へ移ります。家族には、次の方法で知らせます。<br><b>" + (nl((S.contactOther || "").trim()) || "（まだ決まっていません）") + "</b>"),
+    pText("<b>171の伝言「あいたいよ」</b>　あ：あなたの名前（フルネーム）／い：いまいる場所／た：だれといっしょか／い：痛いところはあるか／よ：予告（これからどう行動するか）。伝言は30秒以内。通信設備が壊れた時や携帯・電話が使えない時は、使えません。")]));
   /* 話し合い（最悪の状況など） */
   { const wb = worstBlocks("最悪の状況", true); if (wb.length){ wb[0] = wb[0].replace('pp-h2">最悪の状況', 'pp-h2">' + (++nn) + ' 最悪の状況'); B.push(...wb); } }
   if (S.talkNote.trim()) B.push(...withH(H("家族で話し合ったこと"), [pText(nl(S.talkNote))]));
@@ -145,11 +145,12 @@ function blocksBook(){
   /* 切り取りカード */
   const ccard = (title, inner) => `<div class="pp-cut"><div class="pp-cut-t">✂ ${esc(title)}</div>${inner}</div>`;
   const cl = lines => lines.filter(Boolean).map(l => `<div>${esc(cut(l, 30))}</div>`).join("");
+  const cutLines = (head, v) => { const t = String(v || "").trim(); return t ? (head + t).split("\n").flatMap(l => l.match(/.{1,29}/gu) || []) : []; };
   const cuts = [];
   /* 連絡先と集合場所（財布に入れる） */
   cuts.push(ccard("家族の連絡先", cl(S.family.map((f, i) => famName(f, i) + "　" + (f.tel || "")).concat(["伝言（171）　" + (S.msgTel || ""), "集合場所　" + [S.meet.quake.a, S.meet.quake.b].filter(Boolean).join(" ／ ")]))));
-  cuts.push(ccard("逃げる場所と、知らせ方", cl([].concat(allPlaces().flatMap(p => EVAC_KINDS.map(([k, n]) => { const e = ((S.evac || {})[p.id] || {})[k] || {}; return (e.a || e.b) ? p.label + "・" + (k === "tsunami" ? "津波" : n) + "：" + [e.a, e.b].filter(Boolean).join(" ／ ") : ""; })), [ALT_CONTACT.filter(([k]) => S.contactAlt.includes(k)).map(x => x[1]).concat(S.contactOther ? [S.contactOther] : []).join("、") ? "知らせ方：" + ALT_CONTACT.filter(([k]) => S.contactAlt.includes(k)).map(x => x[1]).concat(S.contactOther ? [S.contactOther] : []).join("、") : ""]))));
-  cuts.push(ccard("171の伝言「あいたいよ」", cl(["171に電話 → 録音は 1、再生は 2", "電話番号を入れる（市外局番から）", "あ：あなたの名前（フルネーム）", "い：いまいる場所", "た：だれといっしょか", "い：痛いところはあるか", "よ：よこく（次の連絡はいつか）", "伝言は30秒以内"])));
+  cuts.push(ccard("逃げる場所と、知らせ方", cl([].concat(allPlaces().flatMap(p => EVAC_KINDS.map(([k, n]) => { const e = ((S.evac || {})[p.id] || {})[k] || {}; return (e.a || e.b) ? p.label + "・" + (k === "tsunami" ? "津波" : n) + "：" + [e.a, e.b].filter(Boolean).join(" ／ ") : ""; })), cutLines("知らせ方：", S.contactOther)))));
+  cuts.push(ccard("171の伝言「あいたいよ」", cl(["171に電話 → 録音は 1、再生は 2", "電話番号を入れる（市外局番から）", "あ：あなたの名前（フルネーム）", "い：いまいる場所", "た：だれといっしょか", "い：痛いところはあるか", "よ：予告（これからどう行動するか）", "伝言は30秒以内"])));
   /* 一人ひとりのカード */
   S.family.forEach((f, i) => { const med = !f.noPdf, conds = (f.conds || []).filter(c => c.n);
     const kid = ["toddler", "child", "teen"].includes(f.age), others = S.family.filter(x => x !== f && x.tel).map(x => famName(x, S.family.indexOf(x)) + " " + x.tel);

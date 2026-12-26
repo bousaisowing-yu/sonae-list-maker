@@ -31,9 +31,8 @@ function kotoCard(it){
     if (it.ui === "acard") body += field("アレルギーの内容", ta("acard.allergy", "例：卵、そば。食べると息が苦しくなる", 2)) + field("飲んでいる薬", ta("acard.meds", "空欄なら、家族の「飲んでいる薬」を載せます", 2)) + `<div class="grid2">${field("緊急連絡先の名前", tx("acard.name"))}${field("電話番号", tel("acard.tel"))}</div>`;
     if (it.ui === "medthink") body += field("考えたこと", ta("medical.think", "例：予備バッテリーは4時間。避難先に電源があるか、市区町村に聞く", 4));
     if (it.ui === "msgtel") body += msgBlock();
-    if (it.ui === "contactalt") body += contactBlock();
     if (it.ui === "worst") body += worstBlock();
-    if (it.ui === "meet") body += meetBlock();
+    if (it.ui === "meet") body += meetBlock() + oldDone([["k171alt","電話やスマホが使えない時の連絡方法を決める"]]);
     if (it.ui === "evac") body += evacBlock();
     if (it.ui === "shnote") body += field("聞いて分かったこと", ta("shelterNote", "例：向かう避難所は〇〇小学校。体育館に毛布の備蓄があると聞いた", 4));
     if (it.ui === "kaeri") body += field("話し合った内容", ta("kaeriNote", "例：駅から歩いて帰る道を家族で決める", 3));
@@ -41,6 +40,7 @@ function kotoCard(it){
     if (it.consult) body += consultBox();
     if (it.treat) body += field("どのように対策をするか、どのように対策したか", ta(`todo.${id}.treat`, "例：本棚を、L字金具で壁に固定する（した）", 3));
     body += noteBlock(it);
+    if (it.ui === "evac") body += evacMore() + oldDone([["alt","避難所以外の避難先を考える"],["zai","在宅避難できるかどうかの判断基準を確認しておく"]]);
     if (it.memo) body += field("メモ", ta(`todo.${id}.memo`, "短く書く", 2));
     if (it.go) body += `<button class="btn small" data-act="goto" data-tab="${it.go.tab}" data-anchor="${it.go.anchor || ""}" ${it.go.mtab ? `data-mtab="${it.go.mtab}"` : ""}>${esc(it.go.label)}</button>`;
     if (it.id === "ask-all") body += `<div class="rvrow"><div class="field"></div><button class="btn ghost closek" data-act="closeK" data-id="${key}" data-card="kc-${esc(id)}">▲ 閉じる</button></div>`;

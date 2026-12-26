@@ -9,7 +9,16 @@ const worstBlock = () => '<p class="small">最悪の状況を考えて、一人�
     </div>`).join("")}
     <button class="btn ghost block" data-act="addWorst" data-w="${k}">＋ 「${n}」の状況を書く</button></div>`).join("");
 const meetBlock = () => `<div class="sub"><b>地震の時</b>
-  ${field("第一候補", tx("meet.quake.a", "例：○○公園"))}${field("第二候補", tx("meet.quake.b", "第一候補が使えない時の場所"))}</div>`;
+  ${field("第一候補", tx("meet.quake.a", "例：○○公園"))}${field("第二候補", tx("meet.quake.b", "第一候補が使えない時の場所"))}</div>
+  ${field("電話が使えない時や、集まれない時に、どう知らせるか", ta("contactOther", "例：集合場所にメモを残す。避難所の掲示板に、名前を書いておく", 3))}`;
+/* まとめる前の項目に「完了」が付いていた時の印。［前の id, 前の題名］ */
+const oldDone = list => { const d = list.filter(([k]) => (S.todo[k] || {}).st === 3); return d.length ? `<p class="small">✓ 前に「完了」にした物：${d.map(x => x[1]).join("、")}</p>` : ""; };
+/* 「避難する場所を決める」の下に、小さく出す部分 */
+const evacMore = () => `<details class="howto"><summary>避難所のほかに行く時に、先にしておくこと</summary><ul class="howlist"><li>自宅：建物が安全な時だけ、とどまれる</li><li>親戚や知人の家：何人で行っていいか、先にお願いしておく</li><li>車やテント：安全に置ける場所を、先に探しておく</li><li>ホテルなど：遠くの安全な地域で、行き方も調べておく</li></ul></details>
+  <div class="sub"><b>自宅にとどまれるかを見る資料</b><p class="small muted">判断の基準は、このアプリには書いていません。下の資料で確認します。</p>
+  <a class="btn small ghost" href="${sl("東京都 在宅避難者の生活への支援ガイドライン")}" target="_blank" rel="noopener">東京都「在宅避難者の生活への支援ガイドライン」を調べる</a>
+  <a class="btn small ghost" href="${sl("内閣府 大規模地震発生直後における施設管理者等による建物の緊急点検に係る指針")}" target="_blank" rel="noopener">内閣府「大規模地震発生直後における施設管理者等による建物の緊急点検に係る指針」を調べる</a>
+  <div class="note">自分で点検できず不安な時や行政・専門家に危険と言われた時は、別の場所に避難する。</div></div>`;
 const placeRows = p => { const l = landOf(p.id); 
       const pn = (l.probNum && String(l.probNum).trim()) ? String(l.probNum).trim().replace(/[%％]$/, "") + "%" : "";
       return [["ハザードマップ", hazText(l)], ["土地の成り立ち", (l.terrain && l.terrain !== "other") ? TERRAIN_L[l.terrain] : (TERRAIN_L[l.terrain || ""] === "その他・分からない" ? "その他・分からない" : "未確認")], ["30年以内に震度6弱以上", pn || "未確認"], ["最大の震度", SHINDO_L[l.shindo || ""] && l.shindo ? SHINDO_L[l.shindo] : "未確認"], ["南海トラフの想定震度", l.nankai ? SHINDO_L[l.nankai] : "未確認"]]; };

@@ -33,8 +33,6 @@ const lineCard = () => `<section class="card linecard" id="sec-line"><p>分か�
 const CONSULT_LINE = true;
 const consultBox = () => CONSULT_LINE ? `<button type="button" class="linkbtn asklink" data-act="goto" data-tab="home" data-anchor="sec-line">分からない時は、防災Sowingの公式LINEで相談</button>` : `<div class="info stack"><b>防災Sowingに相談する</b><span>メール：<span class="sel">${CONTACT.mail}</span></span>
   <div class="row"><button class="btn small ghost" data-act="copyMail">メールアドレスをコピー</button><a class="btn small" href="${CONTACT.ig}" target="_blank" rel="noopener">Instagramを開く</a></div></div>`;
-const contactBlock = () => `<div class="stack"><span class="lbl">電話やスマホが使えない時の連絡方法（当てはまるものを選ぶ）</span>${sets("contactAlt", ALT_CONTACT, {col:true, blk:true})}
-  ${field("その他の方法（書いてもよい）", tx("contactOther", "例：○○さんの家に集まる"))}</div>`;
 
 /* ===== 進み具合の集計 ===== */
 function kotoStats(){
