@@ -21,3 +21,5 @@
 .askqs{display:flex;flex-wrap:wrap;gap:8px;max-height:34vh;overflow:auto;padding:2px}
 .askqs button{font:inherit;font-size:14.5px;text-align:left;min-height:44px;padding:6px 14px;border-radius:22px;border:2px solid #9CC58C;background:#fff;color:var(--ink);cursor:pointer}
 .askqs button[aria-pressed=true]{background:#2F8A45;border-color:#2F8A45;color:#fff}
+.linesmall{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0 6px;font-size:14px;color:#46563D}
+.linesmall a{display:inline-flex;align-items:center;min-height:44px;color:#1D6B35;font-weight:700;text-underline-offset:3px}

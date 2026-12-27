@@ -31,7 +31,7 @@ function screenCut(){
     <div class="adfoot"><button class="btn block" data-act="cutClose">一覧にもどる</button></div>`;
 }
 
-/* 迷った時だけ出る、短い案内。はずす・追加するの画面で、しばらく何も押さない時と、はずした物をもどした時に出る */
+/* 迷った時だけ出る、短い案内。はずす・追加するの画面で、「はずす」「もどす」を押した時と、しばらく何も押さない時に出る */
 const MAYOI_SEC = 15;
 const mayoi = {h:0, seen:false};
 const mayoiHere = () => typeof S.ui.wiz !== "number" && !S.ui.askq && ((S.ui.tab === "mono" && (S.ui.madd || S.ui.cut)) || (S.ui.tab === "koto" && (S.ui.kadd || S.ui.cut)));
@@ -75,7 +75,7 @@ Object.assign(ACT, {
     else { const [k, f] = id.split("|"), st = (S.mono[k] = S.mono[k] || {});
       if (back){ if (f) st.who = (st.who || []).filter(x => x !== f).concat(f); else { st.need = back.need; st.who = back.who; } }
       else { c.off[id] = {need:st.need, who:(st.who || []).slice()}; if (f) st.who = (st.who || []).filter(x => x !== f); else { st.need = false; st.who = []; } } }
-    if (back) delete c.off[id]; save(); render(true); if (back) mayoiShow(); },
+    if (back) delete c.off[id]; save(); render(true); mayoiShow(); },
   mayoiNo: () => { mayoi.seen = true; mayoiHide(); },
   askqOpen: () => { mayoi.seen = true; mayoiHide(); S.ui.askq = {from:S.ui.cut ? "cut" : "add", on:[], done:false}; render(true); },
   askqTog: t => { const q = S.ui.askq, id = t.dataset.id, p = document.querySelector(".askqs"), y = p ? p.scrollTop : 0; q.on = q.on.includes(id) ? q.on.filter(x => x !== id) : q.on.concat(id); q.done = false; render(true); const z = document.querySelector(".askqs"); if (z) z.scrollTop = y; },
