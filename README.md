@@ -54,6 +54,7 @@
 | 備えるコトの項目 | `src/js/10-content-koto.js`（部屋と建物は `09-content-rooms-and-house.js`） |
 | 最初の質問 | `src/js/05-first-questions.js` |
 | ホームと、わが家のデータ | `src/js/13-home-and-data.js` |
+| リストをはずす・足す案内と、迷った時の短い案内 | `src/js/16-fit-list.js` |
 | 使い方の文 | `src/js/17-help.js` |
 | PDF | `src/js/19-pdf.js` |
 

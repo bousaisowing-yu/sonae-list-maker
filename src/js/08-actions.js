@@ -120,10 +120,12 @@ document.addEventListener("click", e => {
 
 /* 入力の最後に出す言葉。全部入った時だけ「終えました」にする */
 const endToast = (name, done, t) => toast(t && t.dataset && t.dataset.skip ? name + "は、あとで入れます。「わが家のデータ」からいつでも入れられます" : done ? name + "の入力を終えました" : name + "は、まだ入っていない所があります。「わが家のデータ」からいつでも入れられます");
+/* 画面の #asktext と同じ文をコピーする */
+async function copyText(tx){ let ok = false; try{ await navigator.clipboard.writeText(tx); ok = true; }catch(e){}
+  if (!ok){ const el = document.getElementById("asktext"), g = getSelection(), r = document.createRange(); if (el){ r.selectNodeContents(el); g.removeAllRanges(); g.addRange(r); try{ ok = document.execCommand("copy"); }catch(e){} } }
+  toast(ok ? "コピーしました" : "文を長押しして、コピーしてください"); }
 const ACT = {
-  askCopy: async () => { let ok = false; try{ await navigator.clipboard.writeText(askText()); ok = true; }catch(e){}
-    if (!ok){ const el = document.getElementById("asktext"), g = getSelection(), r = document.createRange(); if (el){ r.selectNodeContents(el); g.removeAllRanges(); g.addRange(r); try{ ok = document.execCommand("copy"); }catch(e){} } }
-    toast(ok ? "コピーしました" : "文を長押しして、コピーしてください"); },
+  askCopy: () => copyText(askText()),
   wzNext: () => { const st = S.ui.wiz, o = wzOrder(), j = o.indexOf(st); if (st === 1 && !S.family.length) return; if (j < 0 || j >= o.length - 1) return wzFinish(); wzGo(o[j + 1]); },
   wzBack: () => { const o = wzOrder(), j = o.indexOf(S.ui.wiz); wzGo(o[Math.max(0, j - 1)]); },
   fvToggle: t => { S.ui.fvOpen = S.ui.fvOpen || {}; S.ui.fvOpen[t.dataset.id] = !S.ui.fvOpen[t.dataset.id]; save(); render(true); },

@@ -178,9 +178,10 @@ function wzResPop(){
       <h2>防災の種を、まきました</h2>
       <p class="small">${["家族" + n + "人", S.pets.length ? "ペット" + S.pets.length + "匹" : "", esc(HOUSING_L[S.housing] || "")].filter(Boolean).join("・")}に合わせた、わが家の備えリストが、できました。備えるたびに種が育ちます。</p>
       <div class="wrrow"><span>備えるコト</span><b>${ks.n}<small>個</small></b></div>
-      <p class="tiny muted" style="margin:2px 2px 0">まずは、この${ks.n}個から。できてきたら、自分で足していけます。</p>
+      <p class="tiny muted" style="margin:2px 2px 0">まずは、この${ks.n}個から。</p>
       <div class="wrrow"><span>備えるモノ</span><b>${ms.n}<small>個</small></b></div>
       <div class="wrsub"><span>普段持ち歩く<b>${mm("d")}</b></span><span>持ち出し袋<b>${mm("b")}</b></span><span>備蓄<b>${mm("s")}</b></span></div>
+      <p class="small" style="margin:10px 2px"><b>わが家に合わせて、変えてください。</b><br>いらない物は、はずす。足りない物は、足す。</p>
       <button class="btn block big" data-act="wzResOk">ホームを見る</button>
     </div></div>`;
 }
@@ -207,7 +208,7 @@ function shell(){
   <nav class="tabbar${t==="data" ? " dttab" : ""}" aria-label="メニュー"><div class="tabbar-in">
     ${TABS.map(([k,l,ic]) => `<button class="tab" data-act="tab" data-tab="${k}" ${t===k?'aria-current="page"':""}>${ic}<span>${l}</span></button>`).join("")}
   </div></nav>
-  <button class="totop" data-act="toTop" aria-label="一番上へ">▲<span>上へ</span></button>${inner ? `<div class="ipback"></div><div class="ippop" role="dialog" aria-label="入力">${inner}</div>` : S.ui.wzRes && S.family.length && t === "home" ? wzResPop() : S.ui.growPop && S.family.length ? growPop() : ""}`;
+  <button class="totop" data-act="toTop" aria-label="一番上へ">▲<span>上へ</span></button>${inner ? `<div class="ipback"></div><div class="ippop" role="dialog" aria-label="入力">${inner}</div>` : S.ui.wzRes && S.family.length && t === "home" ? wzResPop() : S.ui.growPop && S.family.length ? growPop() : S.ui.askq ? askqPop() : ""}`;
 }
 /* 読み込んだ日は、「11月1日」のように短く出す */
 function shortDay(v){ const d = new Date(v); return isNaN(d) ? String(v).slice(0, 10) : (d.getMonth() + 1) + "月" + d.getDate() + "日"; }
@@ -251,6 +252,7 @@ function render(keep){
   if (keep !== false){ window.scrollTo(0, y); if (anc){ const g = document.querySelectorAll('#app ' + anc.sel)[anc.n]; if (g) window.scrollBy(0, g.getBoundingClientRect().top - ancTop); } }
 
   try{ placeLpop(); }catch(e){}
+  mayoiWait();
 }
 /* 「⋯」の吹き出し：一覧の枠の外に出して、押した行のすぐ下（下に入らない時は上）に重ねる */
 function placeLpop(){
@@ -272,7 +274,7 @@ const SCR = {};
 const AGE_ORDER = ["senior","adult","teen","child","toddler","wean","milk"];
 const sortFamily = () => { S.family.sort((a, b) => AGE_ORDER.indexOf(a.age) - AGE_ORDER.indexOf(b.age)); };
 function go(tab, anchor){
-  S.ui.madd = ""; S.ui.kadd = false;
+  S.ui.madd = ""; S.ui.kadd = false; S.ui.cut = null; S.ui.askq = null;
   if (tab === "koto" && anchor && anchor.startsWith("kc-")){ const it = buildKoto().find(x => x.id === anchor.slice(3)); if (it && !kIn(it)){ const q = (S.todo[it.id] = S.todo[it.id] || {}); q.on = true; delete q.hide; } }
   if (tab === "risk" && anchor && anchor !== "sec-maps" && !anchor.startsWith("map-")){ const r = S.rooms.find(x => anchor === "m-" + x.id), pl = anchor.startsWith("m-pl-") ? placeOf(anchor.slice(5)) : null; S.ui.rz = r ? {mode:"room", who:r.id, k:rzRoomSteps(r)[0]} : pl ? {mode:"place", who:pl.id, k:rzPlaceSteps(pl)[0]} : anchor === "sec-rooms" ? {mode:"room", who:""} : {mode:"place", who:""}; save(); render(false); window.scrollTo(0, 0); return; }
   if (tab === "data" && (anchor === "sec-places" || (anchor && anchor.startsWith("m-place")))){ S.ui.rz = {mode:"place", who:""}; save(); render(false); window.scrollTo(0, 0); return; }

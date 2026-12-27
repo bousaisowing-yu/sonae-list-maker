@@ -156,9 +156,10 @@ function monoByPerson(act, seen){
 function screenMono(){
   const pl = S.ui.mtab || "b", rows = monoRows().filter(r => r.pl === pl);
   const ms = monoStats(pl), plName = PLACES.find(p => p[0] === pl)[1];
+  if (S.ui.cut && S.ui.cut.kind === "mono") return screenCut();
   if (S.ui.madd === pl) return screenMonoAdd(pl, plName);
   const addBtn = `<button class="btn block addbig" data-act="monoAdd">＋ 物を追加する</button>`;
-  let h = pageHead("備えるモノ", "わが家に必要な物の一覧です。そろえたら、チェックを入れます。") + `<section class="card stack">
+  let h = pageHead("備えるモノ", "そろえたら、チェックを入れます。") + fitBox("mono") + `<section class="card stack">
     <div class="mtabs">${PLACES.map(([k, n]) => `<button data-act="mtab" data-m="${k}" aria-pressed="${pl === k}">${n}</button>`).join("")}</div>
     ${pl === "s" ? field("何日分を備えますか", radios("days", DAYS.map(d => [d, d + "日分"])), "") + `<p class="tiny muted">大規模な災害では、1週間分が望ましいとされています。数量の目安は、この日数・${nPeople()}人で計算します。</p>` : ""}
     ${pl === "d" ? '<p class="small">バッグやポケットに入れて、いつも持ち歩く物です。</p>' : ""}
@@ -166,8 +167,7 @@ function screenMono(){
     ${pl === "d" && S.family.length ? "" : meter(plName + "：そろえた物", ms.d, ms.n)}</section>`;
   const act = rows.filter(rowNeed);
   h += `<section class="card stack"><h2 class="band">${pl === "d" && S.family.length ? "1人ずつの持ち物" : `一覧（${act.length}件）`}</h2>
-    <ul class="howmini"><li>☐ そろえたら、チェック</li><li>★ 家族の情報から必要になりそうな物</li><li>「⋯」 数量・期限を入れる／一覧からはずす</li></ul>
-    ${addBtn}`;
+    <ul class="howmini"><li>☐ そろえたら、チェック</li><li>★ 家族の情報から必要になりそうな物</li><li>「⋯」 数量・期限を入れる</li></ul>`;
   if (!act.length) h += `<p class="lead">まだ、一覧に物がありません。「＋ 物を追加する」から選んでください。</p>`;
   else h += (() => { const seen = new Set(); if (pl === "d" && S.family.length) return monoByPerson(act, seen); { const np = act.filter(r => !isPetRow(r)); return monoListHtml(monoListEntries(np), "", seen) + CARES.map(([ck, cn]) => { const g = act.filter(r => careOfRow(r) === ck); return g.length ? `<div class="lgroup">${esc(cn)}（${g.length}）</div>${monoListHtml(monoListEntries(g), "", seen, true)}` : ""; }).join(""); } })();
   if (act.length > 5) h += addBtn;

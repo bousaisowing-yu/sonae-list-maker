@@ -124,13 +124,13 @@ function screenKotoAdd(){
   return h;
 }
 function screenKoto(){
+  if (S.ui.cut && S.ui.cut.kind === "koto") return screenCut();
   if (S.ui.kadd) return screenKotoAdd();
-  const ks = kotoStats(), main = kotoDecide().concat(kotoByPhase().flatMap(x => x.items)), cand = kotoAllItems(true).length;
+  const ks = kotoStats(), main = kotoDecide().concat(kotoByPhase().flatMap(x => x.items));
   const addBtn = `<button class="btn block addbig" data-act="kotoAdd">＋ コトを追加する</button>`;
   const base = main.filter(i => KOTO_BASE.includes(i.id)), more = main.filter(i => !KOTO_BASE.includes(i.id));
-  let h = pageHead("備えるコト", "わが家でやっておくコトの一覧です。まずは、ここにあるものから始めましょう。") + `<section class="card stack">
-    ${meter("完了した数", ks.d, ks.n)}
-    ${addBtn}<p class="small muted" style="margin:0 4px">${cand ? `できそうになったら、ここから足していきます（候補 ${cand}個）。` : "候補のコトは、すべて一覧に入っています。"}</p></section>`;
+  let h = pageHead("備えるコト", "まずは、ここにあるものから始めましょう。") + fitBox("koto") + `<section class="card stack">
+    ${meter("完了した数", ks.d, ks.n)}</section>`;
   h += base.concat(more).map(kotoCard).join("");
   kotoByCare().forEach(g => { h += `<div class="care-h">${g.name}のための備え</div>` + g.items.map(kotoCard).join(""); });
   kotoWorkGroups().forEach(g => { h += `<div class="care-h">${esc(g.name)}</div>` + g.items.map(kotoCard).join(""); });
