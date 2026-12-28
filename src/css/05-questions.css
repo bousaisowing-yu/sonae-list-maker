@@ -337,3 +337,15 @@ nav.tabbar .tabbar-in{grid-template-columns:repeat(3,1fr)!important}
 .grid2>.askbox{grid-column:1/-1;margin-top:0}
 .askbox .btn{white-space:normal;line-height:1.45;border-radius:26px}.askok{margin:0;font-weight:800;color:#1D6B35}
 .asktext{margin:0;padding:12px 14px;border-radius:14px;background:#EFF7E9;font-size:15px;line-height:1.7;white-space:pre-wrap;-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+
+/* 入力の前の安心のひとこと・印刷する時の入力 */
+.wzsafe{display:flex;gap:8px;align-items:flex-start;text-align:left;font-size:14px;line-height:1.6;color:#2A3A2E;background:#F3F9EE;border-radius:12px;padding:10px 12px;margin:0}
+.wzsafe svg{flex:none;width:16px;height:18px;margin-top:2px}
+.prn h2{text-align:left}.prn .small{text-align:left}
+.prnp{border:2px solid #CFE6C5;border-radius:16px;padding:12px;background:#fff;display:flex;flex-direction:column;gap:10px;text-align:left}
+.prnn{font-size:18px;color:#1D6B35}
+.pp-hw{margin:3px 0 5px}
+.hw-r{display:flex;align-items:flex-end;gap:8px;min-height:27px;font-size:13px}
+.hw-r span{flex:none;width:58px;color:#46563D}.hw-r em{font-style:normal;font-weight:700;font-size:14px}
+.hw-r i{flex:1;border-bottom:1px solid #8FA583;height:24px}
+.sh-hero .hw-r{min-height:32px;font-size:15px}.sh-hero .hw-r span{width:80px}.sh-hero .hw-r em{font-size:17px}.sh-hero .pp-hw{max-width:440px}

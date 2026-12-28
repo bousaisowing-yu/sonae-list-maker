@@ -4,6 +4,9 @@ const wzMansion = () => (S.housing || "").endsWith("mansion");
 const wzQs = () => [1, 7, 5, 2, 3].concat(wzMansion() ? [4] : [], [6]);
 const wzOrder = () => [0].concat(wzQs());
 const wzLabel = m => { if ((m.name || "").trim()) return m.name.trim(); const same = S.family.filter(x => x.age === m.age); return (AGE_SHORT[m.age] || "家族") + (same.length > 1 ? same.indexOf(m) + 1 : ""); };
+/* 入力の例に出す呼び名。1人ずつ、ちがう名前にする */
+const EX_NAMES = ["たろう","はな","けん","ゆい","そら","めい","りく","あおい"];
+const exName = i => EX_NAMES[i % EX_NAMES.length];
 const WZ_CARES = () => CARES_SHOW.concat([["allergy","アレルギー（食べ物・薬）"],["pregnant","妊娠している"]]);
 const wzNeed = m => m.wzNeed || (careHas(m) || m.yAllergy || pregOf(m).state === "pregnant" ? "yes" : m.noCare ? "no" : "");
 const wzOn = (m, k) => k === "allergy" ? !!(m.yAllergy || (m.cares || {}).allergy) : k === "pregnant" ? pregOf(m).state === "pregnant" : !!(m.cares || {})[k];
@@ -47,11 +50,11 @@ function wizShell(){
     nextOff = !n;
     if (!n) skip = `<p class="tiny muted" style="text-align:center">1人以上入れると、「次へ」が押せます。</p>`;
   } else if (st === 7){
-    body = `<section class="card stack"><h2 class="wzq">家族の名前を入れてください</h2>
-      <p class="wzhint">できれば本名を入れてください。災害の時に、避難所や救護所で、家族の情報を正しく伝えるために使います。ニックネームでも、あとから入れても大丈夫です。</p>
-      <div class="wzppl wznames">${S.family.map((m, i) => `<label class="wzp wzname"><span class="wzage">${(() => { const same = S.family.filter(x => x.age === m.age); return esc((AGE_SHORT[m.age] || "家族") + (same.length > 1 ? same.indexOf(m) + 1 : "")); })()}</span>${tx(`family.${i}.name`, "名前・呼び名")}</label>`).join("")}</div>
+    body = `<section class="card stack"><h2 class="wzq">家族の呼び名を入れてください</h2>
+      <p class="wzhint">ニックネームで大丈夫です。入れなくても、次へ進めます。</p>
+      <div class="wzppl wznames">${S.family.map((m, i) => `<label class="wzp wzname"><span class="wzage">${(() => { const same = S.family.filter(x => x.age === m.age); return esc((AGE_SHORT[m.age] || "家族") + (same.length > 1 ? same.indexOf(m) + 1 : "")); })()}</span>${tx(`family.${i}.name`, "例：" + exName(i))}</label>`).join("")}</div>
+      <p class="wzsafe"><svg viewBox="0 0 16 18" aria-hidden="true"><path d="M4 8V5a4 4 0 018 0v3h1a1 1 0 011 1v8a1 1 0 01-1 1H3a1 1 0 01-1-1V9a1 1 0 011-1zm2 0h4V5a2 2 0 00-4 0z" fill="#1F4A33"/></svg><span>入力した内容は、この端末の中だけに保存されます。防災Sowingにも届きません。</span></p>
     </section>`;
-    skip = `<button class="linkbtn" data-act="wzNext">あとで入れる</button>`;
   } else if (st === 5){
     const pop = S.ui.wzPop, pm = typeof pop === "number" ? S.family[pop] : null;
     const EX = [["walk","歩く時に助けが必要"],["eye","見えにくい・聞こえにくい"],["med","医療的なケアが必要"],["heart","体調や病気への配慮が必要"],["head","状況の理解や判断に助けが必要"],["preg","アレルギー、妊娠している など"]];

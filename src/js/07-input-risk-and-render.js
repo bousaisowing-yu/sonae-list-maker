@@ -81,7 +81,7 @@ function riskView(){
   h += sec("sec-dplaces", "場所ごとのリスク", `<div class="stack">${allPlaces().map(p => card("pl-" + p.id, p.id === "home" ? "自宅" : p.label, HAZ.some(([k]) => landOf(p.id)[k] === "unk") ? "分からない" : placeDone(p) ? "入力済み" : "まだ", placeRows(p))).join("")}</div><button class="btn ghost block" data-act="inGo" data-go="rzOpen">＋ 場所を追加する</button>`);
   return addIn(h);
 }
-const DZ_T = {"gt:tel":"電話番号","gt:addr":"住所","gt:em":"緊急連絡先","gf:eat":"食べるもの","gf:kcal":"1日に必要なカロリー","gm:book":"お薬手帳","gm:cond":"持病","gr:hist":"既往歴（過去にかかった病気）","gr:surg":"手術歴（過去に受けた手術）","gb:name":"名前","gb:birth":"生年月日","gb:sex":"性別",gp:"妊娠",gt:"連絡先（電話・住所・緊急連絡先）",gf:"食べるもの・カロリー",gm:"持病・薬",gr:"既往歴・手術歴",ga:"アレルギー",gc:"必要な配慮",gh:"必要な医療ケア",gw:"手帳・受給者証・介護保険",gd:"日常生活の動作",gn:"特徴・接し方",gk:"かかわる人・機関"};
+const DZ_T = {"gt:tel":"電話番号","gt:addr":"住所","gt:em":"緊急連絡先","gf:eat":"食べるもの","gf:kcal":"1日に必要なカロリー","gm:book":"お薬手帳","gm:cond":"持病","gr:hist":"既往歴（過去にかかった病気）","gr:surg":"手術歴（過去に受けた手術）","gb:name":"呼び名","gb:birth":"年代","gb:sex":"性別",gp:"妊娠",gt:"連絡先（電話・住所・緊急連絡先）",gf:"食べるもの・カロリー",gm:"持病・薬",gr:"既往歴・手術歴",ga:"アレルギー",gc:"必要な配慮",gh:"必要な医療ケア",gw:"手帳・受給者証・介護保険",gd:"日常生活の動作",gn:"特徴・接し方",gk:"かかわる人・機関"};
 const DZ_SPL = {gt:["tel","addr","em"], gf:["eat","kcal"], gm:["book","cond"], gr:["hist","surg"]};
 const dzSteps = m => ["gb:name","gb:birth","gb:sex"].concat(["gp","gt","gf","gm","gr","ga","gh","gw","gd","gn","gk"].filter(k => gv(m, k)).flatMap(k => DZ_SPL[k] ? DZ_SPL[k].map(x => k + ":" + x) : [k]).flatMap(k => k === "gm:cond" && ynOf(m, "cond") === "yes" ? [k, "gm:meds"] : [k]));
 const dzTitle = (m, k) => k === "gm:meds" ? "飲んでいる薬" : (DZ_T[k] || "");
@@ -96,7 +96,7 @@ function dzBody(m, key){
   st.querySelectorAll(":scope > .closeb, :scope > .fgrp").forEach(x => x.remove());
   if (k === "gb"){
     const fs = [...st.querySelectorAll(":scope > .field")], part = key.split(":")[1];
-    const pick = part === "name" ? fs.slice(0, 1) : part === "birth" ? fs.slice(1, 4) : fs.slice(4);
+    const pick = part === "name" ? fs.slice(0, 1) : part === "birth" ? fs.slice(m.birth || m.bdraw ? 1 : 3, 4) /* 前に入れた生年月日がある人だけ、直す・消す欄も出す */ : fs.slice(4);
     return pick.map(x => x.outerHTML).join("");
   }
   const part = key.split(":")[1];
