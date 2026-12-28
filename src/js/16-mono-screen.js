@@ -104,7 +104,7 @@ function monoListRow(e, fid, seen){
   if (open && !seen.has(key)){ seen.add(key); panel = monoDetail(r); }
   const who = [fid ? "" : e.who, e.sub].filter(Boolean).join("・");
   return `<div class="lrow cat-${r.cat} ${done ? "have" : ""}${open ? " open" : ""}" id="lr-${String(key).replace(/[^\w-]/g, "_")}"><div class="lgrid">${box}
-    <span class="lname" title="${esc(e.name)}">${pmark(r)}${esc(e.name)}${who ? `<small class="lwho">${esc(who)}</small>` : ""}</span>
+    <span class="lname" title="${esc(e.name)}">${pmark(r, fid)}${esc(e.name)}${who ? `<small class="lwho">${esc(who)}</small>` : ""}</span>
     ${(() => { const v = [e.qty, e.exp].filter(Boolean).join("／"); if (v) return `<span class="lqty">${esc(v)}</span>`; const bid = String(key).split("@")[0]; const h = LIST_IDS.has(bid) ? "＋ 品物を足す" : EXP_IDS.has(bid) ? "期限を入れる" : QTY_IDS.has(bid) ? "数量を入れる" : ""; return h ? `<button class="lhint" data-act="toggle" data-id="me${key}">${h}</button>` : `<span class="lqty"></span>`; })()}
     <button class="lmore" data-act="toggle" data-id="me${key}" aria-label="変える・はずす" aria-expanded="${open}">${open ? "×" : "⋯"}</button></div>
     ${open ? `<div class="lpopbg" data-act="closeM" data-id="me${key}"></div><div class="lpop"><div class="lact">${rm}</div>` : ""}${panel}${open ? `<div class="lclose"><button class="btn small ghost" data-act="closeM" data-id="me${key}" data-row="lr-${String(key).replace(/[^\w-]/g, "_")}">閉じる</button></div></div>` : ""}</div>`;
@@ -113,7 +113,7 @@ function monoAddRow(r){
   const m = r.m, why = m.why || "", st = rowSt(r);
   const care = (m.care || []).filter(c => S.care[c]).map(c => `<span class="chip tag">${CARE_TAG[c]}</span>`).join("");
   const who = (r.pl === "d" && r.elig && r.elig.length) ? r.elig.filter(e => !(st.who || []).includes(e[0])).map(e => e[1]).join("・") : "";
-  return `<div class="adrow cat-${r.cat}" id="ad-${r.key.replace(/[^\w-]/g, "_")}"><div class="adtxt"><span class="adn">${rowPri(r) === "h" ? '<i class="pstar on">★</i>' : ""}${esc(r.name)}</span>${care ? `<span class="adc">${care}</span>` : ""}${who ? `<small class="adwho">${esc(who)}の分</small>` : ""}${why ? `<small class="adwhy">${esc(why)}</small>` : ""}</div>
+  return `<div class="adrow cat-${r.cat}" id="ad-${r.key.replace(/[^\w-]/g, "_")}"><div class="adtxt"><span class="adn">${rowStar(r, byWho(r) ? r.elig.map(e => e[0]).filter(id => !(st.who || []).includes(id)) : null) ? '<i class="pstar on">★</i>' : ""}${esc(r.name)}</span>${care ? `<span class="adc">${care}</span>` : ""}${who ? `<small class="adwho">${esc(who)}の分</small>` : ""}${why ? `<small class="adwhy">${esc(why)}</small>` : ""}</div>
     <button class="adbtn" data-act="addMono" data-k="${r.key}">＋ 追加</button></div>`;
 }
 function screenMonoAdd(pl, plName){

@@ -66,19 +66,27 @@ const monoRows = () => monoRowsAll().filter(r => !(S.mono[r.key] || {}).hide);
 const WHY_BAG = {toilet:"断水や停電でトイレが流せない。1人1日5回分が目安。持ち出し袋にも入れておく。",
   water:"持ち出し袋には、持てる重さまで入れる。1人1日3リットル（飲む分と、調理の分）が目安。",
   tsup:"携帯トイレを使った後の臭いと汚物をためておく物が必要。"};
+/* 置き場所ごとの優先度。h の物が、最初から一覧に出る（FIRST と FIRST_IF は 02） */
+function monoPri(m, L){
+  if (m.care.length && (!m.all || m.care.some(c => S.care[c]))) return m.pri;
+  const on = FIRST_IF[m.id + "@" + L];
+  return (on ? S.family.some(on) : FIRST[L].has(m.id)) ? "h" : m.pri === "h" ? "m" : m.pri;
+}
 function monoRowsAll(){
   const rows = [];
   const hasWork = S.places.some(p => p.kind === "work");
-  MONO.forEach(m => {
+  MONO.forEach(m0 => {
+    let m = m0;
     const byEats = EATERS[m.id] && S.family.some(f => eatsOf(f).includes(EATERS[m.id][0]));
     if (m.care.length && !m.all && !m.care.some(c => S.care[c]) && !byEats && !(m.id === "drug" && S.family.some(f => (f.conds || []).length))) return;
     const ag = AGES_ONLY[m.id];
     if (ag && S.family.length && !S.family.some(f => eatsOf(f).includes(ag[0]))) return;
-    for (const L of m.pl){
+    for (const L of m0.pl){
+      m = Object.assign({}, m0, {pri:monoPri(m0, L)});
       if (L === "d"){
         const elig = S.family.map((f, i) => [f, i]).filter(([f]) => (!m.da || m.da.includes(f.age)) && (!m.dc || (f.cares || {})[m.dc]));
         if (S.family.length && !elig.length) continue;
-        rows.push({key:`${m.id}@d`, m, pl:"d", cat:m.cat, name:m.name, who:"", elig:elig.map(([f, i]) => [f.id, famName(f, i)])});
+        rows.push({key:`${m.id}@d`, m, pl:"d", cat:m.cat, name:m.name, who:"", elig:elig.map(([f, i]) => [f.id, famName(f, i)]), first:FIRST_IF[`${m.id}@d`] ? elig.filter(([f]) => FIRST_IF[`${m.id}@d`](f)).map(([f]) => f.id) : null});
       } else rows.push({key:`${m.id}@${L}`, m:(L === "b" && WHY_BAG[m.id]) ? Object.assign({}, m, {why:WHY_BAG[m.id]}) : m, pl:L, cat:m.cat, name:m.name, who:""});
     }
   });
@@ -87,7 +95,9 @@ function monoRowsAll(){
 }
 const rowSt = r => S.mono[r.key] || {};
 const rowPri = r => rowSt(r).pri || r.m.pri;
-const pmark = r => rowPri(r) === "h" ? '<i class="pstar" title="必要になる物">★</i>' : '<i class="pstar off"></i>';
+/* ★を付けるか。ids（見ている人）がいる時は、その人に最初から出す物かどうかで決める */
+const rowStar = (r, ids) => rowPri(r) === "h" && (!r.first || !ids || ids.some(id => r.first.includes(id)));
+const pmark = (r, fid) => rowStar(r, fid ? [fid] : null) ? '<i class="pstar" title="必要になる物">★</i>' : '<i class="pstar off"></i>';
 const rowNeed = r => (r.pl === "d" && r.elig && r.elig.length) ? (rowSt(r).who || []).some(id => r.elig.some(e => e[0] === id)) : !!rowSt(r).need;
 const rowAllPicked = r => (r.pl === "d" && r.elig && r.elig.length) ? r.elig.every(e => (rowSt(r).who || []).includes(e[0])) : !!rowSt(r).need;
 const careOfRow = r => { const m = r.m || {}; if (m.all || !(m.care || []).length) return null; return m.care.find(c => S.care[c]) || null; };
@@ -107,7 +117,7 @@ function autoStar(){
     const st = (S.mono[r.key] = S.mono[r.key] || {});
     if (st.skip) return;
     if (r.pl === "d" && r.elig && r.elig.length){
-      const done = st.autoWho || [], add = r.elig.map(e => e[0]).filter(id => !done.includes(id));
+      const done = st.autoWho || [], add = (r.first || r.elig.map(e => e[0])).filter(id => !done.includes(id));
       if (add.length){ st.autoWho = done.concat(add); st.who = (st.who || []).concat(add.filter(id => !(st.who || []).includes(id))); ch = true; }
     } else if (st.need === undefined){ st.need = true; ch = true; }
   });

@@ -71,6 +71,14 @@ function migrate(o){
   (o.rooms || []).forEach(r => { r.things = Object.assign({fall:[],drop:[],move:[],fly:[]}, r.things || {}); r.other = Object.assign({fall:"",drop:"",move:"",fly:""}, r.other || {}); });
   Object.values(o.mono || {}).forEach(st => { if (st.need === undefined && (st.have || (st.who || []).length) && !st.skip) st.need = true; });
   ["b","s"].forEach(L => { const m = o.mono || {}, st = m["nofire@" + L]; if (st && st.items && !m["nofire2@" + L]){ m["nofire2@" + L] = st; delete m["nofire@" + L]; } });
+  /* 332で、最初から出す物を減らし、2つの物を分けた。前から使っている人の一覧は、減らしも増やしもしない。
+     332からは、家族がいれば lighter2@s が必ずあるので、ないものは、前の版のデータ */
+  { const m = o.mono || {}, fam = o.family || [], copy = x => JSON.parse(JSON.stringify(x));
+    if (fam.length && Object.keys(m).length && !m["lighter2@s"]){
+      m["lighter2@s"] = m["candle@s"] ? copy(m["candle@s"]) : {need:false};
+      if (m["idcard@d"]) m["dtechod@d"] = copy(m["idcard@d"]);
+      const c = m["idcard@d"] = m["idcard@d"] || {}; c.autoWho = fam.map(f => f.id);
+    } }
   if (o.housing === "own") o.housing = "own-house";
   if (o.housing === "rent") o.housing = "rent-house";
   if (Array.isArray(o.split)){

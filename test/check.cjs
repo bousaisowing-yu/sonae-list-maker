@@ -24,6 +24,10 @@ let bad = 0; const ok = (n, v, x = "") => { console.log((v ? "○ " : "× ") + n
   for (let i = 0; i < 12 && typeof (await p.evaluate(() => S.ui.wiz)) === "number"; i++) { if (await p.evaluate(() => S.ui.wiz === 3)) { await p.locator(".wzopts input").first().click({force:true}); await p.waitForTimeout(100); } await next(); await p.waitForTimeout(100); }
   ok("質問のあと、ホームになる", await p.evaluate(() => S.ui.wiz == null && S.family.length === 2)); await p.evaluate(() => { S.sowDone = true; S.ui.wzRes = null; render(false); });
   for (const t of ["home", "data", "koto", "mono", "export", "help"]) ok("画面：" + t, await p.evaluate(t => { S.ui.tab = t; render(false); return document.documentElement.scrollWidth <= innerWidth && !/undefined|NaN|\[object/.test(document.body.innerText); }, t));
+  // 最初から出すモノ（代表が選んだ物だけ）と、前の版からの引きつぎ
+  ok("最初のモノは、袋11・備蓄17・持ち歩き4", await p.evaluate(() => ["b", "s", "d"].map(k => activeRows().filter(r => r.pl === k).length).join() === "11,17,4"));
+  ok("持病を入れると、お薬手帳のコピーと常備薬が出る", await p.evaluate(() => { const bak = JSON.stringify(S); S.family[0].conds = [{id:"x", n:"高血圧", meds:[]}]; autoStar(); const k = activeRows().map(r => r.key), w = (S.mono["drugd@d"] || {}).who || []; S = JSON.parse(bak); return k.includes("dtecho@b") && w.length === 1; }));
+  ok("前の版の一覧は、減りも増えもしない", await p.evaluate(() => { const id = S.family[0].id, o = migrate(merge(defaults(), {family:[{id, age:"adult", cares:{}, conds:[]}], merged1:true, mono:{"candle@s":{need:true, have:true}, "helmet@b":{need:true}, "mobi@d":{who:[id], autoWho:[id], need:true}}})), bak = S; S = o; autoStar(); const st = S.mono, r = st["helmet@b"].need && st["lighter2@s"].have && !(st["idcard@d"].who || []).length; S = bak; return r; }));
   // 端末に残る
   await p.evaluate(() => { S.family[0].name = "テスト"; save(); }); await p.waitForTimeout(400); await p.reload(); await ready(p); ok("開き直しても残る", await p.evaluate(() => S.family[0].name === "テスト"));
   // PDF

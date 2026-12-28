@@ -51,6 +51,7 @@
 | 直したいもの | ファイル |
 |---|---|
 | 備えるモノの項目 | `src/js/02-content-basic-and-mono.js` |
+| 最初から一覧に出すモノ | `src/js/02-content-basic-and-mono.js` の `FIRST` と `FIRST_IF`（置き場所ごと。ここにない物は「追加する」に入る） |
 | 備えるコトの項目 | `src/js/10-content-koto.js`（部屋と建物は `09-content-rooms-and-house.js`） |
 | 最初の質問 | `src/js/05-first-questions.js` |
 | ホームと、わが家のデータ | `src/js/13-home-and-data.js` |
