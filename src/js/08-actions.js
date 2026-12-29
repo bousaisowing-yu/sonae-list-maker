@@ -304,6 +304,8 @@ const ACT = {
   prnForm: t => prnForm(t.dataset.kind),
   prnGo: t => prnGo(t.dataset.kind, t.dataset.hand === "1"),
   expJson: () => exportJson(),
+  tipOff: () => { S.ui.tipOff = Date.now(); save(); render(true); },
+  tipHow: () => { A2 = true; render(false); window.scrollTo(0, 0); },
   impYes: () => { const t = PENDING_IMP, o = document.getElementById("ov"); if (o) o.remove(); PENDING_IMP = ""; applyImport(t); },
   impNo: () => { const o = document.getElementById("ov"); if (o) o.remove(); PENDING_IMP = ""; toast("やめました"); },
   pickImp: () => openImportPanel(),
