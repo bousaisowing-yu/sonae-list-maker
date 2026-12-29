@@ -81,7 +81,7 @@ function riskView(){
   h += sec("sec-dplaces", "場所ごとのリスク", `<div class="stack">${allPlaces().map(p => card("pl-" + p.id, p.id === "home" ? "自宅" : p.label, HAZ.some(([k]) => landOf(p.id)[k] === "unk") ? "分からない" : placeDone(p) ? "入力済み" : "まだ", placeRows(p))).join("")}</div><button class="btn ghost block" data-act="inGo" data-go="rzOpen">＋ 場所を追加する</button>`);
   return addIn(h);
 }
-const DZ_T = {"gt:tel":"電話番号","gt:addr":"住所","gt:em":"緊急連絡先","gf:eat":"食べるもの","gf:kcal":"1日に必要なカロリー","gm:book":"お薬手帳","gm:cond":"持病","gr:hist":"既往歴（過去にかかった病気）","gr:surg":"手術歴（過去に受けた手術）","gb:name":"名前","gb:birth":"生年月日","gb:sex":"性別",gp:"妊娠",gt:"連絡先（電話・住所・緊急連絡先）",gf:"食べるもの・カロリー",gm:"持病・薬",gr:"既往歴・手術歴",ga:"アレルギー",gc:"必要な配慮",gh:"必要な医療ケア",gw:"手帳・受給者証・介護保険",gd:"日常生活の動作",gn:"特徴・接し方",gk:"かかわる人・機関"};
+const DZ_T = {"gt:tel":"電話番号","gt:addr":"住所","gt:em":"緊急連絡先","gf:eat":"食べるもの","gf:kcal":"1日に必要なカロリー","gm:book":"お薬手帳","gm:cond":"持病","gr:hist":"既往歴（過去にかかった病気）","gr:surg":"手術歴（過去に受けた手術）","gb:name":"呼び名","gb:birth":"年代","gb:sex":"性別",gp:"妊娠",gt:"連絡先（電話・住所・緊急連絡先）",gf:"食べるもの・カロリー",gm:"持病・薬",gr:"既往歴・手術歴",ga:"アレルギー",gc:"必要な配慮",gh:"必要な医療ケア",gw:"手帳・受給者証・介護保険",gd:"日常生活の動作",gn:"特徴・接し方",gk:"かかわる人・機関"};
 const DZ_SPL = {gt:["tel","addr","em"], gf:["eat","kcal"], gm:["book","cond"], gr:["hist","surg"]};
 const dzSteps = m => ["gb:name","gb:birth","gb:sex"].concat(["gp","gt","gf","gm","gr","ga","gh","gw","gd","gn","gk"].filter(k => gv(m, k)).flatMap(k => DZ_SPL[k] ? DZ_SPL[k].map(x => k + ":" + x) : [k]).flatMap(k => k === "gm:cond" && ynOf(m, "cond") === "yes" ? [k, "gm:meds"] : [k]));
 const dzTitle = (m, k) => k === "gm:meds" ? "飲んでいる薬" : (DZ_T[k] || "");
@@ -96,7 +96,7 @@ function dzBody(m, key){
   st.querySelectorAll(":scope > .closeb, :scope > .fgrp").forEach(x => x.remove());
   if (k === "gb"){
     const fs = [...st.querySelectorAll(":scope > .field")], part = key.split(":")[1];
-    const pick = part === "name" ? fs.slice(0, 1) : part === "birth" ? fs.slice(1, 4) : fs.slice(4);
+    const pick = part === "name" ? fs.slice(0, 1) : part === "birth" ? fs.slice(m.birth || m.bdraw ? 1 : 3, 4) /* 前に入れた生年月日がある人だけ、直す・消す欄も出す */ : fs.slice(4);
     return pick.map(x => x.outerHTML).join("");
   }
   const part = key.split(":")[1];
@@ -186,6 +186,7 @@ function wzResPop(){
     </div></div>`;
 }
 function shell(){
+  if (A2) return a2Shell();
   if (typeof S.ui.wiz === "number") return wizShell();
   if (S.ui.zFrom && ((S.ui.dz && !S.ui.dz.who) || (S.ui.pz && !S.ui.pz.who) || (S.ui.rz && !S.ui.rz.who))){ S.ui.dz = null; S.ui.pz = null; S.ui.rz = null; S.ui.zFrom = false; S.ui.tab = S.ui.zTab || "data"; }
   const inner = S.ui.dz ? dzShell() : S.ui.pz ? pzShell() : S.ui.hz ? hzShell() : S.ui.rz ? rzShell() : "";
@@ -193,13 +194,13 @@ function shell(){
   const screen = t==="home" ? screenHome() : t==="data" ? screenData() : t==="risk" ? screenRisk() : t==="koto" ? screenKoto() : t==="mono" ? screenMono() : t==="help" ? screenHelp() : screenExport();
   return `
   <div class="wrap">
-    ${saveBar(t==="home" ? "hero" : t==="data" ? "data" : "")}
-    ${t==="data" ? `<div class="dttop${PENDING_IMP ? "" : " under"}" style="background-image:url(${DT_ART.top})"><img src="${DT_ART.logo}" alt="防災Sowing"><div class="dttx"><h1>わが家のデータ</h1><p><span>家族と住まいを入力すると、</span><span>備えるコトと備えるモノが</span><span>わが家に合わせて増えます。</span></p></div></div>` : t==="home" ? "" : `<div class="top">
+    ${saveBar(t==="home" ? "hero" : t==="data" ? "data" : "")}${t==="home" ? saveTip() : ""}
+    ${t==="data" ? `<div class="dttop under" style="background-image:url(${DT_ART.top})"><img src="${DT_ART.logo}" alt="防災Sowing"><div class="dttx"><h1>わが家のデータ</h1><p><span>家族と住まいを入力すると、</span><span>備えるコトと備えるモノが</span><span>わが家に合わせて増えます。</span></p></div></div>` : t==="home" ? "" : `<div class="top">
       <div class="logobox"><img src="${IMG.widet}" alt="特定非営利活動法人 防災Sowing"></div>
       <div class="row" style="flex-wrap:nowrap">${(t==="export"||t==="help") ? `<button class="btn ghost small" data-act="tab" data-tab="home">もどる</button>` : ""}${t!=="help" ? `<button class="btn ghost small" data-act="tab" data-tab="help">使い方</button>` : ""}${t!=="export" ? `<button class="btn ghost small" data-act="tab" data-tab="export">印刷する</button>` : ""}</div>
     </div>`}
     ${t==="home" ? heroBand() : ""}
-    ${storageOK ? "" : `<div class="note" style="margin-top:10px">この画面では、入力内容を端末に保存できません。入力した内容は、上の「保存」で残してください。</div>`}
+    ${storageOK ? "" : `<div class="note" style="margin-top:10px">この画面では、自動で保存できません。閉じる前に、ファイルに残してください。<button class="btn block" style="margin-top:8px" data-act="expJson">ファイルに残す</button></div>`}
     <main class="stack" style="margin-top:${t==="home" ? "2px" : "12px"}">${screen}</main>
     ${t==="data" ? `<img class="dtbot" src="${DT_ART.bot}" alt="">` : `<div class="footer">
       <div class="logobox"><img src="${IMG.widet}" alt=""></div>
@@ -210,8 +211,6 @@ function shell(){
   </div></nav>
   <button class="totop" data-act="toTop" aria-label="一番上へ">▲<span>上へ</span></button>${inner ? `<div class="ipback"></div><div class="ippop" role="dialog" aria-label="入力">${inner}</div>` : S.ui.wzRes && S.family.length && t === "home" ? wzResPop() : S.ui.growPop && S.family.length ? growPop() : S.ui.askq ? askqPop() : ""}`;
 }
-/* 読み込んだ日は、「11月1日」のように短く出す */
-function shortDay(v){ const d = new Date(v); return isNaN(d) ? String(v).slice(0, 10) : (d.getMonth() + 1) + "月" + d.getDate() + "日"; }
 /* 家族ごとの配慮から、全体の配慮（S.care）を作る */
 function syncCare(){
   const care = {};

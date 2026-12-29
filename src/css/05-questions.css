@@ -288,7 +288,7 @@ nav.tabbar .tabbar-in{grid-template-columns:repeat(3,1fr)!important}
 .wztown.bot{height:calc(90px + env(safe-area-inset-bottom,0px))}
 /* 背が高く幅もあるスマホでは、文字とボタン、町の絵を少し大きくする */
 @media (min-width:400px) and (min-height:880px){.wz0 .wzt{font-size:32px}.wz0 .wzlead{font-size:20.5px}.wzlead .min b{font-size:31px}.wz0 .wzgo{min-height:74px;font-size:27px}.wz0 .wzsave{font-size:15px}.wzskip .linkbtn{font-size:17.5px}.wztown.bot{height:calc(112px + env(safe-area-inset-bottom,0px))}.wz0 .wrap{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}}
-/* hidden のままだと、上の「保存」の帯が、時計の高さの分だけ下にずれて、ロゴに重なる */
+/* hidden のままだと、上の帯が、時計の高さの分だけ下にずれて、ロゴに重なる */
 @supports (overflow:clip){.wz0{overflow:clip}}
 @media (max-width:374px){.wz0 .wzintro{padding-left:12px;padding-right:12px}.wz0 .wzfam{width:calc(100% + 24px);margin-left:-12px;margin-right:-12px}.wz0 .wzt{font-size:23.5px}.wz0 .wzlead{font-size:15.5px}.wzbg .wzsub{font-size:13.5px}.wz0 .wzsave{font-size:12.5px}.wzbg .wznx{font-size:17px;padding-right:30px}.wznx i{right:12px}.wzspk{left:6px;top:4px;width:26px;height:26px}}
 
@@ -337,3 +337,34 @@ nav.tabbar .tabbar-in{grid-template-columns:repeat(3,1fr)!important}
 .grid2>.askbox{grid-column:1/-1;margin-top:0}
 .askbox .btn{white-space:normal;line-height:1.45;border-radius:26px}.askok{margin:0;font-weight:800;color:#1D6B35}
 .asktext{margin:0;padding:12px 14px;border-radius:14px;background:#EFF7E9;font-size:15px;line-height:1.7;white-space:pre-wrap;-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+
+/* 入力の前の安心のひとこと・印刷する時の入力 */
+.wzsafe{display:flex;gap:8px;align-items:flex-start;text-align:left;font-size:14px;line-height:1.6;color:#2A3A2E;background:#F3F9EE;border-radius:12px;padding:10px 12px;margin:0}
+.wzsafe svg{flex:none;width:16px;height:18px;margin-top:2px}
+.prn h2{text-align:left}.prn .small{text-align:left}
+.prnp{border:2px solid #CFE6C5;border-radius:16px;padding:12px;background:#fff;display:flex;flex-direction:column;gap:10px;text-align:left}
+.prnn{font-size:18px;color:#1D6B35}
+.pp-hw{margin:3px 0 5px}
+.hw-r{display:flex;align-items:flex-end;gap:8px;min-height:27px;font-size:13px}
+.hw-r span{flex:none;width:58px;color:#46563D}.hw-r em{font-style:normal;font-weight:700;font-size:14px}
+.hw-r i{flex:1;border-bottom:1px solid #8FA583;height:24px}
+.sh-hero .hw-r{min-height:32px;font-size:15px}.sh-hero .hw-r span{width:80px}.sh-hero .hw-r em{font-size:17px}.sh-hero .pp-hw{max-width:440px}
+/* ホーム画面に追加する案内 */
+.a2 .wrap{padding-bottom:28px}.a2 main{word-break:auto-phrase;text-wrap:pretty}
+.a2card{padding:22px 18px 20px;text-align:center}
+.a2card .wzq{font-size:26px;line-height:1.45;margin:0;color:#17472B}
+.a2card .hl{background:linear-gradient(transparent 66%,#FFE57A 66%,#FFE57A 94%,transparent 94%)}
+.a2lead{font-size:16px;line-height:1.7;margin:10px 0 0;text-align:left}
+.a2app{display:flex;flex-direction:column;align-items:center;gap:5px;margin:16px 0 0;font-size:13px}
+.a2app img{width:72px;height:72px;border-radius:17px;box-shadow:0 2px 8px rgba(40,80,40,.22)}
+.a2steps{list-style:none;counter-reset:a;margin:16px 0 0;padding:0;text-align:left;display:grid;gap:14px}
+.a2steps li{counter-increment:a;display:flex;gap:12px;align-items:flex-start}
+.a2steps li::before{content:counter(a);flex:none;width:30px;height:30px;border-radius:50%;background:#2E7D32;color:#fff;font-weight:700;font-size:17px;line-height:30px;text-align:center}
+.a2steps b{display:block;font-size:17.5px;line-height:1.7}
+.a2steps span,.a2sub{font-size:14.5px;line-height:1.7;color:var(--ink2)}
+.a2ic{width:26px;height:26px;vertical-align:-7px;margin:0 4px;padding:2px;box-sizing:border-box;border:1px solid #C9D6C4;border-radius:7px;background:#fff}
+.a2steps span .a2ic{width:22px;height:22px;vertical-align:-6px;margin-left:0}
+.a2go{margin-top:18px;min-height:60px;font-size:20px;border-radius:40px;display:flex;align-items:center;justify-content:center;text-decoration:none}
+.a2sub{margin:12px 0 0;text-align:left}
+.a2done{margin:0;padding:12px 14px;border-radius:14px;background:#FFF6D2;text-align:center;font-size:16px;line-height:1.7}
+.a2skip{margin:0;text-align:center}

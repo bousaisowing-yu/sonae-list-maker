@@ -114,7 +114,7 @@ function blocksBook(){
   const B = [], D = S.docs; let nn = 0; const H = x => (++nn) + " " + x;
   const dstr = v => /^(\d{4})-(\d{2})-(\d{2})$/.exec(v || "") ? v.replace(/^(\d{4})-(\d{2})-(\d{2})$/, (_, y, m, d) => y + "年" + Number(m) + "月" + Number(d) + "日") : (v || "");
   /* 1 家族の情報（連絡先を含む）と、伝言の電話番号 */
-  B.push(...withH(H("家族の情報"), pChunks(S.family.map((f, i) => pCell(famName(f, i), [(f.ageSet === false ? "" : AGE_SHORT[f.age]) || "", "電話：" + (f.tel || "—"), f.birth ? "生年月日：" + dstr(f.birth) : "", emText(f) ? "緊急連絡先：" + emText(f) : "", careOf(f) ? "配慮：" + careOf(f) : "", (!eatsPicked(f).length || (eatsPicked(f).length === 1 && eatsPicked(f)[0] === "usual")) ? "" : "食べるもの：" + eatsPicked(f).map(eatsName).join("・"), (eatsOf(f).includes("milk") && Number(f.mlOnce) && Number(f.mlTimes)) ? "ミルク：1回" + f.mlOnce + "ml × 1日" + f.mlTimes + "回" : ""])), 2).map(pGrid)));
+  B.push(...withH(H("家族の情報"), pChunks(S.family.map((f, i) => prnIn(f, pCell(famName(f, i), [(f.ageSet === false ? "" : AGE_SHORT[f.age]) || "", "電話：" + (f.tel || "—"), emText(f) ? "緊急連絡先：" + emText(f) : "", careOf(f) ? "配慮：" + careOf(f) : "", (!eatsPicked(f).length || (eatsPicked(f).length === 1 && eatsPicked(f)[0] === "usual")) ? "" : "食べるもの：" + eatsPicked(f).map(eatsName).join("・"), (eatsOf(f).includes("milk") && Number(f.mlOnce) && Number(f.mlTimes)) ? "ミルク：1回" + f.mlOnce + "ml × 1日" + f.mlTimes + "回" : ""]))), 2).map(pGrid)));
   B.push(kvBox([["伝言を残す電話番号（171）", S.msgTel]]));
   /* 10 健康・医療 */
   const ill = S.family.map((f, i) => [f, i]).filter(([f]) => (f.conds || []).length && !f.noPdf);
@@ -161,7 +161,7 @@ function blocksBook(){
   /* 一人ひとりのカード */
   S.family.forEach((f, i) => { const med = !f.noPdf, conds = (f.conds || []).filter(c => c.n);
     const kid = ["toddler", "child", "teen"].includes(f.age), others = S.family.filter(x => x !== f && x.tel).map(x => famName(x, S.family.indexOf(x)) + " " + x.tel);
-    cuts.push(ccard(famName(f, i) + " のカード" + (kid ? "（子ども用）" : ""), cl([(f.ageSet === false ? "" : AGE_SHORT[f.age]) || "", f.birth ? "生年月日：" + dstr(f.birth) : "", f.tel ? "電話：" + f.tel : "", emText(f) ? "緊急連絡先：" + emText(f) : "", careOf(f) ? "配慮：" + careOf(f) : "", med && conds.length ? "持病：" + conds.map(c => c.n).join("、") : "", med && medsText(f) ? "薬：" + medsList(f) : "", med && conds.some(c => c.hosp) ? "病院：" + conds.filter(c => c.hosp).map(c => [c.hosp, c.htel].filter(Boolean).join(" ")).join("、") : ""].concat(kid ? (others.length ? others.map(o => "家族：" + o) : ["家族の電話：—"]).concat(["集合場所：" + ([S.meet.quake.a, S.meet.quake.b].filter(Boolean).join(" ／ ") || "—"), "伝言（171）：" + (S.msgTel || "—")]) : [])))); });
+    cuts.push(ccard(famName(f, i) + " のカード" + (kid ? "（子ども用）" : ""), prnRows(f) + cl([(f.ageSet === false ? "" : AGE_SHORT[f.age]) || "", f.tel ? "電話：" + f.tel : "", emText(f) ? "緊急連絡先：" + emText(f) : "", careOf(f) ? "配慮：" + careOf(f) : "", med && conds.length ? "持病：" + conds.map(c => c.n).join("、") : "", med && medsText(f) ? "薬：" + medsList(f) : "", med && conds.some(c => c.hosp) ? "病院：" + conds.filter(c => c.hosp).map(c => [c.hosp, c.htel].filter(Boolean).join(" ")).join("、") : ""].concat(kid ? (others.length ? others.map(o => "家族：" + o) : ["家族の電話：—"]).concat(["集合場所：" + ([S.meet.quake.a, S.meet.quake.b].filter(Boolean).join(" ／ ") || "—"), "伝言（171）：" + (S.msgTel || "—")]) : [])))); });
   if (S.care.hearing) cuts.push(ccard("筆談を頼むカード", `<div class="pp-cut-big">耳が聞こえません。<br>筆談をお願いします。</div>`));
   allergyPeople().forEach(f => cuts.push(ccard(famName(f, S.family.indexOf(f)) + " のアレルギー・服薬カード", cl((cutLines("アレルギー：", f.allergy).length ? cutLines("アレルギー：", f.allergy) : ["アレルギー："]).concat(f.noPdf ? [] : cutLines("飲んでいる薬：", medsList(f)).length ? cutLines("飲んでいる薬：", medsList(f)) : ["飲んでいる薬："], epiOf(f).has === "yes" ? cutLines("エピペン：", epiOf(f).place || "あり") : [], ["緊急連絡先：" + emText(f)])))));
   if (acardOld()) cuts.push(ccard("アレルギー・服薬カード（前に書いた分）", cl(cutLines("アレルギー：", S.acard.allergy).concat(cutLines("飲んでいる薬：", S.acard.meds), ["緊急連絡先：" + [S.acard.name, S.acard.tel].filter(Boolean).join(" ")]))));
@@ -194,10 +194,10 @@ function blocksSheet(f, i){
   const dstr = v => /^(\d{4})-(\d{2})-(\d{2})$/.exec(v || "") ? v.replace(/^(\d{4})-(\d{2})-(\d{2})$/, (_, y, m, d) => y + "年" + Number(m) + "月" + Number(d) + "日") : (v || "");
   const B = [];
   /* 1 名前・要配慮事項・連絡 */
-  { const sub = [SEX_L[f.sex] || "", f.birth ? dstr(f.birth) + "（" + ageText(f.birth) + "）" : ""].filter(Boolean).join("　　");
+  { const sub = [SEX_L[f.sex] || "", ageLbl(f)].filter(Boolean).join("　　");
     const chips = CARES_PICK.filter(([k]) => (f.cares || {})[k]).map(c => `<i>${esc(c[1].replace(/（.*）/, ""))}</i>`).join("");
     const ids = kv([["住所", (f.addr || "").trim()], ["電話番号", f.tel], ["緊急連絡先", emText(f)]]);
-    B.push(`<div class="sh-hero"><div class="sh-name">${esc(famName(f, i))}</div>${sub ? `<div class="sh-sub">${esc(sub)}</div>` : ""}${chips ? `<div class="sh-chips">${chips}</div>` : ""}${ids}</div>`); }
+    B.push(`<div class="sh-hero"><div class="sh-name">${esc(famName(f, i))}</div>${sub ? `<div class="sh-sub">${esc(sub)}</div>` : ""}${prnRows(f)}${chips ? `<div class="sh-chips">${chips}</div>` : ""}${ids}</div>`); }
   /* 2 アレルギー */
   { const al = (f.allergy || "").trim(), ep = epiLine(f);
     if (al || (ok(ep) && ep !== "なし")) B.push(`<div class="sh-alert"><div class="sh-at">アレルギー</div>${al ? `<div class="sh-av">${esc(al)}</div>` : ""}${ok(ep) && ep !== "なし" ? `<div class="sh-ep"><b>エピペン</b>${esc(ep)}</div>` : ""}</div>`); }
@@ -278,6 +278,52 @@ async function giveFonts(doc){
     }));
   }catch(e){ console.warn(e); }
 }
+/* ===== 印刷する時だけ聞くこと（本名・生年月日） =====
+   PRN は、画面を開いている間だけ覚えておく物。S に入れない（入れると、端末に保存される） */
+let PRN = {};
+const PRN_KINDS = ["book", "sheet"];
+const prnPeople = kind => kind === "sheet" ? [S.family.find(f => f.id === S.ui.sheetWho) || S.family[0]].filter(Boolean) : S.family;
+const prnJp = v => v.replace(/^(\d{4})-(\d{2})-(\d{2})$/, (_, y, m, d) => y + "年" + Number(m) + "月" + Number(d) + "日");
+/* 書いていない所は、手で書けるように線を出す */
+const prnRows = f => { const p = PRN[f.id] || {}, b = PRN[f.id] ? p.birth : f.birth || ""; return `<div class="pp-hw">${[["本名", p.name], ["生年月日", b && prnJp(b)]].map(([k, v]) => `<div class="hw-r"><span>${k}</span>${v ? `<em>${esc(v)}</em>` : "<i></i>"}</div>`).join("")}</div>`; };
+const prnIn = (f, cell) => cell.replace("</b>", () => "</b>" + prnRows(f));
+function prnAsk(kind){
+  PRN = {};
+  if (!PRN_KINDS.includes(kind) || !prnPeople(kind).length){ makePDF(kind); return; }
+  overlay("").innerHTML = `<div class="card stack prn"><h2>本名や生年月日を、紙にのせますか？</h2>
+    <p class="small">災害の時は、保険証がなくても、名前・生年月日・連絡先などを伝えれば、病院にかかれることがあります。</p>
+    <button class="btn block" data-act="prnGo" data-kind="${kind}" data-hand="1">印刷して、手で書く</button>
+    <button class="btn ghost block" data-act="prnForm" data-kind="${kind}">ここで入れる</button>
+    <button class="linkbtn" data-act="closeOverlay">やめる</button></div>`;
+}
+function prnForm(kind){
+  const o = overlay(""); o.style.alignItems = "flex-start"; o.style.overflow = "auto";
+  o.innerHTML = `<div class="card stack prn"><h2>紙にのせること</h2>
+    <p class="small">入れたい所だけで大丈夫です。空いた所は、紙に手で書けます。</p>
+    <p class="wzsafe"><svg viewBox="0 0 16 18" aria-hidden="true"><path d="M4 8V5a4 4 0 018 0v3h1a1 1 0 011 1v8a1 1 0 01-1 1H3a1 1 0 01-1-1V9a1 1 0 011-1zm2 0h4V5a2 2 0 00-4 0z" fill="#1F4A33"/></svg><span>ここに入れた内容は、アプリに保存されません。できたPDFにだけのります。</span></p>
+    ${prnPeople(kind).map(f => { const b = /^(\d{4})-(\d{2})-(\d{2})$/.exec(f.birth || "") || []; const n = (k, ph, l, len) => `<input type="text" inputmode="numeric" maxlength="${len}" class="${k === "y" ? "bdy" : k === "m" ? "bdm" : "bdd"}" data-prn="${f.id}:${k}" value="${{y:b[1], m:b[2] && +b[2], d:b[3] && +b[3]}[k] || ""}" placeholder="${ph}" aria-label="${l}" autocomplete="off">`;
+      return `<div class="prnp"><b class="prnn">${esc(wzLabel(f))}</b>
+        <label class="field"><span class="lbl">本名</span><input type="text" data-prn="${f.id}:name" placeholder="例：山田 ${exName(S.family.indexOf(f))}" autocomplete="off"></label>
+        <div class="field"><span class="lbl">生年月日（西暦）</span><div class="bdrow">${n("y", "1991", "生まれた年（西暦）", 4)}<span>年</span>${n("m", "10", "生まれた月", 2)}<span>月</span>${n("d", "29", "生まれた日", 2)}<span>日</span></div><p class="tiny" data-prnmsg="${f.id}" style="color:var(--bad);margin:0" aria-live="polite"></p></div></div>`; }).join("")}
+    <button class="btn block" data-act="prnGo" data-kind="${kind}">PDFを作る</button>
+    <button class="linkbtn" data-act="closeOverlay">やめる</button></div>`;
+}
+document.addEventListener("input", e => { const k = e.target && e.target.dataset && e.target.dataset.prn; if (!k) return; const m = document.querySelector(`[data-prnmsg="${k.split(":")[0]}"]`); if (m) m.textContent = ""; });
+async function prnGo(kind, hand){
+  PRN = {};
+  if (!hand){
+    let bad = null;
+    for (const f of prnPeople(kind)){
+      const v = k => { const e = document.querySelector(`[data-prn="${f.id}:${k}"]`); return e ? e.value.trim() : ""; };
+      const r = {y:toHalf(v("y")), m:toHalf(v("m")), d:toHalf(v("d"))}, any = r.y || r.m || r.d, c = bdCheck(r), msg = any && !c.ok ? (c.msg || "年・月・日を、全部入れてください") : "";
+      const e = document.querySelector(`[data-prnmsg="${f.id}"]`); if (e) e.textContent = msg;
+      if (msg) bad = bad || document.querySelector(`[data-prn="${f.id}:y"]`);
+      PRN[f.id] = {name:v("name"), birth:c.ok ? c.str : ""};
+    }
+    if (bad){ PRN = {}; bad.focus(); return; }
+  }
+  try{ await makePDF(kind); } finally { PRN = {}; }
+}
 async function makePDF(kind){
   const title = kind === "book" ? "防災手帳" : kind === "mono" ? "備えるモノリスト" : kind === "sheet" ? "本人情報シート" : kind === "med" ? "医療機器の近くに貼る紙" : "現状まとめ";
   const sf = kind === "sheet" ? (S.family.find(f => f.id === S.ui.sheetWho) || S.family[0]) : null; if (kind === "sheet" && !sf) return;
@@ -317,14 +363,14 @@ async function makePDF(kind){
     ov.style.alignItems = "flex-start"; ov.style.overflow = "auto";
   }catch(e){
     if (stage) stage.remove();
-    ov.innerHTML = `<div class="card stack"><h2>PDFを作れませんでした</h2><p class="small">もう一度お試しください。うまくいかない時は、上の「保存」で入力した内容を残してください。</p><button class="btn" data-act="closeOverlay">閉じる</button></div>`;
+    ov.innerHTML = `<div class="card stack"><h2>PDFを作れませんでした</h2><p class="small">もう一度お試しください。うまくいかない時は、入力した内容は、消えずに残っています。</p><button class="btn" data-act="closeOverlay">閉じる</button></div>`;
     console.error(e);
   }
 }
 
 
 try{ document.documentElement.style.setProperty("--town", "url(" + IMG.town + ")"); }catch(e){}
-load(); wizInit(); render(false);
+load(); wizInit(); a2Init(); render(false);
 /* 電波がない時も開けるようにする／保存した内容が消えにくいように、ブラウザに頼む */
 if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
   /* 開くたびに、新しい版がないかも見る（あれば裏で入れて、次に開いた時に出る） */

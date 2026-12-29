@@ -47,7 +47,7 @@ async function exportJson(){
   try{
     S.ui.exportedAt = stamp(); save();
     await dl.save({filename:`備えリストメーカー_保存_${ymd()}.json`, data:JSON.stringify(snapshot(), null, 1)});
-    toast("保存しました"); render();
+    toast("ファイルに残しました"); render();
   }catch(e){ if (!e || e.code !== "declined") toast("保存できませんでした。コピーを使ってください"); }
 }
 async function copyJson(){
@@ -61,7 +61,7 @@ async function copyJson(){
   ov.innerHTML = `<div class="card stack"><h2>控えを残す</h2>
     <p class="small">この画面では、ファイルにできません。かわりに、入力した内容を文字にしました。</p>
     <p class="small"><b>${ok ? "コピーしました。" : "下の文字を、すべて選んで、コピーしてください。"}</b>メモなどを開いて、貼りつけて、消さずに残してください。</p>
-    <p class="small muted">あとで元に戻す時は、「読み込む」を押して、メモに残した文字を貼りつけます。</p>
+    <p class="small muted">あとで元に戻す時は、「使い方」の「メモに残した文字から戻す」を押して、貼りつけます。</p>
     <textarea id="cp-t" rows="5" readonly></textarea>
     <button class="btn" data-act="copyAgain">もう一度、コピーする</button>
     <button class="btn ghost" data-act="closeOverlay">閉じる</button></div>`;
@@ -70,21 +70,29 @@ async function copyJson(){
 function openImportPanel(){
   const old = document.getElementById("ov"); if (old) old.remove();
   const ov = document.createElement("div"); ov.className = "overlay"; ov.id = "ov";
-  ov.innerHTML = `<div class="card stack"><h2>読み込む</h2>
-    <p class="small">保存したファイルがある時は、こちらです。</p>
-    <button class="btn" data-act="impFile">ファイルを選ぶ</button>
-    <p class="small">メモに残した文字がある時は、ここに貼りつけます。</p>
+  ov.innerHTML = `<div class="card stack"><h2>メモに残した文字から戻す</h2>
     <textarea id="imp-t" rows="5" placeholder="ここに貼りつける"></textarea>
-    <button class="btn" data-act="impPaste">貼りつけた内容を読み込む</button>
+    <button class="btn" data-act="impPaste">この内容に戻す</button>
     <button class="btn ghost" data-act="closeOverlay">やめる</button></div>`;
+  document.body.appendChild(ov);
+}
+/* 何も入力していなければ、すぐに戻す。入力がある時だけ、置きかえてよいかを聞く */
+function askImport(txt){
+  try{ const o = JSON.parse(txt); if (!o || typeof o !== "object" || !o.family) throw 0; }catch(e){ toast("戻せませんでした。このアプリで残したファイルか、文字を使ってください"); return; }
+  const old = document.getElementById("ov"); if (old) old.remove();
+  if (!a2Used()){ applyImport(txt); return; }
+  PENDING_IMP = txt;
+  const ov = document.createElement("div"); ov.className = "overlay"; ov.id = "ov";
+  ov.innerHTML = `<div class="card stack"><h2>ファイルの内容に戻しますか？</h2><p class="small">今の入力は消えて、残しておいた内容に置きかわります。</p>
+    <button class="btn" data-act="impYes">戻す</button><button class="btn ghost" data-act="impNo">やめる</button></div>`;
   document.body.appendChild(ov);
 }
 function applyImport(txt){
   try{
     const o = JSON.parse(txt);
     if (!o || typeof o !== "object" || !o.family) throw 0;
-    S = migrate(merge(defaults(), o)); S.ui.tab = "data"; S.ui.wipe = false; S.ui.loadedAt = (o.ui && o.ui.exportedAt) || ""; S.ui.exportedAt = ""; save(); render(false); window.scrollTo(0,0); toast("読み込みました");
-  }catch(e){ toast("読み込めませんでした。保存した文字をそのまま貼りつけてください"); }
+    S = migrate(merge(defaults(), o)); A2 = false; S.ui.tab = "data"; S.ui.wipe = false; delete S.ui.loadedAt; S.ui.exportedAt = ""; save(); render(false); window.scrollTo(0,0); toast("元に戻しました");
+  }catch(e){ toast("戻せませんでした。このアプリで残したファイルか、文字を使ってください"); }
 }
 function importJson(){
   const f = document.getElementById("imp-f");

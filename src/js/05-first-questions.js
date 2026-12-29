@@ -4,6 +4,9 @@ const wzMansion = () => (S.housing || "").endsWith("mansion");
 const wzQs = () => [1, 7, 5, 2, 3].concat(wzMansion() ? [4] : [], [6]);
 const wzOrder = () => [0].concat(wzQs());
 const wzLabel = m => { if ((m.name || "").trim()) return m.name.trim(); const same = S.family.filter(x => x.age === m.age); return (AGE_SHORT[m.age] || "家族") + (same.length > 1 ? same.indexOf(m) + 1 : ""); };
+/* 入力の例に出す呼び名。1人ずつ、ちがう名前にする */
+const EX_NAMES = ["たろう","はな","けん","ゆい","そら","めい","りく","あおい"];
+const exName = i => EX_NAMES[i % EX_NAMES.length];
 const WZ_CARES = () => CARES_SHOW.concat([["allergy","アレルギー（食べ物・薬）"],["pregnant","妊娠している"]]);
 const wzNeed = m => m.wzNeed || (careHas(m) || m.yAllergy || pregOf(m).state === "pregnant" ? "yes" : m.noCare ? "no" : "");
 const wzOn = (m, k) => k === "allergy" ? !!(m.yAllergy || (m.cares || {}).allergy) : k === "pregnant" ? pregOf(m).state === "pregnant" : !!(m.cares || {})[k];
@@ -16,12 +19,16 @@ const wzCount = (arr, key, v) => arr.filter(x => x[key] === v).length;
 const WZ_IC = {"ppl": "data:image/webp;base64,{{img:question/ppl.webp}}", "walk": "data:image/webp;base64,{{img:question/walk.webp}}", "eye": "data:image/webp;base64,{{img:question/eye.webp}}", "med": "data:image/webp;base64,{{img:question/med.webp}}", "heart": "data:image/webp;base64,{{img:question/heart.webp}}", "head": "data:image/webp;base64,{{img:question/head.webp}}", "preg": "data:image/webp;base64,{{img:question/preg.webp}}"};
 const WZ_FAM = "{{img:question/family.webp}}";
 /* 上の絵（最初のページ・質問・ホームで同じ） */
-const heroBand = () => `<div class="hero hband${PENDING_IMP ? "" : " under"}"><img src="${IMG.hero}" alt="我が家の備えリストメーカー" width="1704" height="564"></div>`;
-/* 上の「保存」「読み込む」。over は、絵の上に重ねる時（"hero" か "data"）。
+const heroBand = () => `<div class="hero hband under"><img src="${IMG.hero}" alt="我が家の備えリストメーカー" width="1704" height="564"></div>`;
+/* 上の帯。入力があれば「自動で保存しています」と出す。over は、絵の上に重ねる時（"hero" か "data"）。
    iPhone のホーム画面から開くと、画面の一番上に、時計の帯のぼかしが重なる（iOS 26 から）。一番上に、色の付いた、横いっぱいの固定の帯があると、ぼかしが出ない。
    だから、帯に色を付け、その上に、後ろの絵と同じ絵を敷いて、つながって見えるようにしている（page.html の .savebar.over）。帯を透明にしない */
 document.documentElement.style.setProperty("--art-hero", `url("${IMG.hero}")`);
-const saveBar = over => `<div class="savebar${over && !PENDING_IMP ? " over on-" + over : PENDING_IMP ? " ask" : ""}"><button class="btn small" data-act="expJson">保存</button><button class="btn small ghost" data-act="pickImp">読み込む</button><input type="file" id="top-imp" accept=".json,application/json" hidden>${PENDING_IMP ? `<div class="note" style="flex-basis:100%;margin:0"><b>読み込みますか？</b> 今の入力は、読み込む内容に置き換わります。<div class="row" style="margin-top:8px"><button class="btn small" data-act="impYes">読み込む</button><button class="btn small ghost" data-act="impNo">やめる</button></div></div>` : ""}${S.ui.loadedAt ? `<span class="tiny loaded">読込 ${esc(shortDay(S.ui.loadedAt))}</span>` : ""}</div>`;
+const saveBar = over => `<div class="savebar${over ? " over on-" + over : ""}">${storageOK && a2Used() ? `<span class="autosv" id="autosv">✓ 自動で保存しています</span>` : ""}<input type="file" id="top-imp" accept=".json,application/json" hidden></div>`;
+/* ファイルに残す・ファイルから戻す（スマホを替える時）。ふだんは自動で保存されるので、ホームの一番下だけに出す */
+const fileBox = () => `<div class="sub stack"><b>スマホを替える時</b><p class="tiny muted">入力した内容を、新しいスマホにうつせます。</p>
+    <button class="btn block ghost" data-act="expJson">前のスマホで：ファイルに残す</button>
+    <button class="btn block ghost" data-act="impFile">新しいスマホで：ファイルから戻す</button></div>`;
 function wizShell(){
   const st = S.ui.wiz, qs = wzQs(), qi = qs.indexOf(st);
   const dots = qi < 0 ? "" : `<div class="wzstep wzrow"><b>質問 ${qi + 1}／${qs.length}</b><div class="wzdots">${qs.map((_, j) => `<i class="${j <= qi ? "on" : ""}"></i>`).join("")}</div></div>`;
@@ -47,11 +54,11 @@ function wizShell(){
     nextOff = !n;
     if (!n) skip = `<p class="tiny muted" style="text-align:center">1人以上入れると、「次へ」が押せます。</p>`;
   } else if (st === 7){
-    body = `<section class="card stack"><h2 class="wzq">家族の名前を入れてください</h2>
-      <p class="wzhint">できれば本名を入れてください。災害の時に、避難所や救護所で、家族の情報を正しく伝えるために使います。ニックネームでも、あとから入れても大丈夫です。</p>
-      <div class="wzppl wznames">${S.family.map((m, i) => `<label class="wzp wzname"><span class="wzage">${(() => { const same = S.family.filter(x => x.age === m.age); return esc((AGE_SHORT[m.age] || "家族") + (same.length > 1 ? same.indexOf(m) + 1 : "")); })()}</span>${tx(`family.${i}.name`, "名前・呼び名")}</label>`).join("")}</div>
+    body = `<section class="card stack"><h2 class="wzq">家族の呼び名を入れてください</h2>
+      <p class="wzhint">ニックネームで大丈夫です。入れなくても、次へ進めます。</p>
+      <div class="wzppl wznames">${S.family.map((m, i) => `<label class="wzp wzname"><span class="wzage">${(() => { const same = S.family.filter(x => x.age === m.age); return esc((AGE_SHORT[m.age] || "家族") + (same.length > 1 ? same.indexOf(m) + 1 : "")); })()}</span>${tx(`family.${i}.name`, "例：" + exName(i))}</label>`).join("")}</div>
+      <p class="wzsafe"><svg viewBox="0 0 16 18" aria-hidden="true"><path d="M4 8V5a4 4 0 018 0v3h1a1 1 0 011 1v8a1 1 0 01-1 1H3a1 1 0 01-1-1V9a1 1 0 011-1zm2 0h4V5a2 2 0 00-4 0z" fill="#1F4A33"/></svg><span>入力した内容は、この端末の中だけに保存されます。防災Sowingにも届きません。</span></p>
     </section>`;
-    skip = `<button class="linkbtn" data-act="wzNext">あとで入れる</button>`;
   } else if (st === 5){
     const pop = S.ui.wzPop, pm = typeof pop === "number" ? S.family[pop] : null;
     const EX = [["walk","歩く時に助けが必要"],["eye","見えにくい・聞こえにくい"],["med","医療的なケアが必要"],["heart","体調や病気への配慮が必要"],["head","状況の理解や判断に助けが必要"],["preg","アレルギー、妊娠している など"]];
@@ -99,7 +106,8 @@ function wizShell(){
     ${saveBar("hero")}
     ${heroBand()}
     ${dots}<main class="stack">${body}</main>
-    ${st === 0 ? `<p class="wzskip"><button class="linkbtn" data-act="wzOff"><svg viewBox="0 0 20 18" aria-hidden="true"><path d="M10 1 1 9h3v8h5v-5h2v5h5V9h3z" fill="#1F4A33"/></svg>質問をとばして、ホームを見る<b aria-hidden="true">›</b></button></p>` : ""}
+    ${st === 0 ? `<p class="wzskip"><button class="linkbtn" data-act="wzOff"><svg viewBox="0 0 20 18" aria-hidden="true"><path d="M10 1 1 9h3v8h5v-5h2v5h5V9h3z" fill="#1F4A33"/></svg>質問をとばして、ホームを見る<b aria-hidden="true">›</b></button></p>
+    <p class="wzskip wzback0"><button class="linkbtn" data-act="impFile">前に入力した内容を戻す</button></p>` : ""}
   </div>
   ${st === 0 ? `<div class="wztown bot"><svg viewBox="0 0 360 90" preserveAspectRatio="none" aria-hidden="true"><g fill="#8DBF78"><path d="M20 70h26V52l-13-11-13 11z"/><path d="M62 70h40V48L82 32 62 48z"/><rect x="200" y="20" width="34" height="50" rx="2"/><path d="M250 70h28V50l-14-12-14 12z"/></g><g fill="#fff" opacity=".85"><rect x="76" y="54" width="12" height="10"/><rect x="206" y="28" width="8" height="8"/><rect x="220" y="28" width="8" height="8"/><rect x="206" y="42" width="8" height="8"/><rect x="220" y="42" width="8" height="8"/></g><g fill="#7AB463"><circle cx="128" cy="46" r="14"/><circle cx="178" cy="52" r="11"/><circle cx="300" cy="50" r="12"/><circle cx="335" cy="44" r="15"/></g><g fill="#6C9E57"><rect x="126" y="56" width="4" height="14"/><rect x="176" y="60" width="4" height="10"/><rect x="298" y="60" width="4" height="10"/><rect x="333" y="56" width="4" height="14"/></g><path d="M0 70c80-14 160-14 240-4s90 6 120 2v22H0z" fill="#B9DCA6"/><path d="M0 80c90-10 200-10 360 0v10H0z" fill="#9CCB86"/></svg></div>` : ""}${st === 0 ? "" : `<nav class="wznav" aria-label="進む・戻る"><div class="wznav-in">
     <div class="row2 ${st === 0 ? "one" : ""}">${st === 0 ? "" : `<button class="btn ghost wzbk" data-act="wzBack"><i aria-hidden="true">←</i>戻る</button>`}<button class="btn wznx" data-act="wzNext" ${nextOff ? "disabled" : ""}><span>${next}</span><i aria-hidden="true">›</i></button></div>

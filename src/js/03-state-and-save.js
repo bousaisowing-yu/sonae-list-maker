@@ -49,6 +49,32 @@ function load(){
     if (raw) S = migrate(merge(defaults(), JSON.parse(raw)));
   }catch(e){ storageOK = false; }
 }
+/* 333で、最初から出す物を減らし、物を分けたり、置き場所を移したりした。前から使っている人の一覧は、減らしも増やしもしない。
+   333からは、家族がいれば lighter2@s が必ずあるので、ないものは、前の版のデータ */
+function oldMono(o){
+  const m = o.mono || {}, fam = o.family || [], td = o.todo = o.todo || {}, copy = x => JSON.parse(JSON.stringify(x));
+  if (!fam.length || !Object.keys(m).length || m["lighter2@s"]) return;
+  /* 分けた物：前の印を、両方に付ける（数量は、分けた先には写さない） */
+  [["candle@s","lighter2@s"],["idcard@d","dtechod@d"],["diaper@b","wipes@b"],["diaper@s","wipes@s"],["mdsup@s","suction@s"]].forEach(([a, b]) => { if (m[a]){ m[b] = copy(m[a]); delete m[b].qty; delete m[b].exp; } });
+  if (!m["lighter2@s"]) m["lighter2@s"] = {need:false};
+  /* 持ち出し袋から、普段持ち歩くものへ移した物 */
+  const has = k => f => !!(f.cares || {})[k], baby = f => INF.includes(f.age), epi = fam.filter(f => (f.epi || {}).has === "yes");
+  [["mch", baby],["sling", baby],["nurscape", f => INF0.includes(f.age)],["mmark", has("pregnant")],["tecyo", has("vision")],["epi", epi.length ? f => epi.includes(f) : has("allergy")]].forEach(([id, p]) => {
+    const w = m[id + "@b"], ids = fam.filter(p).map(f => f.id); if (!w || m[id + "@d"] || !ids.length) return;
+    m[id + "@d"] = Object.assign(copy(w), {who:w.need ? ids : [], autoWho:ids}); delete m[id + "@b"]; });
+  /* アレルギーのある人の「持病の薬」と「常用薬」は、「アレルギーの薬」の1つにまとめた */
+  const d = m["drug@b"], other = fam.some(f => (f.conds || []).length || has("mental")(f) || has("internal")(f));
+  if (d && !other && fam.some(has("allergy"))){
+    const f = m["fdrug@b"] = m["fdrug@b"] || {}, on = [d, f].filter(x => x.need);
+    f.items = (f.items || []).concat(d.items || []); f.have = on.length > 0 && on.every(x => x.have); f.need = on.length > 0;
+    f.qty = f.qty || d.qty || ""; f.exp = [f.exp, d.exp].filter(Boolean).sort()[0] || ""; delete m["drug@b"];
+  }
+  /* 備えるコトへ移した物は、そのコトを一覧に入れる */
+  [["alarm@s","alarm"],["comfort@b","calm-dev"],["toy@b","calm-kid"],["wcharge@s","wc-charge"]].forEach(([k, id]) => { if (m[k] && m[k].need && !m[k].hide){ const t = td[id] = td[id] || {}; if (!t.hide) t.on = true; } });
+  /* なくした物を使っていた人には、「自分で追加した物」として残す */
+  if ((m["walker@s"] || {}).need && !m["walker@s"].hide) (o.customMono = o.customMono || []).push({id:"walker", name:"シルバーカー・歩行器", cat:"med", pl:"s"});
+  o.keepMono = true;
+}
 function migrate(o){
   if (o.meet){
     o.evac = o.evac || {}; o.evac.home = o.evac.home || {};
@@ -71,6 +97,7 @@ function migrate(o){
   (o.rooms || []).forEach(r => { r.things = Object.assign({fall:[],drop:[],move:[],fly:[]}, r.things || {}); r.other = Object.assign({fall:"",drop:"",move:"",fly:""}, r.other || {}); });
   Object.values(o.mono || {}).forEach(st => { if (st.need === undefined && (st.have || (st.who || []).length) && !st.skip) st.need = true; });
   ["b","s"].forEach(L => { const m = o.mono || {}, st = m["nofire@" + L]; if (st && st.items && !m["nofire2@" + L]){ m["nofire2@" + L] = st; delete m["nofire@" + L]; } });
+  oldMono(o);
   if (o.housing === "own") o.housing = "own-house";
   if (o.housing === "rent") o.housing = "rent-house";
   if (Array.isArray(o.split)){
@@ -134,7 +161,7 @@ function mergeOld(o){
 let PENDING_IMP = "";
 const TSKEY = KEY + ":ts";
 function saveNow(){
-  try{ localStorage.setItem(KEY, JSON.stringify(S)); localStorage.setItem(TSKEY, String(Date.now())); }catch(e){ storageOK = false; }
+  try{ localStorage.setItem(KEY, JSON.stringify(S)); localStorage.setItem(TSKEY, String(Date.now())); }catch(e){ if (storageOK){ storageOK = false; const b = document.getElementById("autosv"); if (b) b.remove(); toast("自動で保存できませんでした"); } }
 }
 function save(){
   try{ (S.family || []).forEach(m => { syncAllergy(m); if (careHas(m)) m.noCare = false; if (mcareHas(m)) m.mcNone = false; m.cares = m.cares || {}; if (m.yAllergy || allergyHas(m)) m.cares.allergy = true; else if (m.noAllergy) m.cares.allergy = false; }); }catch(e){}

@@ -50,20 +50,30 @@
 .lpopbg{position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.18)}
 .lpopwrap .lpop::before{top:-14px;right:auto;left:var(--tail,80%)}.lpopwrap .lpop::after{top:-10px;right:auto;left:calc(var(--tail,80%) + 2px)}
 
-/* ホームの上：低い横長の絵。保存・読み込むは絵の上に重ね、下へ動かした時だけ白い帯を付ける */
+/* ホームの上：低い横長の絵。「自動で保存しています」は絵の上に重ね、下へ動かした時だけ白い帯を付ける */
 .savebar.over{box-sizing:border-box;height:50px;background:#E6F6F6;border-bottom:0;overflow:hidden}
 .savebar.over.on-data{background:#BFEAFA}
 .savebar.over::before{content:"";position:absolute;z-index:-1;inset:0 0 auto;aspect-ratio:1704/564;background:var(--art-hero) center bottom/cover no-repeat}
 .savebar.over.on-data::before{aspect-ratio:auto;height:clamp(170px,43.6vw,240px);background-image:var(--art-data)}
 body.scd .savebar.over::before{display:none}
-.savebar.ask{flex-wrap:wrap}
-.savebar.over .btn.ghost{background:#fff}
+.savebar{min-height:50px;box-sizing:border-box}
+.autosv{background:#fff;color:#1F4A33;font-size:13px;font-weight:700;line-height:1;padding:7px 11px;border-radius:99px}
 body.scd .savebar.over{background:#fff;box-shadow:inset 0 -1px #BFDDB3}
 /* 帯は、すき間なく画面の一番上に付ける（すき間があると、iPhone でぼかしが出る） */
 .wrap:has(>.savebar){padding-top:0}
+/* 「自動で保存しています」の下の吹き出し */
+.svtipbox{position:relative;height:0;z-index:15}
+.svtip{position:absolute;top:8px;word-break:auto-phrase;left:0;right:0;background:#FFF8DC;border:2px solid #F0C63C;border-radius:16px;padding:12px 52px 4px 14px;box-shadow:0 4px 14px rgba(40,70,40,.22);font-size:15px;line-height:1.6;color:#2A3A2E}
+.svtip::before{content:"";position:absolute;top:-9px;left:34px;width:14px;height:14px;background:#FFF8DC;border:solid #F0C63C;border-width:2px 0 0 2px;transform:rotate(45deg)}
+.svtip p{margin:0}.svtip b{display:block}.svtip .linkbtn{color:#1E4A2F;font-size:15px}
+.svx{position:absolute;top:2px;right:2px;width:46px;height:46px;border:0;background:none;font-size:26px;line-height:1;color:#2A3A2E;cursor:pointer}
 .hero.hband{background:none}.hero.hband.under{margin-top:-50px}.hero.hband img{width:100%;height:auto;border-radius:0}
-@media (max-width:374px){.savebar.over{height:44px}.savebar.over.on-data::before{height:160px}.savebar.over .btn.small{min-height:34px;padding:4px 12px}.hero.hband.under{margin-top:-44px}}
+@media (max-width:374px){.savebar.over{height:44px}.savebar.over.on-data::before{height:160px}.hero.hband.under{margin-top:-44px}}
 </style></head><body>
+<script>
+/* Android：「ホーム画面に追加する」ボタンのために、ブラウザからの合図を取っておく（アプリの本体より先に来ることがある） */
+addEventListener("beforeinstallprompt", e => { e.preventDefault(); window.A2_PROMPT = e; dispatchEvent(new Event("a2prompt")); });
+</script>
 {{splash}}
 <style>
 {{css}}

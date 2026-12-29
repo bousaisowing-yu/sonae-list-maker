@@ -176,6 +176,8 @@ const ACT = {
     else if (k === "pregnant"){ m.preg = m.preg || {}; if (on){ m.sex = "f"; m.preg.state = "pregnant"; m.cares.pregnant = true; } else { m.preg.state = ""; m.cares.pregnant = false; } }
     else { m.cares[k] = on; if (on) m.noCare = false; }
     const pe = document.querySelector(".wzpop"), py = pe ? pe.scrollTop : 0; syncCare(); save(); render(true); const pn = document.querySelector(".wzpop"); if (pn) pn.scrollTop = py; },
+  a2Skip: () => { A2 = false; render(false); window.scrollTo(0, 0); },
+  a2Install: async () => { const q = window.A2_PROMPT; if (!q) return; window.A2_PROMPT = null; try{ q.prompt(); await q.userChoice; }catch(e){} if (A2) render(false); },
   wzOff: () => { S.ui.wiz = null; S.ui.wizDone = true; S.ui.tab = "home"; save(); render(false); window.scrollTo(0, 0); },
   wzRedo: () => wzGo(1),
   wzJustOff: () => { S.ui.wizJust = false; save(); render(true); },
@@ -233,6 +235,7 @@ const ACT = {
   readDone: () => { const q = readSt() === 3 ? 0 : 3, o = S.todo["s-read"] = S.todo["s-read"] || {}; o.on = true; o.st = q; if (q === 3) o.doneAt = todayStr(); save(); render(true); },
   goHelpAdd: t => { const f = S.family[Number(t.dataset.i)]; if (f && !goV(f, "goHelp")){ f.goHelp = goHelpOf(f).join("\n"); save(); render(true); } },
   kotoJump: t => { S.ui.open["k:" + t.dataset.id] = true; go("koto", "kc-" + t.dataset.id); },
+  monoJump: t => { S.ui.open["me" + t.dataset.k] = false; ACT.kotoJump(t); },
   qfDone: t => { const id = t.dataset.id; S.todo[id] = S.todo[id] || {}; S.todo[id].st = S.todo[id].st === 3 ? 0 : 3; save(); render(true); },
   qfHave: t => { const k = t.dataset.key, st = (S.mono[k] = S.mono[k] || {}), on = !!st.need && !!st.have; if (on){ st.have = false; st.need = false; } else { st.need = true; st.have = true; } save(); render(true); },
   qfAdd: t => { const k = t.dataset.age; S.family.push({id:uid(), name:"", age:k, ageSet:true, tel:"", conds:[], birth:"", emWho:"", emName:"", emTel:"", noPdf:false, cares:{}, auto:true}); { const nm = S.family[S.family.length - 1]; S.ui.shut = S.ui.shut || {}; G_ORDER.forEach(g => { if (g !== "gb" && g !== "gp") S.ui.shut[g + nm.id] = true; }); } sortFamily(); syncCare(); save(); render(true); },
@@ -299,16 +302,19 @@ const ACT = {
     const nn = document.querySelector(".mtabs.two"); if (nn && mt) window.scrollTo(0, window.scrollY + nn.getBoundingClientRect().top - top0); else window.scrollTo(0, 0); },
   skipMono: t => { const k = t.dataset.k; (S.mono[k] = S.mono[k] || {}).skip = true; save(); render(); },
   unskipMono: t => { const k = t.dataset.k; (S.mono[k] = S.mono[k] || {}).skip = false; save(); render(); },
-  pdf: t => makePDF(t.dataset.kind),
+  pdf: t => prnAsk(t.dataset.kind),
+  prnForm: t => prnForm(t.dataset.kind),
+  prnGo: t => prnGo(t.dataset.kind, t.dataset.hand === "1"),
   expJson: () => exportJson(),
-  impYes: () => { const t = PENDING_IMP; PENDING_IMP = ""; applyImport(t); },
-  impNo: () => { PENDING_IMP = ""; render(true); toast("やめました"); },
+  tipOff: () => { S.ui.tipOff = Date.now(); save(); render(true); },
+  tipHow: () => { A2 = true; render(false); window.scrollTo(0, 0); },
+  impYes: () => { const t = PENDING_IMP, o = document.getElementById("ov"); if (o) o.remove(); PENDING_IMP = ""; applyImport(t); },
+  impNo: () => { const o = document.getElementById("ov"); if (o) o.remove(); PENDING_IMP = ""; toast("やめました"); },
   pickImp: () => openImportPanel(),
   impFile: () => { const f = document.getElementById("top-imp"); const o = document.getElementById("ov"); if (o) o.remove(); if (f){ f.value = ""; f.click(); } },
   impPaste: () => { const t = document.getElementById("imp-t"), v = t ? t.value.trim() : "";
     if (!v){ toast("メモに残した文字を貼りつけてください"); return; }
-    try{ const o = JSON.parse(v); if (!o || typeof o !== "object" || !o.family) throw 0; }catch(e){ toast("読み込めませんでした。保存した文字を、全部そのまま貼りつけてください"); return; }
-    const ov = document.getElementById("ov"); if (ov) ov.remove(); PENDING_IMP = v; render(true); },
+    askImport(v); },
   copyAgain: async () => { const t = document.getElementById("cp-t"); if (!t) return; try{ await navigator.clipboard.writeText(t.value); toast("コピーしました"); }catch(e){ t.focus(); t.select(); toast("文字を選びました。コピーしてください"); } },
   copyJson: () => copyJson(),
   importJson: () => importJson(),
@@ -336,7 +342,7 @@ document.addEventListener("focusout", ev => {
 
 document.addEventListener("change", e => {
   const f = e.target;
-  if (f && f.id === "top-imp" && f.files && f.files[0]){ const r = new FileReader(); r.onload = () => { PENDING_IMP = String(r.result); render(true); }; r.readAsText(f.files[0]); }
+  if (f && f.id === "top-imp" && f.files && f.files[0]){ const r = new FileReader(); r.onload = () => askImport(String(r.result)); r.readAsText(f.files[0]); f.value = ""; }
 });
 
 (function(){ const upd = () => { const b = document.querySelector(".totop"); if (b) b.classList.toggle("on", window.scrollY > 400); };

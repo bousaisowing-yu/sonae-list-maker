@@ -53,6 +53,9 @@ const SOURCES = [
     ["国立成育医療研究センター", "妊娠高血圧症候群", "", "https://www.ncchd.go.jp/hospital/sickness/children/037.html"],
     ["日本血栓止血学会誌", "産科領域の血栓・出血への対応，臨床的な側面から（安達知子）", "2021年", "https://www.jstage.jst.go.jp/article/jjsth/32/5/32_2021_JJTH_32_5_582-593/_html/-char/ja"]]],
   ["高齢の人・障害や病気のある人", [
+    ["宮崎市", "要配慮者防災行動マニュアル", "", "https://www.city.miyazaki.miyazaki.jp/life/fire_department/occurrence/228573.html"],
+    ["羽咋市", "要配慮者のための 防災行動マニュアル", "2023年", "https://www.city.hakui.lg.jp/material/files/group/11/koudou-hairyosya.pdf"],
+    ["神戸市", "住宅用火災警報器（補助警報装置）", "", "https://www.city.kobe.lg.jp/a10878/bosai/shobo/bouka/jyuukeiki/index.html"],
     ["内閣府", "避難行動要支援者の避難行動支援に関する取組指針", "2021年", "https://www.bousai.go.jp/taisaku/hisaisyagyousei/pdf/sanko2-02.pdf"],
     ["静岡県", "災害時要配慮者支援の手引き", "2021年", "https://www.pref.shizuoka.jp/_res/projects/default_project/_page_/001/013/768/saigaiji.pdf"],
     ["東京都心身障害者福祉センター", "目の不自由な方のための防災マニュアル", "", "https://www.fukushi.metro.tokyo.lg.jp/shinsho/saigai/saigaimanual/menofujiyuu.files/Bousai10.25-2.html"],
@@ -84,8 +87,8 @@ function screenHelp(){
   + `<div class="stack">${HELP_STEPS.map(([tab, t, d], i) => `<button class="hpstep" data-act="tab" data-tab="${tab}"><i>${i + 1}</i><span><b>${t}</b><small>${d}</small></span><u aria-hidden="true">›</u></button>`).join("")}</div>
   <section class="card stack"><h2 class="band">入力した内容</h2><ul class="hplist">
     <li><b>自動で保存されます。</b>この端末の中だけに残り、外には送られません。</li>
-    <li><b>時々、上の「保存」を押してください。</b>ブラウザのデータを消すと、入力も消えます。「保存」でファイルに残せます。</li>
-    <li><b>スマホを替えた時は、「読み込む」を押します。</b>保存したファイルを選ぶと、元に戻ります。</li></ul></section>
+    <li><b>ブラウザのデータを消すと、入力も消えます。</b>心配な時は、ホームの一番下の「使い方・このアプリについて」を開いて、「ファイルに残す」を押してください。</li>
+    <li><b>スマホを替えた時は、「ファイルから戻す」を押します。</b>前のスマホで残したファイルを選ぶと、元に戻ります。同じ所にあります。</li></ul><button class="linkbtn" data-act="pickImp">メモに残した文字から戻す</button></section>
   <section class="card stack"><h2 class="band">困った時</h2>${consultBox()}</section>
   ${sourcesBox()}`;
 }
