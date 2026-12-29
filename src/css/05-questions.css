@@ -349,3 +349,22 @@ nav.tabbar .tabbar-in{grid-template-columns:repeat(3,1fr)!important}
 .hw-r span{flex:none;width:58px;color:#46563D}.hw-r em{font-style:normal;font-weight:700;font-size:14px}
 .hw-r i{flex:1;border-bottom:1px solid #8FA583;height:24px}
 .sh-hero .hw-r{min-height:32px;font-size:15px}.sh-hero .hw-r span{width:80px}.sh-hero .hw-r em{font-size:17px}.sh-hero .pp-hw{max-width:440px}
+/* ホーム画面に追加する案内 */
+.a2 .wrap{padding-bottom:28px}.a2 main{word-break:auto-phrase;text-wrap:pretty}
+.a2card{padding:22px 18px 20px;text-align:center}
+.a2card .wzq{font-size:26px;line-height:1.45;margin:0;color:#17472B}
+.a2card .hl{background:linear-gradient(transparent 66%,#FFE57A 66%,#FFE57A 94%,transparent 94%)}
+.a2lead{font-size:16px;line-height:1.7;margin:10px 0 0;text-align:left}
+.a2app{display:flex;flex-direction:column;align-items:center;gap:5px;margin:16px 0 0;font-size:13px}
+.a2app img{width:72px;height:72px;border-radius:17px;box-shadow:0 2px 8px rgba(40,80,40,.22)}
+.a2steps{list-style:none;counter-reset:a;margin:16px 0 0;padding:0;text-align:left;display:grid;gap:14px}
+.a2steps li{counter-increment:a;display:flex;gap:12px;align-items:flex-start}
+.a2steps li::before{content:counter(a);flex:none;width:30px;height:30px;border-radius:50%;background:#2E7D32;color:#fff;font-weight:700;font-size:17px;line-height:30px;text-align:center}
+.a2steps b{display:block;font-size:17.5px;line-height:1.7}
+.a2steps span,.a2sub{font-size:14.5px;line-height:1.7;color:var(--ink2)}
+.a2ic{width:26px;height:26px;vertical-align:-7px;margin:0 4px;padding:2px;box-sizing:border-box;border:1px solid #C9D6C4;border-radius:7px;background:#fff}
+.a2steps span .a2ic{width:22px;height:22px;vertical-align:-6px;margin-left:0}
+.a2go{margin-top:18px;min-height:60px;font-size:20px;border-radius:40px;display:flex;align-items:center;justify-content:center;text-decoration:none}
+.a2sub{margin:12px 0 0;text-align:left}
+.a2done{margin:0;padding:12px 14px;border-radius:14px;background:#FFF6D2;text-align:center;font-size:16px;line-height:1.7}
+.a2skip{margin:0;text-align:center}

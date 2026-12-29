@@ -54,6 +54,7 @@
 | 最初から一覧に出すモノ | `src/js/02-content-basic-and-mono.js` の `FIRST` と `FIRST_IF`（置き場所ごと。ここにない物は「追加する」に入る） |
 | 備えるコトの項目 | `src/js/10-content-koto.js`（部屋と建物は `09-content-rooms-and-house.js`） |
 | 最初の質問 | `src/js/05-first-questions.js` |
+| ホーム画面に追加する案内 | `src/js/04b-add-to-home.js` |
 | ホームと、わが家のデータ | `src/js/13-home-and-data.js` |
 | 使い方の文 | `src/js/17-help.js` |
 | PDF | `src/js/19-pdf.js` |
