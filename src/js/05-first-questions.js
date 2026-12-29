@@ -26,6 +26,7 @@ const heroBand = () => `<div class="hero hband${PENDING_IMP ? "" : " under"}"><i
 document.documentElement.style.setProperty("--art-hero", `url("${IMG.hero}")`);
 const saveBar = over => `<div class="savebar${over && !PENDING_IMP ? " over on-" + over : PENDING_IMP ? " ask" : ""}"><button class="btn small" data-act="expJson">保存</button><button class="btn small ghost" data-act="pickImp">読み込む</button><input type="file" id="top-imp" accept=".json,application/json" hidden>${PENDING_IMP ? `<div class="note" style="flex-basis:100%;margin:0"><b>読み込みますか？</b> 今の入力は、読み込む内容に置き換わります。<div class="row" style="margin-top:8px"><button class="btn small" data-act="impYes">読み込む</button><button class="btn small ghost" data-act="impNo">やめる</button></div></div>` : ""}${S.ui.loadedAt ? `<span class="tiny loaded">読込 ${esc(shortDay(S.ui.loadedAt))}</span>` : ""}</div>`;
 function wizShell(){
+  if (A2) return `<div class="wz wzbg a2"><div class="wrap">${saveBar("hero")}${heroBand()}<main class="stack">${a2Screen()}</main></div></div>`;
   const st = S.ui.wiz, qs = wzQs(), qi = qs.indexOf(st);
   const dots = qi < 0 ? "" : `<div class="wzstep wzrow"><b>質問 ${qi + 1}／${qs.length}</b><div class="wzdots">${qs.map((_, j) => `<i class="${j <= qi ? "on" : ""}"></i>`).join("")}</div></div>`;
   let body = "", next = "次へ", nextOff = false, skip = "";
