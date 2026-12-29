@@ -28,7 +28,7 @@
 
 **入力した内容**
 - 使う人の端末の中だけに保存する。外に送る仕組みを入れない（`src/page.html` の Content-Security-Policy でも止めている）。
-- 使う人の「保存」ファイルや、名前・住所・持病などの入った画面の写真を、ここに置かない。
+- 使う人が「ファイルに残す」で残したファイルや、名前・住所・持病などの入った画面の写真を、ここに置かない。
 - `src/js` の `KEY`（保存する場所の名前）を変えない。変えると、使っている人の入力が消えて見える。
 
 ## どこに何があるか
@@ -55,6 +55,7 @@
 | 備えるコトの項目 | `src/js/10-content-koto.js`（部屋と建物は `09-content-rooms-and-house.js`） |
 | 最初の質問 | `src/js/05-first-questions.js` |
 | ホーム画面に追加する案内 | `src/js/04b-add-to-home.js` |
+| 自動保存の知らせと、ファイルに残す・ファイルから戻す | `src/js/05-first-questions.js` の `saveBar` と `fileBox`、`src/js/18-save-and-export.js` |
 | ホームと、わが家のデータ | `src/js/13-home-and-data.js` |
 | 使い方の文 | `src/js/17-help.js` |
 | PDF | `src/js/19-pdf.js` |

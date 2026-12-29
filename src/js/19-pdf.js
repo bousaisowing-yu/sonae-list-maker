@@ -363,7 +363,7 @@ async function makePDF(kind){
     ov.style.alignItems = "flex-start"; ov.style.overflow = "auto";
   }catch(e){
     if (stage) stage.remove();
-    ov.innerHTML = `<div class="card stack"><h2>PDFを作れませんでした</h2><p class="small">もう一度お試しください。うまくいかない時は、上の「保存」で入力した内容を残してください。</p><button class="btn" data-act="closeOverlay">閉じる</button></div>`;
+    ov.innerHTML = `<div class="card stack"><h2>PDFを作れませんでした</h2><p class="small">もう一度お試しください。うまくいかない時は、入力した内容は、消えずに残っています。</p><button class="btn" data-act="closeOverlay">閉じる</button></div>`;
     console.error(e);
   }
 }

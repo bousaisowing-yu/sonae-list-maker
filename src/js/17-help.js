@@ -87,8 +87,8 @@ function screenHelp(){
   + `<div class="stack">${HELP_STEPS.map(([tab, t, d], i) => `<button class="hpstep" data-act="tab" data-tab="${tab}"><i>${i + 1}</i><span><b>${t}</b><small>${d}</small></span><u aria-hidden="true">›</u></button>`).join("")}</div>
   <section class="card stack"><h2 class="band">入力した内容</h2><ul class="hplist">
     <li><b>自動で保存されます。</b>この端末の中だけに残り、外には送られません。</li>
-    <li><b>時々、上の「保存」を押してください。</b>ブラウザのデータを消すと、入力も消えます。「保存」でファイルに残せます。</li>
-    <li><b>スマホを替えた時は、「読み込む」を押します。</b>保存したファイルを選ぶと、元に戻ります。</li></ul></section>
+    <li><b>ブラウザのデータを消すと、入力も消えます。</b>心配な時は、ホームの一番下の「使い方・このアプリについて」を開いて、「ファイルに残す」を押してください。</li>
+    <li><b>スマホを替えた時は、「ファイルから戻す」を押します。</b>前のスマホで残したファイルを選ぶと、元に戻ります。同じ所にあります。</li></ul><button class="linkbtn" data-act="pickImp">メモに残した文字から戻す</button></section>
   <section class="card stack"><h2 class="band">困った時</h2>${consultBox()}</section>
   ${sourcesBox()}`;
 }

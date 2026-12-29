@@ -161,7 +161,7 @@ function mergeOld(o){
 let PENDING_IMP = "";
 const TSKEY = KEY + ":ts";
 function saveNow(){
-  try{ localStorage.setItem(KEY, JSON.stringify(S)); localStorage.setItem(TSKEY, String(Date.now())); }catch(e){ storageOK = false; }
+  try{ localStorage.setItem(KEY, JSON.stringify(S)); localStorage.setItem(TSKEY, String(Date.now())); }catch(e){ if (storageOK){ storageOK = false; const b = document.getElementById("autosv"); if (b) b.remove(); toast("自動で保存できませんでした"); } }
 }
 function save(){
   try{ (S.family || []).forEach(m => { syncAllergy(m); if (careHas(m)) m.noCare = false; if (mcareHas(m)) m.mcNone = false; m.cares = m.cares || {}; if (m.yAllergy || allergyHas(m)) m.cares.allergy = true; else if (m.noAllergy) m.cares.allergy = false; }); }catch(e){}

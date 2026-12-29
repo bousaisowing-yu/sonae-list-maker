@@ -50,19 +50,19 @@
 .lpopbg{position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.18)}
 .lpopwrap .lpop::before{top:-14px;right:auto;left:var(--tail,80%)}.lpopwrap .lpop::after{top:-10px;right:auto;left:calc(var(--tail,80%) + 2px)}
 
-/* ホームの上：低い横長の絵。保存・読み込むは絵の上に重ね、下へ動かした時だけ白い帯を付ける */
+/* ホームの上：低い横長の絵。「自動で保存しています」は絵の上に重ね、下へ動かした時だけ白い帯を付ける */
 .savebar.over{box-sizing:border-box;height:50px;background:#E6F6F6;border-bottom:0;overflow:hidden}
 .savebar.over.on-data{background:#BFEAFA}
 .savebar.over::before{content:"";position:absolute;z-index:-1;inset:0 0 auto;aspect-ratio:1704/564;background:var(--art-hero) center bottom/cover no-repeat}
 .savebar.over.on-data::before{aspect-ratio:auto;height:clamp(170px,43.6vw,240px);background-image:var(--art-data)}
 body.scd .savebar.over::before{display:none}
-.savebar.ask{flex-wrap:wrap}
-.savebar.over .btn.ghost{background:#fff}
+.savebar{min-height:50px;box-sizing:border-box}
+.autosv{background:#fff;color:#1F4A33;font-size:13px;font-weight:700;line-height:1;padding:7px 11px;border-radius:99px}
 body.scd .savebar.over{background:#fff;box-shadow:inset 0 -1px #BFDDB3}
 /* 帯は、すき間なく画面の一番上に付ける（すき間があると、iPhone でぼかしが出る） */
 .wrap:has(>.savebar){padding-top:0}
 .hero.hband{background:none}.hero.hband.under{margin-top:-50px}.hero.hband img{width:100%;height:auto;border-radius:0}
-@media (max-width:374px){.savebar.over{height:44px}.savebar.over.on-data::before{height:160px}.savebar.over .btn.small{min-height:34px;padding:4px 12px}.hero.hband.under{margin-top:-44px}}
+@media (max-width:374px){.savebar.over{height:44px}.savebar.over.on-data::before{height:160px}.hero.hband.under{margin-top:-44px}}
 </style></head><body>
 <script>
 /* Android：「ホーム画面に追加する」ボタンのために、ブラウザからの合図を取っておく（アプリの本体より先に来ることがある） */

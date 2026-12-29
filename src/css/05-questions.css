@@ -288,7 +288,7 @@ nav.tabbar .tabbar-in{grid-template-columns:repeat(3,1fr)!important}
 .wztown.bot{height:calc(90px + env(safe-area-inset-bottom,0px))}
 /* 背が高く幅もあるスマホでは、文字とボタン、町の絵を少し大きくする */
 @media (min-width:400px) and (min-height:880px){.wz0 .wzt{font-size:32px}.wz0 .wzlead{font-size:20.5px}.wzlead .min b{font-size:31px}.wz0 .wzgo{min-height:74px;font-size:27px}.wz0 .wzsave{font-size:15px}.wzskip .linkbtn{font-size:17.5px}.wztown.bot{height:calc(112px + env(safe-area-inset-bottom,0px))}.wz0 .wrap{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}}
-/* hidden のままだと、上の「保存」の帯が、時計の高さの分だけ下にずれて、ロゴに重なる */
+/* hidden のままだと、上の帯が、時計の高さの分だけ下にずれて、ロゴに重なる */
 @supports (overflow:clip){.wz0{overflow:clip}}
 @media (max-width:374px){.wz0 .wzintro{padding-left:12px;padding-right:12px}.wz0 .wzfam{width:calc(100% + 24px);margin-left:-12px;margin-right:-12px}.wz0 .wzt{font-size:23.5px}.wz0 .wzlead{font-size:15.5px}.wzbg .wzsub{font-size:13.5px}.wz0 .wzsave{font-size:12.5px}.wzbg .wznx{font-size:17px;padding-right:30px}.wznx i{right:12px}.wzspk{left:6px;top:4px;width:26px;height:26px}}
 

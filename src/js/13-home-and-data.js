@@ -115,9 +115,10 @@ function screenHome(){
   h += `<section class="card stack setbox"><button class="sethead" data-act="setTog" aria-expanded="${op}"><span>使い方・このアプリについて</span><span class="arw">${op ? "▲" : "▼"}</span></button>
     ${op ? `<div class="stack setbody">
     <button class="btn ghost block" data-act="tab" data-tab="help">使い方</button>
-    <p class="tiny muted" style="margin:0 4px">入力した内容は、この端末の中だけに保存されます。</p>
+    <p class="tiny muted" style="margin:0 4px">入力した内容は、この端末の中だけに自動で保存されます。</p>
+    ${fileBox()}
     <div class="sub stack"><b>入力した内容をすべて消す</b>
-    ${S.ui.wipe ? `<div class="note">入力した内容がすべて消えます。元には戻せません。先に「保存」で、ファイルを残しておくと安心です。本当に消しますか？</div>
+    ${S.ui.wipe ? `<div class="note">入力した内容がすべて消えます。元には戻せません。先に、上の「ファイルに残す」を押しておくと安心です。本当に消しますか？</div>
     <button class="btn block bad" data-act="wipe2">はい、すべて消す</button>
     <button class="btn block ghost" data-act="wipeNo">やめる</button>` : `<p class="tiny muted">家族・住まい・チェックなど、入力した内容を、すべて消して、最初の状態に戻します。</p>
     <button class="btn block ghost bad" data-act="wipe1">入力した内容をすべて消す</button>`}</div>

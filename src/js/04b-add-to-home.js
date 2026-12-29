@@ -1,6 +1,6 @@
 /* ===== ホーム画面に追加する案内 ===== */
 /* スマホのブラウザから開いた時に、1番最初（「始める」のページより前）に出す。ホーム画面のアイコンから開いた人と、パソコンの人には出さない。
-   iPhone は、Safari に入れた内容が、アイコンから開いた時に引きつがれない。だから、もう何か入れてある人には、「保存」と「読み込む」でうつす手順も出す。もう追加したかどうかは、iPhone では分からない */
+   iPhone は、Safari に入れた内容が、アイコンから開いた時に引きつがれない。だから、もう何か入れてある人には、「ファイルに残す」と「前に入力した内容を戻す」でうつす手順も出す。もう追加したかどうかは、iPhone では分からない */
 let A2 = false, A2_DONE = false; /* A2 は、案内を出しているか。保存しない */
 function a2Env(){
   const ua = navigator.userAgent, ios = IS_IOS, and = /Android/.test(ua);
@@ -24,16 +24,16 @@ function a2Screen(){
     h = `先に、<span class="hl">${br}</span>で<br>開きましょう`;
     lead = `今は、${e.line ? "LINE" : "別のアプリ"}の中で開いています。${br}で開くと、ホーム画面に追加できます。`;
     main = (e.line ? `<a class="btn block a2go" href="${esc(location.origin + location.pathname)}?openExternalBrowser=1">${br}で開く</a>` : "")
-      + `<p class="a2sub">${e.line ? "開かない時は、" : ""}この画面のメニューから、「${e.ios ? "Safariで開く" : "ブラウザで開く"}」${e.line ? "" : "や「外部ブラウザで開く」"}を選んでください。</p>` + (used ? `<p class="a2sub">ここで入れた内容は、${br}にはうつりません。先に、上の「保存」を押して、ファイルに残してください。${br}で開いたら、「読み込む」で戻せます。</p>` : "");
+      + `<p class="a2sub">${e.line ? "開かない時は、" : ""}この画面のメニューから、「${e.ios ? "Safariで開く" : "ブラウザで開く"}」${e.line ? "" : "や「外部ブラウザで開く」"}を選んでください。</p>` + (used ? `<p class="a2sub">ここで入れた内容は、${br}にはうつりません。先に、ファイルに残してください。${br}で開いたら、最初のページの「前に入力した内容を戻す」で戻せます。</p><button class="btn block ghost" data-act="expJson">ファイルに残す</button>` : "");
   } else {
     h = `先に、<span class="hl">ホーム画面</span>に<br>追加しましょう`;
     lead = e.ios ? "ここで入れた内容は、しばらく開かないと消えることがあります。アイコンから開くと、消えにくくなります。" : "次からは、アイコンを押すだけで開けます。";
     main = icon + (e.ios ? `<ol class="a2steps">
-        ${used ? step("今までの入力を、ファイルに残す", `<button class="btn small" data-act="expJson">保存</button>`) : ""}
+        ${used ? step("今までの入力を、ファイルに残す", `<button class="btn small" data-act="expJson">ファイルに残す</button>`) : ""}
         ${e.dots ? step(`画面の下の${a2Dots()}を押して、「共有」を選ぶ`, `${A2_SHARE}が見えている時は、それを押します。`) : step(`${A2_SHARE}を押す`, "画面の下か、上にあります。")}
         ${step("「ホーム画面に追加」を選ぶ", "見えない時は、下へ動かすか、「その他」を押します。")}
         ${step("「追加」を押す", e.dots ? "「Webアプリとして開く」は、オンのままにします。" : "")}
-        ${used ? step("アイコンから開いて、「読み込む」を押す", "残したファイルを選ぶと、入力が戻ります。") : ""}
+        ${used ? step("アイコンから開いて、「前に入力した内容を戻す」を押す", "残したファイルを選ぶと、入力が戻ります。") : ""}
       </ol>` : window.A2_PROMPT ? `<button class="btn block a2go" data-act="a2Install">ホーム画面に追加する</button>` : `<ol class="a2steps">
         ${step(`画面の右上の${a2Dots(1)}を押す`)}
         ${step("「ホーム画面に追加」か「インストールしてショートカットを作成」を選ぶ")}

@@ -304,14 +304,13 @@ const ACT = {
   prnForm: t => prnForm(t.dataset.kind),
   prnGo: t => prnGo(t.dataset.kind, t.dataset.hand === "1"),
   expJson: () => exportJson(),
-  impYes: () => { const t = PENDING_IMP; PENDING_IMP = ""; applyImport(t); },
-  impNo: () => { PENDING_IMP = ""; render(true); toast("やめました"); },
+  impYes: () => { const t = PENDING_IMP, o = document.getElementById("ov"); if (o) o.remove(); PENDING_IMP = ""; applyImport(t); },
+  impNo: () => { const o = document.getElementById("ov"); if (o) o.remove(); PENDING_IMP = ""; toast("やめました"); },
   pickImp: () => openImportPanel(),
   impFile: () => { const f = document.getElementById("top-imp"); const o = document.getElementById("ov"); if (o) o.remove(); if (f){ f.value = ""; f.click(); } },
   impPaste: () => { const t = document.getElementById("imp-t"), v = t ? t.value.trim() : "";
     if (!v){ toast("メモに残した文字を貼りつけてください"); return; }
-    try{ const o = JSON.parse(v); if (!o || typeof o !== "object" || !o.family) throw 0; }catch(e){ toast("読み込めませんでした。保存した文字を、全部そのまま貼りつけてください"); return; }
-    const ov = document.getElementById("ov"); if (ov) ov.remove(); PENDING_IMP = v; render(true); },
+    askImport(v); },
   copyAgain: async () => { const t = document.getElementById("cp-t"); if (!t) return; try{ await navigator.clipboard.writeText(t.value); toast("コピーしました"); }catch(e){ t.focus(); t.select(); toast("文字を選びました。コピーしてください"); } },
   copyJson: () => copyJson(),
   importJson: () => importJson(),
@@ -339,7 +338,7 @@ document.addEventListener("focusout", ev => {
 
 document.addEventListener("change", e => {
   const f = e.target;
-  if (f && f.id === "top-imp" && f.files && f.files[0]){ const r = new FileReader(); r.onload = () => { PENDING_IMP = String(r.result); render(true); }; r.readAsText(f.files[0]); }
+  if (f && f.id === "top-imp" && f.files && f.files[0]){ const r = new FileReader(); r.onload = () => askImport(String(r.result)); r.readAsText(f.files[0]); f.value = ""; }
 });
 
 (function(){ const upd = () => { const b = document.querySelector(".totop"); if (b) b.classList.toggle("on", window.scrollY > 400); };
