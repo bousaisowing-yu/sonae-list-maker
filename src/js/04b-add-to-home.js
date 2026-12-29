@@ -1,17 +1,18 @@
 /* ===== ホーム画面に追加する案内 ===== */
-/* ホーム画面のアイコンから開いた人と、パソコンの人には出さない。最初のページで「始める」か「質問をとばして」を押した時に、1回だけ出す。
-   iPhone は、Safari に入れた内容がアイコンから開いた時に引きつがれないので、入力の前に出す。もう追加したかどうかは、iPhone では分からない */
-let A2 = "", A2_SEEN = false, A2_DONE = false; /* A2 は、案内のあとに続ける操作（wzNext か wzOff）。保存しない */
+/* スマホのブラウザから開いた時に、1番最初（「始める」のページより前）に出す。ホーム画面のアイコンから開いた人と、パソコンの人には出さない。
+   iPhone は、Safari に入れた内容が、アイコンから開いた時に引きつがれないので、もう何か入れてある人には出さない。もう追加したかどうかは、iPhone では分からない */
+let A2 = false, A2_DONE = false; /* A2 は、案内を出しているか。保存しない */
 function a2Env(){
   const ua = navigator.userAgent, ios = IS_IOS, and = /Android/.test(ua);
   const icon = navigator.standalone === true || ["standalone","fullscreen","minimal-ui"].some(m => matchMedia(`(display-mode:${m})`).matches);
   const v = /iPhone/.test(ua) && !/CriOS|FxiOS|EdgiOS/.test(ua) ? +(/Version\/(\d+)/.exec(ua) || [])[1] || 0 : 0;
   return {ios, and, icon, line: /\bLine\//i.test(ua), app: /Instagram|FBAN|FBAV|FB_IAB|Barcelona|TikTok|musical_ly/i.test(ua), dots: v >= 26};
 }
-const a2Need = () => { const e = a2Env(); return !A2_SEEN && !e.icon && (e.ios || e.and); };
-const a2Ask = act => { A2 = act; render(false); window.scrollTo(0, 0); };
+const a2Used = () => !!((S.family || []).length || (S.pets || []).length || S.housing || (S.places || []).length || ["todo","mono","customKoto","customMono"].some(k => Object.keys(S[k] || {}).length));
+function a2Init(){ const e = a2Env(); A2 = !e.icon && (e.ios || e.and) && !a2Used(); }
 const A2_SHARE = `<svg class="a2ic" viewBox="0 0 24 24" role="img" aria-label="共有のマーク"><path d="M8 9H5.5v12h13V9H16M12 15V2.5M7.8 6.5 12 2.4l4.2 4.1" fill="none" stroke="#1B6FD0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const a2Dots = up => `<svg class="a2ic" viewBox="0 0 24 24" role="img" aria-label="点が3つのマーク"><g fill="#2A3A2E">${[5, 12, 19].map(n => up ? `<circle cx="12" cy="${n}" r="2.2"/>` : `<circle cx="${n}" cy="12" r="2.2"/>`).join("")}</g></svg>`;
+const a2Shell = () => `<div class="wz wzbg a2"><div class="wrap">${saveBar("hero")}${heroBand()}<main class="stack">${a2Screen()}</main></div></div>`;
 function a2Screen(){
   const e = a2Env(), inApp = e.line || e.app, br = e.ios ? "Safari" : "ブラウザ";
   const step = (t, sub) => `<li><div><b>${t}</b>${sub ? `<span>${sub}</span>` : ""}</div></li>`;

@@ -124,7 +124,7 @@ const ACT = {
   askCopy: async () => { let ok = false; try{ await navigator.clipboard.writeText(askText()); ok = true; }catch(e){}
     if (!ok){ const el = document.getElementById("asktext"), g = getSelection(), r = document.createRange(); if (el){ r.selectNodeContents(el); g.removeAllRanges(); g.addRange(r); try{ ok = document.execCommand("copy"); }catch(e){} } }
     toast(ok ? "コピーしました" : "文を長押しして、コピーしてください"); },
-  wzNext: () => { if (S.ui.wiz === 0 && a2Need()) return a2Ask("wzNext"); const st = S.ui.wiz, o = wzOrder(), j = o.indexOf(st); if (st === 1 && !S.family.length) return; if (j < 0 || j >= o.length - 1) return wzFinish(); wzGo(o[j + 1]); },
+  wzNext: () => { const st = S.ui.wiz, o = wzOrder(), j = o.indexOf(st); if (st === 1 && !S.family.length) return; if (j < 0 || j >= o.length - 1) return wzFinish(); wzGo(o[j + 1]); },
   wzBack: () => { const o = wzOrder(), j = o.indexOf(S.ui.wiz); wzGo(o[Math.max(0, j - 1)]); },
   fvToggle: t => { S.ui.fvOpen = S.ui.fvOpen || {}; S.ui.fvOpen[t.dataset.id] = !S.ui.fvOpen[t.dataset.id]; save(); render(true); },
   zDelAsk: t => { S.ui.zDel = t.dataset.id; render(true); },
@@ -174,9 +174,9 @@ const ACT = {
     else if (k === "pregnant"){ m.preg = m.preg || {}; if (on){ m.sex = "f"; m.preg.state = "pregnant"; m.cares.pregnant = true; } else { m.preg.state = ""; m.cares.pregnant = false; } }
     else { m.cares[k] = on; if (on) m.noCare = false; }
     const pe = document.querySelector(".wzpop"), py = pe ? pe.scrollTop : 0; syncCare(); save(); render(true); const pn = document.querySelector(".wzpop"); if (pn) pn.scrollTop = py; },
-  a2Skip: () => { const k = A2; A2 = ""; A2_SEEN = true; ACT[k](); },
+  a2Skip: () => { A2 = false; render(false); window.scrollTo(0, 0); },
   a2Install: async () => { const q = window.A2_PROMPT; if (!q) return; window.A2_PROMPT = null; try{ q.prompt(); await q.userChoice; }catch(e){} if (A2) render(false); },
-  wzOff: () => { if (a2Need()) return a2Ask("wzOff"); S.ui.wiz = null; S.ui.wizDone = true; S.ui.tab = "home"; save(); render(false); window.scrollTo(0, 0); },
+  wzOff: () => { S.ui.wiz = null; S.ui.wizDone = true; S.ui.tab = "home"; save(); render(false); window.scrollTo(0, 0); },
   wzRedo: () => wzGo(1),
   wzJustOff: () => { S.ui.wizJust = false; save(); render(true); },
   wzPetAdd: t => { S.pets.push({id:uid(), name:"", kind:t.dataset.kind, sex:"", neuter:"", birth:"", weight:"", chip:"", chipNo:"", vac:"", vacDate:"", tag:"", illness:"", meds:"", allergy:"", hosp:"", htel:"", note:""}); save(); render(true); },
