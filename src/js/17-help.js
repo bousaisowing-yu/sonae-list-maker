@@ -53,6 +53,9 @@ const SOURCES = [
     ["国立成育医療研究センター", "妊娠高血圧症候群", "", "https://www.ncchd.go.jp/hospital/sickness/children/037.html"],
     ["日本血栓止血学会誌", "産科領域の血栓・出血への対応，臨床的な側面から（安達知子）", "2021年", "https://www.jstage.jst.go.jp/article/jjsth/32/5/32_2021_JJTH_32_5_582-593/_html/-char/ja"]]],
   ["高齢の人・障害や病気のある人", [
+    ["宮崎市", "要配慮者防災行動マニュアル", "", "https://www.city.miyazaki.miyazaki.jp/life/fire_department/occurrence/228573.html"],
+    ["羽咋市", "要配慮者のための 防災行動マニュアル", "2023年", "https://www.city.hakui.lg.jp/material/files/group/11/koudou-hairyosya.pdf"],
+    ["神戸市", "住宅用火災警報器（補助警報装置）", "", "https://www.city.kobe.lg.jp/a10878/bosai/shobo/bouka/jyuukeiki/index.html"],
     ["内閣府", "避難行動要支援者の避難行動支援に関する取組指針", "2021年", "https://www.bousai.go.jp/taisaku/hisaisyagyousei/pdf/sanko2-02.pdf"],
     ["静岡県", "災害時要配慮者支援の手引き", "2021年", "https://www.pref.shizuoka.jp/_res/projects/default_project/_page_/001/013/768/saigaiji.pdf"],
     ["東京都心身障害者福祉センター", "目の不自由な方のための防災マニュアル", "", "https://www.fukushi.metro.tokyo.lg.jp/shinsho/saigai/saigaimanual/menofujiyuu.files/Bousai10.25-2.html"],

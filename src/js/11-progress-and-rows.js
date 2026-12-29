@@ -53,23 +53,30 @@ document.addEventListener("input", e => { const m = /^family\.(\d+)\.ml(Once|Tim
   setTimeout(() => { const f = S.family[+m[1]]; if (f) document.querySelectorAll(`[data-mltot="${m[1]}"]`).forEach(x => { x.innerHTML = milkTotal(f); }); }, 0); });
 /* ===== 備えるモノの行を作る ===== */
 const monoQty = (m, pl) => {
+  /* 持ち出し袋は、赤ちゃんの物だけ、1日分を出す */
+  if (pl === "b") return m.q === "milk" ? S.family.filter(f => eatsOf(f).includes("milk")).reduce((n, f) => n + milkDay(f), 0) || null
+    : m.q === "diaper" ? Number(S.per.diaper) || null : m.q === "wipes" ? 1 : null;
   if (pl !== "s") return null;
   const days = Number(S.days) || 3, np = nPeople();
   if (m.q === "water") return days * 3 * np;
   if (m.q === "toilet") return days * 5 * Math.max(0, np - S.family.filter(f => f.age === "milk" || f.age === "wean").length);
   if (m.q === "gas") return Math.ceil(days * 6 * np / 7);
   if (m.q === "diaper") return Number(S.per.diaper) > 0 ? Number(S.per.diaper) * days : null;
+  if (m.q === "wipes") return days * Math.max(1, S.family.filter(f => INF.includes(f.age)).length);
   if (m.q === "period") return Number(S.per.period) > 0 ? Number(S.per.period) * days : null;
   return null;
 };
 const monoRows = () => monoRowsAll().filter(r => !(S.mono[r.key] || {}).hide);
 const WHY_BAG = {toilet:"断水や停電でトイレが流せない。1人1日5回分が目安。持ち出し袋にも入れておく。",
   water:"持ち出し袋には、持てる重さまで入れる。1人1日3リットル（飲む分と、調理の分）が目安。",
+  milk:"乳児は母乳以外の栄養が必要になることがある。液体ミルクは、湯がなくてもそのまま飲める。持ち出し袋には、1日分を目安に入れる。",
+  diaper:"断水や避難所で替えが不足しやすく、肌荒れも防げる。持ち出し袋には、1日分を目安に入れる。",
+  wipes:"水が使えない時も、おしりをきれいにできる。持ち出し袋には、1パックを目安に入れる。",
   tsup:"携帯トイレを使った後の臭いと汚物をためておく物が必要。"};
 /* 置き場所ごとの優先度。h の物が、最初から一覧に出る（FIRST と FIRST_IF は 02） */
 function monoPri(m, L){
-  if (m.care.length && (!m.all || m.care.some(c => S.care[c]))) return m.pri;
   const on = FIRST_IF[m.id + "@" + L];
+  if (!on && m.care.length && (!m.all || m.care.some(c => S.care[c]))) return m.pri;
   return (on ? S.family.some(on) : FIRST[L].has(m.id)) ? "h" : m.pri === "h" ? "m" : m.pri;
 }
 function monoRowsAll(){
@@ -78,13 +85,15 @@ function monoRowsAll(){
   MONO.forEach(m0 => {
     let m = m0;
     const byEats = EATERS[m.id] && S.family.some(f => eatsOf(f).includes(EATERS[m.id][0]));
-    if (m.care.length && !m.all && !m.care.some(c => S.care[c]) && !byEats && !(m.id === "drug" && S.family.some(f => (f.conds || []).length))) return;
+    /* 配慮の種類に関係なく、必要な人がいれば出す物（FIRST_IF） */
+    const byOwn = [...m.pl].some(L => FIRST_IF[m.id + "@" + L] && S.family.some(FIRST_IF[m.id + "@" + L]));
+    if (m.care.length && !m.all && !m.care.some(c => S.care[c]) && !byEats && !byOwn && !(m.id === "drug" && S.family.some(f => (f.conds || []).length))) return;
     const ag = AGES_ONLY[m.id];
     if (ag && S.family.length && !S.family.some(f => eatsOf(f).includes(ag[0]))) return;
     for (const L of m0.pl){
       m = Object.assign({}, m0, {pri:monoPri(m0, L)});
       if (L === "d"){
-        const elig = S.family.map((f, i) => [f, i]).filter(([f]) => (!m.da || m.da.includes(f.age)) && (!m.dc || (f.cares || {})[m.dc]));
+        const elig = S.family.map((f, i) => [f, i]).filter(([f]) => (!m.da || m.da.includes(f.age)) && (!m.dc || hasCare(f, m.dc)) && (!m.el || m.el(f)));
         if (S.family.length && !elig.length) continue;
         rows.push({key:`${m.id}@d`, m, pl:"d", cat:m.cat, name:m.name, who:"", elig:elig.map(([f, i]) => [f.id, famName(f, i)]), first:FIRST_IF[`${m.id}@d`] ? elig.filter(([f]) => FIRST_IF[`${m.id}@d`](f)).map(([f]) => f.id) : null});
       } else rows.push({key:`${m.id}@${L}`, m:(L === "b" && WHY_BAG[m.id]) ? Object.assign({}, m, {why:WHY_BAG[m.id]}) : m, pl:L, cat:m.cat, name:m.name, who:""});
@@ -112,6 +121,10 @@ const rowHave = r => byWho(r) ? rowNeed(r) && whoIds(r).every(id => whoHave(rowS
 function autoStar(){
   if (!S.family.length) return false;
   let ch = false;
+  /* 前の版から使っている人：新しく「最初から出す」に変わった物を、勝手に足さない（03 の oldMono） */
+  if (S.keepMono){ delete S.keepMono; ch = true;
+    monoRowsAll().forEach(r => { if (r.custom) return; const st = (S.mono[r.key] = S.mono[r.key] || {});
+      if (byWho(r)) st.autoWho = [...new Set((st.autoWho || []).concat(r.elig.map(e => e[0])))]; else if (st.need === undefined) st.need = false; }); }
   monoRows().forEach(r => {
     if (r.custom || rowPri(r) !== "h") return;
     const st = (S.mono[r.key] = S.mono[r.key] || {});
