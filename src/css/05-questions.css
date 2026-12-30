@@ -307,6 +307,13 @@ nav.tabbar .tabbar-in{grid-template-columns:repeat(3,1fr)!important}
 /* hidden のままだと、上の帯が、時計の高さの分だけ下にずれて、ロゴに重なる */
 @supports (overflow:clip){.wz0{overflow:clip}}
 @media (max-width:374px){.wz0 .wzintro{padding-left:12px;padding-right:12px}.wz0 .wzfam{width:calc(100% + 24px);margin-left:-12px;margin-right:-12px}.wz0 .wzt{font-size:23.5px}.wz0 .wzlead{font-size:15.5px}.wzbg .wzsub{font-size:13.5px}.wz0 .wzsave{font-size:12.5px}.wzbg .wznx{font-size:17px;padding-right:30px}.wznx i{right:12px}.wzspk{left:6px;top:4px;width:26px;height:26px}}
+/* 備えるモノ・備えるコトの2つの箱。文が増えた分、絵とリンクの間をつめて、今までの高さに近づける */
+.wz0 .wzfam{margin-top:-20px}.wz0 .wzskip{margin-top:0}.wz0 .wzsave{margin-top:28px}
+.wzmk{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;margin:auto 0}.wzmk>div{background:#F1F9E8;border-radius:14px;padding:8px 2px 9px;color:#17472B;text-align:center}
+.wzmk b{display:block;font-size:17.5px;line-height:1.5}.wzmk span{display:block;font-size:14.5px;line-height:1.5;color:#2A3A2E}
+.wz0 .wzlead{font-size:16.5px;line-height:1.6;position:relative;z-index:1}.wzlead .min{display:inline-block;margin:0}.wzlead .min b{font-size:27px}
+@media (max-width:374px){.wz0 .wzlead{font-size:14px}.wzlead .min b{font-size:22px}.wzmk b{font-size:14.5px}.wzmk span{font-size:12px}}
+@media (min-width:400px) and (min-height:880px){.wz0 .wzlead{font-size:18.5px}.wzlead .min b{font-size:31px}.wzmk b{font-size:19px}.wzmk span{font-size:16px}}
 
 /* わが家のデータ：空・街並みの帯と、5つの大きなボタン */
 .wrap:has(>.dttop){box-sizing:border-box;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;padding-bottom:calc(66px + env(safe-area-inset-bottom,0px))}

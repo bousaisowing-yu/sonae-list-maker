@@ -36,8 +36,9 @@ function wizShell(){
   if (st === 0){
     body = `<section class="card wzintro">
       <svg class="wzspk" viewBox="0 0 40 40" aria-hidden="true"><g stroke="#FFD23A" stroke-width="6" stroke-linecap="round"><path d="M29 6l4 10"/><path d="M15 12l9 9"/><path d="M7 26l11 4"/></g></svg>
-      <h2 class="wzt"><span class="nw">わが家の備えリストを</span><br><span class="hl">作りましょう</span></h2>
-      <p class="wzlead">かんたんな質問に答えるだけ。<br><span class="min"><b>3分</b></span>くらいでできます。</p>
+      <h2 class="wzt"><span class="nw">わが家に合わせた</span><br><span class="hl">備えが作れます</span></h2>
+      <div class="wzmk"><div><b>備えるモノ</b><span>水、食べ物、トイレ</span></div><div><b>備えるコト</b><span>家族の約束、家の安全</span></div></div>
+      <p class="wzlead">質問に答えるだけ。<span class="min"><b>約3分</b></span></p>
       <img class="wzfam" src="data:image/webp;base64,${WZ_FAM}" alt="">
       <button class="btn wzgo" data-act="wzNext"><span>始める</span><i aria-hidden="true">›</i></button>
     </section>
