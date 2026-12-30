@@ -103,8 +103,8 @@ function wizShell(){
     const pl = S.places || [];
     body = `<section class="card stack"><h2 class="wzq">自宅のほかに、普段よく過ごす場所はありますか？</h2>
       <p class="wzhint">職場・学校・保育園など、家族が普段よく過ごす場所を入れてください。そこでの災害のリスクも、あとで調べられます。なければ、そのまま「リストを作る」を押してください。</p>
-      <span class="lbl">登録した場所</span>
-      <div class="wzppl">${pl.length ? pl.map(x => `<div class="wzp on"><div class="wzph"><b>${esc(plTitle(x))}</b></div>${delRow(x.id, "rzDelPlace")}</div>`).join("") : `<p class="small">まだありません。</p>`}</div>
+      ${pl.length ? `<span class="lbl">登録した場所</span>
+      <div class="wzppl">${pl.map(x => `<div class="wzp on"><div class="wzph"><b>${esc(plTitle(x))}</b></div>${delRow(x.id, "rzDelPlace")}</div>`).join("")}</div>` : ""}
       ${plForm()}
     </section>`;
     skip = `<p class="tiny muted" style="text-align:center">あとから変えたい時は、「わが家のデータ」の「最初の質問に、もう一度答える」を押してください。</p>`;
