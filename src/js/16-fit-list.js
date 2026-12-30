@@ -45,7 +45,7 @@ function cutWho(){
   if (S.ui.mper === "all") return "";
   return (S.family.find(f => f.id === S.ui.mper) || S.family[0]).id;
 }
-/* 迷った時だけ出る、短い案内。はずす画面と「追加する」の中で、「はずす」「もどす」を押した時と、しばらく何も押さない時に出る */
+/* 迷った時だけ出る、短い案内。はずす画面と「追加する」の中で、「もどす」を押した時と、しばらく何も押さない時に出る */
 const MAYOI_SEC = 15;
 const mayoi = {h:0, seen:false};
 const mayoiHere = () => !KM && typeof S.ui.wiz !== "number" && !S.ui.askq && !!OTHER[S.ui.tab] && !!(S.ui.cut || (S.ui.open[OTHER[S.ui.tab]] && !viewDone(S.ui.tab)));
@@ -90,7 +90,7 @@ Object.assign(ACT, {
     else { const [k, f] = id.split("|"), st = (S.mono[k] = S.mono[k] || {});
       if (back){ if (f) st.who = (st.who || []).filter(x => x !== f).concat(f); else { st.need = back.need; st.who = back.who; } }
       else { c.off[id] = {need:st.need, who:(st.who || []).slice()}; if (f) st.who = (st.who || []).filter(x => x !== f); else { st.need = false; st.who = []; } } }
-    if (back) delete c.off[id]; save(); render(true); mayoiShow(); },
+    if (back) delete c.off[id]; save(); render(true); if (back) mayoiShow(); },
   mayoiNo: () => { mayoi.seen = true; mayoiHide(); },
   askqOpen: () => { mayoi.seen = true; mayoiHide(); S.ui.askq = {from:S.ui.cut ? "cut" : "add", on:[], done:false}; render(true); },
   askqTog: t => { const q = S.ui.askq, id = t.dataset.id, p = document.querySelector(".askqs"), y = p ? p.scrollTop : 0; q.on = q.on.includes(id) ? q.on.filter(x => x !== id) : q.on.concat(id); q.done = false; render(true); const z = document.querySelector(".askqs"); if (z) z.scrollTop = y; },
