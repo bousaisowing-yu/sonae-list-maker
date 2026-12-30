@@ -373,7 +373,7 @@ async function makePDF(kind){
 
 
 try{ document.documentElement.style.setProperty("--town", "url(" + IMG.town + ")"); }catch(e){}
-load(); wizInit(); a2Init(); render(false);
+load(); wizInit(); a2Init(); getInit(); render(false);
 /* 電波がない時も開けるようにする／保存した内容が消えにくいように、ブラウザに頼む */
 if (!TRY && "serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
   /* 開くたびに、新しい版がないかも見る（あれば裏で入れて、次に開いた時に出る） */
