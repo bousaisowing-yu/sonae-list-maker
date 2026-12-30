@@ -140,22 +140,24 @@ const wzGo = n => { S.ui.wiz = n; S.ui.wzPop = null; save(); render(false); wind
 const wzFinish = () => { S.ui.wiz = null; S.ui.wizDone = true; S.ui.wizJust = true; if (!S.sowDone) S.ui.wzRes = true; S.ui.tab = "home"; S.ui.qopen = true; save(); render(false); window.scrollTo(0, 0); };
 /* 種をまく、数秒のアニメーション */
 const SOW2 = {G:"data:image/webp;base64,{{img:sow/G.webp}}", L:"data:image/webp;base64,{{img:sow/L.webp}}", R:"data:image/webp;base64,{{img:sow/R.webp}}", C:"data:image/webp;base64,{{img:sow/C.webp}}", S:"data:image/webp;base64,{{img:sow/S.webp}}"};
-/* 両手で土にのせた種をはこび、1番の絵の穴におさめる。最後は、ホームの1番の絵と同じ見え方になる */
+/* 両手で土にのせた種をはこび、土の穴におさめる。最後は、ホームの1番の絵と同じ見え方になる。
+   止まらずに流れて見えるように、上げる・下ろす・ひらく・さげるを別々の層に分け、少しずつ重ねて動かす（動きは 05-questions.css の sw3-）。
+   絵の開きが終わってから動かし始める（とちゅうで引っかからないように） */
 function sowSvg(){
-  /* 手・土・種の絵は1024の大きさ。種のまん中(508,612)を原点に合わせて、0.3倍で置く */
-  const hand = n => `<image href="${SOW2[n]}" x="-152.4" y="-183.6" width="307.2" height="360"/>`;
-  const soil = n => `<image href="${SOW2[n]}" x="-73.8" y="-51.6" width="150" height="120"/>`;
-  const bg = u => `<image href="${u}" x="0" y="0" width="400" height="265.7" preserveAspectRatio="none"/>`;
-  return `<svg class="sow sow2" viewBox="0 0 400 262.200" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
-  <g class="s2-cam">${bg(SOW2.G)}</g>
-  <g transform="translate(213.070 196.470)">
-    <ellipse class="s2-sh" cx="1" cy="10" rx="62" ry="22" fill="#6B3F17"/>
-    <g class="s2-all"><g class="s2-l">${hand("L")}</g><g class="s2-r">${hand("R")}</g></g>
-    <g class="s2-all"><g class="s2-c">${soil("C")}</g>${soil("S")}</g>
-    <path class="sw-drop" d="M0 -74 q-7 11 0 16 q7 -5 0 -16z" fill="#A9DDF3" stroke="#4A97C0" stroke-width="1.8"/>
-    <ellipse class="sw-ring" cx="0" cy="0" rx="34" ry="11" fill="none" stroke="#7CC3E4" stroke-width="2.200"/>
-  </g>
-  <g class="s2-end">${bg(SEED_ART[0])}</g></svg>`;
+  const im = (u, c) => `<img class="${c}" src="${u}" alt="" draggable="false">`, up = x => `<div class="sw3-up"><div class="sw3-low">${x}</div></div>`;
+  return `<div class="sow sow3" aria-hidden="true">
+    <div class="sw3-cam">${im(SOW2.G, "sw3-bg")}</div>
+    ${up(`<div class="sw3-l"><div class="sw3-dn">${im(SOW2.L, "sw3-hand")}</div></div><div class="sw3-r"><div class="sw3-dn">${im(SOW2.R, "sw3-hand")}</div></div>`)}
+    <div class="sw3-clip">${up(`<div class="sw3-drop"><div class="sw3-sink">${im(SOW2.C, "sw3-soil")}</div></div>`)}</div>
+    ${up(`<div class="sw3-drop">${im(SOW2.S, "sw3-soil")}</div>`)}
+    <svg class="sw3-fx" viewBox="0 0 400 262.2"><g transform="translate(213.07 196.47)"><path class="sw-drop" d="M0 -74 q-7 11 0 16 q7 -5 0 -16z" fill="#A9DDF3" stroke="#4A97C0" stroke-width="1.8"/><ellipse class="sw-ring" cx="0" cy="0" rx="34" ry="11" fill="none" stroke="#7CC3E4" stroke-width="2.2"/></g></svg>
+    ${im(SEED_ART[0], "sw3-bg sw3-end")}</div>`;
+}
+/* 絵の準備ができたら動かす。長くても0.8秒で始める */
+function sowStart(){
+  const p = document.querySelector(".sowpop:not(.go)"); if (!p || p.dataset.wait) return; p.dataset.wait = "1";
+  const go = () => { if (document.getElementById("splash")) setTimeout(go, 200); else p.classList.add("go"); };
+  Promise.race([Promise.all([...p.querySelectorAll(".sow3 img")].map(x => x.decode ? x.decode().catch(() => {}) : 0)), new Promise(r => setTimeout(r, 800))]).then(() => requestAnimationFrame(() => requestAnimationFrame(go)));
 }
 function growPop(){
   const g = S.ui.growPop, z = seedNow(); if (!z) return "";
@@ -172,9 +174,9 @@ function wzResPop(){
   const seen = new Set(), list = [];
   [kotoDecide()].concat(kotoByPhase().map(x => x.items)).forEach(items => items.forEach(i => { if (i.pri === "h" && !seen.has(i.id)){ seen.add(i.id); list.push(i); } }));
   const ks = kotoStats(), ms = monoStats(), n = S.family.length, mm = pl => monoStats(pl).n;
-  return `<div class="wrback"></div><div class="wrpop" role="dialog" aria-label="わが家の備えリストが、できました">
+  return `<div class="wrback"></div><div class="wrpop sowpop" role="dialog" aria-label="わが家の備えリストが、できました">
     <div class="wrimg sowimg">${sowSvg()}</div>
-    <div class="wrtx">
+    <div class="sowtx"><div class="sowin">
       <h2>防災の種を、まきました</h2>
       <p class="small">${["家族" + n + "人", S.pets.length ? "ペット" + S.pets.length + "匹" : "", esc(HOUSING_L[S.housing] || "")].filter(Boolean).join("・")}に合わせた、わが家の備えリストが、できました。備えるたびに種が育ちます。</p>
       <div class="wrrow"><span>備えるコト</span><b>${ks.n}<small>個</small></b></div>
@@ -183,7 +185,7 @@ function wzResPop(){
       <div class="wrsub"><span>普段持ち歩く<b>${mm("d")}</b></span><span>持ち出し袋<b>${mm("b")}</b></span><span>備蓄<b>${mm("s")}</b></span></div>
       <p class="small" style="margin:10px 2px"><b>わが家に合わせて、変えてください。</b><br>いらない物は、はずす。足りない物は、足す。</p>
       <button class="btn block big" data-act="wzResOk">ホームを見る</button>
-    </div></div>`;
+    </div></div></div>`;
 }
 function shell(){
   if (A2) return a2Shell();
@@ -251,7 +253,7 @@ function render(keep){
   if (keep !== false){ window.scrollTo(0, y); if (anc){ const g = document.querySelectorAll('#app ' + anc.sel)[anc.n]; if (g) window.scrollBy(0, g.getBoundingClientRect().top - ancTop); } }
 
   try{ placeLpop(); }catch(e){}
-  mayoiWait();
+  mayoiWait(); sowStart();
 }
 /* 「⋯」の吹き出し：一覧の枠の外に出して、押した行のすぐ下（下に入らない時は上）に重ねる */
 function placeLpop(){
