@@ -377,7 +377,7 @@ load(); wizInit(); a2Init(); expOpen(); getInit(); render(false);
 /* 閉じずに裏に置いたまま、次の日に開いた時も知らせる。入力の途中や、ほかの案内が出ている時は、じゃまをしない */
 addEventListener("visibilitychange", () => { if (document.visibilityState !== "visible" || document.querySelector(".ippop,.wrpop,.lpop,#ov,#splash") || /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName)) return; if (expOpen()){ render(false); window.scrollTo(0, 0); } });
 /* 電波がない時も開けるようにする／保存した内容が消えにくいように、ブラウザに頼む */
-if (!TRY && "serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
+if (!TRY && !TAMESHI && "serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
   /* 開くたびに、新しい版がないかも見る（あれば裏で入れて、次に開いた時に出る） */
   const reg = () => navigator.serviceWorker.register("sw.js").then(r => r.update()).catch(() => {});
   if (document.readyState === "complete") reg(); else addEventListener("load", reg);

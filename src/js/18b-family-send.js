@@ -110,7 +110,7 @@ function getShell(){
 }
 /* リンクから開いた時。中身は、読んだらすぐ、画面の上の住所から消す */
 function getInit(){
-  const link = location.href; if (!fsFind(location.hash)) return;
+  const link = location.href; if (!FS_ON || !fsFind(location.hash)) return;
   try{ history.replaceState(null, "", location.pathname); }catch(e){}
   const e = a2Env(); GET = {link, copy:!e.icon && (e.ios || e.line || e.app)}; A2 = false;
   fsRead(link).then(o => { if (GET && GET.link === link){ GET.o = o; render(false); } }).catch(() => { GET = null; a2Init(); render(false); toast("リンクが、途中で切れているようです。もう一度送ってもらってください"); });

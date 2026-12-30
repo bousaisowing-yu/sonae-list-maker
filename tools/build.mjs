@@ -24,6 +24,12 @@ let trial = page.replace("<body>", () => `<body><script>window.OTAMESHI = (m => 
 for (const f of [APP, "manifest.webmanifest", "font/font.css", "icon/icon-192.png", "icon/apple-touch-icon.png"]) { if (!trial.includes(`"${f}"`)) throw new Error("お試し版で場所を直せません：" + f); trial = trial.replaceAll(`"${f}"`, `"../${f}"`); }
 if (!trial.includes("window.OTAMESHI = ")) throw new Error("お試し版の印が入っていません");
 fs.mkdirSync(P("dist/otameshi")); fs.writeFileSync(P("dist/otameshi/index.html"), trial);
+// 試すページ：まだ公開していない「家族に送る」を、本物のスマホで試す所。入力は、今のアプリとは別の場所に保存する（src/js/03-state-and-save.js の TAMESHI）
+let tame = page.replace("<body>", () => "<body><script>window.TAMESHI = 1;</script>").replace("<title>", "<title>試すページ：").replace('web-app-title" content="備えリストメーカー"', 'web-app-title" content="試す 備えリスト"');
+for (const f of [APP, "font/font.css", "icon/icon-192.png", "icon/apple-touch-icon.png"]) { if (!tame.includes(`"${f}"`)) throw new Error("試すページで場所を直せません：" + f); tame = tame.replaceAll(`"${f}"`, `"../${f}"`); }
+if (!tame.includes("window.TAMESHI = 1") || !tame.includes('content="試す 備えリスト"')) throw new Error("試すページの印が入っていません");
+fs.mkdirSync(P("dist/tameshi")); fs.writeFileSync(P("dist/tameshi/index.html"), tame);
+{ const m = JSON.parse(rd(P("public/manifest.webmanifest"))); m.name = "試すページ：" + m.name; m.short_name = "試す 備えリスト"; m.icons.forEach(i => { i.src = "../" + i.src; }); fs.writeFileSync(P("dist/tameshi/manifest.webmanifest"), JSON.stringify(m)); }
 // アイコンの絵が変わった時に、入れてあるスマホが気づけるように、絵ごとの番号を付ける
 fs.writeFileSync(P("dist/manifest.webmanifest"), rd(P("public/manifest.webmanifest")).replace(/icon\/[\w-]+\.png/g, f => f + "?v=" + crypto.createHash("sha256").update(fs.readFileSync(P("public", f))).digest("hex").slice(0, 8)));
 

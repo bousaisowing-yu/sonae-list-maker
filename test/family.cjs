@@ -7,7 +7,7 @@ const ready = async p => { await p.waitForFunction(() => { const e = document.ge
 let bad = 0; const ok = (n, v, x = "") => { console.log((v ? "○ " : "× ") + n, x); if (!v) bad++; };
 const UA = {ios:"Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) Version/26.1 Mobile/15E148 Safari/604.1", and:"Mozilla/5.0 (Linux; Android 10; K) Chrome/143.0.0.0 Mobile Safari/537.36"};
 (async () => {
-  await new Promise(r => srv.listen(0, r)); const U = `http://localhost:${srv.address().port}/`, b = await pw.chromium.launch(), errs = [];
+  await new Promise(r => srv.listen(0, r)); const LIVE = `http://localhost:${srv.address().port}/`, U = LIVE + "tameshi/", b = await pw.chromium.launch(), errs = [];
   const open = async (kind, icon, url = U) => { const c = await b.newContext({viewport:{width:390, height:844}, deviceScaleFactor:2, isMobile:true, hasTouch:true, userAgent:UA[kind], reducedMotion:"reduce", serviceWorkers:"block", permissions:["clipboard-read", "clipboard-write"]}), p = await c.newPage(); p.on("pageerror", e => errs.push(e.message));
     await p.addInitScript(icon => { window.SENT = []; navigator.share = async d => { window.SENT.push(d); }; if (icon) Object.defineProperty(navigator, "standalone", {value:true}); }, icon); await p.goto(url); await ready(p); return p; };
   const shot = async (p, n) => { if (process.env.SHOT) { await p.waitForTimeout(400); await p.screenshot({path:path.join(process.env.SHOT, n + ".png")}); } };
@@ -42,6 +42,10 @@ const UA = {ios:"Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) Version/
     const c = await open("and", 0, url(full).slice(0, -300)); await c.waitForTimeout(500); ok("途中で切れたリンクは、知らせる", (await c.locator("#toast").innerText()).includes("切れて")); await c.context().close(); }
   // 量が多い家族
   ok("たくさん書いた家族でも、1回で送れる長さ", await p.evaluate(async () => { const w = "そうすいめいきょうだんはなうみやまかわそらくもかぜ", rnd = n => Array.from({length:n}, () => w[Math.floor(Math.random() * w.length)]).join(""), o = fsFull(); o.family = Array.from({length:6}, (_, i) => ({...JSON.parse(JSON.stringify(o.family[2])), id:"m" + i, name:rnd(4), addr:rnd(20), tel:"0" + Math.floor(Math.random() * 1e10), note:rnd(60)})); Object.keys(o.todo).concat(["a1","a2","a3","a4","a5","a6","a7","a8"]).forEach(k => { o.todo[k] = {...(o.todo[k] || {}), memo:rnd(40)}; }); return (await fsMake(o)).length; }).then(n => (console.log("  長さ", n), n < 9000)));
+  // 今のアプリには、まだ出さない。入力も、別の場所に保存する
+  { const q = await open("ios", 1, LIVE + "#" + url(full).split("#")[1]); const first = await q.locator("[data-act=fsPaste]").count() + await q.locator("[data-act=fsYes]").count(); await q.evaluate(() => { S = migrate(merge(defaults(), {merged1:true, family:[{id:"z", name:"ほんもの", age:"adult", cares:{}, conds:[]}]})); S.ui.wiz = null; S.ui.tab = "home"; save(); render(false); }); await q.waitForTimeout(400); ok("今のアプリ：ボタンもリンクも、まだ出ない", !first && !await q.locator("[data-tab=send]").count());
+    const real = () => q.evaluate(() => localStorage.getItem("wagaya-bosai-karte-v1")), r0 = await real(); await q.goto(U); await ready(q); ok("試すページ：今のアプリの入力は出てこない", !await q.evaluate(() => S.family.length)); await q.goto("about:blank"); await q.goto(url(full)); await ready(q); await act(q, "fsYes"); await q.waitForTimeout(500); ok("試すページ：もらっても、今のアプリの入力は変わらない", r0.includes("ほんもの") && r0 === await real());
+    const m = await (await fetch(U + "manifest.webmanifest")).json(); ok("試すページ：アイコンからも、試すページが開く", m.start_url === "./" && (await fetch(new URL(m.icons[0].src, U))).ok); await q.context().close(); }
   ok("リンクの中身は、サーバーに届いていない", got.length > 0 && !got.some(u => u.includes("k=1") || u.length > 200)); ok("エラーなし", !errs.length, errs.slice(0, 4).join(" | "));
   await b.close(); srv.close(); console.log(bad ? `だめな所：${bad}` : "全部よし"); process.exit(bad ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

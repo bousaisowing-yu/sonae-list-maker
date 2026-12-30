@@ -112,7 +112,7 @@ function screenHome(){
   else h += nextCard();
   h += lineCard();
   h += `<button class="btn ghost block big printbtn" data-act="tab" data-tab="export">印刷する（PDF）</button>`;
-  if (S.family.length) h += `<button class="btn ghost block big printbtn" data-act="tab" data-tab="send">家族に送る</button>`;
+  if (FS_ON && S.family.length) h += `<button class="btn ghost block big printbtn" data-act="tab" data-tab="send">家族に送る</button>`;
   const op = !!(S.ui.setOpen || S.ui.wipe);
   h += `<section class="card stack setbox"><button class="sethead" data-act="setTog" aria-expanded="${op}"><span>使い方・このアプリについて</span><span class="arw">${op ? "▲" : "▼"}</span></button>
     ${op ? `<div class="stack setbody">
@@ -124,7 +124,7 @@ function screenHome(){
     <button class="btn block bad" data-act="wipe2">はい、すべて消す</button>
     <button class="btn block ghost" data-act="wipeNo">やめる</button>` : `<p class="tiny muted">家族・住まい・チェックなど、入力した内容を、すべて消して、最初の状態に戻します。</p>
     <button class="btn block ghost bad" data-act="wipe1">入力した内容をすべて消す</button>`}</div>
-    <div class="sub stack"><b>バージョン</b><div class="appver" aria-label="バージョン ${APP_VER}"><span class="vk">Version</span><span class="vn">${APP_VER}</span></div><p class="appstart">制作開始　2026年11月3日</p><p class="tiny muted">入力した内容は、自分で「家族に送る」を押した時のほかは、外に送られません。命に関わる内容は、防災Sowingと専門家の確認を受けて整えていきます。</p></div>
+    <div class="sub stack"><b>バージョン</b><div class="appver" aria-label="バージョン ${APP_VER}"><span class="vk">Version</span><span class="vn">${APP_VER}</span></div><p class="appstart">制作開始　2026年11月3日</p><p class="tiny muted">入力した内容は、${FS_ON ? "自分で「家族に送る」を押した時のほかは、" : ""}外に送られません。命に関わる内容は、防災Sowingと専門家の確認を受けて整えていきます。</p></div>
     </div>` : ""}</section>`;
   return h;
 }

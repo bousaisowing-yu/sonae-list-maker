@@ -24,7 +24,7 @@ function introShell(){
     <div class="indots" aria-hidden="true">${P.map((_, j) => `<i class="${j === n ? "on" : ""}"></i>`).join("")}</div>
     ${last && !INTRO_BACK ? `<p class="wzsave">${WZ_LOCK}<span>入力した内容は、この端末の中だけに保存されます。</span></p>` : ""}</main>
     <p class="wzskip inrow">${n ? `<button class="linkbtn" data-act="inBack">‹ 戻る</button>` : ""}${last && !INTRO_BACK ? `<button class="linkbtn" data-act="wzOff">質問をとばして、ホームを見る</button>` : last ? "" : `<button class="linkbtn" data-act="inSkip">${INTRO_BACK ? "使い方にもどる" : "説明をとばして、始める"}</button>`}</p>
-    ${n || INTRO_BACK ? "" : `<p class="wzskip wzback0"><button class="linkbtn" data-act="impFile">前に入力した内容を戻す</button></p>`}
+    ${n || INTRO_BACK ? "" : `<p class="wzskip wzback0"><button class="linkbtn" data-act="impFile">前に入力した内容を戻す</button>${FS_LK()}</p>`}
   </div>${WZ_TOWN}</div>`;
 }
 const introGo = n => { INTRO = n; render(false); window.scrollTo(0, 0); };
