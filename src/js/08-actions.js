@@ -319,7 +319,7 @@ const ACT = {
   copyJson: () => copyJson(),
   importJson: () => importJson(),
   wipe1: () => { S.ui.wipe = true; render(); },
-  wipe2: () => { S = defaults(); try{ localStorage.removeItem(KEY); localStorage.removeItem(TSKEY); }catch(e){} render(false); window.scrollTo(0,0); toast("入力内容を消しました"); },
+  wipe2: () => { S = defaults(); try{ store().removeItem(KEY); store().removeItem(TSKEY); }catch(e){} render(false); window.scrollTo(0,0); toast("入力内容を消しました"); },
   wipeNo: () => { S.ui.wipe = false; render(); },
   savePdf: async () => { const L = window.PDF_LAST; const w = document.getElementById("pdf-why"); if (!L) return; let why = "";
     try{ const dl = await getDownloads(); if (dl){ await dl.save({filename:L.name, data:L.blob}); toast("保存しました"); const o = document.getElementById("ov"); if (o) o.remove(); return; } why = "ファイル保存の機能が、この画面では使えません。"; }

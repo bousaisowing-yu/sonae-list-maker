@@ -45,6 +45,7 @@
 | `public/ogp.jpg` | LINEなどでリンクを送った時に出る絵（1200×630）。変える時は、ファイルの名前も変えて、`src/page.html` の og:image も直す（同じ名前だと、前の絵が出続けることがある） |
 | `tools/build.mjs` | 配るための1つのページにまとめる |
 | `test/check.cjs` | 動くかを確かめる |
+| `dist/otameshi/`（公開すると `…/sonae-list-maker/otameshi/`） | お試し版。いつも、初めて開いた人の画面から始まる。入力は保存しないし、本物の入力にも触らない。`tools/build.mjs` が、同じアプリから作る |
 
 よく直す所
 

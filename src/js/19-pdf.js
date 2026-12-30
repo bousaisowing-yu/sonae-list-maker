@@ -1,8 +1,8 @@
 /* ===== PDF ===== */
 function loadScript(u){ return new Promise((ok, ng) => { const s = document.createElement("script"); s.src = u; s.onload = ok; s.onerror = () => ng(new Error("load " + u)); document.head.appendChild(s); }); }
 async function ensureLibs(){
-  if (!window.html2canvas) await loadScript("lib/html2canvas.min.js");
-  if (!window.jspdf) await loadScript("lib/jspdf.umd.min.js");
+  if (!window.html2canvas) await loadScript(TOP + "lib/html2canvas.min.js");
+  if (!window.jspdf) await loadScript(TOP + "lib/jspdf.umd.min.js");
 }
 const pP = p => `<span class="pp-p ${PRI_CLS[p]}">${PRI[p]}</span>`;
 const sub = (t) => `<div class="pp-small">${esc(t)}</div>`;
@@ -375,7 +375,7 @@ async function makePDF(kind){
 try{ document.documentElement.style.setProperty("--town", "url(" + IMG.town + ")"); }catch(e){}
 load(); wizInit(); a2Init(); render(false);
 /* 電波がない時も開けるようにする／保存した内容が消えにくいように、ブラウザに頼む */
-if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
+if (!TRY && "serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
   /* 開くたびに、新しい版がないかも見る（あれば裏で入れて、次に開いた時に出る） */
   const reg = () => navigator.serviceWorker.register("sw.js").then(r => r.update()).catch(() => {});
   if (document.readyState === "complete") reg(); else addEventListener("load", reg);

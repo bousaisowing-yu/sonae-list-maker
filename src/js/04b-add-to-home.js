@@ -19,7 +19,7 @@ const a2Shell = () => `<div class="wz wzbg a2"><div class="wrap">${saveBar("hero
 function a2Screen(){
   const e = a2Env(), inApp = e.line || e.app, br = e.ios ? "Safari" : "ブラウザ", used = a2Used();
   const step = (t, sub) => `<li><div><b>${t}</b>${sub ? `<span>${sub}</span>` : ""}</div></li>`;
-  const icon = `<div class="a2app"><img src="icon/icon-192.png" alt=""><span>備えリストメーカー</span></div>`;
+  const icon = `<div class="a2app"><img src="${TOP}icon/icon-192.png" alt=""><span>備えリストメーカー</span></div>`;
   let h, lead, main;
   if (A2_DONE) return `<section class="card a2card"><h2 class="wzq"><span class="hl">追加できました</span></h2>${icon}<p class="a2lead">この画面を閉じて、ホーム画面のアイコンから開いてください。</p></section>
     <p class="a2skip"><button class="linkbtn" data-act="a2Skip">このまま、ここで始める</button></p>`;
