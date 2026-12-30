@@ -76,7 +76,7 @@ function roomThingItems(r){
 const STD_L = {old:["1981年より前の基準","旧耐震"], new:["1981年基準","新耐震"], y2000:["2000年基準","木造のみ"]};
 function bStd(){ const b = S.bldg, y = Number(b.year), mo = Number(b.month) || 0; if (!y) return ""; if (y < 1981 || (y === 1981 && mo && mo < 6)) return "old"; if (y === 1981 && !mo) return "m81"; if (y < 2000 || (y === 2000 && mo && mo < 6)) return "new"; if (b.structure !== "wood") return "new"; if (y === 2000 && !mo) return "m00"; return "y2000"; }
 const stdLabel = k => STD_L[k] ? `${STD_L[k][0]}<small class="stdsub">（${STD_L[k][1]}）</small>` : "";
-function stdHtml(){ const k = bStd(); if (!k) return `<span class="muted">建築確認日を入れると、どの耐震基準で建てられたかが、ここに出ます。</span>`;
+function stdHtml(){ const k = bStd(); if (!k) return "";
   if (k === "m81") return `1981年は、6月より前か後かで基準が変わります。月も入れてください。`; if (k === "m00") return `木造で2000年は、6月より前か後かで基準が変わります。月も入れてください。`;
   return `耐震基準：<b>${stdLabel(k)}</b>${S.bldg.kakunin === "yes" ? "" : `<br><span class="small">書類で確認するまでは、目安です。</span>`}<br><span class="tiny muted">新しい基準でも、古くなったり、工事や増築の内容によっては、弱くなっていることがあります。</span>`; }
 function bldgDerive(){ const b = S.bldg; if (!b) return; if (!b.grade && /^g[123]$/.test(b.qual || "")) b.grade = b.qual;

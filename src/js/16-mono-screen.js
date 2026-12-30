@@ -86,7 +86,7 @@ function monoCard(r){
 /* 一覧の「変える」で開く、くわしい入力 */
 function monoDetail(r){
   const p = monoParts(r);
-  return `<div class="ldetail stack"><p class="kwhy">${esc(r.m.why || "")}</p>${p.extra}${MONO_GO[r.m.id] ? `<button type="button" class="btn small ghost" data-act="monoJump" data-k="${r.key}" data-id="${MONO_GO[r.m.id][0]}">${MONO_GO[r.m.id][1]}</button>` : ""}${p.more}</div>`;
+  return `<div class="ldetail stack">${p.extra}${MONO_GO[r.m.id] ? `<button type="button" class="btn small ghost" data-act="monoJump" data-k="${r.key}" data-id="${MONO_GO[r.m.id][0]}">${MONO_GO[r.m.id][1]}</button>` : ""}${p.more}</div>`;
 }
 /* 選んだ物の一覧（1行1品。1画面にたくさん見える） */
 function monoListEntries(rows){
@@ -133,7 +133,7 @@ function monoListRow(e, fid, seen){
     let body = "";
     if (x) body = `<div class="ldetail stack"><div class="itrow editing">${itemEditInputs(r, x, e.idx)}</div><div class="lact"><button class="linkbtn bad" data-act="delItem" data-k="${key}" data-i="${e.idx}">この品物を消す</button></div></div>`;
     else if (!seen.has(key)){ seen.add(key); body = `<div class="lact">${rm}</div>` + monoDetail(r); }
-    pop = `<div class="lpopbg" data-act="closeM" data-id="${oid}"></div><div class="lpop"><b class="lpt">${esc(e.name)}</b>${body}<div class="lclose"><button class="btn small ghost" data-act="closeM" data-id="${oid}" data-row="${rid}">閉じる</button></div></div>`;
+    pop = `<div class="lpopbg" data-act="closeM" data-id="${oid}"></div><div class="lpop"><b class="lpt">${!x && r.m.why ? ex(e.name, r.m.why) : esc(e.name)}</b>${body}<div class="lclose"><button class="btn small ghost" data-act="closeM" data-id="${oid}" data-row="${rid}">閉じる</button></div></div>`;
   }
   const cid = key + (fid && byWho(r) ? "|" + fid : ""), cut = !x && !done && cutting("mono");
   return `<div class="lrow nrow${cut && cutOff(cid) ? " off" : ""}${e.grp ? " grp" : ""}${x ? " child" : ""}${open ? " open" : ""}" id="${rid}"><div class="lgrid">${e.grp ? "" : okBtn(done, "monoDone", `data-k="${key}"${fid ? ` data-f="${fid}"` : ""}${x ? ` data-i="${e.idx}"` : ""}`, e.name)}
@@ -147,7 +147,7 @@ function monoOther(pl, fid){
   return blocks.map(([cn, rs, cc]) => {
     rs.sort((a, b) => PRI_ORDER[rowPri(a)] - PRI_ORDER[rowPri(b)]); const oid = "adc" + pl + cn, op = !!S.ui.open[oid];
     return `<div class="obox cat-${cc}"><button type="button" class="obtn" data-act="toggle" data-id="${esc(oid)}" aria-expanded="${op}"><b>${esc(cn)}</b><span>${rs.length}個 ${op ? "▲" : "▼"}</span></button>${op ? rs.map(r => { const at = `data-k="${r.key}"${fid ? ` data-f="${fid}"` : ""}`;
-      return `<div class="lrow nrow orow"><div class="lgrid"><span class="lname"><span class="lnm">${esc(r.name)}</span>${r.m.why ? `<small class="lwho">${esc(firstLine(r.m.why))}</small>` : ""}</span>${wantBtn("monoWant", at, r.name)}</div></div>`; }).join("") : ""}</div>`; }).join("")
+      return `<div class="lrow nrow orow"><div class="lgrid"><span class="lname"><span class="lnm">${r.m.why ? ex(r.name, r.m.why) : esc(r.name)}</span></span>${wantBtn("monoWant", at, r.name)}</div></div>`; }).join("") : ""}</div>`; }).join("")
     + foldBox("cmform", "ここにない物を、自分で書く", `${field("品名", '<input type="text" id="cm-n" placeholder="例：折りたたみ椅子">')}
     ${field("分類", `<select id="cm-c">${CATS.map(c => `<option value="${c[0]}">${c[1]}</option>`).join("")}</select>`)}
     <button class="btn block" data-act="addCustomMono">一覧に入れる</button>`);
@@ -175,6 +175,6 @@ function screenMono(){
   let h = pageHead("備えるモノ") + `<div class="mtabs">${PLACES.map(([k, n]) => `<button data-act="mtab" data-m="${k}" aria-pressed="${pl === k}">${n.replace(/^(普段|非常)/, "$1<br>")}</button>`).join("")}</div>${w.html}`
     + viewPanel("mono", n0, monoCount(w.rows, w.fid, true), body, done ? "" : (left ? cutBtn("mono") : "") + otherBox("mono", () => monoOther(pl, w.fid)));
   if (pl === "b") h += foldBox("memob", "持ち出し袋のメモ", `<div id="stash-bag">${field("非常持ち出し袋の置き場所", tx("stash.bag", "例：玄関の靴箱の上"))}</div><div class="stack reviewbox" id="rv-b">${bagNearest("b")}${field("期限が近い物を、いつからホームで知らせますか", expWhen())}${rvField("b")}</div>`);
-  if (pl === "s") h += foldBox("memos", "何日分を備えるか・備蓄のメモ", field("何日分を備えますか", radios("days", DAYS.map(d => [d, d + "日分"])), "") + `<p class="tiny muted">大規模な災害では、1週間分が望ましいとされています。数量の目安は、この日数・${nPeople()}人で計算します。</p><div class="stack reviewbox" id="rv-s">${bagNearest("s")}${field("期限が近い物を、いつからホームで知らせますか", expWhen())}${rvField("s")}</div>${kcalPanel()}`);
+  if (pl === "s") h += foldBox("memos", "何日分を備えるか・備蓄のメモ", fieldX("何日分を備えますか", `大規模な災害では、1週間分が望ましいとされています。数量の目安は、この日数・${nPeople()}人で計算します。`, radios("days", DAYS.map(d => [d, d + "日分"]))) + `<div class="stack reviewbox" id="rv-s">${bagNearest("s")}${field("期限が近い物を、いつからホームで知らせますか", expWhen())}${rvField("s")}</div>${kcalPanel()}`);
   return h;
 }

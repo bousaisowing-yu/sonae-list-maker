@@ -12,7 +12,7 @@ function kotoCard(it, cand){
   let body = "";
   if (open){
     if (it.custom) body += ownWhy(it);
-    else if (it.why) body += `<p class="kwhy"><b>理由：</b>${esc(it.why)}</p>`;
+    else if (it.why) body += `<p class="kwhy"><b>${ex("なぜ必要か", it.why)}</b></p>`;
     const li = x => `<li>${nl(x)}</li>`, fl = it.know ? it.how : it.facts;
     if (fl && fl.length) body += `<div><b>知っておくこと</b><ul class="howlist">${fl.map(li).join("")}</ul></div>`;
     if (!it.know && it.how && it.how.length) body += `<div><b>何をするか</b><ol class="howlist">${it.how.map(li).join("")}</ol></div>`;
@@ -99,7 +99,7 @@ function kotoCandGroups(){
   ].map(([t, gs]) => [t, gs.filter(g => g[3].length).map(g => [g[0], g[1], g[2], kotoSorted(g[3])])]).filter(x => x[1].length);
 }
 function kotoOther(){
-  return `<p class="kadnote"><i class="pstar on">★</i> は、先にやっておいてほしいコトです。</p>` + kotoCandGroups().flatMap(([, list]) => list).map(([gid, nm, , items]) => { const oid = "adk" + gid, op = !!S.ui.open[oid];
+  return `<p class="kadnote"><i class="pstar on">★</i> 先にやるコト</p>` + kotoCandGroups().flatMap(([, list]) => list).map(([gid, nm, , items]) => { const oid = "adk" + gid, op = !!S.ui.open[oid];
       return `<div class="obox kc-${/^[cw]/.test(gid) ? gid[0] : gid}"><button type="button" class="obtn" data-act="toggle" data-id="${esc(oid)}" aria-expanded="${op}"><b>${esc(nm)}</b><span>${items.length}個 ${op ? "▲" : "▼"}</span></button>${op ? items.map(i => { if (S.ui.open["k:" + i.id]) CPIN[i.id] = true; return kotoCard(i, true); }).join("") : ""}</div>`; }).join("")
     + foldBox("ckform", "ここにないコトを、自分で書く", `${field("何をするか", '<input type="text" id="ck-t" placeholder="例：町内会の防災委員に会う">')}
     ${field("理由（書かなくてもよい）", '<input type="text" id="ck-w" placeholder="なぜ必要か">')}
@@ -162,5 +162,5 @@ function kcalPanel(){
   return `<div class="info stack kcalbox"><b>食料のカロリー（${days}日分。単位 kcal）${anyMilk ? "とミルク（ml）" : ""}</b>
     <div class="kcpl">${all.map(line).join("")}${mem.length ? `<div class="kcp all"><div><b>家族全員（カロリー）</b></div><div class="kcn"><span>必要 ${f(need)}</span><span>備え ${f(have)}</span><span class="kcr">${have >= need ? "足りています" : "あと " + f(need - have)}</span></div></div>` : ""}</div>
     ${over ? `<p class="tiny muted">食べる人の必要量をこえた分が${f(over)}kcalあります（人ごとの「備え」には、数えていません）。</p>` : ""}${overMl ? `<p class="tiny muted">ミルクの必要量をこえた分が${f(overMl)}mlあります（「備え」には、数えていません）。</p>` : ""}${lost ? `<p class="tiny short">食べる人がいない品物があります（${f(lost)}kcal）：${lostNames.map(esc).join("、")}。「わが家のデータ」で食べるものを選んでください。</p>` : ""}${lostMilk.length ? `<p class="tiny short">ミルクを飲む人がいません。「わが家のデータ」の「食べるもの」で、「母乳・ミルク」を選んでください。</p>` : ""}
-    <p class="tiny muted">品物のカロリーは、食べる人で等分して配ります。1人の必要量までで止めて、余りは、ほかの人に回します。品物のカロリーは、「1つのカロリー」×数量です（食品の袋の裏の表示を見て入れます）。ミルクは、「1回の量×1日の回数×日数」で必要なmlを出します。備えは、品物の「1つで何ml分」×数量です（缶や箱の表示を見て入れます）。ミルクは、カロリーには数えません。</p></div>`;
+    <p class="small">${ex("計算のしかた", "品物のカロリーは、食べる人で等分して配ります。\n1人の必要量までで止めて、余りは、ほかの人に回します。\n品物のカロリーは、「1つのカロリー」×数量です（食品の袋の裏の表示を見て入れます）。\nミルクは、「1回の量×1日の回数×日数」で必要なmlを出します。\n備えは、品物の「1つで何ml分」×数量です（缶や箱の表示を見て入れます）。\nミルクは、カロリーには数えません。")}</p></div>`;
 }

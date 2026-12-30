@@ -1,0 +1,10 @@
+/* 下線の言葉と、その説明（04d-explain.js）。見た目は「家族で決めておくこと」の下線と同じ */
+.xw{color:inherit;text-decoration:underline;text-decoration-color:#2F8A45;text-decoration-thickness:2px;text-underline-offset:5px;cursor:pointer;padding:10px 0;margin:-10px 0;-webkit-tap-highlight-color:transparent}
+.xw[aria-expanded=true]{background:#DDF0D3;border-radius:6px}
+.xw:focus-visible{outline:3px solid #F7C531;outline-offset:2px;border-radius:6px}
+#xpop{position:fixed;z-index:9999;box-sizing:border-box;max-height:60vh;overflow-wrap:anywhere;white-space:pre-line;background:#F1F9EC;border:2px solid #2F8A45;border-radius:14px;padding:10px 14px;font-size:15px;line-height:1.65;color:var(--ink);box-shadow:0 6px 18px rgba(20,50,30,.28);text-align:left}
+#xpop::before{content:"";position:absolute;top:-9px;left:var(--x,40px);width:14px;height:14px;background:#F1F9EC;border-left:2px solid #2F8A45;border-top:2px solid #2F8A45;transform:rotate(45deg)}
+#xpop.up::before{top:auto;bottom:-9px;transform:rotate(225deg)}
+.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.stdbox:empty{display:none}
+.wq .one1{white-space:nowrap}
