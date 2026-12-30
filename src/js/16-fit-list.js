@@ -55,7 +55,7 @@ function meritRows(kind){
 }
 const MERIT_T = {mono:"わが家に合わせたリストです", koto:"わが家に合うコトが分かります"};
 const merit = {shown:{}, h:0, off:0};
-const meritKind = () => typeof S.ui.wiz === "number" || A2 || !S.family.length || S.ui.cut || S.ui.askq || S.ui.merit ? "" : S.ui.tab === "mono" && !S.ui.madd ? "mono" : S.ui.tab === "koto" && !S.ui.kadd ? "koto" : "";
+const meritKind = () => typeof S.ui.wiz === "number" || A2 || KM || !S.family.length || S.ui.cut || S.ui.askq || S.ui.merit ? "" : S.ui.tab === "mono" && !S.ui.madd ? "mono" : S.ui.tab === "koto" && !S.ui.kadd ? "koto" : "";
 function meritHide(){ clearTimeout(merit.off); const e = document.getElementById("merit"); if (e) e.remove(); }
 function meritShow(k){
   if (meritKind() !== k || merit.shown[k] || document.getElementById("ov") || document.querySelector(".wrpop,.lpop")) return;
@@ -83,7 +83,7 @@ const meritSeen = k => { S.ui.meritSeen = Object.assign({}, S.ui.meritSeen, {[k]
 /* 迷った時だけ出る、短い案内。はずす・追加するの画面で、「はずす」「もどす」を押した時と、しばらく何も押さない時に出る */
 const MAYOI_SEC = 15;
 const mayoi = {h:0, seen:false};
-const mayoiHere = () => typeof S.ui.wiz !== "number" && !S.ui.askq && ((S.ui.tab === "mono" && (S.ui.madd || S.ui.cut)) || (S.ui.tab === "koto" && (S.ui.kadd || S.ui.cut)));
+const mayoiHere = () => !KM && typeof S.ui.wiz !== "number" && !S.ui.askq && ((S.ui.tab === "mono" && (S.ui.madd || S.ui.cut)) || (S.ui.tab === "koto" && (S.ui.kadd || S.ui.cut)));
 function mayoiHide(){ const e = document.getElementById("mayoi"); if (e) e.remove(); }
 function mayoiShow(){
   if (mayoi.seen || !mayoiHere() || document.getElementById("mayoi")) return;

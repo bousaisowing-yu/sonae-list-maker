@@ -54,7 +54,7 @@
 <script>
 (() => {
   const el = document.getElementById("splash"), t0 = performance.now(); let seen = false;
-  try{ seen = !!sessionStorage.getItem("splash"); sessionStorage.setItem("splash", "1"); }catch(e){}
+  try{ seen = !window.OTAMESHI && !!sessionStorage.getItem("splash"); sessionStorage.setItem("splash", "1"); }catch(e){}
   if (seen || matchMedia("(prefers-reduced-motion:reduce)").matches) { el.classList.add("still"); window.splashReady = () => el.remove(); return; }
   const bye = () => { const a = document.getElementById("app"); if (a) a.inert = false; removeEventListener("keydown", bye); el.classList.add("bye"); setTimeout(() => el.remove(), 420); };
   el.classList.add("go");

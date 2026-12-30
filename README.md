@@ -45,6 +45,7 @@
 | `public/ogp.jpg` | LINEなどでリンクを送った時に出る絵（1200×630）。変える時は、ファイルの名前も変えて、`src/page.html` の og:image も直す（同じ名前だと、前の絵が出続けることがある） |
 | `tools/build.mjs` | 配るための1つのページにまとめる |
 | `test/check.cjs` | 動くかを確かめる |
+| `dist/otameshi/`（公開すると `…/sonae-list-maker/otameshi/`） | お試し版。いつも、初めて開いた人の画面から始まる。入力は保存しないし、本物の入力にも触らない。`tools/build.mjs` が、同じアプリから作る |
 
 よく直す所
 
@@ -52,6 +53,7 @@
 |---|---|
 | 備えるモノの項目 | `src/js/02-content-basic-and-mono.js` |
 | 最初から一覧に出すモノ | `src/js/02-content-basic-and-mono.js` の `FIRST` と `FIRST_IF`（置き場所ごと。ここにない物は「追加する」に入る） |
+| 家族で決めておくこと（災害ごとの質問） | `src/js/15b-kimeru.js` |
 | 備えるコトの項目 | `src/js/10-content-koto.js`（部屋と建物は `09-content-rooms-and-house.js`） |
 | 最初の質問 | `src/js/05-first-questions.js` |
 | ホーム画面に追加する案内 | `src/js/04b-add-to-home.js` |
@@ -90,6 +92,7 @@
 ## 使っている部品
 
 - [html2canvas](https://github.com/niklasvh/html2canvas) 1.4.1（MIT）
+- [BudouX](https://github.com/google/budoux) 0.11.0（Apache License 2.0）
 - [jsPDF](https://github.com/parallax/jsPDF) 2.5.1（MIT）
 - [BIZ UDPGothic](https://github.com/googlefonts/morisawa-biz-ud-gothic)（SIL Open Font License 1.1）
 

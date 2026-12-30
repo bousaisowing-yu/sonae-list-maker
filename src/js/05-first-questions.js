@@ -24,7 +24,7 @@ const heroBand = () => `<div class="hero hband under"><img src="${IMG.hero}" alt
    iPhone のホーム画面から開くと、画面の一番上に、時計の帯のぼかしが重なる（iOS 26 から）。一番上に、色の付いた、横いっぱいの固定の帯があると、ぼかしが出ない。
    だから、帯に色を付け、その上に、後ろの絵と同じ絵を敷いて、つながって見えるようにしている（page.html の .savebar.over）。帯を透明にしない */
 document.documentElement.style.setProperty("--art-hero", `url("${IMG.hero}")`);
-const saveBar = over => `<div class="savebar${over ? " over on-" + over : ""}">${storageOK && a2Used() ? `<span class="autosv" id="autosv">✓ 自動で保存しています</span>` : ""}<input type="file" id="top-imp" accept=".json,application/json" hidden></div>`;
+const saveBar = over => `<div class="savebar${over ? " over on-" + over : ""}">${TRY ? `<span class="autosv">お試し版（保存されません）</span>` : storageOK && a2Used() ? `<span class="autosv" id="autosv">✓ 自動で保存しています</span>` : ""}<input type="file" id="top-imp" accept=".json,application/json" hidden></div>`;
 /* ファイルに残す・ファイルから戻す（スマホを替える時）。ふだんは自動で保存されるので、ホームの一番下だけに出す */
 const fileBox = () => `<div class="sub stack"><b>スマホを替える時</b><p class="tiny muted">入力した内容を、新しいスマホにうつせます。</p>
     <button class="btn block ghost" data-act="expJson">前のスマホで：ファイルに残す</button>

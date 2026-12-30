@@ -1,6 +1,9 @@
 /* ===== 状態・保存・入力の仕組み ===== */
 /* 保存は、使う人の端末の中（localStorage）だけ。外には送らない。KEY を変えると、入力が消えて見えるので、変えない */
 const KEY = "wagaya-bosai-karte-v1";
+/* お試し版（otameshi/）：いつも、初めて開いた人の画面から始まる。端末の中の本物の入力は、読まないし、書きかえない */
+const TRY = !!window.OTAMESHI, TOP = TRY ? "../" : "";
+const store = () => TRY ? window.OTAMESHI : localStorage;
 const uid = () => Math.random().toString(36).slice(2, 8);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const nl = s => esc(s).replace(/\n/g, "<br>");
@@ -10,7 +13,7 @@ function defaults(){
     v: 1,
     family: [], care: {}, housing: "", housingTotal: "", housingFloor: "", days: 3,
     places: [], shelter: "", msgTel: "",
-    worst: {apart:[], night:[], kids:[]}, talkNote: "", kaeriNote: "", shelterNote: "", contactAlt: [], contactOther: "", evac: {},
+    worst: {apart:[], night:[], kids:[]}, talkNote: "", kaeriNote: "", shelterNote: "", contactAlt: [], contactOther: "", evac: {}, km: {}, /* km：家族で決めておくこと（15b-kimeru.js） */
     hosp: {n:"", t:""}, epi: {place:"", know:false, exp:""}, alarm: {since:"", has:""}, breaker: {since:"", has:""}, fext: {has:"", since:"", exp:""}, acard: {allergy:"", meds:"", name:"", tel:""},
     meet: {quake:{a:"",b:""}, tsunami:{a:"",b:""}, flood:{a:"",b:""}, landslide:{a:"",b:""}},
     land: {home:{tsunami:"",flood:"",landslide:"",shindo:""}},
@@ -45,7 +48,7 @@ let storageOK = true;
 let saveTimer = 0;
 function load(){
   try{
-    const raw = localStorage.getItem(KEY);
+    const raw = store().getItem(KEY);
     if (raw) S = migrate(merge(defaults(), JSON.parse(raw)));
   }catch(e){ storageOK = false; }
 }
@@ -161,7 +164,7 @@ function mergeOld(o){
 let PENDING_IMP = "";
 const TSKEY = KEY + ":ts";
 function saveNow(){
-  try{ localStorage.setItem(KEY, JSON.stringify(S)); localStorage.setItem(TSKEY, String(Date.now())); }catch(e){ if (storageOK){ storageOK = false; const b = document.getElementById("autosv"); if (b) b.remove(); toast("自動で保存できませんでした"); } }
+  try{ store().setItem(KEY, JSON.stringify(S)); store().setItem(TSKEY, String(Date.now())); }catch(e){ if (storageOK){ storageOK = false; const b = document.getElementById("autosv"); if (b) b.remove(); toast("自動で保存できませんでした"); } }
 }
 function save(){
   try{ (S.family || []).forEach(m => { syncAllergy(m); if (careHas(m)) m.noCare = false; if (mcareHas(m)) m.mcNone = false; m.cares = m.cares || {}; if (m.yAllergy || allergyHas(m)) m.cares.allergy = true; else if (m.noAllergy) m.cares.allergy = false; }); }catch(e){}

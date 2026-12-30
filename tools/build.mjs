@@ -19,6 +19,11 @@ for (const bad of ["cdnjs", "googleapis", "gstatic", "window.claude"]) if ((page
 fs.rmSync(P("dist"), {recursive: true, force: true});
 fs.cpSync(P("public"), P("dist"), {recursive: true});
 fs.writeFileSync(P("dist/index.html"), page); fs.writeFileSync(P("dist/app.js"), js);
+// お試し版：同じアプリを、いつも初めて開いた人の画面から始める。入力は画面を閉じるまでの間だけ覚えて、端末には残さない
+let trial = page.replace("<body>", () => `<body><script>window.OTAMESHI = (m => ({getItem: k => k in m ? m[k] : null, setItem: (k, v) => { m[k] = String(v); }, removeItem: k => { delete m[k]; }}))({});</script>`).replace("<title>", "<title>お試し版：");
+for (const f of [APP, "manifest.webmanifest", "font/font.css", "icon/icon-192.png", "icon/apple-touch-icon.png"]) { if (!trial.includes(`"${f}"`)) throw new Error("お試し版で場所を直せません：" + f); trial = trial.replaceAll(`"${f}"`, `"../${f}"`); }
+if (!trial.includes("window.OTAMESHI = ")) throw new Error("お試し版の印が入っていません");
+fs.mkdirSync(P("dist/otameshi")); fs.writeFileSync(P("dist/otameshi/index.html"), trial);
 // アイコンの絵が変わった時に、入れてあるスマホが気づけるように、絵ごとの番号を付ける
 fs.writeFileSync(P("dist/manifest.webmanifest"), rd(P("public/manifest.webmanifest")).replace(/icon\/[\w-]+\.png/g, f => f + "?v=" + crypto.createHash("sha256").update(fs.readFileSync(P("public", f))).digest("hex").slice(0, 8)));
 

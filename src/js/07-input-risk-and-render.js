@@ -139,11 +139,13 @@ function dzShell(){
 const wzGo = n => { S.ui.wiz = n; S.ui.wzPop = null; save(); render(false); window.scrollTo(0, 0); };
 const wzFinish = () => { S.ui.wiz = null; S.ui.wizDone = true; S.ui.wizJust = true; if (!S.sowDone) S.ui.wzRes = true; S.ui.tab = "home"; S.ui.qopen = true; save(); render(false); window.scrollTo(0, 0); };
 /* 種をまく、数秒のアニメーション */
-/* 種を植える動き。利用者のGIFの1〜6コマ目（種をのせた土を両手で下ろす→種が穴に入る→土を寄せる→押さえる→手がはなれる）の間を、なめらかにつないだ動く絵（public/sow/tane.webp、6秒、1回だけ動く。芽は出さない。手や土を半透明で重ねると「二重に見える」ので、形が変わる所は1コマで切りかえる）。
-   大きいので本体には入れず、開いたあとで裏で読んでおく。最後は、手が外へ出てから、ホームの1番目の種の絵（SEED_ART[0]）に変わる。まだ読めていない時は、動きを出さずに結果を出す */
+/* 種を植える動き。利用者のGIFの絵から、土の動く絵（public/sow/tane.webp、7秒、1回だけ動く）と、手の絵4枚（手のひら p0・p1、手の甲 b0・b1。0＝左、1＝右）を作った。
+   手は、腕ごと動かす（05-questions.css の sw6-）。手のひらで種を置く→画面の外へ引く→手の甲で戻って土を寄せ、押さえる→外へ引き上げる。見えている間は、手の絵を入れかえず、薄く重ねない（つながって見えなくなる）。芽は出さない。
+   土の絵は大きいので本体には入れず、開いたあとで裏で読んでおく。最後は、ホームの1番目の種の絵（SEED_ART[0]）に変わる。まだ読めていない時は、動きを出さずに結果を出す */
 const SOW_MV = "{{sow}}"; let sowMv = null;
 function sowLoad(){ if (!sowMv) sowMv = fetch(SOW_MV).then(r => r.ok ? r.blob() : Promise.reject(r.status)).then(b => URL.createObjectURL(b)).catch(() => { sowMv = null; return ""; }); return sowMv; }
-function sowSvg(){ return `<div class="sow sow4" aria-hidden="true"><div class="sw4-cam"></div><img class="sw4-end" src="${SEED_ART[0]}" alt="" draggable="false"></div>`; }
+const SOW_HAND = {p0:"{{img:sow/p0.webp}}", p1:"{{img:sow/p1.webp}}", b0:"{{img:sow/b0.webp}}", b1:"{{img:sow/b1.webp}}"};
+function sowSvg(){ return `<div class="sow sow4" aria-hidden="true"><div class="sw4-cam">${Object.keys(SOW_HAND).map(k => `<img class="sw6 sw6-${k}" src="data:image/webp;base64,${SOW_HAND[k]}" alt="" draggable="false">`).join("")}</div><img class="sw4-end" src="${SEED_ART[0]}" alt="" draggable="false"></div>`; }
 function sowStart(){
   if (S.sowDone) return;
   if (!document.getElementById("splash")) sowLoad();
@@ -154,7 +156,7 @@ function sowStart(){
     Promise.race([still ? "" : sowLoad(), late(2500)]).then(u => {
       if (!u){ p.classList.add("nomv", "go"); return; }
       const im = new Image(); im.alt = ""; im.draggable = false; im.src = u;
-      return Promise.race([im.decode().catch(() => {}), late(800)]).then(() => { p.querySelector(".sw4-cam").appendChild(im); p.classList.add("go"); });
+      return Promise.race([Promise.all([im, ...p.querySelectorAll(".sw6")].map(x => x.decode().catch(() => {}))), late(800)]).then(() => { im.className = "sw6-soil"; p.querySelector(".sw4-cam").prepend(im); p.classList.add("go"); });
     });
   };
   go();
@@ -189,6 +191,7 @@ function wzResPop(){
 }
 function shell(){
   if (A2) return a2Shell();
+  if (KM) return kmShell();
   if (typeof S.ui.wiz === "number") return wizShell();
   if (S.ui.zFrom && ((S.ui.dz && !S.ui.dz.who) || (S.ui.pz && !S.ui.pz.who) || (S.ui.rz && !S.ui.rz.who))){ S.ui.dz = null; S.ui.pz = null; S.ui.rz = null; S.ui.zFrom = false; S.ui.tab = S.ui.zTab || "data"; }
   const inner = S.ui.dz ? dzShell() : S.ui.pz ? pzShell() : S.ui.hz ? hzShell() : S.ui.rz ? rzShell() : "";
@@ -253,6 +256,7 @@ function render(keep){
   if (keep !== false){ window.scrollTo(0, y); if (anc){ const g = document.querySelectorAll('#app ' + anc.sel)[anc.n]; if (g) window.scrollBy(0, g.getBoundingClientRect().top - ancTop); } }
 
   try{ placeLpop(); }catch(e){}
+  if (KM) kmWire();
   mayoiWait(); meritWait(); sowStart();
 }
 /* 「⋯」の吹き出し：一覧の枠の外に出して、押した行のすぐ下（下に入らない時は上）に重ねる */
@@ -275,6 +279,7 @@ const SCR = {};
 const AGE_ORDER = ["senior","adult","teen","child","toddler","wean","milk"];
 const sortFamily = () => { S.family.sort((a, b) => AGE_ORDER.indexOf(a.age) - AGE_ORDER.indexOf(b.age)); };
 function go(tab, anchor){
+  KM = null;
   S.ui.madd = ""; S.ui.kadd = false; S.ui.cut = null; S.ui.askq = null; S.ui.merit = "";
   if (tab === "koto" && anchor && anchor.startsWith("kc-")){ const it = buildKoto().find(x => x.id === anchor.slice(3)); if (it && !kIn(it)){ const q = (S.todo[it.id] = S.todo[it.id] || {}); q.on = true; delete q.hide; } }
   if (tab === "risk" && anchor && anchor !== "sec-maps" && !anchor.startsWith("map-")){ const r = S.rooms.find(x => anchor === "m-" + x.id), pl = anchor.startsWith("m-pl-") ? placeOf(anchor.slice(5)) : null; S.ui.rz = r ? {mode:"room", who:r.id, k:rzRoomSteps(r)[0]} : pl ? {mode:"place", who:pl.id, k:rzPlaceSteps(pl)[0]} : anchor === "sec-rooms" ? {mode:"room", who:""} : {mode:"place", who:""}; save(); render(false); window.scrollTo(0, 0); return; }
