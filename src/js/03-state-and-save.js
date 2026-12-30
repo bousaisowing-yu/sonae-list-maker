@@ -24,7 +24,7 @@ function defaults(){
     todo: {}, choice: {},
     docs: {ll:{}, ins:[{},{},{}], other:[{},{},{}], chk:[]},
     pets: [],
-    stash: {bag:"", stock:"", docs:""},
+    stash: {bag:"", stock:"", docs:""}, expWhen: "1", /* expWhen：期限を知らせる時期（16b-expiry.js） */
     medical: {dev:[], devOther:"", battery:"", vendor:"", vtel:"", nurse:"", ntel:"", helper:"", htel:"", think:""},
     terrainNote: "",
     per: {diaper:"", period:""},

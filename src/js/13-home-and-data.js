@@ -106,7 +106,8 @@ function nextCard(){
     ${[["d","普段持ち歩くもの"],["b","非常持ち出し袋"],["s","備蓄"]].map(([pl, nm]) => { const m = monoStats(pl); return row(`data-act="gotolist" data-tab="mono" data-mtab="${pl}"`, nm, m.d, m.n); }).join("")}</section>`;
 }
 function screenHome(){
-  let h = seedCard();
+  const xb = expBox(), tip = xb && saveTip();   /* 期限の知らせがある時は、「消えることがある」の吹き出しを、重ねずに下に置く */
+  let h = xb + (tip ? `<div class="tipflow">${tip}</div>` : "") + seedCard();
   if (S.family.length) h += `<section class="card stack"><h2 class="band">わが家の情報</h2><button class="btn ghost block big" data-act="tab" data-tab="data">わが家のデータ</button><p class="tiny muted" style="margin:0 4px">家族・ペット・自宅の建物・家の中の安全・災害のリスクを入れると、備えるコト・備えるモノが、わが家に合わせて増えます。</p></section>`;
   else h += nextCard();
   h += lineCard();

@@ -1,0 +1,12 @@
+/* 期限が近い物の知らせ（ホームの一番上） */
+.expbox{background:#FFF3C4;border:2px solid #E3B93F;display:grid;gap:8px}
+.expbox h2{margin:0 4px 2px;font-size:19px;line-height:1.45;color:#3B3000}
+.exprow{font:inherit;display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;text-align:left;width:100%;min-height:58px;padding:8px 12px;border:1.5px solid #E8D28A;border-radius:14px;background:#fff;color:var(--ink);cursor:pointer}
+.exprow b,.exprow small{display:block}.exprow b{font-size:17px;line-height:1.4}.exprow small{font-size:13.5px;color:#46563D}
+.exprow em{font-style:normal;font-weight:700;font-size:14.5px;white-space:nowrap;background:#FFE9A0;color:#3B3000;border-radius:999px;padding:5px 11px}
+.exprow.late em{background:#B3261E;color:#fff}
+.exprow i{font-style:normal;font-size:22px;color:#6B7A62}
+.expbox .linkbtn{min-height:44px;justify-self:center}.expbox .expwh{font-size:14px;margin-bottom:-8px}
+.expset .lbl{display:block;margin:4px 4px 6px}
+.exprow small span{display:inline-block;margin-right:10px}
+.tipflow .svtipbox{height:auto}.tipflow .svtip{position:relative;top:0}.tipflow .svtip::before{display:none}

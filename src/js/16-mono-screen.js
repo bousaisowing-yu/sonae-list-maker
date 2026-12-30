@@ -173,8 +173,8 @@ function screenMono(){
   else h += (() => { const seen = new Set(); if (pl === "d" && S.family.length) return monoByPerson(act, seen); { const np = act.filter(r => !isPetRow(r)); return monoListHtml(monoListEntries(np), "", seen) + CARES.map(([ck, cn]) => { const g = act.filter(r => careOfRow(r) === ck); return g.length ? `<div class="lgroup">${esc(cn)}（${g.length}）</div>${monoListHtml(monoListEntries(g), "", seen, true)}` : ""; }).join(""); } })();
   if (act.length > 5) h += addBtn;
   h += `</section>`;
-  if (pl === "b") h += `<section class="card stack"><h2 class="band">持ち出し袋のメモ</h2><div id="stash-bag">${field("非常持ち出し袋の置き場所", tx("stash.bag", "例：玄関の靴箱の上"))}</div><div class="stack reviewbox" id="rv-b">${bagNearest("b")}${rvField("b")}</div></section>`;
-  if (pl === "s") h += `<section class="card stack"><h2 class="band">備蓄のメモ</h2><div class="stack reviewbox" id="rv-s">${bagNearest("s")}${rvField("s")}</div></section>` + `<section class="card stack">${kcalPanel()}</section>`;
+  if (pl === "b") h += `<section class="card stack"><h2 class="band">持ち出し袋のメモ</h2><div id="stash-bag">${field("非常持ち出し袋の置き場所", tx("stash.bag", "例：玄関の靴箱の上"))}</div><div class="stack reviewbox" id="rv-b">${bagNearest("b")}${field("期限が近い物を、いつからホームで知らせますか", expWhen())}${rvField("b")}</div></section>`;
+  if (pl === "s") h += `<section class="card stack"><h2 class="band">備蓄のメモ</h2><div class="stack reviewbox" id="rv-s">${bagNearest("s")}${field("期限が近い物を、いつからホームで知らせますか", expWhen())}${rvField("s")}</div></section>` + `<section class="card stack">${kcalPanel()}</section>`;
   return h;
 }
 

@@ -60,6 +60,7 @@
 | 自動保存の知らせと、ファイルに残す・ファイルから戻す | `src/js/05-first-questions.js` の `saveBar` と `fileBox`、`src/js/18-save-and-export.js` |
 | ホームと、わが家のデータ | `src/js/13-home-and-data.js` |
 | リストをはずす・足す案内と、迷った時の短い案内 | `src/js/16-fit-list.js` |
+| 期限が近い物の知らせ | `src/js/16b-expiry.js` |
 | 使い方の文 | `src/js/17-help.js` |
 | PDF | `src/js/19-pdf.js` |
 
