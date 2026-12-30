@@ -3,6 +3,28 @@
 const rowItems = r => rowSt(r).items || [];
 const rowExp = r => { const e = rowItems(r).map(x => x.exp).filter(Boolean).sort()[0]; return e || rowSt(r).exp || ""; };
 const fmtYm = e => /^(\d{4})-(\d{2})$/.test(e || "") ? e.replace(/^(\d{4})-(\d{2})$/, (_, y, m) => y + "年" + Number(m) + "月") : (e || "");
+/* 1品ずつの「備えた」。前からのデータ（種類の方にだけチェックがある）は、中の品物も全部備えたと読む */
+const itemHave = (r, x) => !!x.have || (!!rowSt(r).have && !rowNamed(r).some(y => y.have));
+const rowDone = (r, f) => f && byWho(r) ? whoHave(rowSt(r), f) : rowHave(r);
+const itemsHave = r => { const st = rowSt(r), l = rowNamed(r); if (l.length && st.have){ if (!l.some(x => x.have)) l.forEach(x => { x.have = true; }); st.have = false; } };
+const syncHave = r => { if (rowNamed(r).length) rowSt(r).have = false; };
+function setHave(r, f, x, on){
+  const st = (S.mono[r.key] = S.mono[r.key] || {});
+  if (x){ itemsHave(r); x.have = on; }
+  else if (f && byWho(r)){ if (!st.hw) st.hw = Object.fromEntries((st.who || []).map(id => [id, !!st.have])); st.hw[f] = on; st.have = rowHave(r); }
+  else st.have = on;
+}
+/* 「まだ」の一覧で期限を入れたら、持っているということなので、閉じた時に「備えた」に移す */
+let EXP0 = "";
+const popAt = id => { const [k, i] = id.slice(2).split("|"), r = monoRowsAll().find(x => x.key === k); return {k, r, x:r && i !== undefined ? rowItems(r)[+i] : null}; };
+const expOf = id => { const {r, x} = popAt(id); return (r && (x || rowSt(r)).exp) || ""; };
+function expMoved(id){
+  const {k, r, x} = popAt(id), f = cutWho(), e = expOf(id); if (!r || viewDone("mono") || !e || e === EXP0 || (x ? itemHave(r, x) : rowDone(r, f))) return;
+  if (!x && rowNamed(r).length) return;
+  const bak = JSON.stringify(rowSt(r)); setHave(r, f, x, true); toast((x ? x.n : shortName(r.name)) + "を、「備えた」に入れました", () => { S.mono[k] = JSON.parse(bak); save(); render(true); });
+}
+const MEMO_AT = {"stash-bag":"memob", "rv-b":"memob", "rv-s":"memos"};
+const addedEnd = v => { const n = Object.keys(S.ui.added || {}).length; S.ui.added = {}; if (n) S.ui[v] = false; save(); render(true); if (n) toast(n + "個、「まだ」に入れました"); };
 function itemEditInputs(r, x, i){ const k = r.key, food = r.cat === "food";
   return `<input type="text" data-p="mono.${k}.items.${i}.n" value="${esc(x.n || "")}" placeholder="品名">
       <input type="number" inputmode="numeric" data-p="mono.${k}.items.${i}.q" value="${esc(x.q || "")}" placeholder="数量" class="itq">
@@ -77,51 +99,53 @@ function monoListEntries(rows){
   const ci = x => { const i = CATS.findIndex(c => c[0] === x.r.cat); return i < 0 ? 99 : i; };
   return out.sort((a, b) => ci(a) - ci(b) || PRI_ORDER[rowPri(a.r)] - PRI_ORDER[rowPri(b.r)]);
 }
-function monoListHtml(entries, fid, seen, noHead){
+/* 「まだ」か「備えた」の、片方だけにする。開いている物は、閉じるまで動かさない */
+function monoView(entries, fid, done){
+  const op = k => !!S.ui.open[k], out = [];
+  entries.forEach(e => { const r = e.r;
+    if (e.grp) out.push(e);
+    else if (e.child){ if (itemHave(r, rowItems(r)[e.idx] || {}) === done || op("mi" + r.key + "|" + e.idx)) out.push(e); }
+    else if (rowDone(r, fid) === done || op("me" + r.key)) out.push(e); });
+  return out.filter((e, i) => !e.grp || (out[i + 1] && out[i + 1].child && out[i + 1].r === e.r) || op("me" + e.r.key));
+}
+const monoCount = (rows, fid, done) => rows.filter(r => { const l = rowNamed(r); return l.length ? l.some(x => itemHave(r, x) === done) : rowDone(r, fid) === done; }).length;
+function monoListHtml(entries, fid, seen, title){
   if (!entries.length) return "";
-  const groups = []; entries.forEach(e => { const g = groups[groups.length - 1]; if (g && g.cat === e.r.cat) g.es.push(e); else groups.push({cat:e.r.cat, es:[e]}); });
-  return groups.map(g => { const nm = (CATS.find(c => c[0] === g.cat) || [0, "その他"])[1];
-    return `<div class="lbox cat-${g.cat}">${noHead ? "" : `<div class="lcat"><h3>${nm}</h3><span>${g.es.filter(e => !e.grp).length}件</span></div>`}${g.es.map(e => monoListRow(e, fid, seen)).join("")}</div>`; }).join("");
+  const groups = []; entries.forEach(e => { const c = title ? "own" : e.r.cat, g = groups[groups.length - 1]; if (g && g.cat === c) g.es.push(e); else groups.push({cat:c, es:[e]}); });
+  return groups.map(g => `<div class="lsec cat-${g.cat}"><h3>${title ? esc(title) : (CATS.find(c => c[0] === g.cat) || [0, "その他"])[1]}</h3>${g.es.map(e => monoListRow(e, fid, seen)).join("")}</div>`).join("");
 }
+/* 期限。切れた物・近い物は、色で分かるようにする */
+const expTxt = e => { const s = expState(e); return e ? `<span class="mp${s ? " ex" + s : ""}">期限 ${esc(fmtYm(e))}${s === 2 ? "（切れています）" : ""}</span>` : ""; };
 function monoListRow(e, fid, seen){
-  if (e.grp){ const r = e.r, key = r.key, open = !!S.ui.open["me" + key]; let panel = "";
-    if (open && !seen.has(key)){ seen.add(key); panel = monoDetail(r); }
-    const rid = "lr-" + String(key).replace(/[^\w-]/g, "_");
-    return `<div class="lrow grp cat-${r.cat}${open ? " open" : ""}" id="${rid}"><div class="lgrid"><span class="gmark" aria-hidden="true">▼</span>
-      <span class="lname">${pmark(r)}<span class="lnm">${esc(e.name)}</span><small class="lwho">${e.n}種類</small></span><button class="lhint" data-act="toggle" data-id="me${key}">＋ 品物を足す</button>
-      <button class="lmore" data-act="toggle" data-id="me${key}" aria-label="品物を足す・はずす" aria-expanded="${open}">${open ? "×" : "⋯"}</button></div>
-      ${open ? `<div class="lpopbg" data-act="closeM" data-id="me${key}"></div><div class="lpop"><div class="lact"><button class="linkbtn bad" data-act="removeNeed" data-k="${key}"${fid ? ` data-f="${fid}"` : ""}>はずす（必要ない）</button></div>` : ""}${panel}${open ? `<div class="lclose"><button class="btn small ghost" data-act="closeM" data-id="me${key}" data-row="${rid}">閉じる</button></div></div>` : ""}</div>`; }
-  if (e.child){ const r = e.r, key = r.key, x = rowItems(r)[e.idx] || {}, ok = "mi" + key + "|" + e.idx, open = !!S.ui.open[ok], rid = "lc-" + String(key).replace(/[^\w-]/g, "_") + "-" + e.idx;
-    return `<div class="lrow child cat-${r.cat} ${x.have ? "have" : ""}${open ? " open" : ""}" id="${rid}"><div class="lgrid"><input type="checkbox" data-p="mono.${key}.items.${e.idx}.have" ${x.have ? "checked" : ""} aria-label="備えた">
-      <span class="lname"><span class="lnm">${esc(e.name)}</span><small class="lwho">${[e.qty, e.kcal, e.ml, e.exp ? "期限 " + fmtYm(e.exp) : ""].filter(Boolean).map(v => `<span class="mp">${esc(v)}</span>`).join("") || "数量・期限は未入力"}</small></span><span class="lqty"></span>
-      <button class="lmore" data-act="toggle" data-id="${ok}" aria-label="直す・消す" aria-expanded="${open}">${open ? "×" : "⋯"}</button></div>
-      ${open ? `<div class="lpopbg" data-act="closeM" data-id="${ok}"></div><div class="lpop"><div class="ldetail stack"><div class="itrow editing">${itemEditInputs(r, x, e.idx)}</div><div class="lact"><button class="linkbtn bad" data-act="delItem" data-k="${key}" data-i="${e.idx}">この品物を消す</button></div></div><div class="lclose"><button class="btn small ghost" data-act="closeM" data-id="${ok}" data-row="${rid}">閉じる</button></div></div>` : ""}</div>`; }
-  const r = e.r, st = rowSt(r), key = r.key, open = !!S.ui.open["me" + key];
-  const itm = e.item ? (rowItems(r)[e.idx] || {}) : null, done = e.item ? !!itm.have : fid ? whoHave(st, fid) : !!st.have;
-  const box = e.item ? `<input type="checkbox" data-p="mono.${key}.items.${e.idx}.have" ${itm.have ? "checked" : ""} aria-label="備えた">` : fid ? `<input type="checkbox" data-act="haveWho" data-k="${key}" data-f="${fid}" ${done ? "checked" : ""} aria-label="備えた">` : `<input type="checkbox" data-p="mono.${key}.have" ${st.have ? "checked" : ""} aria-label="備えた">`;
-  const rm = e.item ? `<button class="linkbtn bad" data-act="delItem" data-k="${key}" data-i="${e.idx}">この品物を消す</button>`
-    : fid ? `<button class="linkbtn bad" data-act="removeNeed" data-k="${key}" data-f="${fid}">はずす</button>` : `<button class="linkbtn bad" data-act="removeNeed" data-k="${key}">はずす（必要ない）</button>`;
-  let panel = "";
-  if (open && !seen.has(key)){ seen.add(key); panel = monoDetail(r); }
-  const who = [fid ? "" : e.who, e.sub].filter(Boolean).join("・");
-  return `<div class="lrow cat-${r.cat} ${done ? "have" : ""}${open ? " open" : ""}" id="lr-${String(key).replace(/[^\w-]/g, "_")}"><div class="lgrid">${box}
-    <span class="lname" title="${esc(e.name)}">${pmark(r, fid)}${esc(e.name)}${who ? `<small class="lwho">${esc(who)}</small>` : ""}</span>
-    ${(() => { const v = [e.qty, e.exp].filter(Boolean).join("／"); if (v) return `<span class="lqty">${esc(v)}</span>`; const bid = String(key).split("@")[0]; if (MONO_GO[bid]) return `<button class="lhint" data-act="monoJump" data-k="${key}" data-id="${MONO_GO[bid][0]}">${MONO_GO[bid][2]}</button>`; const h = LIST_IDS.has(bid) ? "＋ 品物を足す" : EXP_IDS.has(bid) ? "期限を入れる" : QTY_IDS.has(bid) ? "数量を入れる" : ""; return h ? `<button class="lhint" data-act="toggle" data-id="me${key}">${h}</button>` : `<span class="lqty"></span>`; })()}
-    <button class="lmore" data-act="toggle" data-id="me${key}" aria-label="変える・はずす" aria-expanded="${open}">${open ? "×" : "⋯"}</button></div>
-    ${open ? `<div class="lpopbg" data-act="closeM" data-id="me${key}"></div><div class="lpop"><div class="lact">${rm}</div>` : ""}${panel}${open ? `<div class="lclose"><button class="btn small ghost" data-act="closeM" data-id="me${key}" data-row="lr-${String(key).replace(/[^\w-]/g, "_")}">閉じる</button></div></div>` : ""}</div>`;
+  const r = e.r, st = rowSt(r), m = r.m, key = r.key, kid = String(key).replace(/[^\w-]/g, "_"), x = e.child ? rowItems(r)[e.idx] || {} : null;
+  const oid = x ? "mi" + key + "|" + e.idx : "me" + key, rid = x ? "lc-" + kid + "-" + e.idx : "lr-" + kid, open = !!S.ui.open[oid], done = x ? itemHave(r, x) : rowDone(r, fid);
+  const mp = v => v ? `<span class="mp">${esc(v)}</span>` : "", tgt = done || e.grp || x || LIST_IDS.has(m.id) ? 0 : monoQty(m, r.pl);
+  const sub = e.grp ? "" : [mp(fid ? "" : e.who), mp(e.qty), mp(e.kcal), mp(e.ml), !e.qty && tgt ? mp("目安 " + tgt.toLocaleString("ja-JP") + (m.unit || "")) : "", expTxt(e.exp)].join("");
+  const hint = e.grp ? `<button class="lhint" data-act="toggle" data-id="${oid}">＋ 品物を足す</button>` : MONO_GO[m.id] ? `<button class="lhint" data-act="monoJump" data-k="${key}" data-id="${MONO_GO[m.id][0]}">${MONO_GO[m.id][2]}</button>` : done && !e.exp && (x || EXP_IDS.has(m.id)) && r.cat !== "" && (EXP_IDS.has(m.id) || LIST_IDS.has(m.id)) ? `<button class="lhint" data-act="toggle" data-id="${oid}">期限を入れる</button>` : "";
+  let pop = "";
+  if (open){
+    const rm = `<button class="linkbtn bad" data-act="removeNeed" data-k="${key}"${fid ? ` data-f="${fid}"` : ""}>一覧からはずす</button>`;
+    let body = "";
+    if (x) body = `<div class="ldetail stack"><div class="itrow editing">${itemEditInputs(r, x, e.idx)}</div><div class="lact"><button class="linkbtn bad" data-act="delItem" data-k="${key}" data-i="${e.idx}">この品物を消す</button></div></div>`;
+    else if (!seen.has(key)){ seen.add(key); body = `<div class="lact">${rm}</div>` + monoDetail(r); }
+    pop = `<div class="lpopbg" data-act="closeM" data-id="${oid}"></div><div class="lpop"><b class="lpt">${esc(e.name)}</b>${body}<div class="lclose"><button class="btn small ghost" data-act="closeM" data-id="${oid}" data-row="${rid}">閉じる</button></div></div>`;
+  }
+  return `<div class="lrow nrow${e.grp ? " grp" : ""}${x ? " child" : ""}${open ? " open" : ""}" id="${rid}"><div class="lgrid">${e.grp ? "" : okBtn(done, "monoDone", `data-k="${key}"${fid ? ` data-f="${fid}"` : ""}${x ? ` data-i="${e.idx}"` : ""}`, e.name)}
+    <span class="lname"><span class="lnm">${esc(e.name)}</span>${sub ? `<small class="lwho">${sub}</small>` : ""}</span>${hint}
+    <button class="lmore" data-act="toggle" data-id="${oid}" aria-label="${esc(e.name)}の数量・期限を直す、はずす" aria-expanded="${open}">⋯</button></div>${pop}</div>`;
 }
+/* 追加した物は、閉じるまで「✓ 追加した」で残す。もう一度押すと、もどる */
+const addBtn2 = (act, attrs, on, name) => `<button class="adbtn${on ? " on" : ""}" data-act="${act}" ${attrs} aria-pressed="${on}" aria-label="${esc(name)}を${on ? "やめる" : "追加"}">${on ? "✓ 追加した" : "＋ 追加"}</button>`;
 function monoAddRow(r){
-  const m = r.m, why = m.why || "", st = rowSt(r);
+  const m = r.m, why = m.why || "", bak = (S.ui.added || {})[r.key], had = bak ? bak.who || [] : rowSt(r).who || [];
   const care = (m.care || []).filter(c => S.care[c]).map(c => `<span class="chip tag">${CARE_TAG[c]}</span>`).join("");
-  const who = (r.pl === "d" && r.elig && r.elig.length) ? r.elig.filter(e => !(st.who || []).includes(e[0])).map(e => e[1]).join("・") : "";
-  return `<div class="adrow cat-${r.cat}" id="ad-${r.key.replace(/[^\w-]/g, "_")}"><div class="adtxt"><span class="adn">${rowStar(r, byWho(r) ? r.elig.map(e => e[0]).filter(id => !(st.who || []).includes(id)) : null) ? '<i class="pstar on">★</i>' : ""}${esc(r.name)}</span>${care ? `<span class="adc">${care}</span>` : ""}${who ? `<small class="adwho">${esc(who)}の分</small>` : ""}${why ? `<small class="adwhy">${esc(why)}</small>` : ""}</div>
-    <button class="adbtn" data-act="addMono" data-k="${r.key}">＋ 追加</button></div>`;
+  const left = byWho(r) ? r.elig.filter(e => !had.includes(e[0])) : [], who = left.map(e => e[1]).join("・");
+  return `<div class="adrow cat-${r.cat}" id="ad-${r.key.replace(/[^\w-]/g, "_")}"><div class="adtxt"><span class="adn">${rowStar(r, byWho(r) ? left.map(e => e[0]) : null) ? '<i class="pstar on">★</i>' : ""}${esc(r.name)}</span>${care ? `<span class="adc">${care}</span>` : ""}${who ? `<small class="adwho">${esc(who)}の分</small>` : ""}${why ? `<small class="adwhy">${esc(why)}</small>` : ""}</div>
+    ${addBtn2("addMono", `data-k="${r.key}"`, !!bak, r.name)}</div>`;
 }
-function screenMonoAdd(pl, plName){
-  const cand = monoRowsAll().filter(r => r.pl === pl && (!rowAllPicked(r) || (S.mono[r.key] || {}).hide));
-  let h = `<div class="adtop"><button class="btn ghost adback" data-act="monoAddClose">← 一覧にもどる</button></div>`
-    + pageHead("物を追加する", esc(plName) + "の一覧に足す物を選びます。種類を押すと開きます。") ;
-  if (!cand.length) h += `<section class="card stack"><p class="lead">候補の物は、すべて一覧に入っています。</p></section>`;
+function sheetMonoAdd(){
+  const pl = S.ui.madd, cand = monoRowsAll().filter(r => r.pl === pl && ((S.ui.added || {})[r.key] || !rowAllPicked(r) || (S.mono[r.key] || {}).hide));
+  let h = cand.length ? "" : `<p class="vnone">候補の物は、すべて一覧に入っています。</p>`;
   const blocks = CATS.map(([ck, cn]) => [cn, cand.filter(r => r.cat === ck && !isPetRow(r)), ck])
     .concat(CARES.map(([ck, cn]) => [cn, cand.filter(r => careOfRow(r) === ck), "med"]))
     .filter(([, rs]) => rs.length);
@@ -130,12 +154,10 @@ function screenMonoAdd(pl, plName){
     const oid = "adc" + pl + cn, op = !!S.ui.open[oid];
     h += `<div class="pbox adbox cat-${cc}"><button class="cat-h cat-${cc} adtgl" data-act="toggle" data-id="${esc(oid)}" aria-expanded="${op}"><h3><span class="arw${op ? " on" : ""}">▶</span>${esc(cn)}</h3><span>${rs.length}件</span></button>${op ? rs.map(monoAddRow).join("") : ""}</div>`;
   });
-  h += `<section class="card stack"><h2 class="band">リストにない物を自分で書いて追加</h2>
-    ${field("品名", '<input type="text" id="cm-n" placeholder="例：折りたたみ椅子">')}
+  h += foldBox("cmform", "ここにない物を、自分で書く", `${field("品名", '<input type="text" id="cm-n" placeholder="例：折りたたみ椅子">')}
     ${field("分類", `<select id="cm-c">${CATS.map(c => `<option value="${c[0]}">${c[1]}</option>`).join("")}</select>`)}
-    <button class="btn block" data-act="addCustomMono">追加する</button></section>
-    <div class="adfoot"><button class="btn block" data-act="monoAddClose">一覧にもどる</button></div>`;
-  return h;
+    <button class="btn block" data-act="addCustomMono">追加する</button>`);
+  return sheetBox("モノを追加する", plLabel(), "monoAddClose", h);
 }
 /* 人の絵（年代ごと） */
 const WHO_COL = ["#CFE8C6","#FBE0B8","#CFE3F5","#F6D3D3","#E2D6F0","#D3EDE8","#F3E7A9"];
@@ -145,36 +167,20 @@ function whoPic(m, i){
   const nth = S.family.filter(f => f.age === m.age).findIndex(f => f.id === m.id), art = WHO_ART[m.age] || WHO_ART[m.age + (Math.max(nth, 0) % 2)] || WHO_ART.adult0;
   return `<img class="whopic" src="data:image/webp;base64,${art}" alt="" style="background:${WHO_COL[i % WHO_COL.length]}">`;
 }
-function monoByPerson(act, seen){
-  const share = act.filter(r => !byWho(r)), of = f => act.filter(r => byWho(r) && (rowSt(r).who || []).includes(f.id)), dn = f => of(f).filter(r => whoHave(rowSt(r), f.id)).length;
-  const cur = share.length && S.ui.mper === "all" ? null : S.family.find(f => f.id === S.ui.mper) || S.family[0];
-  const tab = (id, on, pic, nm, d, n) => `<button class="whob" data-act="mper" data-id="${id}" aria-pressed="${on}">${pic}<b>${esc(nm).replace("（", "<br>（")}</b><small>${n && d === n ? "✓ そろった" : `${d}／${n}個`}</small></button>`;
-  let h = `<p class="whoq">だれの持ち物を見ますか？</p><div class="whos">${S.family.map((f, i) => tab(f.id, cur === f, whoPic(f, i), wzLabel(f), dn(f), of(f).length)).join("")}${share.length ? tab("all", !cur, "", "みんなで使う物", share.filter(rowHave).length, share.length) : ""}</div>`;
-  if (!cur) return h + `<div class="whohead"><b>みんなで使う物</b></div>` + monoListHtml(monoListEntries(share), "", seen);
-  const mine = of(cur), i = S.family.indexOf(cur);
-  return h + `<div class="whohead">${whoPic(cur, i)}<b>${esc(wzLabel(cur))}<small>が、いつも持ち歩く物</small></b></div>` + (mine.length ? monoListHtml(monoListEntries(mine), cur.id, seen) : `<p class="small">まだ、ありません。「＋ 物を追加する」から選べます。</p>`);
+/* だれの持ち物を見ているか。null は「みんなで使う物」 */
+function monoWho(act){
+  const share = act.filter(r => !byWho(r)), of = f => act.filter(r => byWho(r) && (rowSt(r).who || []).includes(f.id));
+  const cur = share.length && S.ui.mper === "all" ? null : S.family.find(f => f.id === S.ui.mper) || S.family[0], rows = cur ? of(cur) : share;
+  const tab = (id, on, pic, nm, n) => `<button class="whob" data-act="mper" data-id="${id}" aria-pressed="${on}">${pic}<b>${esc(nm).replace("（", "<br>（")}</b>${n ? "" : "<small>✓ そろった</small>"}</button>`;
+  return {rows, fid:cur ? cur.id : "", html:`<div class="whos">${S.family.map((f, i) => { const l = of(f); return tab(f.id, cur === f, whoPic(f, i), wzLabel(f), l.length ? monoCount(l, f.id, false) : 1); }).join("")}${share.length ? tab("all", !cur, "", "みんなで使う物", monoCount(share, "", false)) : ""}</div>`};
 }
 function screenMono(){
-  const pl = S.ui.mtab || "b", rows = monoRows().filter(r => r.pl === pl);
-  const ms = monoStats(pl), plName = PLACES.find(p => p[0] === pl)[1];
-  if (S.ui.cut && S.ui.cut.kind === "mono") return screenCut();
-  if (S.ui.madd === pl) return screenMonoAdd(pl, plName);
-  const addBtn = `<button class="btn block addbig" data-act="monoAdd">＋ 物を追加する</button>`;
-  let h = pageHead("備えるモノ", "そろえたら、チェックを入れます。") + fitBox("mono") + `<section class="card stack">
-    <div class="mtabs">${PLACES.map(([k, n]) => `<button data-act="mtab" data-m="${k}" aria-pressed="${pl === k}">${n}</button>`).join("")}</div>
-    ${pl === "s" ? field("何日分を備えますか", radios("days", DAYS.map(d => [d, d + "日分"])), "") + `<p class="tiny muted">大規模な災害では、1週間分が望ましいとされています。数量の目安は、この日数・${nPeople()}人で計算します。</p>` : ""}
-    ${pl === "d" ? '<p class="small">バッグやポケットに入れて、いつも持ち歩く物です。</p>' : ""}
-    ${pl === "b" ? '<p class="small">持ち出し袋は、持って歩ける重さまでです。</p>' : ""}
-    ${pl === "d" && S.family.length ? "" : meter(plName + "：そろえた物", ms.d, ms.n)}</section>`;
-  const act = rows.filter(rowNeed);
-  h += `<section class="card stack"><h2 class="band">${pl === "d" && S.family.length ? "1人ずつの持ち物" : `一覧（${act.length}件）`}</h2>
-    <ul class="howmini"><li>☐ そろえたら、チェック</li><li>★ 家族の情報から必要になりそうな物</li><li>「⋯」 数量・期限を入れる</li></ul>`;
-  if (!act.length) h += `<p class="lead">まだ、一覧に物がありません。「＋ 物を追加する」から選んでください。</p>`;
-  else h += (() => { const seen = new Set(); if (pl === "d" && S.family.length) return monoByPerson(act, seen); { const np = act.filter(r => !isPetRow(r)); return monoListHtml(monoListEntries(np), "", seen) + CARES.map(([ck, cn]) => { const g = act.filter(r => careOfRow(r) === ck); return g.length ? `<div class="lgroup">${esc(cn)}（${g.length}）</div>${monoListHtml(monoListEntries(g), "", seen, true)}` : ""; }).join(""); } })();
-  if (act.length > 5) h += addBtn;
-  h += `</section>`;
-  if (pl === "b") h += `<section class="card stack"><h2 class="band">持ち出し袋のメモ</h2><div id="stash-bag">${field("非常持ち出し袋の置き場所", tx("stash.bag", "例：玄関の靴箱の上"))}</div><div class="stack reviewbox" id="rv-b">${bagNearest("b")}${field("期限が近い物を、いつからホームで知らせますか", expWhen())}${rvField("b")}</div></section>`;
-  if (pl === "s") h += `<section class="card stack"><h2 class="band">備蓄のメモ</h2><div class="stack reviewbox" id="rv-s">${bagNearest("s")}${field("期限が近い物を、いつからホームで知らせますか", expWhen())}${rvField("s")}</div></section>` + `<section class="card stack">${kcalPanel()}</section>`;
+  const pl = S.ui.mtab || "b", act = activeRows().filter(r => r.pl === pl), w = pl === "d" && S.family.length ? monoWho(act) : {rows:act, fid:"", html:""}, done = viewDone("mono"), seen = new Set();
+  const list = (rs, title) => monoListHtml(monoView(monoListEntries(rs), w.fid, done), w.fid, seen, title);
+  const body = w.fid || pl === "d" ? list(w.rows) : list(w.rows.filter(r => !isPetRow(r))) + CARES.map(([ck, cn]) => list(w.rows.filter(r => careOfRow(r) === ck), cn)).join("");
+  let h = listTop("mono") + `<div class="mtabs">${PLACES.map(([k, n]) => `<button data-act="mtab" data-m="${k}" aria-pressed="${pl === k}">${n.replace(/^(普段|非常)/, "$1<br>")}</button>`).join("")}</div>${w.html}`
+    + viewPanel("mono", monoCount(w.rows, w.fid, false), monoCount(w.rows, w.fid, true), body);
+  if (pl === "b") h += foldBox("memob", "持ち出し袋のメモ", `<div id="stash-bag">${field("非常持ち出し袋の置き場所", tx("stash.bag", "例：玄関の靴箱の上"))}</div><div class="stack reviewbox" id="rv-b">${bagNearest("b")}${field("期限が近い物を、いつからホームで知らせますか", expWhen())}${rvField("b")}</div>`);
+  if (pl === "s") h += foldBox("memos", "何日分を備えるか・備蓄のメモ", field("何日分を備えますか", radios("days", DAYS.map(d => [d, d + "日分"])), "") + `<p class="tiny muted">大規模な災害では、1週間分が望ましいとされています。数量の目安は、この日数・${nPeople()}人で計算します。</p><div class="stack reviewbox" id="rv-s">${bagNearest("s")}${field("期限が近い物を、いつからホームで知らせますか", expWhen())}${rvField("s")}</div>${kcalPanel()}`);
   return h;
 }
-

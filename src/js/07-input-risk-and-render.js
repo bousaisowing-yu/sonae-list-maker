@@ -216,7 +216,7 @@ function shell(){
   <nav class="tabbar${t==="data" ? " dttab" : ""}" aria-label="メニュー"><div class="tabbar-in">
     ${TABS.map(([k,l,ic]) => `<button class="tab" data-act="tab" data-tab="${k}" ${t===k?'aria-current="page"':""}>${ic}<span>${l}</span></button>`).join("")}
   </div></nav>
-  <button class="totop" data-act="toTop" aria-label="一番上へ">▲<span>上へ</span></button>${inner ? `<div class="ipback"></div><div class="ippop" role="dialog" aria-label="入力">${inner}</div>` : S.ui.wzRes && S.family.length && t === "home" ? wzResPop() : S.ui.growPop && S.family.length ? growPop() : S.ui.askq ? askqPop() : S.ui.merit ? meritPop() : ""}`;
+  <button class="totop" data-act="toTop" aria-label="一番上へ">▲<span>上へ</span></button>${inner ? `<div class="ipback"></div><div class="ippop" role="dialog" aria-label="入力">${inner}</div>` : S.ui.wzRes && S.family.length && t === "home" ? wzResPop() : S.ui.growPop && S.family.length ? growPop() : S.ui.askq ? askqPop() : ""}${listSheet()}`;
 }
 /* 家族ごとの配慮から、全体の配慮（S.care）を作る */
 function syncCare(){
@@ -252,14 +252,16 @@ function render(keep){
       const sel = a.dataset.p ? `[data-p="${a.dataset.p}"]` : a.dataset.ynno ? `[data-ynno="${a.dataset.ynno}"]` : "";
       if (sel){ const all = [...document.querySelectorAll("#app " + sel)]; const n = all.indexOf(a); if (n >= 0){ anc = {sel, n}; ancTop = a.getBoundingClientRect().top; } } } }
   LASTCH = null;
+  const sh0 = document.querySelector(".shbody"), shy = sh0 ? sh0.scrollTop : 0;
   document.getElementById("app").innerHTML = shell();
+  if (shy){ const b = document.querySelector(".shbody"); if (b) b.scrollTop = shy; }
   document.querySelectorAll('#app input[type="month"][data-p],#app input[type="date"][data-p]').forEach(i => { if (i.value){ const b = document.createElement("button"); b.type = "button"; b.className = "linkbtn clrx"; b.dataset.act = "clearExp"; b.dataset.p = i.dataset.p; b.textContent = "日付を消す"; i.insertAdjacentElement("afterend", b); } });
   document.querySelectorAll("#app .field > .lbl").forEach(l => { const f = l.parentNode, w = f.querySelector(":scope > .whyd, :scope > * > .whyd"); if (w && w.previousElementSibling !== l) l.after(w); });
   if (keep !== false){ window.scrollTo(0, y); if (anc){ const g = document.querySelectorAll('#app ' + anc.sel)[anc.n]; if (g) window.scrollBy(0, g.getBoundingClientRect().top - ancTop); } }
 
   try{ placeLpop(); }catch(e){}
   if (KM) kmWire();
-  mayoiWait(); meritWait(); sowStart();
+  mayoiWait(); sowStart();
 }
 /* 「⋯」の吹き出し：一覧の枠の外に出して、押した行のすぐ下（下に入らない時は上）に重ねる */
 function placeLpop(){
@@ -282,7 +284,8 @@ const AGE_ORDER = ["senior","adult","teen","child","toddler","wean","milk"];
 const sortFamily = () => { S.family.sort((a, b) => AGE_ORDER.indexOf(a.age) - AGE_ORDER.indexOf(b.age)); };
 function go(tab, anchor){
   KM = null;
-  S.ui.madd = ""; S.ui.kadd = false; S.ui.cut = null; S.ui.askq = null; S.ui.merit = "";
+  S.ui.madd = ""; S.ui.kadd = false; S.ui.cut = null; S.ui.askq = null; S.ui.mdone = S.ui.kdone = false; KPIN = {};
+  if (MEMO_AT[anchor]) S.ui.open[MEMO_AT[anchor]] = true;
   if (tab === "koto" && anchor && anchor.startsWith("kc-")){ const it = buildKoto().find(x => x.id === anchor.slice(3)); if (it && !kIn(it)){ const q = (S.todo[it.id] = S.todo[it.id] || {}); q.on = true; delete q.hide; } }
   if (tab === "risk" && anchor && anchor !== "sec-maps" && !anchor.startsWith("map-")){ const r = S.rooms.find(x => anchor === "m-" + x.id), pl = anchor.startsWith("m-pl-") ? placeOf(anchor.slice(5)) : null; S.ui.rz = r ? {mode:"room", who:r.id, k:rzRoomSteps(r)[0]} : pl ? {mode:"place", who:pl.id, k:rzPlaceSteps(pl)[0]} : anchor === "sec-rooms" ? {mode:"room", who:""} : {mode:"place", who:""}; save(); render(false); window.scrollTo(0, 0); return; }
   if (tab === "data" && (anchor === "sec-places" || (anchor && anchor.startsWith("m-place")))){ S.ui.rz = {mode:"place", who:""}; save(); render(false); window.scrollTo(0, 0); return; }
@@ -300,7 +303,7 @@ function go(tab, anchor){
       if (sx) delete S.ui.shut["s" + sx]; }
   }
   if (anchor && anchor.startsWith("g-") && S.ui.shut){ delete S.ui.shut[anchor.slice(2)]; delete S.ui.shut[anchor.slice(4)]; S.ui.forceG = S.ui.forceG || {}; S.ui.forceG[anchor.slice(2)] = true; delete S.ui.shut["ssec-family"]; }
-  if (anchor && anchor.startsWith("kc-")){ S.ui.open["k:" + anchor.slice(3)] = true; S.ui.shut = S.ui.shut || {}; Object.keys(S.ui.shut).forEach(k => { if (k.startsWith("skp-") && k !== "skp-del") delete S.ui.shut[k]; }); }
+  if (anchor && anchor.startsWith("kc-")){ const id = anchor.slice(3); S.ui.open["k:" + id] = true; S.ui.kdone = kSt({id}) === 3; S.ui.shut = S.ui.shut || {}; Object.keys(S.ui.shut).forEach(k => { if (k.startsWith("skp-") && k !== "skp-del") delete S.ui.shut[k]; }); }
   save(); render(false);
   let el = anchor && document.getElementById(anchor);
   if (anchor && (!el || el.getClientRects().length === 0) && S.ui.shut){
@@ -310,14 +313,13 @@ function go(tab, anchor){
   if (el){ el.scrollIntoView({block:"start"}); window.scrollBy(0, -70); } else window.scrollTo(0, SCR[tab] || 0);
 }
 function toast(msg, undo){
-  meritHide();   /* 同じ場所に出るので、重ねない */
   let t = document.getElementById("toast");
   if (!t){ t = document.createElement("div"); t.id = "toast"; t.setAttribute("role","status");
-    t.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:6px;font-weight:700;z-index:60;max-width:90vw;text-align:center";
+    t.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:18px;font-weight:700;z-index:95;box-sizing:border-box;width:max-content;max-width:92vw;text-align:center;text-wrap:balance";
     document.body.appendChild(t); }
-  t.textContent = msg; t.style.display = "block";
-  if (undo){ const b = document.createElement("button"); b.type = "button"; b.textContent = "もとにもどす";
-    b.style.cssText = "margin-left:12px;padding:6px 14px;border-radius:4px;border:2px solid currentColor;background:transparent;color:inherit;font:inherit;font-weight:700;white-space:nowrap";
+  t.textContent = ""; { const p = document.createElement("span"); String(msg).split(/(?<=、)/).forEach(x => { const s = document.createElement("span"); s.style.display = "inline-block"; s.textContent = x; p.appendChild(s); }); t.appendChild(p); } t.style.display = undo ? "flex" : "block"; t.style.alignItems = "center";
+  if (undo){ const b = document.createElement("button"); b.type = "button"; b.textContent = "もどす";
+    b.style.cssText = "margin-left:12px;padding:6px 14px;border-radius:99px;min-height:40px;flex:none;border:2px solid currentColor;background:transparent;color:inherit;font:inherit;font-weight:700;white-space:nowrap";
     b.onclick = () => { t.style.display = "none"; clearTimeout(toast.h); undo(); }; t.appendChild(b); }
   clearTimeout(toast.h); toast.h = setTimeout(() => t.style.display = "none", undo ? 6000 : 2600);
 }

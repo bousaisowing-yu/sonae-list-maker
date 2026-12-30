@@ -32,7 +32,7 @@ function expBox(){
 /* 開いた時：近い物があれば、前にどのページを見ていても、ホームから始める（1日に1回） */
 function expOpen(){
   const d = today0().toDateString(); if (S.ui.expDay === d || A2 || KM || typeof S.ui.wiz === "number" || !expList().length) return false;
-  S.ui.expDay = d; S.ui.tab = "home"; S.ui.expAll = S.ui.expSet = false; S.ui.madd = ""; S.ui.kadd = false; S.ui.cut = S.ui.askq = null; S.ui.merit = "";
+  S.ui.expDay = d; S.ui.tab = "home"; S.ui.expAll = S.ui.expSet = false; S.ui.madd = ""; S.ui.kadd = false; S.ui.cut = S.ui.askq = null;
   S.ui.dz = S.ui.pz = S.ui.hz = S.ui.rz = null; Object.keys(S.ui.open).forEach(k => { if (/^m[ei]/.test(k)) S.ui.open[k] = false; }); save(); return true;
 }
 Object.assign(ACT, {
@@ -45,7 +45,7 @@ Object.assign(ACT, {
     const pl = a.split("@")[1], r = monoRows().find(x => x.key === a);
     Object.keys(S.ui.open).forEach(o => { if (/^m[ei]/.test(o)) S.ui.open[o] = false; });
     S.ui.mtab = pl; if (pl === "d") S.ui.mper = r && byWho(r) ? whoIds(r)[0] : "all";
-    go("mono"); const id = a.replace(/[^\w-]/g, "_"), e = document.getElementById(i ? "lc-" + id + "-" + i : "lr-" + id);
+    go("mono"); S.ui.mdone = !!r && (i ? itemHave(r, rowItems(r)[+i] || {}) : rowDone(r, byWho(r) ? S.ui.mper : "")); render(false); const id = a.replace(/[^\w-]/g, "_"), e = document.getElementById(i ? "lc-" + id + "-" + i : "lr-" + id);
     if (e) window.scrollBy(0, e.getBoundingClientRect().top - 90); S.ui.open[i ? "mi" + a + "|" + i : "me" + a] = true; save(); render(true);
   }
 });
