@@ -196,7 +196,7 @@ nav.tabbar .tabbar-in{grid-template-columns:repeat(3,1fr)!important}
 .wrsub{display:flex;gap:6px;margin:6px 0 12px}.wrsub span{flex:1;background:#F1F8EC;border-radius:12px;padding:6px 4px;text-align:center;font-size:12.5px}.wrsub b{display:block;font-size:18px;color:#1D6B35}
 @keyframes wrfade{from{opacity:0}to{opacity:1}}@keyframes wrin{from{transform:translate(-50%,-50%) scale(.8);opacity:0}to{transform:translate(-50%,-50%) scale(1);opacity:1}}
 .wrimg.sowimg{background:none}
-/* 種を植える動き。sw3-up＝上げる、low＝土の上まで下ろす、part＝手を左右にぬく、turn＝手を横に向ける、pat＝土を寄せて2回押さえる、out＝手をさげる、press＝土が穴におさまる。
+/* 種を植える動き。sw3-up＝上げる、low＝土の上まで下ろす、part＝手を左右にぬく、out＝手をさげる、settle＝土が穴におさまる。
    手が動き出すのは、種と土が地面に着いてから。%は絵の枠（400×262.2）に対する割合 */
 .sow3{position:relative;width:100%;aspect-ratio:1132/742;max-width:380px;margin:0 auto;box-sizing:border-box;border:2px solid #A9D46F;border-radius:20px;background:#FFFEF8;overflow:hidden;isolation:isolate}
 @media (max-height:620px){.sow3{max-width:180px}}
@@ -206,29 +206,25 @@ nav.tabbar .tabbar-in{grid-template-columns:repeat(3,1fr)!important}
 .sw3-bg{left:0;top:0;width:100%;height:auto}
 .sw3-hand{left:15.17%;top:4.91%;width:76.8%}
 .sw3-soil{left:34.82%;top:55.25%;width:37.5%}
-.sw3-l{--m:-1}.sw3-r{--m:1}.sow3 .sw3-l .sw3-turn{transform-origin:39.4% 83%}.sow3 .sw3-r .sw3-turn{transform-origin:67.8% 83%}
-.sw3-seed{z-index:2}.sw3-hands{z-index:1}.sw3-fx{z-index:4}.sw3-end{z-index:5;opacity:0}
+.sw3-l{--m:-1}.sw3-r{--m:1}
+.sw3-end{opacity:0}
 .sw3-cam{transform:scale(1.22)}.sw3-up{transform:translateY(112%)}.sw3-low{transform:translate(-2%,-19%)}
 .sowpop.go .sow3 div{will-change:transform}
 .go .sw3-cam{animation:sw3cam 1.9s cubic-bezier(.4,0,.3,1) 1.2s forwards}@keyframes sw3cam{to{transform:none}}
 .go .sw3-up{animation:sw3up 1.4s cubic-bezier(.25,.1,.25,1) .35s forwards}@keyframes sw3up{to{transform:none}}
 .go .sw3-low{animation:sw3low 1.8s cubic-bezier(.4,0,.25,1) 1.35s forwards}@keyframes sw3low{to{transform:scale(.7539)}}
 .go .sw3-part{animation:sw3part .95s cubic-bezier(.45,0,.4,1) 3s forwards}@keyframes sw3part{to{transform:translate(calc(var(--m)*21.5%),2%)}}
-/* 手が土から左右にぬけた時に、手を土の手前に出す */
-.go .sw3-hands{animation:sw3up 1.4s cubic-bezier(.25,.1,.25,1) .35s forwards,sw3front .01s linear 3.85s forwards}@keyframes sw3front{to{z-index:3}}
-.go .sw3-turn{animation:sw3turn 1.05s cubic-bezier(.45,0,.35,1) 3.7s forwards}@keyframes sw3turn{to{transform:rotate(calc(var(--m)*-75deg))}}
-.go .sw3-pat{animation:sw3pat 1.6s ease-in-out 4.4s forwards}@keyframes sw3pat{0%{transform:none}28%{transform:translate(calc(var(--m)*-3.4%),3.5%)}52%{transform:translate(calc(var(--m)*.6%),-4.5%)}80%{transform:translate(calc(var(--m)*-3.4%),4%)}100%{transform:translate(calc(var(--m)*-2.4%),2.5%)}}
-.go .sw3-press{animation:sw3press 1.25s cubic-bezier(.4,0,.4,1) 4.05s forwards,s2out .2s linear 5.5s forwards}@keyframes sw3press{to{transform:translateY(2%) scale(.66,.34)}}@keyframes s2out{to{opacity:0}}
-.go .sw3-out{animation:sw3out 1.15s cubic-bezier(.45,0,.6,.9) 5.85s forwards}@keyframes sw3out{to{transform:translate(calc(var(--m)*66%),46%)}}
-.go .sw3-end{animation:sw3end .5s ease-in-out 7.25s forwards}@keyframes sw3end{to{opacity:1}}
+.go .sw3-out{animation:sw3out 1.5s cubic-bezier(.5,0,.6,.9) 3.55s forwards}@keyframes sw3out{to{transform:translate(calc(var(--m)*10%),128%)}}
+.go .sw3-settle{animation:sw3settle 1.3s cubic-bezier(.4,0,.3,1) 3.5s forwards,s2out .5s ease-in-out 5.35s forwards}@keyframes sw3settle{to{transform:translateY(2%) scale(.7,.36)}}@keyframes s2out{to{opacity:0}}
+.go .sw3-end{animation:sw3end .5s ease-in-out 5.5s forwards}@keyframes sw3end{to{opacity:1}}
 /* 結果の文：窓を、中身の高さまでなめらかに広げる */
 .sowtx{display:grid;grid-template-rows:0fr;opacity:0}.sowin{min-height:0;overflow:hidden}
-.go .sowtx{animation:sowrow .9s cubic-bezier(.4,0,.2,1) 7.55s forwards,s2in .7s ease-out 7.65s forwards}@keyframes sowrow{to{grid-template-rows:1fr}}@keyframes s2in{to{opacity:1}}
+.go .sowtx{animation:sowrow .9s cubic-bezier(.4,0,.2,1) 5.85s forwards,s2in .7s ease-out 5.95s forwards}@keyframes sowrow{to{grid-template-rows:1fr}}@keyframes s2in{to{opacity:1}}
 .sowtx h2{text-align:center;font-size:22px;font-weight:900;color:#1D6B35;margin:2px 0 6px}
 .sow .sw-drop,.sow .sw-ring{opacity:0}
-.go .sw-drop{animation:swdrop .7s ease-in 6.45s both}
+.go .sw-drop{animation:swdrop .7s ease-in 4.75s both}
 @keyframes swdrop{0%{opacity:0;transform:translateY(-14px)}25%{opacity:1}85%{opacity:1}100%{opacity:0;transform:translateY(60px)}}
-.sow .sw-ring{transform-box:fill-box;transform-origin:center}.go .sw-ring{animation:swring .7s ease-out 7.08s forwards}
+.sow .sw-ring{transform-box:fill-box;transform-origin:center}.go .sw-ring{animation:swring .7s ease-out 5.38s forwards}
 @keyframes swring{0%{opacity:.9;transform:scale(.3)}100%{opacity:0;transform:scale(1.5)}}
 .sow .sw-star path{opacity:0;transform-box:fill-box;transform-origin:center;animation:swstar 1.2s ease-out both}
 .sow .sw-star path:nth-child(1){animation-delay:4.2s}.sow .sw-star path:nth-child(2){animation-delay:4.4s}.sow .sw-star path:nth-child(3){animation-delay:4.6s}
