@@ -8,24 +8,20 @@ const worstBlock = () => '<p class="small">最悪の状況を考えて、一人�
       ${S.family.length ? `<span class="lbl">その時、それぞれがどう動くか</span>` + S.family.map((f, j) => field(famName(f, j), ta(`worst.${k}.${i}.acts.${f.id}`, WEX[k][2][j] ? "例：" + WEX[k][2][j] : "どう動くかを書く", 3))).join("") : '<p class="small muted">先に、「わが家のデータ」で家族を入れてください。</p>'}
     </div>`).join("")}
     <button class="btn ghost block" data-act="addWorst" data-w="${k}">＋ 「${n}」の状況を書く</button></div>`).join("");
-const meetBlock = () => `<div class="sub"><b>地震の時</b>
-  ${field("第一候補", tx("meet.quake.a", "例：○○公園"))}${field("第二候補", tx("meet.quake.b", "第一候補が使えない時の場所"))}</div>
-  ${field("電話が使えない時や、集まれない時に、どう知らせるか", ta("contactOther", "例：集合場所にメモを残す。避難所の掲示板に、名前を書いておく", 3))}`;
 /* まとめる前の項目に「完了」が付いていた時の印。［前の id, 前の題名］ */
 const oldDone = list => { const d = list.filter(([k]) => (S.todo[k] || {}).st === 3); return d.length ? `<p class="small">✓ 前に「完了」にした物：${d.map(x => x[1]).join("、")}</p>` : ""; };
-/* 「避難する場所を決める」の下に、小さく出す部分 */
+/* 「家族で決めておくこと」の、地震の「決めたこと」の下に、小さく出す部分 */
 const evacMore = () => `<details class="howto"><summary>避難所のほかに行く時に、先にしておくこと</summary><ul class="howlist"><li>自宅：建物が安全な時だけ、とどまれる</li><li>親戚や知人の家：何人で行っていいか、先にお願いしておく</li><li>車やテント：安全に置ける場所を、先に探しておく</li><li>ホテルなど：遠くの安全な地域で、行き方も調べておく</li></ul></details>
-  <div class="sub"><b>自宅にとどまれるかを見る資料</b><p class="small muted">判断の基準は、このアプリには書いていません。下の資料で確認します。</p>
+  <details class="howto"><summary>自宅にとどまれるかを見る資料</summary><p class="small muted">判断の基準は、このアプリには書いていません。下の資料で確認します。</p>
   <a class="btn small ghost" href="${sl("東京都 在宅避難者の生活への支援ガイドライン")}" target="_blank" rel="noopener">東京都「在宅避難者の生活への支援ガイドライン」を調べる</a>
   <a class="btn small ghost" href="${sl("内閣府 大規模地震発生直後における施設管理者等による建物の緊急点検に係る指針")}" target="_blank" rel="noopener">内閣府「大規模地震発生直後における施設管理者等による建物の緊急点検に係る指針」を調べる</a>
-  <div class="note">自分で点検できず不安な時や行政・専門家に危険と言われた時は、別の場所に避難する。</div></div>`;
+  <div class="note">自分で点検できず不安な時や行政・専門家に危険と言われた時は、別の場所に避難する。</div></details>`;
 const placeRows = p => { const l = landOf(p.id); 
       const pn = (l.probNum && String(l.probNum).trim()) ? String(l.probNum).trim().replace(/[%％]$/, "") + "%" : "";
       return [["ハザードマップ", hazText(l)], ["土地の成り立ち", (l.terrain && l.terrain !== "other") ? TERRAIN_L[l.terrain] : (TERRAIN_L[l.terrain || ""] === "その他・分からない" ? "その他・分からない" : "未確認")], ["30年以内に震度6弱以上", pn || "未確認"], ["最大の震度", SHINDO_L[l.shindo || ""] && l.shindo ? SHINDO_L[l.shindo] : "未確認"], ["南海トラフの想定震度", l.nankai ? SHINDO_L[l.nankai] : "未確認"]]; };
-const EVAC_KINDS = [["quake","地震"],["tsunami","津波"],["storm","高潮"],["flood","洪水"],["naisui","内水氾濫"],["landslide","土砂災害"]];
-const evacBlock = () => allPlaces().map(p => `<div class="sub"><b class="sub-h">${esc(p.label)}</b>
+const EVAC_KINDS = [["quake","地震"],["tsunami","津波"],["storm","高潮"],["flood","洪水"],["naisui","内水氾濫"],["landslide","土砂災害"],["fire","大規模火災"]];
+const evacBlock = () => allPlaces().filter(p => p.id !== "home").map(p => `<div class="sub"><b class="sub-h">${esc(p.label)}</b>
   ${EVAC_KINDS.filter(([k]) => k === "quake" || landOf(p.id)[k] === "yes").map(([k, n]) => `<div class="stack"><b>${k === "tsunami" ? "津波から逃げる場所" : n + "の時の避難場所"}</b><div class="grid2">${field("第一候補", tx(`evac.${p.id}.${k}.a`, "例：○○小学校"))}${field("第二候補", tx(`evac.${p.id}.${k}.b`, "第一候補が使えない時の場所"))}</div></div>`).join("")}</div>`).join("") + '<p class="tiny muted">地震以外は、「災害のリスク」で「あり」を選んだ災害の分だけ出ます。</p>';
-const msgBlock = () => `${field("災害用伝言ダイヤル171で伝言を残す電話番号", tel("msgTel", "例：家族のだれかの固定電話・携帯の番号"))}`;
 
 const TERRAIN_DETAIL = {
   mtn:[["山麓堆積地形","地盤崩壊、土石流・斜面崩壊"],["扇状地","土石流・斜面崩壊"],["崖",""],["地すべり（滑落崖・移動体）",""]],
@@ -100,7 +96,7 @@ const helpRows = f => { const t = k => String(traitOf(f)[k] || "").trim(), fam =
 const helpBlock = () => helpPeople().map(f => `<div class="sub"><b>${esc(famName(f, S.family.indexOf(f)))}さんのカードに出る内容</b>${helpRows(f).map(([k, v]) => `<p class="small">${k}：${v ? nl(v) : "まだ入っていません"}</p>`).join("")}<button type="button" class="btn small ghost" data-act="goto" data-tab="data" data-anchor="g-gn${f.id}">呼び名・苦手なこと・落ち着く方法を入れる</button><button type="button" class="btn small ghost" data-act="goto" data-tab="data" data-anchor="g-gt${f.id}">連絡先を入れる</button></div>`).join("");
 
 /* ===== 避難に手助けがいる人の動き方（いつ・だれと・どこへ・どうやって・してほしいこと） =====
-   family[].goWhen / goWith / goHow / goHelp に入れる。どこへ は、「避難する場所を決める」で書いた自宅の場所を出す */
+   family[].goWhen / goWith / goHow / goHelp に入れる。どこへ は、「家族で決めておくこと」で書いた、自宅から逃げる場所を出す */
 /* 手伝う人にしてほしいこと。出典：静岡県「災害時要配慮者支援の手引き」、東京都「目の不自由な方へ」、京都府「避難所支援の手引き」、認知症の人と家族の会の冊子など。
    けがをしている人は、書いてある資料が見つからなかったので、入れていない */
 const GO_HELP = [["senior","早めに声をかける。歩く時に支える"],["mobility","体をかかえて運ぶ時は、1人ではなく、2人以上で運ぶ"],["vision","先に名前を言う。肩かひじにつかまってもらい、段差や危ない所を言葉で伝える"],["hearing","放送が聞こえないので、避難の情報を、文字や身ぶりで伝える"],["medical","医療機器と予備の電源を、一緒に運ぶ"],["internal","疲れやすいので、休みながら動く。薬や、使っている装具を持って行く"],["dev","次にすることを、短い言葉で伝える。急に腕を引いたり、大きな声を出したりしない"],["mental","おだやかに声をかけ続ける。薬とお薬手帳を持って行く"],["cogn","よく知っている人が、そばにいる。急がせず、短い言葉で伝える"],["pregnant","転ばないように、あわてずに歩く"]];
@@ -117,7 +113,7 @@ const goBlock = () => {
   + ppl.map(([f, i]) => { const P = `family.${i}.`, h = goHelpOf(f); return `<div class="sub"><b class="sub-h">${esc(famName(f, i))}さん</b>
     ${field("いつ（大雨や台風の時）", selv(P + "goWhen", f.goWhen || "", TIMING.filter(x => x[0] !== "l4" || f.goWhen === "l4")))}
     ${field("だれと（来られない時のために、2人以上）", ta(P + "goWith", "例：母。母がいない時は、となりの○○さん（電話番号）", 2))}
-    <div class="field"><span class="lbl">どこへ</span>${pl.length ? `<ul class="howlist">${pl.map(([a, b]) => `<li>${esc(a)}：${esc(b)}</li>`).join("")}</ul>` : '<p class="small">まだ決めていません。</p>'}<button type="button" class="btn small ghost" data-act="kotoJump" data-id="evacplace">「避難する場所を決める」を開く</button></div>
+    <div class="field"><span class="lbl">どこへ</span>${pl.length ? `<ul class="howlist">${pl.map(([a, b]) => `<li>${esc(a)}：${esc(b)}</li>`).join("")}</ul>` : '<p class="small">まだ決めていません。</p>'}<button type="button" class="btn small ghost" data-act="kotoJump" data-id="kimeru">「家族で決めておくこと」を開く</button></div>
     ${field("どうやって", ta(P + "goHow", (f.cares || {}).mobility ? "例：車いすで行く。階段は、2人以上に手伝ってもらう" : "例：歩いて行く。階段の少ない道を通る", 2))}
     ${field("手伝う人に、してほしいこと", ta(P + "goHelp", "例：" + (h[0] || "荷物を持ってもらう"), 3))}
     ${h.length && !goV(f, "goHelp") ? `<button type="button" class="btn small ghost" data-act="goHelpAdd" data-i="${i}">例の文を入れる</button>` : ""}</div>`; }).join("")

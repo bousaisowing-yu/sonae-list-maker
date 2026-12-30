@@ -3,8 +3,6 @@
    book：防災手帳に載せる時の見出し（書いた時だけ載る。ない物は、手帳に載せない） */
 const TEL = "tel", LONG = "long";
 const NOTE = {
-  "hinan-info":{book:"避難情報が出た時の、家族の動き", f:[["memo","避難情報が出た時の、家族の動き","例：レベル3が出たら、祖母と子どもは、先に小学校へ避難する",LONG]]},
-  evacplace:{book:"避難所のほかに行ける場所", f:[["n","避難所のほかに行ける場所（親戚の家など）","例：○○市の叔父の家",LONG],["tel","その場所の電話番号","",TEL]]},
   roster:{book:"市区町村の名簿・個別避難計画・福祉避難所", f:[["memo","名簿と個別避難計画について、分かったこと","例：名簿にのれる。6月10日に申し込んだ",LONG],["b","福祉避難所の場所と、使える条件","例：○○福祉センター。まず小学校へ行き、市の人に相談する",LONG],["tel","市区町村の窓口の電話番号","",TEL]]},
   routewalk:{book:"避難場所までの道", f:[["memo","危ない所や、気づいたこと","例：川のそばの道は、せまくて暗い。歩いて15分かかった",LONG],["b","通れない時の、別の道","例：公園の横を通る道"]]},
   "p-route":{book:"妊産婦専用の避難所", f:[["memo","妊産婦専用の避難所について、分かったこと","例：○○センターに、妊産婦のための部屋ができる",LONG]]},
@@ -177,10 +175,11 @@ function buildKoto(){
   A({id:"worst", ph:1, pri:"h", t:"もし一番困る時に地震が来たら、どうなるかを考える",
     why:"最悪の場合を先に考えておくと、実際に起きた時に、落ち着いて動ける。家族はいつも一緒にいるわけではない。寝ている時や、連絡が取れず、すぐに会えない時に、1人ずつ何をするかが決まっていると、迷わず動ける。",
     how:["「いつ、だれがどこにいる時」を、最悪の場合を考えて書く（寝ている時・仕事や学校の時・移動中など）","登録した家族1人ずつ、「どう動くか」を書く"], ui:"worst"});
-  A({id:"meet", ph:1, pri:"h", t:"家族で集まる場所と、知らせ方を決める",
-    why:"家族が離れている時に地震が来ると、電話がつながらず、探し合うことになる。先に決めておくと、会える。", ui:"meet"});
-  A({id:"evacplace", ph:1, pri:"h", t:"避難する場所を決める",
-    why:"災害の種類によって、逃げる場所が違う。避難所がいっぱいで入れないこともある。", ui:"evac"});
+  /* 前の「家族で集まる場所」「171の番号」「帰宅方法の話し合い」「避難情報」と、自宅の「避難する場所」は、ここにまとめた（15b-kimeru.js） */
+  A({id:"kimeru", ph:1, pri:"h", t:"家族で決めておくこと",
+    why:"災害は、家族が一緒にいる時に起きるとは限らない。起きてからでは間に合わないので、どうするかを、先に決めておく。", ui:"kimeru"});
+  if (S.places.length) A({id:"evacplace", ph:1, pri:"h", t:"職場や学校などで、避難する場所を決める",
+    why:"災害の種類によって、逃げる場所が違う。自宅から逃げる場所は、「家族で決めておくこと」で決める。", ui:"evac"});
   A({id:"techo", ph:1, pri:"m", t:"防災手帳のPDFを印刷する",
     why:"スマホが使えない時にも見られるように、家族の情報や災害のリスク、災害時の行動を紙にして持っておく。",
     how:["「わが家のデータ」に家族の情報を入れる","「災害のリスク」を入れる","ホームの「印刷する」で、PDFを作って、印刷する"], go:{tab:"export", label:"印刷する画面を見る"}});
@@ -203,17 +202,10 @@ function buildKoto(){
   A({id:"routewalk", ph:1, pri:"h", t:"避難場所までの道を、実際に歩いて確かめる",
     why:"地図で見るだけでは、坂や段差、危ない所が分からない。地震のあとは、通れなくなる道もある。",
     how:["家から避難場所まで、家族で歩く","危ない所を、下のメモに書く（ブロック塀、狭い道、川や用水路のそばなど）","通れない時のために、別の道も決める"], ui:"route"});
-  A({id:"hinan-info", ph:1, pri:"m", t:"避難情報（警戒レベル）の意味を調べて、家族の動きを決める",
-    why:"避難情報が出た時に、何を意味していて、どう動けばいいかを知っていると、あわてずに避難できる。",
-    how:["市区町村や内閣府の資料で、警戒レベルが何を意味するかを確認する","避難情報が出たら、家族で何をするかを決めておく（例：レベル3（高齢者等避難）が出たら、高齢の方と小さい子どもは、先に避難する）"],
-    links:[{t:"政府広報「レベル4までに、危険な場所から全員避難」のページを開く", u:"https://www.gov-online.go.jp/article/202607/entry-11422.html"}]});
   A({id:"k171a", know:true, ph:1, pri:"m", t:"災害用伝言ダイヤル171は、「いつ使えて、いつ使えないか」を知る",
     why:"地震の直後にかけても、使えないことがある。使える条件と、使えない場合を知っていると、あわてずに連絡できる。",
-    how:["災害で電話がつながりにくくなった時に始まる、声の伝言板","いつ始まるかや使える条件は、テレビ・ラジオ・NTTの公式サイトで知らされる","通信設備が壊れた時や携帯・電話そのものが使えない時は、使えない","使えない時の連絡方法は、「家族で集まる場所と、知らせ方を決める」で決める"],
+    how:["災害で電話がつながりにくくなった時に始まる、声の伝言板","いつ始まるかや使える条件は、テレビ・ラジオ・NTTの公式サイトで知らされる","通信設備が壊れた時や携帯・電話そのものが使えない時は、使えない","使えない時の連絡方法は、「家族で決めておくこと」で決める"],
     links:[{t:"NTT東日本・西日本の公式情報を調べる", u:sl("災害用伝言ダイヤル171 NTT")}]});
-  A({id:"k171tel", ph:1, pri:"m", t:"災害用伝言ダイヤル171で、伝言を残す電話番号を決める",
-    why:"伝言は、被災地の方の電話番号を入力して、残したり、聞いたりする。1つの番号に、複数の伝言を残せる。家族で、どの番号を使うかを決めておくと、お互いの伝言を聞ける。",
-    how:["家族で、どの電話番号に伝言を残すか決める","伝言は、1つにつき30秒以内","伝言の最初に名前を言う"], ui:"msgtel"});
   A({id:"k171b", ph:1, pri:"m", t:"171を試せる日に、家族で使い方を練習する",
     why:"災害用伝言ダイヤル171は、声の伝言を残したり聞いたりできる電話。一度試しておくと、災害の時に迷わず使える。",
     how:["先に、どの電話番号に伝言を残すかを、家族で決める","試せる日に、171に電話する（毎月1日と15日、正月三が日、1月15日〜21日、8月30日〜9月5日）","録音は「1」、再生は「2」を押す。伝言は30秒以内","伝言は、「あいたいよ」の順に話す\nあ：あなたの名前（フルネーム）\nい：いまいる場所\nた：だれといっしょか\nい：痛いところはあるか\nよ：予告（これからどう行動するか。例：このあと、○○小学校へ避難します）"],
@@ -390,9 +382,6 @@ function buildKoto(){
       why:"揺れで棚などが倒れると、けがをしたり、出口がふさがれたりする。",
       how:["背の高い棚やロッカーが固定されているかを見る","揺れた時、机の下など、身を守る場所を決める","固定されていない時は、会社の担当者に伝える"]});
   });
-  A({id:"kaeri", ph:1, pri:"m", t:"電車やバスが止まった時の帰宅方法を、家族や友人と話し合う",
-    why:"外出先で被災すると、電車やバスが動かず、帰れないことがある。",
-    how:["電車やバスが運行しない場合、どうするかを話し合う","話した内容を下に書く"], ui:"kaeri"});
   A({id:"helpmark", ph:1, pri:"m", src:"care", cares:careIntersect(["dev","mental","internal"]), t:"ヘルプマークを持つ",
     why:"ヘルプマークは、助けや配慮が必要なことを、周りに知らせるマーク。外から見て分かりにくい人も、気づいてもらいやすくなる。",
     how:["駅や市区町村の窓口などで、もらう。障害者手帳や診断書がなくても、もらえる（配っている場所は、地域で違う）","普段から身につけて、困った時に周りの人に見せる"],
@@ -495,7 +484,8 @@ function buildKoto(){
   return L;
 }
 const kPri = it => (S.todo[it.id] && S.todo[it.id].pri) || it.pri;
-const kSt = it => it.id === "ask-all" ? 0 : it.id === "s-read" ? readSt() : (S.todo[it.id] && S.todo[it.id].st) || 0;
+/* 全部決めて自動で「完了」になった後に、「あり」の災害がふえたら、「準備中」にもどす */
+const kSt = it => it.id === "ask-all" ? 0 : it.id === "kimeru" && (S.km || {}).auto && (S.todo.kimeru || {}).st === 3 && !kmAll() ? 2 : it.id === "s-read" ? readSt() : (S.todo[it.id] && S.todo[it.id].st) || 0;
 const RV_OWN = new Set(["bagcheck","stock","a-stock","alarm","alarmchk","fext","epi","breakerchk","fextchk","stockchk"]);
 const kRvOwn = it => RV_OWN.has(it.id) || it.ui === "rvtext";
 const kRv = it => kRvOwn(it) ? ((S.todo[it.id] && S.todo[it.id].rv) || it.rv0 || "12m") : ((S.review && S.review.when) || "12m");
@@ -508,7 +498,7 @@ function kotoAllItems(cand){
   all.forEach(it => { if (decideIdx(it) >= 0) it.grp = "decide"; });
   return all;
 }
-const DECIDE_ORDER = ["hazard","ask-","land-","cm-","worst","meet","evacplace","k171a","k171tel","k171b","drill","breaker","breakerchk","alarm","alarmchk","fext","fextchk","a-sheet-"];
+const DECIDE_ORDER = ["hazard","ask-","land-","cm-","worst","kimeru","evacplace","k171a","k171b","drill","breaker","breakerchk","alarm","alarmchk","fext","fextchk","a-sheet-"];
 const decideIdx = it => DECIDE_ORDER.findIndex(p => p.endsWith("-") ? String(it.id).startsWith(p) : it.id === p);
 function kotoDecide(){ return kotoAllItems().filter(it => it.grp === "decide").map((it, i) => [it, i]).sort((a, b) => (decideIdx(a[0]) < 0 ? 999 : decideIdx(a[0])) - (decideIdx(b[0]) < 0 ? 999 : decideIdx(b[0])) || a[1] - b[1]).map(x => x[0]); }
 function kotoByPhase(){
@@ -538,16 +528,19 @@ const kDue = it => { const n = kNext(it); return !!n && n <= new Date(); };
 const fmtJ = d => d.getFullYear() + "年" + (d.getMonth() + 1) + "月" + d.getDate() + "日";
 
 const kHidden = it => !!(S.todo[it.id] && S.todo[it.id].hide);
-/* はじめから一覧に出すコト（この5つだけ）。残りは「＋ コトを追加する」の候補に入れる */
-const KOTO_BASE = ["hazard","rooms","talk","meet","evacplace"];
-/* 一覧に入っているか：自分で足した物・はじめの5つ・手をつけた物（進み具合やメモがある）・部屋の危険で自分が選んだ物・自分で書いた項目 */
+/* はじめから一覧に出すコト（この4つだけ）。残りは「＋ コトを追加する」の候補に入れる */
+const KOTO_BASE = ["hazard","rooms","talk","kimeru"];
+/* 一覧に入っているか：自分で足した物・はじめの4つ・手をつけた物（進み具合やメモがある）・部屋の危険で自分が選んだ物・自分で書いた項目 */
 function kIn(it){
   if (it.id === "ask-all") return true;
   if (kHidden(it)) return false;
   const t = S.todo[it.id] || {};
   if (typeof t.on === "boolean") return t.on;
   if ((OLD_IDS[it.id] || []).some(k => { const o = S.todo[k] || {}; return !o.hide && (typeof o.on === "boolean" ? o.on : o.st > 0 || (k === "mom-calm" && calmOld())); })) return true;
-  if (noteLines(it).length || (it.id === "d-with" && goRows().length) || (it.id === "m-plan" && planRows().some(x => x[2]))) return true;
+  /* 職場や学校の避難場所は、そこに「あり」の災害があるか、書いてある時だけ */
+  if (it.id === "evacplace" && S.places.some(p => EVAC_KINDS.some(([k]) => (k !== "quake" && landOf(p.id)[k] === "yes") || ["a", "b"].some(x => String((((S.evac || {})[p.id] || {})[k] || {})[x] || "").trim())))) return true;
+  /* 職場から帰る道は、「家族で決めておくこと」で通る道だけを書いた時は、ふやさない */
+  if ((String(it.id).startsWith("w-route:") ? ["b", "c"].some(k => noteVal(it, k)) : noteLines(it).length) || (it.id === "d-with" && goRows().length) || (it.id === "m-plan" && planRows().some(x => x[2]))) return true;
   return !!(it.custom || it.treat || KOTO_BASE.includes(it.id) || kSt(it) > 0 || (t.memo || "").trim());
 }
 

@@ -10,7 +10,7 @@ function defaults(){
     v: 1,
     family: [], care: {}, housing: "", housingTotal: "", housingFloor: "", days: 3,
     places: [], shelter: "", msgTel: "",
-    worst: {apart:[], night:[], kids:[]}, talkNote: "", kaeriNote: "", shelterNote: "", contactAlt: [], contactOther: "", evac: {},
+    worst: {apart:[], night:[], kids:[]}, talkNote: "", kaeriNote: "", shelterNote: "", contactAlt: [], contactOther: "", evac: {}, km: {}, /* km：家族で決めておくこと（15b-kimeru.js） */
     hosp: {n:"", t:""}, epi: {place:"", know:false, exp:""}, alarm: {since:"", has:""}, breaker: {since:"", has:""}, fext: {has:"", since:"", exp:""}, acard: {allergy:"", meds:"", name:"", tel:""},
     meet: {quake:{a:"",b:""}, tsunami:{a:"",b:""}, flood:{a:"",b:""}, landslide:{a:"",b:""}},
     land: {home:{tsunami:"",flood:"",landslide:"",shindo:""}},

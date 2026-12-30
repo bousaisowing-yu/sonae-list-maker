@@ -39,8 +39,8 @@ function screenRisk(){
       <p class="rkq">この場所に危険があるか</p>
       ${HAZ.map(([k, n]) => `<div class="rkrow">${hazIcon(k)}<div class="rkbody"><b class="rkn">${n}</b>${seg3(`land.${p.id}.${k}`)}</div>${hazWhat(k, n)}</div>`).join("")}
       ${rkOpen(MAPS[0].u, MAPS[0].ul)}
-      ${(() => { const ys = HAZ.filter(([k]) => landOf(p.id)[k] === "yes").map(([, n]) => n); return `<p class="why">避難場所は、備えるコトの「避難する場所を決める」で入れます。${ys.length ? "「あり」にした「" + ys.join("・") + "」の分も、そこに出ます。" : "ここで「あり」を選んだ災害の分が、そこに出ます。"}</p>`; })()}
-      <button class="btn ghost block" data-act="goto" data-tab="koto" data-anchor="kc-evacplace">この場所の避難場所を入力する（備えるコトへ）</button></div>
+      ${(() => { const ys = HAZ.filter(([k]) => landOf(p.id)[k] === "yes").map(([, n]) => n); return `<p class="why">避難場所は、備えるコトの「${p.id === "home" ? "家族で決めておくこと" : "職場や学校などで、避難する場所を決める"}」で入れます。${ys.length ? "「あり」にした「" + ys.join("・") + "」の分も、そこに出ます。" : "ここで「あり」を選んだ災害の分が、そこに出ます。"}</p>`; })()}
+      <button class="btn ghost block" data-act="goto" data-tab="koto" data-anchor="kc-${p.id === "home" ? "kimeru" : "evacplace"}">この場所の避難場所を入力する（備えるコトへ）</button></div>
     <div class="rkcard rk2"><div class="rkh"><i>2</i><b>土地の成り立ち</b></div>
       ${rkq("land","国土地理院地図で見た、土地の成り立ち")}
       ${selv(`land.${p.id}.terrain`, landOf(p.id).terrain || "", TERRAIN)}
