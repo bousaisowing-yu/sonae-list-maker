@@ -139,12 +139,12 @@ function dzShell(){
 const wzGo = n => { S.ui.wiz = n; S.ui.wzPop = null; save(); render(false); window.scrollTo(0, 0); };
 const wzFinish = () => { S.ui.wiz = null; S.ui.wizDone = true; S.ui.wizJust = true; if (!S.sowDone) S.ui.wzRes = true; S.ui.tab = "home"; S.ui.qopen = true; save(); render(false); window.scrollTo(0, 0); };
 /* 種をまく、数秒のアニメーション */
-/* 種を植える動き。利用者のGIFの絵から、土の動く絵（public/sow/tane.webp、9秒、1回だけ動く）と、手の絵4枚（手のひら p0・p1、手の甲 b0・b1。0＝左、1＝右）を作った。
+/* 種を植える動き。利用者のGIFの絵から、土の動く絵（public/sow/tane.webp、11秒、1回だけ動く）と、手の絵4枚（手のひら p0・p1、手の甲 b0・b1。0＝左、1＝右）を作った。
    手は、腕ごと動かす（05-questions.css の sw6-）。手のひらで種を置く→画面の外へ引く→手の甲で戻って土を寄せ、押さえる→外へ引き上げる。見えている間は、手の絵を入れかえず、薄く重ねない（つながって見えなくなる）。芽は出さない。
    土の絵は大きいので本体には入れず、開いたあとで裏で読んでおく。土と種の色は、ホームの1番目の種の絵（SEED_ART[0]）に合わせてある。手が外へ出て少し止まったあと、山がその絵の形へ落ちつき、最後のコマはその絵と同じになる（その絵を変えたら、土の絵も作り直す）。まだ読めていない時は、動きを出さずに結果を出す */
 const SOW_MV = (window.OTAMESHI ? "../" : "") + "{{sow}}"; let sowMv = null;
 function sowLoad(){ if (!sowMv) sowMv = fetch(SOW_MV).then(r => r.ok ? r.blob() : Promise.reject(r.status)).then(b => URL.createObjectURL(b)).catch(() => { sowMv = null; return ""; }); return sowMv; }
-const SOW_HAND = {p0:"{{img:sow/p0.webp}}", p1:"{{img:sow/p1.webp}}", b0:"{{img:sow/b0.webp}}", b1:"{{img:sow/b1.webp}}"};
+const SOW_HAND = {t0:"{{img:sow/t0.webp}}", p0:"{{img:sow/p0.webp}}", p1:"{{img:sow/p1.webp}}", b0:"{{img:sow/b0.webp}}", b1:"{{img:sow/b1.webp}}"};
 function sowSvg(){ return `<div class="sow sow4" aria-hidden="true"><div class="sw4-cam">${Object.keys(SOW_HAND).map(k => `<img class="sw6 sw6-${k}" src="data:image/webp;base64,${SOW_HAND[k]}" alt="" draggable="false">`).join("")}</div><img class="sw4-end" src="${SEED_ART[0]}" alt="" draggable="false"></div>`; }
 function sowStart(){
   if (S.sowDone) return;
