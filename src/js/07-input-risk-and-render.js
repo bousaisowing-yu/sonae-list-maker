@@ -139,12 +139,12 @@ function dzShell(){
 const wzGo = n => { S.ui.wiz = n; S.ui.wzPop = null; save(); render(false); window.scrollTo(0, 0); };
 const wzFinish = () => { S.ui.wiz = null; S.ui.wizDone = true; S.ui.wizJust = true; if (!S.sowDone) S.ui.wzRes = true; S.ui.tab = "home"; S.ui.qopen = true; save(); render(false); window.scrollTo(0, 0); };
 /* 種をまく、数秒のアニメーション */
-/* 種を植える動き。利用者のGIFの土の絵から、土の動く絵（public/sow/tane.webp、7秒、1回だけ動く）と、防災Sowingのロゴから取り出した手の絵 te.webp（左手。右手は、左右反対にして使う）と、GIFの手の甲の絵 kou.webp（上下を反対にして、手前から出す）を作った。
-   手は、腕ごと動かす（05-questions.css の sw6-）。両手が、土にのせた種（t0、t1＝手の上にある間のふちの線）を持って、画面の下から入る→そっと下ろす→左右へ開いて下へ出る→手の甲の両手（r0・r1）が下から入り、両がわの土を2回ならす→下へ出る。のせた土は、ホームの1番目の絵の、山のてっぺんと同じ形（置いたらそのまま絵になる）。親指と手の付け根は、土の前（f0・f1）。土は、手が通った所だけがならされ、手が離れた時には、ホームの1番目の絵と同じ形になっている（手のない所で、ひとりでに変えない）。影は、手とは別の絵（ka・s0）にして、手の開きぐあいに合わせて濃さを変える。土に落ちる影は、土の動く絵に入れてある。種は手と一緒に動き、開く時には、もう最後の場所にある（ひとりでに動かさない、土をかぶせない）。手の絵は、画面の外に出てから入れかえ、薄く重ねない（つながって見えなくなる）。芽は出さない。
+/* 種を植える動き。利用者のGIFの土の絵から、土の動く絵（public/sow/tane.webp、6秒、1回だけ動く）と、防災Sowingのロゴから取り出した手の絵 te.webp（左手。右手は、左右反対にして使う）を作った。
+   手は、腕ごと動かす（05-questions.css の sw6-）。両手が、土にのせた種（t0、t1・t2＝手の上にある間のふちの線）を持って、画面の下から入る→そっと下ろす→土を2回軽く押さえる→合わせた形のまま、土の下へ抜ける。その時は、土（g0）が手の前に来る（ロゴの手は、合わせた時の絵なので、左右へ開かない）。のせた土は、ホームの1番目の絵の、山のてっぺんと同じ形（置いたらそのまま絵になる）。親指と手の付け根は、土の前（f0・f1）。まわりの土は、手が押さえるのに合わせて整い、手が離れた時には、ホームの1番目の絵と同じ形になっている（手がなくなってから、ひとりでに変えない）。影は、手とは別の絵（ka・s0）。土に落ちる影は、土の動く絵に入れてある。種は手と一緒に動き、手が抜ける時には、もう最後の場所にある（ひとりでに動かさない、土をかぶせない）。手の絵は、入れかえず、薄く重ねない（つながって見えなくなる）。芽は出さない。
    土の絵は大きいので本体には入れず、開いたあとで裏で読んでおく。土と種は、ホームの1番目の種の絵（SEED_ART[0]）と同じ物を使う。手が離れて、少し止まったあと、うしろの景色だけがその絵に変わり、最後のコマはその絵と同じになる（その絵を変えたら、土の絵も作り直す）。まだ読めていない時は、動きを出さずに結果を出す */
 const SOW_MV = (window.OTAMESHI ? "../" : "") + "{{sow}}"; let sowMv = null;
 function sowLoad(){ if (!sowMv) sowMv = fetch(SOW_MV).then(r => r.ok ? r.blob() : Promise.reject(r.status)).then(b => URL.createObjectURL(b)).catch(() => { sowMv = null; return ""; }); return sowMv; }
-const SOW_HAND = {p0:"{{img:sow/te.webp}}", q0:"{{img:sow/ka.webp}}", s0:"{{img:sow/s0.webp}}", t0:"{{img:sow/t0.webp}}", t1:"{{img:sow/t1.webp}}", r0:"{{img:sow/kou.webp}}"}; SOW_HAND.p1 = SOW_HAND.f0 = SOW_HAND.f1 = SOW_HAND.p0; SOW_HAND.r1 = SOW_HAND.r0; SOW_HAND.q1 = SOW_HAND.q0; const SOW_ORDER = ["p0", "p1", "q0", "q1", "s0", "t0", "t1", "f0", "f1", "r0", "r1"];   // この順に重ねる
+const SOW_HAND = {p0:"{{img:sow/te.webp}}", q0:"{{img:sow/ka.webp}}", s0:"{{img:sow/s0.webp}}", t0:"{{img:sow/t0.webp}}", t1:"{{img:sow/t1.webp}}", t2:"{{img:sow/t2.webp}}", g0:"{{img:sow/g0.webp}}"}; SOW_HAND.p1 = SOW_HAND.f0 = SOW_HAND.f1 = SOW_HAND.p0; SOW_HAND.q1 = SOW_HAND.q0; const SOW_ORDER = ["p0", "p1", "q0", "q1", "s0", "t0", "t1", "f0", "f1", "g0", "t2"];   // この順に重ねる
 function sowSvg(){ return `<div class="sow sow4" aria-hidden="true"><div class="sw4-cam">${SOW_ORDER.map(k => `<img class="sw6 sw6-${k}" src="data:image/webp;base64,${SOW_HAND[k]}" alt="" draggable="false">`).join("")}</div><img class="sw4-end" src="${SEED_ART[0]}" alt="" draggable="false"></div>`; }
 function sowStart(){
   if (S.sowDone) return;
