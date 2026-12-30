@@ -133,11 +133,11 @@ function monoListRow(e, fid, seen){
     let body = "";
     if (x) body = `<div class="ldetail stack"><div class="itrow editing">${itemEditInputs(r, x, e.idx)}</div><div class="lact"><button class="linkbtn bad" data-act="delItem" data-k="${key}" data-i="${e.idx}">この品物を消す</button></div></div>`;
     else if (!seen.has(key)){ seen.add(key); body = `<div class="lact">${rm}</div>` + monoDetail(r); }
-    pop = `<div class="lpopbg" data-act="closeM" data-id="${oid}"></div><div class="lpop"><b class="lpt">${!x && r.m.why ? ex(e.name, r.m.why) : esc(e.name)}</b>${body}<div class="lclose"><button class="btn small ghost" data-act="closeM" data-id="${oid}" data-row="${rid}">閉じる</button></div></div>`;
+    pop = `<div class="lpopbg" data-act="closeM" data-id="${oid}"></div><div class="lpop"><b class="lpt">${!x && monoX(m) ? ex(e.name, monoX(m)) : esc(e.name)}</b>${x ? "" : caseLine(MONO_CASE[m.id])}${body}<div class="lclose"><button class="btn small ghost" data-act="closeM" data-id="${oid}" data-row="${rid}">閉じる</button></div></div>`;
   }
   const cid = key + (fid && byWho(r) ? "|" + fid : ""), cut = !x && !done && cutting("mono");
   return `<div class="lrow nrow${cut && cutOff(cid) ? " off" : ""}${e.grp ? " grp" : ""}${x ? " child" : ""}${open ? " open" : ""}" id="${rid}"><div class="lgrid">${e.grp ? "" : okBtn(done, "monoDone", `data-k="${key}"${fid ? ` data-f="${fid}"` : ""}${x ? ` data-i="${e.idx}"` : ""}`, e.name)}
-    <span class="lname"><span class="lnm">${esc(e.name)}</span>${sub ? `<small class="lwho">${sub}</small>` : ""}${e.grp ? "" : hint}</span>${e.grp ? hint : ""}
+    <span class="lname"><span class="lnm">${!x && MONO_WHAT[m.id] ? ex(e.name, monoX(m)) : esc(e.name)}</span>${sub ? `<small class="lwho">${sub}</small>` : ""}${e.grp ? "" : hint}</span>${e.grp ? hint : ""}
     ${cut ? cutRowBtn(cid, e.name) : `<button class="lmore" data-act="toggle" data-id="${oid}" aria-label="${esc(e.name)}の数量・期限を直す、はずす" aria-expanded="${open}">⋯</button>`}</div>${pop}</div>`;
 }
 /* まだ選んでいない候補。持ち歩く物は、見ている人の分だけ */
@@ -147,7 +147,7 @@ function monoOther(pl, fid){
   return blocks.map(([cn, rs, cc]) => {
     rs.sort((a, b) => PRI_ORDER[rowPri(a)] - PRI_ORDER[rowPri(b)]); const oid = "adc" + pl + cn, op = !!S.ui.open[oid];
     return `<div class="obox cat-${cc}"><button type="button" class="obtn" data-act="toggle" data-id="${esc(oid)}" aria-expanded="${op}"><b>${esc(cn)}</b><span>${rs.length}個 ${op ? "▲" : "▼"}</span></button>${op ? rs.map(r => { const at = `data-k="${r.key}"${fid ? ` data-f="${fid}"` : ""}`;
-      return `<div class="lrow nrow orow"><div class="lgrid"><span class="lname"><span class="lnm">${r.m.why ? ex(r.name, r.m.why) : esc(r.name)}</span></span>${wantBtn("monoWant", at, r.name)}</div></div>`; }).join("") : ""}</div>`; }).join("")
+      return `<div class="lrow nrow orow"><div class="lgrid"><span class="lname"><span class="lnm">${monoX(r.m) ? ex(r.name, monoX(r.m)) : esc(r.name)}</span></span>${wantBtn("monoWant", at, r.name)}</div></div>`; }).join("") : ""}</div>`; }).join("")
     + foldBox("cmform", "ここにない物を、自分で書く", `${field("品名", '<input type="text" id="cm-n" placeholder="例：折りたたみ椅子">')}
     ${field("分類", `<select id="cm-c">${CATS.map(c => `<option value="${c[0]}">${c[1]}</option>`).join("")}</select>`)}
     <button class="btn block" data-act="addCustomMono">一覧に入れる</button>`);

@@ -11,7 +11,7 @@ function rzRoomBody(r, k){
   if (k === "red") return `<p class="wzhint">この部屋を見て、地震の時に、物が「落ちてくる・倒れてくる・移動してくる・飛んでくる」ところがあるか、当てはまるものを、すべて選んでください。</p><div class="redlist">${RED.map(([v, l]) => `<label class="opt blk"><input type="checkbox" data-set="rooms.${i}.red" data-val="${v}" ${r.red.includes(v) ? "checked" : ""}><span>${esc(l)}</span></label>`).join("")}</div>`;
   if (k === "things") return reds(r).map(v => `<div class="sub"><b class="sub-h">${RED_L[v]}物</b>${sets(`rooms.${i}.things.${v}`, THINGS[v])}${field("その他（書いてもよい）", tx(`rooms.${i}.other.${v}`, "例：大きな置き時計"))}</div>`).join("") + `<p class="tiny muted">選んだ物は、備えるコトに「${esc(roomTitle(r))}の本棚が倒れる危険に備える」のように入ります。</p>`;
   if (k === "exit") return field("出入り口は、地震で、ふさがれそうですか", radsel(`rooms.${i}.exit`, [["yes","ふさがれそう"],["no","ふさがれなさそう"],["unk","分からない"]])) + `<p class="small muted">倒れた家具や落ちた物で、ドアが開かなくなったり、通れなくなったりしないかを見ます。</p>`;
-  if (k === "safe") return field("この部屋に、セーフティーゾーン（何も落ちてこない・倒れてこない・移動してこない・飛んでこない場所）は", radsel(`rooms.${i}.safe`, [["many","多い"],["few","少ない"],["unk","分からない"]]));
+  if (k === "safe") return field("セーフティーゾーンは、多いですか", radsel(`rooms.${i}.safe`, [["many","多い"],["few","少ない"],["unk","分からない"]]));
   if (k === "sleep") return field("普段寝ている場所は、レッドゾーンになっていませんか", radsel(`rooms.${i}.sleep`, [["yes","なっている"],["no","なっていない"],["unk","分からない"]])) + `<p class="small muted">寝ている時は、すぐに動けません。頭の近くに、落ちてくる・倒れてくる物がないかを見ます。</p>`;
   if (k === "pass") return field("地震の時に、通れそうですか", radsel(`rooms.${i}.pass`, [["yes","通れそう"],["no","通れなくなりそう"],["unk","分からない"]])) + `<p class="small muted">${esc(roomTitle(r))}は、地震の後に外へ逃げる通り道です。物が置いてあって、通りにくくならないかを見ます。</p>`;
   return "";
@@ -28,6 +28,7 @@ function rzPlaceBody(p, k){
     const l = landOf(p.id), all = v => HAZ.every(([hk]) => l[hk] === v);
     return `<div class="rzlite">` + how("重ねるハザードマップ", "色がついていた災害を、下で全部タップする")
       + `<a class="btn ghost block rkopen" href="https://disaportal.gsi.go.jp/" target="_blank" rel="noopener">ハザードマップポータルサイトを開く&nbsp;↗</a>`
+      + `<p class="small rzmean">${ex("災害の言葉の意味", ["洪水：川の水があふれる", "内水氾濫：大雨が流しきれず、あふれる", "高潮：台風などで、海の水面が高くなる", "土砂災害：がけや山の土が、くずれる", "液状化：揺れで、地面がやわらかくなる", "大規模火災：火が、広く燃え広がる"].join("\n"))}</p>`
       + `<div class="rzchips">${HAZ.map(([hk, n]) => `<button type="button" class="${l[hk] === "yes" ? "sel" : ""}" data-act="rzHz" data-k="${hk}">${l[hk] === "yes" ? "✓ " : ""}${n}</button>`).join("")}</div>`
       + `<div class="rzbig two"><button type="button" class="${all("no") ? "sel" : ""}" data-act="rzHzAll" data-v="no">${all("no") ? "✓ " : ""}どれもなし</button><button type="button" class="${all("unk") ? "sel" : ""}" data-act="rzHzAll" data-v="unk">${all("unk") ? "✓ " : ""}分からない</button></div>`
       + chkb(`consultMap.${MAPS[0].k}`, "地図の見方が分からない") + `</div>`;
@@ -251,7 +252,7 @@ function render(keep){
       const sel = a.dataset.p ? `[data-p="${a.dataset.p}"]` : a.dataset.ynno ? `[data-ynno="${a.dataset.ynno}"]` : "";
       if (sel){ const all = [...document.querySelectorAll("#app " + sel)]; const n = all.indexOf(a); if (n >= 0){ anc = {sel, n}; ancTop = a.getBoundingClientRect().top; } } } }
   LASTCH = null;
-  exOff(); document.getElementById("app").innerHTML = shell(); exTidy(document.getElementById("app")); jwWrap(document.getElementById("app"));
+  exOff(); document.getElementById("app").innerHTML = shell(); exTidy(document.getElementById("app")); wordTidy(document.getElementById("app")); jwWrap(document.getElementById("app"));
   document.querySelectorAll('#app input[type="month"][data-p],#app input[type="date"][data-p]').forEach(i => { if (i.value){ const b = document.createElement("button"); b.type = "button"; b.className = "linkbtn clrx"; b.dataset.act = "clearExp"; b.dataset.p = i.dataset.p; b.textContent = "日付を消す"; i.insertAdjacentElement("afterend", b); } });
   document.querySelectorAll("#app .field > .lbl").forEach(l => { const f = l.parentNode, w = f.querySelector(":scope > .whyd, :scope > * > .whyd"); if (w && w.previousElementSibling !== l) l.after(w); });
   if (keep !== false){ window.scrollTo(0, y); if (anc){ const g = document.querySelectorAll('#app ' + anc.sel)[anc.n]; if (g) window.scrollBy(0, g.getBoundingClientRect().top - ancTop); } }

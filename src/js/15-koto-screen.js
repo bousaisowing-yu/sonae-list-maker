@@ -13,6 +13,7 @@ function kotoCard(it, cand){
   if (open){
     if (it.custom) body += ownWhy(it);
     else if (it.why) body += `<p class="kwhy"><b>${ex("なぜ必要か", it.why)}</b></p>`;
+    if (!it.custom) body += caseLine(caseOf(it));
     const li = x => `<li>${nl(x)}</li>`, fl = it.know ? it.how : it.facts;
     if (fl && fl.length) body += `<div><b>知っておくこと</b><ul class="howlist">${fl.map(li).join("")}</ul></div>`;
     if (!it.know && it.how && it.how.length) body += `<div><b>何をするか</b><ol class="howlist">${it.how.map(li).join("")}</ol></div>`;

@@ -8,3 +8,11 @@
 .vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .stdbox:empty{display:none}
 .wq .one1{white-space:nowrap}
+/* 事例（04e-words-and-cases.js）。色は「家族で決めておくこと」の事例と同じ */
+.csl{margin:0}
+.xw.cs{color:#8A5200;text-decoration-color:#C98A2B;font-weight:700}
+.xw.cs[aria-expanded=true]{background:#FFF0C2}
+#xpop.ca,#xpop.ca::before{background:#FFF6D6;border-color:#E0B050}
+#xpop.ca small{display:block;margin-top:4px;font-size:12.5px;color:#46524A}
+#xpop.ca em{display:block;margin-top:4px;font-style:normal;font-weight:700;color:#1D6B35}
+.lpop .csl{margin:2px 0 8px}

@@ -56,6 +56,7 @@
 | 家族で決めておくこと（災害ごとの質問） | `src/js/15b-kimeru.js` |
 | 備えるコトの項目 | `src/js/10-content-koto.js`（部屋と建物は `09-content-rooms-and-house.js`） |
 | 下線の言葉（押すと説明が出る） | `src/js/04d-explain.js`、`src/css/11-explain.css`。使い方は `ex("言葉", "説明")`。画面の文を増やさず、説明はここに入れる |
+| わかりにくい言葉の説明と、事例（本当にあった話） | `src/js/04e-words-and-cases.js`。言葉は `WORDS` に足すと、画面の文の中に自動で下線がつく。事例は公的な資料にある話だけを `CASES` に書き、`KOTO_CASE` と `MONO_CASE` で項目につなぐ。資料は `src/js/17-help.js` にも足す |
 | 最初の質問 | `src/js/05-first-questions.js`（大きさは `src/css/10-questions-small.css`） |
 | 折り返し（言葉の途中で行を変えない） | `src/js/04c-line-break.js` |
 | 始める前の3画面の説明 | `src/js/05b-intro.js` |

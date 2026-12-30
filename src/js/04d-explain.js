@@ -9,7 +9,7 @@ let exOn = null, exTop = 0;
 const exOff = () => { const p = document.getElementById("xpop"); if (p) p.remove(); if (exOn) exOn.setAttribute("aria-expanded", "false"); exOn = null; };
 function exShow(w){
   exOff(); exOn = w; w.setAttribute("aria-expanded", "true");
-  const p = document.createElement("div"); p.id = "xpop"; p.setAttribute("role", "status"); p.textContent = w.dataset.x; document.body.appendChild(p); jwWrap(p);
+  const p = document.createElement("div"); p.id = "xpop"; p.setAttribute("role", "status"); if (w.dataset.cs){ p.className = "ca"; p.innerHTML = caseHtml(w.dataset.cs); } else p.textContent = w.dataset.x; document.body.appendChild(p); jwWrap(p);
   exTop = w.getBoundingClientRect().top; const R = w.getClientRects(), a = R[0], b = R[R.length - 1], vw = document.documentElement.clientWidth, W = Math.min(vw - 24, 380), mid = (b.left + b.right) / 2;
   p.style.width = "max-content"; p.style.maxWidth = W + "px";
   { const r = document.createRange(); r.selectNodeContents(p); if (p.offsetHeight > 56) p.style.width = Math.min(W, Math.ceil(r.getBoundingClientRect().width) + 38) + "px"; }   /* 右だけが空かないように、文の幅に合わせる */
