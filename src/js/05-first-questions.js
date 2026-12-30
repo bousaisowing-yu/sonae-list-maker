@@ -111,7 +111,7 @@ function wizShell(){
     ${heroBand()}
     ${dots}<main class="stack">${body}</main>
     ${st === 0 ? `<p class="wzskip"><button class="linkbtn" data-act="wzOff"><svg viewBox="0 0 20 18" aria-hidden="true"><path d="M10 1 1 9h3v8h5v-5h2v5h5V9h3z" fill="#1F4A33"/></svg>質問をとばして、ホームを見る<b aria-hidden="true">›</b></button></p>
-    <p class="wzskip wzback0"><button class="linkbtn" data-act="impFile">前に入力した内容を戻す</button></p>` : ""}
+    <p class="wzskip wzback0"><button class="linkbtn" data-act="impFile">前に入力した内容を戻す</button><button class="linkbtn" data-act="fsPaste">家族からもらった内容を入れる</button></p>` : ""}
   </div>
   ${st === 0 ? WZ_TOWN : ""}${st === 0 ? "" : `<nav class="wznav" aria-label="進む・戻る"><div class="wznav-in">
     <div class="row2 ${st === 0 ? "one" : ""}">${st === 0 ? "" : `<button class="btn ghost wzbk" data-act="wzBack"><i aria-hidden="true">←</i>戻る</button>`}<button class="btn wznx" data-act="wzNext" ${nextOff ? "disabled" : ""}><span>${next}</span><i aria-hidden="true">›</i></button></div>

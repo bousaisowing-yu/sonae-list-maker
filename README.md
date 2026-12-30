@@ -27,7 +27,7 @@
 - 人や動物、手の絵を、プログラムで描かない。防災Sowingの絵か、専門の人の絵を使う。
 
 **入力した内容**
-- 使う人の端末の中だけに保存する。外に送る仕組みを入れない（`src/page.html` の Content-Security-Policy でも止めている）。
+- 使う人の端末の中だけに保存する。アプリが自分で外に送る仕組みを入れない。「家族に送る」は、使う人がLINEなどを選んで送る（`src/page.html` の Content-Security-Policy でも止めている）。
 - 使う人が「ファイルに残す」で残したファイルや、名前・住所・持病などの入った画面の写真を、ここに置かない。
 - `src/js` の `KEY`（保存する場所の名前）を変えない。変えると、使っている人の入力が消えて見える。
 
@@ -59,6 +59,7 @@
 | 始める前の3画面の説明 | `src/js/05b-intro.js` |
 | ホーム画面に追加する案内 | `src/js/04b-add-to-home.js` |
 | 自動保存の知らせと、ファイルに残す・ファイルから戻す | `src/js/05-first-questions.js` の `saveBar` と `fileBox`、`src/js/18-save-and-export.js` |
+| 家族に送る・家族からもらう（リンクの「#」より後ろに中身を入れる。サーバーには届かない） | `src/js/18b-family-send.js`（確かめるのは `node test/family.cjs`） |
 | ホームと、わが家のデータ | `src/js/13-home-and-data.js` |
 | リストをはずす・足す案内と、迷った時の短い案内 | `src/js/16-fit-list.js` |
 | 期限が近い物の知らせ | `src/js/16b-expiry.js` |

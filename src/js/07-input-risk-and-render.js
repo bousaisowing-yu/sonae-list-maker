@@ -191,19 +191,20 @@ function wzResPop(){
 }
 function shell(){
   if (A2) return a2Shell();
+  if (GET) return getShell();
   if (KM) return kmShell();
   if (introOn()) return introShell();
   if (typeof S.ui.wiz === "number") return wizShell();
   if (S.ui.zFrom && ((S.ui.dz && !S.ui.dz.who) || (S.ui.pz && !S.ui.pz.who) || (S.ui.rz && !S.ui.rz.who))){ S.ui.dz = null; S.ui.pz = null; S.ui.rz = null; S.ui.zFrom = false; S.ui.tab = S.ui.zTab || "data"; }
   const inner = S.ui.dz ? dzShell() : S.ui.pz ? pzShell() : S.ui.hz ? hzShell() : S.ui.rz ? rzShell() : "";
   const t = S.ui.tab;
-  const screen = t==="home" ? screenHome() : t==="data" ? screenData() : t==="risk" ? screenRisk() : t==="koto" ? screenKoto() : t==="mono" ? screenMono() : t==="help" ? screenHelp() : screenExport();
+  const screen = t==="home" ? screenHome() : t==="data" ? screenData() : t==="risk" ? screenRisk() : t==="koto" ? screenKoto() : t==="mono" ? screenMono() : t==="help" ? screenHelp() : t==="send" ? screenSend() : screenExport();
   return `
   <div class="wrap">
     ${saveBar(t==="home" ? "hero" : t==="data" ? "data" : "")}${t==="home" && !expList().length ? saveTip() : ""}
     ${t==="data" ? `<div class="dttop under" style="background-image:url(${DT_ART.top})"><img src="${DT_ART.logo}" alt="防災Sowing"><div class="dttx"><h1>わが家のデータ</h1><p><span>家族と住まいを入力すると、</span><span>備えるコトと備えるモノが</span><span>わが家に合わせて増えます。</span></p></div></div>` : t==="home" ? "" : `<div class="top">
       <div class="logobox"><img src="${IMG.widet}" alt="特定非営利活動法人 防災Sowing"></div>
-      <div class="row" style="flex-wrap:nowrap">${(t==="export"||t==="help") ? `<button class="btn ghost small" data-act="tab" data-tab="home">もどる</button>` : ""}${t!=="help" ? `<button class="btn ghost small" data-act="tab" data-tab="help">使い方</button>` : ""}${t!=="export" ? `<button class="btn ghost small" data-act="tab" data-tab="export">印刷する</button>` : ""}</div>
+      <div class="row" style="flex-wrap:nowrap">${(t==="export"||t==="help"||t==="send") ? `<button class="btn ghost small" data-act="tab" data-tab="home">もどる</button>` : ""}${t!=="help"&&t!=="send" ? `<button class="btn ghost small" data-act="tab" data-tab="help">使い方</button>` : ""}${t!=="export"&&t!=="send" ? `<button class="btn ghost small" data-act="tab" data-tab="export">印刷する</button>` : ""}</div>
     </div>`}
     ${t==="home" ? heroBand() : ""}
     ${storageOK ? "" : `<div class="note" style="margin-top:10px">この画面では、自動で保存できません。閉じる前に、ファイルに残してください。<button class="btn block" style="margin-top:8px" data-act="expJson">ファイルに残す</button></div>`}

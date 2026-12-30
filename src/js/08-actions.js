@@ -191,7 +191,7 @@ const ACT = {
       if (used){ toast("名前などを入れたペットは、「わが家のデータ」で消してください"); return; }
       S.pets.splice(i, 1); save(); render(true); return; } },
   toTop: () => window.scrollTo({top:0, behavior:"smooth"}),
-  tab: t => go(t.dataset.tab),
+  tab: t => { if (t.dataset.tab === "send") FS_LINK = null; go(t.dataset.tab); },
   wzResOk: () => { S.ui.wzRes = false; S.sowDone = true; S.ui.tab = "home"; save(); render(false); },
   growOk: () => { S.ui.growPop = null; S.ui.seedUp = 0; save(); render(true); },
   rzGo: t => { S.ui.rz = {mode:t.dataset.mode, who:""}; ACT.rzWho(t); },
