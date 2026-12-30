@@ -2,7 +2,12 @@
 /* 備えるコトと備えるモノの画面は、同じ形にする：題 → 「まだ」「備えた」 → 一覧。説明の文は置かない。
    一覧は2つだけ。「まだ」の上がわが家の一覧、その下にたたんだ「追加する」が、まだ選んでいない候補。「＋ 追加」を押すと、上に入る */
 const KIND_W = {mono:"モノ", koto:"コト"}, OTHER = {mono:"otherm", koto:"otherk"};
-const cutBtn = kind => `<button type="button" class="btn small ghost cutb" data-act="cutOpen" data-id="${kind}">－ いらない${KIND_W[kind]}をはずす</button>`;
+/* はずす：画面はそのままで、行の右の「⋯」が「はずす」に変わる。はずした行は、終わるまでその場に薄く残り、「もどす」でもどせる。S.ui.cut = {kind, off:{はずした物:前の状態}} */
+const cutting = kind => !!S.ui.cut && S.ui.cut.kind === kind && S.ui.tab === kind && !viewDone(kind);
+const cutOff = id => !!(S.ui.cut && S.ui.cut.off[id]);
+const cutN = () => cutRows().filter(x => cutOff(x.id)).length;   /* 今見えている一覧で、はずした数 */
+const cutBtn = kind => `<button type="button" class="btn small ${cutting(kind) ? "cutb on" : "ghost cutb"}" data-act="${cutting(kind) ? "cutClose" : "cutOpen"}" data-id="${kind}">${cutting(kind) ? "✓ はずすのを終わる" : `－ いらない${KIND_W[kind]}をはずす`}</button>`;
+const cutRowBtn = (id, name) => `<button type="button" class="cutr" data-act="cutTog" data-id="${esc(id)}" aria-label="${esc(name)}を${cutOff(id) ? "もどす" : "はずす"}">${cutOff(id) ? "もどす" : "はずす"}</button>`;
 /* 2つの一覧の名前。変える時は、ここだけ直す */
 const W_TODO = "これから備える", W_DONE = "備え完了";
 const wantBtn = (act, attrs, name) => `<button type="button" class="wantb" data-act="${act}" ${attrs} aria-label="${esc(name)}を追加">＋ 追加</button>`;
@@ -21,16 +26,10 @@ function moveRow(t, on, msg, undo){
 }
 /* 一覧の下にたたんでおく、メモや目安 */
 const foldBox = (id, title, inner) => { const op = !!S.ui.open[id]; return `<section class="fold"><button type="button" class="foldb" data-act="toggle" data-id="${id}" aria-expanded="${op}"><span>${title}</span><span aria-hidden="true">${op ? "▲" : "▼"}</span></button>${op ? `<div class="stack foldin">${inner}</div>` : ""}</section>`; };
-/* はずす画面は、一覧の上に重ねて開く。閉じると、同じ所にもどる */
-const sheetBox = (title, tag, act, inner) => `<div class="shback" data-act="${act}"></div><div class="sheet" role="dialog" aria-modal="true" aria-label="${title}"><div class="shhead"><h2>${title}</h2>${tag ? `<span>${esc(tag)}</span>` : ""}<button type="button" data-act="${act}" aria-label="閉じる">×</button></div><div class="shbody">${inner}</div><div class="shfoot"><button type="button" class="btn block" data-act="${act}">閉じる</button></div></div>`;
-const plLabel = () => PLACES.find(p => p[0] === (S.ui.mtab || "b"))[1];
-const listSheet = () => S.ui.cut && S.ui.cut.kind === S.ui.tab ? sheetCut() : "";
-const sheetIn = () => { const tt = document.getElementById("toast"); if (tt) tt.style.display = "none"; const e = document.querySelector(".sheet"), b = document.querySelector(".shback"); if (e) e.classList.add("in"); if (b) b.classList.add("in"); };
-document.addEventListener("keydown", e => { if (e.key !== "Escape" || S.ui.askq) return; const b = document.querySelector(".shback"); if (b) b.click(); });
 const closePops = () => Object.keys(S.ui.open).forEach(k => { if (/^m[ei]/.test(k)) S.ui.open[k] = false; });
 const shortName = t => String(t).replace(/（.*?）/g, "");
 const firstLine = s => { const t = String(s || ""), i = t.indexOf("。"); return i < 0 ? t : t.slice(0, i + 1); };
-/* 今の画面で、はずせる物・コト。はずした物も、画面を閉じるまでは残して、もどせるようにする */
+/* 今の画面で、はずせる物・コト。はずした物も、終わるまでは残して、もどせるようにする */
 function cutRows(){
   const c = S.ui.cut, off = c.off || {};
   if (c.kind === "koto") return buildKoto().filter(i => i.id !== "ask-all" && !i.custom && (off[i.id] || (kIn(i) && kSt(i) !== 3))).map(i => ({id:i.id, name:i.t, why:firstLine(i.why)}));
@@ -46,12 +45,6 @@ function cutWho(){
   if (S.ui.mper === "all") return "";
   return (S.family.find(f => f.id === S.ui.mper) || S.family[0]).id;
 }
-function sheetCut(){
-  const c = S.ui.cut, off = c.off || {}, koto = c.kind === "koto", rows = cutRows(), who = !koto && S.family.find(f => f.id === cutWho());
-  return sheetBox("いらない" + KIND_W[c.kind] + "をはずす", koto ? "" : plLabel() + (who ? "・" + wzLabel(who) : ""), "cutClose", `<div class="cutbox">${rows.map(x => `<div class="cutrow${off[x.id] ? " off" : ""}"><div><b>${esc(x.name)}</b>${x.why ? `<small>${esc(x.why)}</small>` : ""}</div>
-      <button class="btn small${off[x.id] ? "" : " ghost"}" data-act="cutTog" data-id="${esc(x.id)}" aria-label="${esc(x.name)}を${off[x.id] ? "もどす" : "はずす"}">${off[x.id] ? "もどす" : "はずす"}</button></div>`).join("") || `<p class="vnone">一覧には、まだ何もありません。</p>`}</div>`);
-}
-
 /* 迷った時だけ出る、短い案内。はずす画面と「追加する」の中で、「はずす」「もどす」を押した時と、しばらく何も押さない時に出る */
 const MAYOI_SEC = 15;
 const mayoi = {h:0, seen:false};
@@ -89,8 +82,8 @@ function askqPop(){
     <button type="button" class="btn ghost block" data-act="askqNo">閉じる</button></div>`;
 }
 Object.assign(ACT, {
-  vtab: t => { S.ui[t.dataset.k === "mono" ? "mdone" : "kdone"] = !!t.dataset.id; KPIN = {}; closePops(); save(); render(true); },
-  cutOpen: t => { S.ui.cut = {kind:t.dataset.id, off:{}}; closePops(); render(true); sheetIn(); },
+  vtab: t => { S.ui[t.dataset.k === "mono" ? "mdone" : "kdone"] = !!t.dataset.id; KPIN = {}; S.ui.cut = null; closePops(); save(); render(true); },
+  cutOpen: t => { S.ui.cut = {kind:t.dataset.id, off:{}}; closePops(); render(true); },
   cutClose: () => { const n = Object.keys(S.ui.cut.off).length; S.ui.cut = null; save(); render(true); if (n) toast(n + "個、はずしました"); },
   cutTog: t => { const id = t.dataset.id, c = S.ui.cut, back = c.off[id];
     if (c.kind === "koto"){ const q = (S.todo[id] = S.todo[id] || {}); if (back){ if (back.on === undefined) delete q.on; else q.on = back.on; } else { c.off[id] = {on:q.on}; q.on = false; } }

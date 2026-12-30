@@ -532,7 +532,7 @@ const kHidden = it => !!(S.todo[it.id] && S.todo[it.id].hide);
 const KOTO_BASE = ["hazard","rooms","talk","kimeru"];
 /* 一覧に入っているか：自分で足した物・はじめの4つ・手をつけた物（進み具合やメモがある）・部屋の危険で自分が選んだ物・自分で書いた項目 */
 function kIn(it){
-  if (it.id === "ask-all") return true;
+  if (it.id === "ask-all" || cutOff(it.id)) return true;
   if (kHidden(it)) return false;
   const t = S.todo[it.id] || {};
   if (typeof t.on === "boolean") return t.on;

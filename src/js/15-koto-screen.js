@@ -57,8 +57,9 @@ function kotoCard(it, cand){
     if (it.custom) body += `<button class="linkbtn bad" data-act="delCustomKoto" data-id="${id}">この項目を削除</button>`;
   }
   const on = st === 3, mid = it.ui === "ask" ? '<span class="chip askfin">答え待ち</span>' : st === 1 || st === 2 ? `<span class="chip stc s${st}">${ST[st]}</span>` : "";
-  return `<div class="kcard${open ? " open" : ""}" id="kc-${esc(id)}"><div class="khead">${cand ? "" : id === "ask-all" ? '<span class="okb none" aria-hidden="true">？</span>' : okBtn(on, "kotoDone", `data-id="${esc(id)}"`, it.t)}
-    <button class="kopen" data-act="toggle" data-id="${key}" aria-expanded="${open}"><span class="ktitle">${cand && kPri(it) === "h" ? '<i class="pstar on">★</i>' : ""}${esc(it.t)}${mid}</span><span class="kar" aria-hidden="true">${open ? "▲" : "▼"}</span></button>${cand && !open ? wantBtn("kotoWant", `data-id="${esc(id)}"`, it.t) : ""}</div>
+  const cut = !cand && !on && !it.custom && id !== "ask-all" && cutting("koto");
+  return `<div class="kcard${cut && cutOff(id) ? " off" : ""}${open ? " open" : ""}" id="kc-${esc(id)}"><div class="khead">${cand ? "" : id === "ask-all" ? '<span class="okb none" aria-hidden="true">？</span>' : okBtn(on, "kotoDone", `data-id="${esc(id)}"`, it.t)}
+    <button class="kopen" data-act="toggle" data-id="${key}" aria-expanded="${open}"><span class="ktitle">${cand && kPri(it) === "h" ? '<i class="pstar on">★</i>' : ""}${esc(it.t)}${mid}</span>${cut ? "" : `<span class="kar" aria-hidden="true">${open ? "▲" : "▼"}</span>`}</button>${cut ? cutRowBtn(id, it.t) : ""}${cand && !open ? wantBtn("kotoWant", `data-id="${esc(id)}"`, it.t) : ""}</div>
     ${body ? `<div class="kbody">${cares ? `<span class="kchips">${cares}</span>` : ""}${body}</div>` : ""}</div>`;
 }
 /* 読んでおくコト：人ごとに「すること」だけを見せる。理由とくわしい説明は、押すと出る */
@@ -116,7 +117,7 @@ function screenKoto(){
   const main = kotoDecide().concat(kotoByPhase().flatMap(x => x.items)), base = main.filter(i => KOTO_BASE.includes(i.id)), more = main.filter(i => !KOTO_BASE.includes(i.id));
   const gs = [["", base.concat(more)]].concat(kotoByCare().map(g => [g.name + "のための備え", g.items]), kotoWorkGroups().map(g => [g.name, g.items])), done = viewDone("koto"), ks = kotoStats();
   const body = gs.map(([t, l]) => { const v = l.filter(i => !cPinned(i.id) && kShow(i, done)); return v.length ? `<div class="lsec kc">${t ? `<h3>${esc(t)}</h3>` : ""}${v.map(i => kotoCard(i)).join("")}</div>` : ""; }).join("");
-  return pageHead("備えるコト") + viewPanel("koto", ks.n - ks.d, ks.d, body, done ? "" : (ks.n > ks.d ? cutBtn("koto") : "") + otherBox("koto", kotoOther))
+  return pageHead("備えるコト") + viewPanel("koto", ks.n - ks.d - (cutting("koto") ? cutN() : 0), ks.d, body, done ? "" : (ks.n > ks.d ? cutBtn("koto") : "") + otherBox("koto", kotoOther))
     + foldBox("memok", "見直す時期のメモ", field("日付や見直すきっかけを、自由に書く", ta("review.note", "例：防災の日（9月1日）に全部見直す。子どもが小学校に上がった時。離乳食に変わった時。家族が増えた時。引っ越した時。", 2)));
 }
 

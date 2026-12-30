@@ -215,7 +215,7 @@ function shell(){
   <nav class="tabbar${t==="data" ? " dttab" : ""}" aria-label="メニュー"><div class="tabbar-in">
     ${TABS.map(([k,l,ic]) => `<button class="tab" data-act="tab" data-tab="${k}" ${t===k?'aria-current="page"':""}>${ic}<span>${l}</span></button>`).join("")}
   </div></nav>
-  <button class="totop" data-act="toTop" aria-label="一番上へ">▲<span>上へ</span></button>${inner ? `<div class="ipback"></div><div class="ippop" role="dialog" aria-label="入力">${inner}</div>` : S.ui.wzRes && S.family.length && t === "home" ? wzResPop() : S.ui.growPop && S.family.length ? growPop() : S.ui.askq ? askqPop() : ""}${listSheet()}`;
+  <button class="totop" data-act="toTop" aria-label="一番上へ">▲<span>上へ</span></button>${inner ? `<div class="ipback"></div><div class="ippop" role="dialog" aria-label="入力">${inner}</div>` : S.ui.wzRes && S.family.length && t === "home" ? wzResPop() : S.ui.growPop && S.family.length ? growPop() : S.ui.askq ? askqPop() : ""}`;
 }
 /* 家族ごとの配慮から、全体の配慮（S.care）を作る */
 function syncCare(){
@@ -251,9 +251,7 @@ function render(keep){
       const sel = a.dataset.p ? `[data-p="${a.dataset.p}"]` : a.dataset.ynno ? `[data-ynno="${a.dataset.ynno}"]` : "";
       if (sel){ const all = [...document.querySelectorAll("#app " + sel)]; const n = all.indexOf(a); if (n >= 0){ anc = {sel, n}; ancTop = a.getBoundingClientRect().top; } } } }
   LASTCH = null;
-  const sh0 = document.querySelector(".shbody"), shy = sh0 ? sh0.scrollTop : 0;
   document.getElementById("app").innerHTML = shell(); jwWrap(document.getElementById("app"));
-  if (shy){ const b = document.querySelector(".shbody"); if (b) b.scrollTop = shy; }
   document.querySelectorAll('#app input[type="month"][data-p],#app input[type="date"][data-p]').forEach(i => { if (i.value){ const b = document.createElement("button"); b.type = "button"; b.className = "linkbtn clrx"; b.dataset.act = "clearExp"; b.dataset.p = i.dataset.p; b.textContent = "日付を消す"; i.insertAdjacentElement("afterend", b); } });
   document.querySelectorAll("#app .field > .lbl").forEach(l => { const f = l.parentNode, w = f.querySelector(":scope > .whyd, :scope > * > .whyd"); if (w && w.previousElementSibling !== l) l.after(w); });
   if (keep !== false){ window.scrollTo(0, y); if (anc){ const g = document.querySelectorAll('#app ' + anc.sel)[anc.n]; if (g) window.scrollBy(0, g.getBoundingClientRect().top - ancTop); } }
