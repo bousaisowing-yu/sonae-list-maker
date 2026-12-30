@@ -242,7 +242,7 @@ const ACT = {
   qfDone: t => { const id = t.dataset.id; S.todo[id] = S.todo[id] || {}; S.todo[id].st = S.todo[id].st === 3 ? 0 : 3; save(); render(true); },
   qfHave: t => { const k = t.dataset.key, st = (S.mono[k] = S.mono[k] || {}), on = !!st.need && !!st.have; if (on){ st.have = false; st.need = false; } else { st.need = true; st.have = true; } save(); render(true); },
   qfAdd: t => { const k = t.dataset.age; S.family.push({id:uid(), name:"", age:k, ageSet:true, tel:"", conds:[], birth:"", emWho:"", emName:"", emTel:"", noPdf:false, cares:{}, auto:true}); { const nm = S.family[S.family.length - 1]; S.ui.shut = S.ui.shut || {}; G_ORDER.forEach(g => { if (g !== "gb" && g !== "gp") S.ui.shut[g + nm.id] = true; }); } sortFamily(); syncCare(); save(); render(true); },
-  qfSub: t => { const k = t.dataset.age; for (let i = S.family.length - 1; i >= 0; i--){ const f = S.family[i]; if (f.age !== k) continue;
+  qfSub: t => { const k = t.dataset.age; for (let i = S.family.length - 1; i >= 0; i--){ const f = S.family[i]; if (!ageSame(f.age, k)) continue;
       if (!(f.name || "").trim() && !(f.tel || "").trim() && !(f.birth || "").trim() && !(f.conds || []).length && !(typeof careHas === "function" && careHas(f))){ S.family.splice(i, 1); Object.values(S.worst).forEach(a => a.forEach(s => { if (s.acts) delete s.acts[f.id]; })); syncCare(); save(); render(true); }
       else toast("名前などを入れた家族は、「わが家のデータ」で消してください");
       return; } },

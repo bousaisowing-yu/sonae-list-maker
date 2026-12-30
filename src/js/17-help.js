@@ -1,9 +1,9 @@
 /* ===== 使い方 ===== */
 /* 短く、4つの順だけ。くわしい説明は、それぞれの画面に書く。ボタンの名前を変えたら、ここも直す */
 const HELP_STEPS = [
-  ["data", "わが家のデータを入れる", "家族や住まいを入れると、わが家に合った備えが増えます。"],
-  ["koto", "備えるコトを進める", "項目を開いて、することを読みます。できたらチェックを入れると、「備え完了」に入ります。"],
-  ["mono", "備えるモノをそろえる", "そろえた物にチェックを入れると、「備え完了」に入ります。"],
+  ["data", "わが家のデータを入れる", "わが家に合った備えが増えます。"],
+  ["koto", "備えるコトを進める", "できたら、チェックを入れます。"],
+  ["mono", "備えるモノをそろえる", "そろえたら、チェックを入れます。"],
   ["export", "印刷する", "防災手帳などのPDFができます。"]
 ];
 /* ===== 参考にした資料 =====
@@ -107,13 +107,13 @@ const sourcesBox = () => `<details class="srcbox" id="sec-src"><summary>参考�
     <p>資料をもとに、防災Sowingがまとめました。内容は、${SRC_DATE}に確認した物です。資料を作った所が、このアプリをすすめている物ではありません。</p>
     ${SOURCES.map(([h, l]) => `<h3>${h}</h3><ul>${l.map(([o, t, y, u]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a><small>${esc(o)}${y ? "・" + y : ""}</small></li>`).join("")}</ul>`).join("")}</details>`;
 function screenHelp(){
-  return pageHead("使い方", "この順に進めます。分かるところから少しずつで大丈夫です。")
+  return pageHead("使い方", "この順に進めます。")
   + `<div class="stack">${HELP_STEPS.map(([tab, t, d], i) => `<button class="hpstep" data-act="tab" data-tab="${tab}"><i>${i + 1}</i><span><b>${t}</b><small>${d}</small></span><u aria-hidden="true">›</u></button>`).join("")}</div>
   <button class="linkbtn" data-act="inOpen">はじめの説明を、もう一度見る</button>
   <section class="card stack"><h2 class="band">入力した内容</h2><ul class="hplist">
-    <li><b>自動で保存されます。</b>この端末の中だけに残り、${FS_ON ? "自分で「家族に送る」を押した時のほかは、外に送られません" : "外には送られません"}。</li>
-    <li><b>ブラウザのデータを消すと、入力も消えます。</b>心配な時は、ホームの一番下の「使い方・このアプリについて」を開いて、「ファイルに残す」を押してください。</li>
-    <li><b>スマホを替えた時は、「ファイルから戻す」を押します。</b>前のスマホで残したファイルを選ぶと、元に戻ります。同じ所にあります。</li></ul><button class="linkbtn" data-act="pickImp">メモに残した文字から戻す</button></section>
+    <li>${ex("自動で保存されます", "この端末の中だけに残り、" + (FS_ON ? "自分で「家族に送る」を押した時のほかは、外に送られません。" : "外には送られません。"))}</li>
+    <li>${ex("ブラウザのデータを消すと、入力も消えます", "心配な時は、ホームの一番下の「使い方・このアプリについて」を開いて、「ファイルに残す」を押してください。")}</li>
+    <li>${ex("スマホを替えた時", "ホームの一番下の「使い方・このアプリについて」を開いて、「ファイルから戻す」を押します。前のスマホで残したファイルを選ぶと、元に戻ります。")}</li></ul><button class="linkbtn" data-act="pickImp">メモに残した文字から戻す</button></section>
   <section class="card stack"><h2 class="band">困った時</h2>${consultBox()}</section>
   ${sourcesBox()}`;
 }

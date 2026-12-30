@@ -5,8 +5,11 @@ const sl = q => "https://www.google.com/search?q=" + encodeURIComponent(q);
 
 const INF = ["milk","wean","toddler"];
 const INF0 = ["milk","wean"];
-const AGES = [["milk","乳児（母乳・ミルク）"],["wean","乳児（離乳食）"],["toddler","幼児（1歳半ごろ〜小学校前）"],["child","小学生"],["teen","中学生・高校生"],["adult","大人（大学生以上）"],["senior","高齢者（65歳〜）"]];
-const AGE_SHORT = {milk:"乳児（ミルク）",wean:"乳児（離乳食）",toddler:"幼児",child:"小学生",teen:"中高生",adult:"大人",senior:"高齢者"};
+/* 乳児は、画面では1つ。中では、母乳・ミルクだけの milk（351までに入れた人）と、離乳食も食べる wean に分かれている。新しく入れる人は wean（ミルクも離乳食も出る） */
+const AGES = [["milk","乳児"],["wean","乳児"],["toddler","幼児"],["child","小学生"],["teen","中学生・高校生"],["adult","大人"],["senior","高齢者"]];
+/* 年代の下線を押すと出る説明 */
+const AGE_X = {wean:"生まれたばかりの赤ちゃん（新生児）から、1歳半ごろまでの子です。", toddler:"1歳半ごろから、小学校に入る前までの子です。", adult:"大学生くらいの年から、64歳までの人です。", senior:"65歳以上の人です。"};
+const AGE_SHORT = {milk:"乳児",wean:"乳児",toddler:"幼児",child:"小学生",teen:"中高生",adult:"大人",senior:"高齢者"};
 const CARES = [["infant","乳児"],["toddler","幼児"],["pregnant","妊婦"],["senior","高齢者"],["mobility","歩くのに助けがいる（車いす・杖・足腰が弱い）"],["vision","目が見えにくい"],["hearing","耳が聞こえにくい"],["medical","医療ケアが必要"],["internal","内部障害・難病"],["injury","けがや病気で動けない・体調が不安定"],["allergy","アレルギー（食べ物・薬）"],["dev","発達障害"],["autism","自閉症"],["mental","精神障害"],["cogn","状況の理解や判断に助けがいる（認知症・知的障害など）"],["pet","ペット"]];
 const CARES_PICK = CARES.filter(c => c[0] !== "pet");
 /* 基本の答えや、アレルギーの「あり」から自動で決まるもの。「必要な配慮」の一覧には出さない */

@@ -108,7 +108,7 @@ function nextCard(){
 function screenHome(){
   const xb = expBox(), tip = xb && saveTip();   /* 期限の知らせがある時は、「消えることがある」の吹き出しを、重ねずに下に置く */
   let h = xb + (tip ? `<div class="tipflow">${tip}</div>` : "") + seedCard();
-  if (S.family.length) h += `<section class="card stack"><h2 class="band">わが家の情報</h2><button class="btn ghost block big" data-act="tab" data-tab="data">わが家のデータ</button><p class="tiny muted" style="margin:0 4px">家族・ペット・自宅の建物・家の中の安全・災害のリスクを入れると、備えるコト・備えるモノが、わが家に合わせて増えます。</p></section>`;
+  if (S.family.length) h += `<section class="card stack"><h2 class="band">わが家の情報</h2><button class="btn ghost block big" data-act="tab" data-tab="data">わが家のデータ</button></section>`;
   else h += nextCard();
   h += lineCard();
   h += `<button class="btn ghost block big printbtn" data-act="tab" data-tab="export">印刷する（PDF）</button>`;
@@ -117,13 +117,11 @@ function screenHome(){
   h += `<section class="card stack setbox"><button class="sethead" data-act="setTog" aria-expanded="${op}"><span>使い方・このアプリについて</span><span class="arw">${op ? "▲" : "▼"}</span></button>
     ${op ? `<div class="stack setbody">
     <button class="btn ghost block" data-act="tab" data-tab="help">使い方</button>
-    <p class="tiny muted" style="margin:0 4px">入力した内容は、この端末の中だけに自動で保存されます。</p>
     ${fileBox()}
     <div class="sub stack"><b>入力した内容をすべて消す</b>
     ${S.ui.wipe ? `<div class="note">入力した内容がすべて消えます。元には戻せません。先に、上の「ファイルに残す」を押しておくと安心です。本当に消しますか？</div>
     <button class="btn block bad" data-act="wipe2">はい、すべて消す</button>
-    <button class="btn block ghost" data-act="wipeNo">やめる</button>` : `<p class="tiny muted">家族・住まい・チェックなど、入力した内容を、すべて消して、最初の状態に戻します。</p>
-    <button class="btn block ghost bad" data-act="wipe1">入力した内容をすべて消す</button>`}</div>
+    <button class="btn block ghost" data-act="wipeNo">やめる</button>` : `<button class="btn block ghost bad" data-act="wipe1">入力した内容をすべて消す</button>`}</div>
     <div class="sub stack"><b>バージョン</b><div class="appver" aria-label="バージョン ${APP_VER}"><span class="vk">Version</span><span class="vn">${APP_VER}</span></div><p class="appstart">制作開始　2026年11月3日</p><p class="tiny muted">入力した内容は、${FS_ON ? "自分で「家族に送る」を押した時のほかは、" : ""}外に送られません。命に関わる内容は、防災Sowingと専門家の確認を受けて整えていきます。</p></div>
     </div>` : ""}</section>`;
   return h;
@@ -265,7 +263,6 @@ function screenData(){
   S.ui.shut = S.ui.shut || {}; S.family.forEach(m => { if (S.ui.shut[m.id] === undefined) S.ui.shut[m.id] = true; });
   let h = "";
   if (!S.ui.dShut2){ S.ui.dShut2 = true; ["sec-family","sec-pets","sec-bldg","sec-drooms","sec-dplaces"].forEach(id => S.ui.shut["s" + id] = true); }
-  h += `<p class="dtlead"><svg viewBox="0 0 40 40" aria-hidden="true"><g stroke="#FFD23A" stroke-width="6" stroke-linecap="round"><path d="M29 6l4 10"/><path d="M15 12l9 9"/><path d="M7 26l11 4"/></g></svg>入れたい項目を押してください。</p>`;
   /* 家族 */
   h += sec("sec-family", "1 家族", `
     ${DZR ? `    <div class="stack">${S.family.map((m, i) => `<div class="sub" id="m-${m.id}">
@@ -276,7 +273,7 @@ function screenData(){
       ${field("呼び名（ニックネームで大丈夫です）", tx(`family.${i}.name`, "例：" + exName(i)))}
       ${field("生年月日（西暦。数字を打つ）", (() => { const b = bdOf(m); return `<div class="bdrow" data-bdrow="${i}"><input type="text" class="bdy" inputmode="numeric" maxlength="4" placeholder="1991" value="${esc(b.y)}" data-bd="${i}:y" aria-label="生まれた年（西暦）" autocomplete="off"><span>年</span><input type="text" class="bdm" inputmode="numeric" maxlength="2" placeholder="10" value="${esc(b.m)}" data-bd="${i}:m" aria-label="生まれた月" autocomplete="off"><span>月</span><input type="text" class="bdd" inputmode="numeric" maxlength="2" placeholder="29" value="${esc(b.d)}" data-bd="${i}:d" aria-label="生まれた日" autocomplete="off"><span>日</span></div><p class="tiny bdmsg" data-bdmsg="${i}" style="color:var(--bad)">${esc(bdCheck(b).msg || "")}</p>${(b.y || b.m || b.d) ? `<button type="button" class="linkbtn" data-act="clearBd" data-i="${i}">生年月日を消す</button>` : ""}` })() + `<p class="why">被災してマイナ保険証や資格確認書を提示できない場合でも、氏名・生年月日・連絡先などを伝えれば、受診できる可能性がある。生年月日を入れると、年代が自動で選ばれます。</p>`)}
       ${field("年齢（生年月日から、自動で出ます）", `<div class="agebox" data-ageof="${i}">${ageText(m.birth)}</div>`)}
-      ${field("年代", `<select data-agepick="${i}">${(m.ageSet === false ? [["", "選ぶ"]] : []).concat(AGES).map(([v, l]) => `<option value="${esc(v)}" ${v === "" ? "disabled" : ""} ${(m.ageSet === false ? "" : m.age) === v ? "selected" : ""}>${esc(l)}</option>`).join("")}</select>` + `<p class="why">年代によって、必要な備えが変わるため。${m.ageSet === false ? "選ばないと、大人として数えます。" : ""}</p>`)}
+      ${field("年代", `<select data-agepick="${i}">${(m.ageSet === false ? [["", "選ぶ"]] : []).concat(AGES.filter(a => a[0] !== "milk")).map(([v, l]) => `<option value="${esc(v)}" ${v === "" ? "disabled" : ""} ${(m.ageSet === false ? "" : m.age === "milk" ? "wean" : m.age) === v ? "selected" : ""}>${esc(l)}</option>`).join("")}</select>` + `<p class="why">年代によって、必要な備えが変わります。${AGE_ASK.filter(k => AGE_X[k]).map(k => "\n" + AGE_SHORT[k] + "：" + AGE_X[k]).join("")}\n${m.ageSet === false ? "選ばないと、大人として数えます。" : ""}</p>`)}
       ${field("性別", selv(`family.${i}.sex`, m.sex || "", SEX_OPTS))}${pregAsk(m) ? field("妊娠していますか？", `<select data-pq="${i}">${[["","選ぶ"],["pregnant","妊娠している"],["no","していない"]].map(([v, l]) => `<option value="${v}" ${v === "" ? "disabled" : ""} ${(pregOf(m).state || "") === v ? "selected" : ""}>${l}</option>`).join("")}</select>`) : ""}
       `)}
       ${isSenior(m) ? gwGroup(m, i) : ""}
@@ -318,8 +315,7 @@ function screenData(){
     "名前と年代を入れると、一人ひとりに合わせた備えが出ます。");
 
   /* ペット */
-  h += sec("sec-pets", "2 ペット", `<p class="lead">ペットも家族として登録します。入力した内容は、防災手帳に載ります。ペットを登録すると、ペット向けの備えが出ます。</p>
-    ${DZR ? `<div class="stack">${S.pets.map((p, i) => `<div class="sub" id="m-${p.id}">
+  h += sec("sec-pets", "2 ペット", `${DZR ? `<div class="stack">${S.pets.map((p, i) => `<div class="sub" id="m-${p.id}">
       <div class="row memrow"><button class="memhead" data-act="toggleMem" data-id="${p.id}" aria-expanded="${(S.ui.shut || {})[p.id] ? "false" : "true"}"><span class="arw">${(S.ui.shut || {})[p.id] ? "▶" : "▼"}</span><b data-petnameof="${i}">${esc((p.name && p.name.trim()) || ("ペット" + (i + 1)))}</b><span class="tiny memsub" data-subof="p${i}" data-fb="${esc({dog:"犬",cat:"猫",other:"その他"}[p.kind] || "")}">${esc(subText(p.birth) || {dog:"犬",cat:"猫",other:"その他"}[p.kind] || "")}</span></button><span class="grow"></span><button class="linkbtn bad" data-act="delPet" data-i="${i}">削除</button></div>
       <div class="stack membody" ${(S.ui.shut || {})[p.id] ? "hidden" : ""}>
       ${field("名前", tx(`pets.${i}.name`, "例：ミケ"))}
@@ -389,12 +385,12 @@ ${DZR ? `    ${field("住まい", radios("housing", HOUSING, {col:true, blk:true
   if (!DZR){
   const card = (id, title, sub, rows) => { const open = (S.ui.fvOpen || {})[id]; return `<div class="fvcard" id="m-${id}"><button type="button" class="fvhead" data-act="fvToggle" data-id="${id}" aria-expanded="${!!open}"><span class="arw">${open ? "▼" : "▶"}</span><b>${esc(title)}</b><small>${esc(sub)}</small></button>${open ? `<div class="fvbody"><div class="fvsec" style="border-top:0">${dlRows(rows.map(([a, b]) => [a, /未確認|未入力/.test(b) ? "未入力" : b]))}</div></div>` : ""}</div>`; };
   h += sec("sec-drooms", "4 家の中の安全", (S.rooms.length ? `<div class="stack">${roomsSorted().map(r => card(r.id, roomTitle(r), ["safe","exit","sleep","pass"].some(k => r[k] === "unk") && roomDone(r) ? "分からない" : roomDone(r) ? "入力済み" : "まだ", roomRows(r).concat(r.kind === "path" ? [] : [["寝ている場所", SLEEP_ROOM(r) ? ({yes:"レッドゾーンになっている", no:"なっていない", unk:"分からない"}[r.sleep] || "未入力") : "—"]]))).join("")}</div>` : `<p class="small">まだ部屋が入っていません。</p>`) + `<button class="btn ghost block" data-act="inGo" data-go="rzRooms">＋ 部屋を追加する</button>`);
-  h += sec("sec-dplaces", "5 災害のリスク", `<p class="small">自宅や普段よく過ごす場所ごとに、ハザードマップで調べた結果を入れます。</p><div class="stack">${allPlaces().map(p => card("pl-" + p.id, p.id === "home" ? "自宅" : p.label, HAZ.some(([k]) => landOf(p.id)[k] === "unk") ? "分からない" : placeDone(p) ? "入力済み" : "まだ", placeRows(p))).join("")}</div><button class="btn ghost block" data-act="inGo" data-go="rzOpen">＋ 場所を追加する</button>`);
+  h += sec("sec-dplaces", "5 災害のリスク", `<div class="stack">${allPlaces().map(p => card("pl-" + p.id, p.id === "home" ? "自宅" : p.label, HAZ.some(([k]) => landOf(p.id)[k] === "unk") ? "分からない" : placeDone(p) ? "入力済み" : "まだ", placeRows(p))).join("")}</div><button class="btn ghost block" data-act="inGo" data-go="rzOpen">＋ 場所を追加する</button>`);
   }
 
   if (!DZR){
     h = addIn(h);
-    h += `<section class="dtredo"><button class="linkbtn" data-act="wzRedo">最初の質問に、もう一度答える</button><p class="tiny muted" style="margin:-6px 4px 0">家族の人数・助けや配慮・ペット・住まい・普段よく過ごす場所が、大きく変わった時に使います。</p></section>`;
+    h += `<section class="dtredo"><button class="linkbtn" data-act="wzRedo">最初の質問に、もう一度答える</button></section>`;
   }
   return h;
 }

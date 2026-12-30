@@ -124,6 +124,6 @@ const plName = pl => (pl.label || "").trim() || ((plWho(pl) ? plWho(pl) + "の" 
 const plTitle = pl => (plWho(pl) ? plWho(pl) + "の" : "") + plKindL(pl.kind) + ((pl.label || "").trim() ? "：" + pl.label.trim() : "");
 const plForm = () => `<div class="rzform"><b class="sub-h">場所を登録する</b>
       ${field("種類", `<select id="rzf-kind"><option value="work">職場</option><option value="school">学校など</option><option value="nursery">保育園・幼稚園</option><option value="other">その他の場所</option></select>`)}
-      ${field("だれの場所ですか（いくつでも選べます）", `<div class="opts">${S.family.map(m => `<label class="opt"><input type="checkbox" class="rzf-who" value="${esc(m.id)}"><span>${esc(wzLabel(m))}</span></label>`).join("")}</div><p class="tiny muted">選ばないと、「家族みんな」の場所になります。</p>`)}
-      ${field("名前（書かなくても登録できます）", `<input type="text" id="rzf-name" placeholder="例：〇〇商事、△△小学校">`)}
+      ${fieldX("だれの場所ですか", "いくつでも選べます。選ばないと、「家族みんな」の場所になります。", `<div class="opts">${S.family.map(m => `<label class="opt"><input type="checkbox" class="rzf-who" value="${esc(m.id)}"><span>${esc(wzLabel(m))}</span></label>`).join("")}</div>`)}
+      ${fieldX("名前", "書かなくても登録できます。", `<input type="text" id="rzf-name" placeholder="例：〇〇商事、△△小学校">`)}
       <button class="btn block" data-act="rzReg">登録する</button></div>`;

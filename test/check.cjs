@@ -80,6 +80,14 @@ let bad = 0; const ok = (n, v, x = "") => { console.log((v ? "○ " : "× ") + n
   // 端末に残る
   await p.evaluate(() => { S.family[0].name = "テスト"; save(); }); await p.waitForTimeout(400); await p.reload(); await ready(p); ok("開き直しても残る", await p.evaluate(() => S.family[0].name === "テスト"));
   // PDF
+  { const q = await (await b.newContext({viewport:{width:390, height:844}, reducedMotion:"reduce", serviceWorkers:"block"})).newPage(); await q.goto(URL0); await ready(q);
+    await q.evaluate(() => { A2 = false; S.ui.introSeen = true; S.family = [{id:"m", age:"milk", ageSet:true, cares:{}, conds:[]}]; S = migrate(merge(defaults(), S)); S.ui.wiz = 1; render(false); });
+    const w = q.locator(".qfrow .xw"), pop = q.locator("#xpop"), n = () => q.evaluate(() => S.family.length + "," + document.querySelector(".qflist").getBoundingClientRect().top); const a = await n();
+    await w.first().click(); const t1 = (await pop.innerText()).replace(/[\u200b\u2060]/g, ""), in1 = await pop.evaluate(e => { const r = e.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight; }), a1 = await n(); await w.first().click(); const c1 = await pop.count(); await w.first().click(); await q.locator(".wzq").click();
+    ok("下線の言葉：押すと説明が出て、画面は動かず、もう一度押すか外を押すと閉じる", t1 === "65歳以上の人です。" && in1 && a === a1 && !c1 && await pop.count() === 0 && (await q.evaluate(() => [...document.querySelectorAll(".one1")].every(e => e.getClientRects().length === 1))));
+    const cnt = () => q.evaluate(() => [...document.querySelectorAll(".qfrow")].filter(r => /乳児/.test(r.textContent)).map(r => r.querySelector(".qfc").textContent).join()); const c0 = await cnt(); await q.locator('[data-act=qfAdd][data-age=wean]').click();
+    ok("乳児は1つ：前に「母乳・ミルク」で入れた人も数え、減らせる", c0 === "1" && await cnt() === "2" && await q.evaluate(() => S.family.map(f => f.age).sort().join()) === "milk,wean" && await (async () => { await q.locator('[data-act=qfSub][data-age=wean]').click(); await q.locator('[data-act=qfSub][data-age=wean]').click(); return await cnt(); })() === "0");
+    await q.context().close(); }
   for (const [k, n] of [["summary", "現状まとめ"], ["book", "防災手帳"], ["mono", "備えるモノリスト"], ["sheet", "本人情報シート"]]) {
     await p.evaluate(k => makePDF(k), k); await p.waitForFunction(() => /PDFができました|作れませんでした/.test(((document.getElementById("ov") || {}).innerText || "").replace(/[\u200b\u2060]/g, "")), null, {timeout:120000});
     const [d] = await Promise.all([p.waitForEvent("download", {timeout:10000}).catch(() => null), p.locator("[data-act=savePdf]").click({timeout:3000}).catch(() => {})]);

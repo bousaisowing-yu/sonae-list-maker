@@ -69,7 +69,7 @@ function rzShell(){
       + `<button class="btn block big" data-act="rzStartPlaces">全部の場所のハザードマップを順番に入れる（${allPlaces().length}か所）</button><p class="tiny muted">場所を増やしたり消したりする時は、「わが家のデータ」の「最初の質問に、もう一度答える」を押してください。</p>`, "rzMenu", "← ホームへ");
   }
   if (z.mode === "room"){ const r = S.rooms.find(x => x.id === z.who); if (!r){ z.who = ""; return rzShell(); } const st = rzRoomSteps(r); let j = st.indexOf(z.k); if (j < 0){ j = 0; z.k = st[0]; } return stepShell(roomTitle(r), RZR_T[z.k], rzRoomBody(r, z.k) + askBox([r.id + ":" + z.k]), j, st.length); }
-  const p = placeOf(z.who); if (!p){ z.who = ""; return rzShell(); } const st = rzPlaceSteps(p); let j = st.indexOf(z.k); if (j < 0){ j = 0; z.k = st[0]; } return stepShell(p.label + (z.staff ? "：揺れやすさ" : ""), RZP_T[z.k], (z.staff && j === 0 ? `<p class="small" style="background:#EEF6FF;border-radius:10px;padding:8px 10px">分かる範囲で入れてください。分からなければ、飛ばしてかまいません。相談や訪問の時に、防災Sowingのスタッフが調べて入れることもできます。</p>` : "") + rzPlaceBody(p, z.k) + askBox((z.staff ? [] : [p.id + ":hz"]).concat(MAPS.map(m => "map:" + m.k))), j, st.length, true);
+  const p = placeOf(z.who); if (!p){ z.who = ""; return rzShell(); } const st = rzPlaceSteps(p); let j = st.indexOf(z.k); if (j < 0){ j = 0; z.k = st[0]; } return stepShell(p.label + (z.staff ? "：揺れやすさ" : ""), RZP_T[z.k], (z.staff && j === 0 ? `<p class="small muted">分かる範囲で入れてください。分からなければ、飛ばしてかまいません。相談や訪問の時に、防災Sowingのスタッフが調べて入れることもできます。</p>` : "") + rzPlaceBody(p, z.k) + askBox((z.staff ? [] : [p.id + ":hz"]).concat(MAPS.map(m => "map:" + m.k))), j, st.length, true);
 }
 /* 災害のリスクのページ：見るだけ */
 function riskView(){
@@ -252,7 +252,7 @@ function render(keep){
       if (sel){ const all = [...document.querySelectorAll("#app " + sel)]; const n = all.indexOf(a); if (n >= 0){ anc = {sel, n}; ancTop = a.getBoundingClientRect().top; } } } }
   LASTCH = null;
   const sh0 = document.querySelector(".shbody"), shy = sh0 ? sh0.scrollTop : 0;
-  document.getElementById("app").innerHTML = shell(); jwWrap(document.getElementById("app"));
+  exOff(); document.getElementById("app").innerHTML = shell(); exTidy(document.getElementById("app")); jwWrap(document.getElementById("app"));
   if (shy){ const b = document.querySelector(".shbody"); if (b) b.scrollTop = shy; }
   document.querySelectorAll('#app input[type="month"][data-p],#app input[type="date"][data-p]').forEach(i => { if (i.value){ const b = document.createElement("button"); b.type = "button"; b.className = "linkbtn clrx"; b.dataset.act = "clearExp"; b.dataset.p = i.dataset.p; b.textContent = "日付を消す"; i.insertAdjacentElement("afterend", b); } });
   document.querySelectorAll("#app .field > .lbl").forEach(l => { const f = l.parentNode, w = f.querySelector(":scope > .whyd, :scope > * > .whyd"); if (w && w.previousElementSibling !== l) l.after(w); });
@@ -279,7 +279,9 @@ function placeLpop(){
 }
 const SCR = {};
 /* 家族は、高齢者から、年が上の順に並べる（同じ年代は、いまの順のまま） */
-const AGE_ORDER = ["senior","adult","teen","child","toddler","wean","milk"];
+const AGE_ORDER = ["senior","adult","teen","child","toddler","wean","milk"], AGE_ASK = AGE_ORDER.filter(k => k !== "milk");
+/* 画面で同じ年代に見える人（乳児は、milk と wean を1つに数える） */
+const ageSame = (a, b) => a === b || (INF0.includes(a) && INF0.includes(b));
 const sortFamily = () => { S.family.sort((a, b) => AGE_ORDER.indexOf(a.age) - AGE_ORDER.indexOf(b.age)); };
 function go(tab, anchor){
   KM = null;

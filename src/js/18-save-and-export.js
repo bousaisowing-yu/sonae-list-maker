@@ -1,15 +1,14 @@
 /* ===== 保存・書き出し ===== */
 function screenExport(){
-  return `<div class="pagehead"><h1>印刷する</h1><p>作りたいものを選んでください。PDFができます。</p></div><section class="card stack" id="sec-export"><h2 class="band">家族全体</h2>
+  return `<div class="pagehead"><h1>印刷する</h1><p>PDFができます。</p></div><section class="card stack" id="sec-export"><h2 class="band">家族全体</h2>
     <button class="btn block" data-act="pdf" data-kind="summary">① 現状まとめを作る</button>
     <button class="btn block" data-act="pdf" data-kind="book">② 防災手帳を作る</button>
-    <div class="note">② の手帳には、家族の電話番号が入ります。人に渡す前に、載せてよいか確認してください。</div>
+    <div class="note">② には、${ex("電話番号", "家族の電話番号が入ります。人に渡す前に、載せてよいか確認してください。")}が入ります。</div>
     <button class="btn block" data-act="pdf" data-kind="mono">③ 備えるモノリストを作る</button></section>
   <section class="card stack" id="sec-sheet"><h2 class="band">1人ずつ</h2>
-    ${S.family.length ? `<p class="small">1人分の情報をA4の1枚にまとめます。</p>
-    ${field("だれのシートを作りますか？", selv("ui.sheetWho", (S.family.find(f => f.id === S.ui.sheetWho) || S.family[0]).id, S.family.map((f, i) => [f.id, famName(f, i)])))}
+    ${S.family.length ? `${field("だれのシートを作りますか？", selv("ui.sheetWho", (S.family.find(f => f.id === S.ui.sheetWho) || S.family[0]).id, S.family.map((f, i) => [f.id, famName(f, i)])))}
     <button class="btn block" data-act="pdf" data-kind="sheet">④ 本人情報シートを作る</button>
-    <div class="note">持病・薬が入ります。「この人の持病と薬は、防災手帳のPDFに載せない」を選んでいても、このシートには入ります。人に渡す前に、載せてよいか確認してください。</div>` : `<p class="small">「わが家のデータ」で、家族を入れると、作れます。</p>`}</section>
+    <div class="note">${ex("持病・薬", "「この人の持病と薬は、防災手帳のPDFに載せない」を選んでいても、このシートには入ります。人に渡す前に、載せてよいか確認してください。")}が必ず入ります。</div>` : `<p class="small">「わが家のデータ」で、家族を入れると、作れます。</p>`}</section>
 `;
 }
 
