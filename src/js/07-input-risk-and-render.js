@@ -209,7 +209,7 @@ function shell(){
   <nav class="tabbar${t==="data" ? " dttab" : ""}" aria-label="メニュー"><div class="tabbar-in">
     ${TABS.map(([k,l,ic]) => `<button class="tab" data-act="tab" data-tab="${k}" ${t===k?'aria-current="page"':""}>${ic}<span>${l}</span></button>`).join("")}
   </div></nav>
-  <button class="totop" data-act="toTop" aria-label="一番上へ">▲<span>上へ</span></button>${inner ? `<div class="ipback"></div><div class="ippop" role="dialog" aria-label="入力">${inner}</div>` : S.ui.wzRes && S.family.length && t === "home" ? wzResPop() : S.ui.growPop && S.family.length ? growPop() : S.ui.askq ? askqPop() : ""}`;
+  <button class="totop" data-act="toTop" aria-label="一番上へ">▲<span>上へ</span></button>${inner ? `<div class="ipback"></div><div class="ippop" role="dialog" aria-label="入力">${inner}</div>` : S.ui.wzRes && S.family.length && t === "home" ? wzResPop() : S.ui.growPop && S.family.length ? growPop() : S.ui.askq ? askqPop() : S.ui.merit ? meritPop() : ""}`;
 }
 /* 家族ごとの配慮から、全体の配慮（S.care）を作る */
 function syncCare(){
@@ -251,7 +251,7 @@ function render(keep){
   if (keep !== false){ window.scrollTo(0, y); if (anc){ const g = document.querySelectorAll('#app ' + anc.sel)[anc.n]; if (g) window.scrollBy(0, g.getBoundingClientRect().top - ancTop); } }
 
   try{ placeLpop(); }catch(e){}
-  mayoiWait();
+  mayoiWait(); meritWait();
 }
 /* 「⋯」の吹き出し：一覧の枠の外に出して、押した行のすぐ下（下に入らない時は上）に重ねる */
 function placeLpop(){
@@ -273,7 +273,7 @@ const SCR = {};
 const AGE_ORDER = ["senior","adult","teen","child","toddler","wean","milk"];
 const sortFamily = () => { S.family.sort((a, b) => AGE_ORDER.indexOf(a.age) - AGE_ORDER.indexOf(b.age)); };
 function go(tab, anchor){
-  S.ui.madd = ""; S.ui.kadd = false; S.ui.cut = null; S.ui.askq = null;
+  S.ui.madd = ""; S.ui.kadd = false; S.ui.cut = null; S.ui.askq = null; S.ui.merit = "";
   if (tab === "koto" && anchor && anchor.startsWith("kc-")){ const it = buildKoto().find(x => x.id === anchor.slice(3)); if (it && !kIn(it)){ const q = (S.todo[it.id] = S.todo[it.id] || {}); q.on = true; delete q.hide; } }
   if (tab === "risk" && anchor && anchor !== "sec-maps" && !anchor.startsWith("map-")){ const r = S.rooms.find(x => anchor === "m-" + x.id), pl = anchor.startsWith("m-pl-") ? placeOf(anchor.slice(5)) : null; S.ui.rz = r ? {mode:"room", who:r.id, k:rzRoomSteps(r)[0]} : pl ? {mode:"place", who:pl.id, k:rzPlaceSteps(pl)[0]} : anchor === "sec-rooms" ? {mode:"room", who:""} : {mode:"place", who:""}; save(); render(false); window.scrollTo(0, 0); return; }
   if (tab === "data" && (anchor === "sec-places" || (anchor && anchor.startsWith("m-place")))){ S.ui.rz = {mode:"place", who:""}; save(); render(false); window.scrollTo(0, 0); return; }
@@ -301,6 +301,7 @@ function go(tab, anchor){
   if (el){ el.scrollIntoView({block:"start"}); window.scrollBy(0, -70); } else window.scrollTo(0, SCR[tab] || 0);
 }
 function toast(msg, undo){
+  meritHide();   /* 同じ場所に出るので、重ねない */
   let t = document.getElementById("toast");
   if (!t){ t = document.createElement("div"); t.id = "toast"; t.setAttribute("role","status");
     t.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:6px;font-weight:700;z-index:60;max-width:90vw;text-align:center";
