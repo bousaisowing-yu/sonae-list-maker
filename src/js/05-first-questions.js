@@ -15,6 +15,8 @@ function wizInit(){
   if (typeof S.ui.wiz === "number") return;
   if (!S.ui.wizDone && !has) S.ui.wiz = 0; else S.ui.wiz = null;
 }
+/* 「幼児（1歳半ごろ〜小学校前）」を、「幼児」と小さい字の「1歳半ごろ〜小学校前」に分けて出す */
+const ageRow = k => { const [a, b] = AGES.find(x => x[0] === k)[1].split(/[（）]/); return esc(a) + (b ? ` <small>${esc(b)}</small>` : ""); };
 const wzCount = (arr, key, v) => arr.filter(x => x[key] === v).length;
 const WZ_IC = {"ppl": "data:image/webp;base64,{{img:question/ppl.webp}}", "walk": "data:image/webp;base64,{{img:question/walk.webp}}", "eye": "data:image/webp;base64,{{img:question/eye.webp}}", "med": "data:image/webp;base64,{{img:question/med.webp}}", "heart": "data:image/webp;base64,{{img:question/heart.webp}}", "head": "data:image/webp;base64,{{img:question/head.webp}}", "preg": "data:image/webp;base64,{{img:question/preg.webp}}"};
 const WZ_FAM = "{{img:question/family.webp}}";
@@ -53,7 +55,7 @@ function wizShell(){
     const n = S.family.length;
     body = `<section class="card stack"><h2 class="wzq">一緒に住んでいる家族は、何人ですか？</h2>
       <p class="wzhint">自分も入れて、年代ごとに「＋」で人数を入れてください。</p>
-      <div class="qflist">${AGE_ORDER.map(k => `<div class="qfrow"><span class="qfn">${esc(AGES.find(x => x[0] === k)[1])}</span><button type="button" class="qfb" data-act="qfSub" data-age="${k}" aria-label="${esc(AGE_SHORT[k])}を1人減らす">－</button><span class="qfc" aria-live="polite">${wzCount(S.family, "age", k)}</span><button type="button" class="qfb" data-act="qfAdd" data-age="${k}" aria-label="${esc(AGE_SHORT[k])}を1人増やす">＋</button></div>`).join("")}</div>
+      <div class="qflist">${AGE_ORDER.map(k => `<div class="qfrow"><span class="qfn">${ageRow(k)}</span><button type="button" class="qfb" data-act="qfSub" data-age="${k}" aria-label="${esc(AGE_SHORT[k])}を1人減らす">－</button><span class="qfc" aria-live="polite">${wzCount(S.family, "age", k)}</span><button type="button" class="qfb" data-act="qfAdd" data-age="${k}" aria-label="${esc(AGE_SHORT[k])}を1人増やす">＋</button></div>`).join("")}</div>
       <p class="qftot">合計　${n}人</p>
       <details class="qhelp"><summary>乳児と幼児の選び方</summary><p class="tiny muted">離乳食を食べ始めていたら「離乳食」、母乳やミルクだけなら「母乳・ミルク」。1歳半ごろから小学校に入る前までは「幼児」です。</p></details>
     </section>`;
@@ -108,7 +110,7 @@ function wizShell(){
     skip = `<p class="tiny muted" style="text-align:center">あとから変えたい時は、「わが家のデータ」の「最初の質問に、もう一度答える」を押してください。</p>`;
   }
   if (st === wzOrder()[wzOrder().length - 1]) next = "リストを作る";
-  return `<div class="wz wzbg${st === 0 ? " wz0" : ""}"><div class="wrap">
+  return `<div class="wz wzbg ${st === 0 ? "wz0" : "wq"}"><div class="wrap">
     ${saveBar("hero")}
     ${heroBand()}
     ${dots}<main class="stack">${body}</main>

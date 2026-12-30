@@ -1,0 +1,6 @@
+/* 折り返し：言葉の切れ目でだけ行を変える（切れ目は src/js/04c-line-break.js が入れる）。1つの言葉が幅より長い時だけ、途中で折る */
+.jw{word-break:keep-all;overflow-wrap:anywhere;text-wrap:pretty}
+h1.jw,h2.jw,h3.jw,h4.jw,.wzhint.jw{text-wrap:balance}
+/* いちばんせまいスマホ（幅320）で、短いボタンや数が途中で折れないように */
+.dzprog{white-space:nowrap}
+@media (max-width:374px){.wznav .row2 .btn{padding-left:10px;padding-right:10px;white-space:nowrap}.wzph .dzprog{display:block;font-size:12px}.ippop .wzph .wzb{min-width:0;font-size:14.5px;padding:0 8px;white-space:nowrap}.rzbig.two button{font-size:15.5px;padding:12px 4px;white-space:nowrap}}

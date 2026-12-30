@@ -24,7 +24,7 @@ pin:`<path d="M32 6c-10 0-18 8-18 18 0 13 18 34 18 34s18-21 18-34c0-10-8-18-18-1
 land:`<path d="M4 50 22 20l10 14 8-10 20 26z" fill="#fff"/>`};
 const rkq = (ic, t) => `<div class="rkqh"><span class="rkic"><svg viewBox="0 0 64 64" width="26" height="26" aria-hidden="true">${RK_IC[ic]}</svg></span><b>${t}</b></div>`;
 const seg3 = p => `<div class="rkseg">${[["yes","あり","sg-yes"],["no","なし","sg-no"],["","未確認","sg-unk"]].map(([v,l,c]) => `<label class="sg ${c}"><input type="radio" name="${p}" data-p="${p}" value="${v}" ${String(val(p) ?? "") === v ? "checked" : ""}><span>${l}</span></label>`).join("")}</div>`;
-const rkOpen = (u, t) => `<a class="btn ghost block rkopen" href="${u}" target="_blank" rel="noopener">${esc(t)} ↗</a>`;
+const rkOpen = (u, t) => `<a class="btn ghost block rkopen" href="${u}" target="_blank" rel="noopener">${esc(t)}&nbsp;↗</a>`;
 const SLEEP_ROOM = r => r.kind !== "path" && !["リビング","キッチン"].includes(r.name);
 function screenRisk(){
   if (!DZR){ S.ui.tab = "data"; return screenData(); }
