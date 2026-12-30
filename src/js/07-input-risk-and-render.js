@@ -140,11 +140,11 @@ const wzGo = n => { S.ui.wiz = n; S.ui.wzPop = null; save(); render(false); wind
 const wzFinish = () => { S.ui.wiz = null; S.ui.wizDone = true; S.ui.wizJust = true; if (!S.sowDone) S.ui.wzRes = true; S.ui.tab = "home"; S.ui.qopen = true; save(); render(false); window.scrollTo(0, 0); };
 /* 種をまく、数秒のアニメーション */
 /* 種を植える動き。利用者のGIFの絵から、土の動く絵（public/sow/tane.webp、6秒半、1回だけ動く）と、手のひらの絵 p0・p1（0＝左、1＝右）を作った。
-   手は、腕ごと動かす（05-questions.css の sw6-）。両手が、種を土ごと包んで（t0）上から入る→そっと置く→外へ引く。種は手と一緒に動き、置いたあとは動かさず、かくさない（土をかぶせない）。見えている間は、手の絵を入れかえず、薄く重ねない（つながって見えなくなる）。芽は出さない。
-   土の絵は大きいので本体には入れず、開いたあとで裏で読んでおく。土と種は、ホームの1番目の種の絵（SEED_ART[0]）と同じ物を、同じ場所に使う。手が外へ出て少し止まったあと、うしろの景色だけがその絵に変わり、最後のコマはその絵と同じになる（その絵を変えたら、土の絵も作り直す）。まだ読めていない時は、動きを出さずに結果を出す */
+   手は、腕ごと動かす（05-questions.css の sw6-）。両手が、種を土ごと包んで（t0）上から入る→そっと置く→外へ引く。親指は土のうしろ、ほかの指は土の前（f0・f1）。種は手と一緒に動き、置いたあとは土と一緒に少し下がるだけで、かくさない（土をかぶせない）。見えている間は、手の絵を入れかえず、薄く重ねない（つながって見えなくなる）。芽は出さない。
+   土の絵は大きいので本体には入れず、開いたあとで裏で読んでおく。土と種は、ホームの1番目の種の絵（SEED_ART[0]）と同じ物を使う。手が離れると、持ってきた土がその絵の山の形になじみ、少し止まったあと、うしろの景色がその絵に変わり、最後のコマはその絵と同じになる（その絵を変えたら、土の絵も作り直す）。まだ読めていない時は、動きを出さずに結果を出す */
 const SOW_MV = (window.OTAMESHI ? "../" : "") + "{{sow}}"; let sowMv = null;
 function sowLoad(){ if (!sowMv) sowMv = fetch(SOW_MV).then(r => r.ok ? r.blob() : Promise.reject(r.status)).then(b => URL.createObjectURL(b)).catch(() => { sowMv = null; return ""; }); return sowMv; }
-const SOW_HAND = {t0:"{{img:sow/t0.webp}}", p0:"{{img:sow/p0.webp}}", p1:"{{img:sow/p1.webp}}"};
+const SOW_HAND = {p0:"{{img:sow/p0.webp}}", p1:"{{img:sow/p1.webp}}", t0:"{{img:sow/t0.webp}}", t1:"{{img:sow/t1.webp}}"}; SOW_HAND.f0 = SOW_HAND.p0; SOW_HAND.f1 = SOW_HAND.p1;   // この順に重ねる
 function sowSvg(){ return `<div class="sow sow4" aria-hidden="true"><div class="sw4-cam">${Object.keys(SOW_HAND).map(k => `<img class="sw6 sw6-${k}" src="data:image/webp;base64,${SOW_HAND[k]}" alt="" draggable="false">`).join("")}</div><img class="sw4-end" src="${SEED_ART[0]}" alt="" draggable="false"></div>`; }
 function sowStart(){
   if (S.sowDone) return;
