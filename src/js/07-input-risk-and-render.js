@@ -27,7 +27,7 @@ function rzPlaceBody(p, k){
   if (k === "hz"){
     const l = landOf(p.id), all = v => HAZ.every(([hk]) => l[hk] === v);
     return `<div class="rzlite">` + how("重ねるハザードマップ", "色がついていた災害を、下で全部タップする")
-      + `<a class="btn ghost block rkopen" href="https://disaportal.gsi.go.jp/" target="_blank" rel="noopener">ハザードマップポータルサイトを開く ↗</a>`
+      + `<a class="btn ghost block rkopen" href="https://disaportal.gsi.go.jp/" target="_blank" rel="noopener">ハザードマップポータルサイトを開く&nbsp;↗</a>`
       + `<div class="rzchips">${HAZ.map(([hk, n]) => `<button type="button" class="${l[hk] === "yes" ? "sel" : ""}" data-act="rzHz" data-k="${hk}">${l[hk] === "yes" ? "✓ " : ""}${n}</button>`).join("")}</div>`
       + `<div class="rzbig two"><button type="button" class="${all("no") ? "sel" : ""}" data-act="rzHzAll" data-v="no">${all("no") ? "✓ " : ""}どれもなし</button><button type="button" class="${all("unk") ? "sel" : ""}" data-act="rzHzAll" data-v="unk">${all("unk") ? "✓ " : ""}分からない</button></div>`
       + chkb(`consultMap.${MAPS[0].k}`, "地図の見方が分からない") + `</div>`;
@@ -185,8 +185,7 @@ function wzResPop(){
       <p class="tiny muted" style="margin:2px 2px 0">まずは、この${ks.n}個から。</p>
       <div class="wrrow"><span>備えるモノ</span><b>${ms.n}<small>個</small></b></div>
       <div class="wrsub"><span>普段持ち歩く<b>${mm("d")}</b></span><span>持ち出し袋<b>${mm("b")}</b></span><span>備蓄<b>${mm("s")}</b></span></div>
-      <p class="small" style="margin:10px 2px"><b>わが家に合わせて、変えてください。</b><br>いらない物は、はずす。足りない物は、足す。</p>
-      <button class="btn block big" data-act="wzResOk">ホームを見る</button>
+      <button class="btn block big" style="margin-top:14px" data-act="wzResOk">ホームを見る</button>
     </div></div></div>`;
 }
 function shell(){
@@ -253,7 +252,7 @@ function render(keep){
       if (sel){ const all = [...document.querySelectorAll("#app " + sel)]; const n = all.indexOf(a); if (n >= 0){ anc = {sel, n}; ancTop = a.getBoundingClientRect().top; } } } }
   LASTCH = null;
   const sh0 = document.querySelector(".shbody"), shy = sh0 ? sh0.scrollTop : 0;
-  document.getElementById("app").innerHTML = shell();
+  document.getElementById("app").innerHTML = shell(); jwWrap(document.getElementById("app"));
   if (shy){ const b = document.querySelector(".shbody"); if (b) b.scrollTop = shy; }
   document.querySelectorAll('#app input[type="month"][data-p],#app input[type="date"][data-p]').forEach(i => { if (i.value){ const b = document.createElement("button"); b.type = "button"; b.className = "linkbtn clrx"; b.dataset.act = "clearExp"; b.dataset.p = i.dataset.p; b.textContent = "日付を消す"; i.insertAdjacentElement("afterend", b); } });
   document.querySelectorAll("#app .field > .lbl").forEach(l => { const f = l.parentNode, w = f.querySelector(":scope > .whyd, :scope > * > .whyd"); if (w && w.previousElementSibling !== l) l.after(w); });
@@ -317,7 +316,7 @@ function toast(msg, undo){
   if (!t){ t = document.createElement("div"); t.id = "toast"; t.setAttribute("role","status");
     t.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:18px;font-weight:700;z-index:95;box-sizing:border-box;width:max-content;max-width:92vw;text-align:center;text-wrap:balance";
     document.body.appendChild(t); }
-  t.textContent = ""; { const p = document.createElement("span"); String(msg).split(/(?<=、)/).forEach(x => { const s = document.createElement("span"); s.style.display = "inline-block"; s.textContent = x; p.appendChild(s); }); t.appendChild(p); } t.style.display = undo ? "flex" : "block"; t.style.alignItems = "center";
+  t.textContent = ""; { const p = document.createElement("span"); p.textContent = msg; t.appendChild(p); } t.style.display = undo ? "flex" : "block"; t.style.alignItems = "center";
   if (undo){ const b = document.createElement("button"); b.type = "button"; b.textContent = "もどす";
     b.style.cssText = "margin-left:12px;padding:6px 14px;border-radius:99px;min-height:40px;flex:none;border:2px solid currentColor;background:transparent;color:inherit;font:inherit;font-weight:700;white-space:nowrap";
     b.onclick = () => { t.style.display = "none"; clearTimeout(toast.h); undo(); }; t.appendChild(b); }

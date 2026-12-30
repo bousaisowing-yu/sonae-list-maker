@@ -131,7 +131,7 @@ function monoListRow(e, fid, seen){
     pop = `<div class="lpopbg" data-act="closeM" data-id="${oid}"></div><div class="lpop"><b class="lpt">${esc(e.name)}</b>${body}<div class="lclose"><button class="btn small ghost" data-act="closeM" data-id="${oid}" data-row="${rid}">閉じる</button></div></div>`;
   }
   return `<div class="lrow nrow${e.grp ? " grp" : ""}${x ? " child" : ""}${open ? " open" : ""}" id="${rid}"><div class="lgrid">${e.grp ? "" : okBtn(done, "monoDone", `data-k="${key}"${fid ? ` data-f="${fid}"` : ""}${x ? ` data-i="${e.idx}"` : ""}`, e.name)}
-    <span class="lname"><span class="lnm">${esc(e.name)}</span>${sub ? `<small class="lwho">${sub}</small>` : ""}</span>${hint}
+    <span class="lname"><span class="lnm">${esc(e.name)}</span>${sub ? `<small class="lwho">${sub}</small>` : ""}${e.grp ? "" : hint}</span>${e.grp ? hint : ""}
     <button class="lmore" data-act="toggle" data-id="${oid}" aria-label="${esc(e.name)}の数量・期限を直す、はずす" aria-expanded="${open}">⋯</button></div>${pop}</div>`;
 }
 /* 追加した物は、閉じるまで「✓ 追加した」で残す。もう一度押すと、もどる */

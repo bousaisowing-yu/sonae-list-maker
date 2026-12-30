@@ -78,3 +78,9 @@
 body:has(.sheet){overflow:hidden}
 .cutbox{background:#fff;border-radius:18px;padding:4px 14px}
 .adbtn.on{background:#E2F1DA!important;color:#1D6B35!important}
+.lrow.nrow .lname .lhint{display:block;margin:4px 0 2px}
+.adtgl>span,.vt b,#mayoi span{white-space:nowrap}
+.vpanel .rvrow{display:flex;flex-wrap:wrap}.vpanel .rvrow .field:not(:empty){flex:1 0 100%}
+@media (max-width:374px){.mtabs{gap:6px}.mtabs button{font-size:13.5px;padding:4px 0}.vpanel{padding-left:8px;padding-right:8px}.lrow.nrow .lname,.lrow.nrow.grp .lname,.lrow.nrow .lnm,.kopen .ktitle{font-size:16px}.lrow.nrow .lgrid{gap:3px}}
+@media (max-width:389px){.lrow.nrow .lnm,.adbox .adn{font-size:15.5px}}
+.kbody .seg:has(>label:nth-child(2):last-child){grid-template-columns:1fr 1fr}

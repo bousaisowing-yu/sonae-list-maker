@@ -55,7 +55,8 @@
 | 最初から一覧に出すモノ | `src/js/02-content-basic-and-mono.js` の `FIRST` と `FIRST_IF`（置き場所ごと。ここにない物は「追加する」に入る） |
 | 家族で決めておくこと（災害ごとの質問） | `src/js/15b-kimeru.js` |
 | 備えるコトの項目 | `src/js/10-content-koto.js`（部屋と建物は `09-content-rooms-and-house.js`） |
-| 最初の質問 | `src/js/05-first-questions.js` |
+| 最初の質問 | `src/js/05-first-questions.js`（大きさは `src/css/10-questions-small.css`） |
+| 折り返し（言葉の途中で行を変えない） | `src/js/04c-line-break.js` |
 | 始める前の3画面の説明 | `src/js/05b-intro.js` |
 | ホーム画面に追加する案内 | `src/js/04b-add-to-home.js` |
 | 自動保存の知らせと、ファイルに残す・ファイルから戻す | `src/js/05-first-questions.js` の `saveBar` と `fileBox`、`src/js/18-save-and-export.js` |
