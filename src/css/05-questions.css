@@ -196,18 +196,18 @@ nav.tabbar .tabbar-in{grid-template-columns:repeat(3,1fr)!important}
 .wrsub{display:flex;gap:6px;margin:6px 0 12px}.wrsub span{flex:1;background:#F1F8EC;border-radius:12px;padding:6px 4px;text-align:center;font-size:12.5px}.wrsub b{display:block;font-size:18px;color:#1D6B35}
 @keyframes wrfade{from{opacity:0}to{opacity:1}}@keyframes wrin{from{transform:translate(-50%,-50%) scale(.8);opacity:0}to{transform:translate(-50%,-50%) scale(1);opacity:1}}
 .wrimg.sowimg{background:none}
-/* 種を植える動き（動く絵は public/sow/tane.webp）。sw4-cam＝少し寄った所から引き、終わりに上へずらして山の頂上をホームの種の絵に合わせる、end＝ホームの1番目の種の絵 */
-.sow4{position:relative;width:100%;aspect-ratio:1132/742;max-width:380px;margin:0 auto;box-sizing:border-box;border:2px solid #A9D46F;border-radius:20px;background:#CDEFA8;overflow:hidden;isolation:isolate}
+/* 種を植える動き（動く絵は public/sow/tane.webp）。sw4-cam＝少し寄った所から引き、終わりに上へずらして山の頂上をホームの種の絵に合わせる、手が画面の外へ出てから絵を消し、end＝ホームの1番目の種の絵を出す（手や土を半透明で重ねない） */
+.sow4{position:relative;width:100%;aspect-ratio:1132/742;max-width:380px;margin:0 auto;box-sizing:border-box;border:2px solid #A9D46F;border-radius:20px;background:#FFFEF8;overflow:hidden;isolation:isolate}
 @media (max-height:620px){.sow4{max-width:180px}}
 .sow4 img{display:block;width:100%;height:auto;max-width:none}
 .sw4-cam{position:absolute;left:0;top:0;width:100%;aspect-ratio:876/680;transform-origin:51.4% 66%;transform:translateY(-15.6%) scale(1.07);backface-visibility:hidden}
 .sow4 .sw4-end{position:absolute;left:0;top:0;opacity:0}
-.go .sw4-cam{animation:sw4cam 5.9s linear forwards}@keyframes sw4cam{0%{transform:translateY(-15.6%) scale(1.07);animation-timing-function:cubic-bezier(.4,0,.3,1)}30%,76%{transform:translateY(-15.6%);animation-timing-function:cubic-bezier(.4,0,.3,1)}100%{transform:translateY(-.6%)}}
-.go .sw4-end{animation:s2in .65s ease-in-out 5.45s forwards}
+.go .sw4-cam{animation:sw4cam 5.9s linear forwards,s2out .3s ease-in 5.95s forwards}@keyframes s2out{to{opacity:0}}@keyframes sw4cam{0%{transform:translateY(-15.6%) scale(1.07);animation-timing-function:cubic-bezier(.4,0,.3,1)}30%,76%{transform:translateY(-15.6%);animation-timing-function:cubic-bezier(.4,0,.3,1)}100%{transform:translateY(-.6%)}}
+.go .sw4-end{animation:s2in .45s ease-out 6.27s forwards}
 .nomv .sw4-cam{display:none}.nomv.go .sw4-end,.nomv.go .sowtx{animation-delay:.1s}
 /* 結果の文：窓を、中身の高さまでなめらかに広げる */
 .sowtx{display:grid;grid-template-rows:0fr;opacity:0}.sowin{min-height:0;overflow:hidden}
-.go .sowtx{animation:sowrow .9s cubic-bezier(.4,0,.2,1) 5.85s forwards,s2in .7s ease-out 5.95s forwards}@keyframes sowrow{to{grid-template-rows:1fr}}@keyframes s2in{to{opacity:1}}
+.go .sowtx{animation:sowrow .9s cubic-bezier(.4,0,.2,1) 6.55s forwards,s2in .7s ease-out 6.65s forwards}@keyframes sowrow{to{grid-template-rows:1fr}}@keyframes s2in{to{opacity:1}}
 .sowtx h2{text-align:center;font-size:22px;font-weight:900;color:#1D6B35;margin:2px 0 6px}
 .sow .sw-drop,.sow .sw-ring{opacity:0}
 .go .sw-drop{animation:swdrop .7s ease-in 4.75s both}

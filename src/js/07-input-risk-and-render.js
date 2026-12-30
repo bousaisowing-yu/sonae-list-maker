@@ -139,8 +139,8 @@ function dzShell(){
 const wzGo = n => { S.ui.wiz = n; S.ui.wzPop = null; save(); render(false); window.scrollTo(0, 0); };
 const wzFinish = () => { S.ui.wiz = null; S.ui.wizDone = true; S.ui.wizJust = true; if (!S.sowDone) S.ui.wzRes = true; S.ui.tab = "home"; S.ui.qopen = true; save(); render(false); window.scrollTo(0, 0); };
 /* 種をまく、数秒のアニメーション */
-/* 種を植える動き。利用者のGIFの1〜6コマ目（種をのせた土を両手で下ろす→種が穴に入る→土を寄せる→押さえる→手がはなれる）の間を、なめらかにつないだ動く絵（public/sow/tane.webp、5.7秒、1回だけ動く。芽は出さない）。
-   大きいので本体には入れず、開いたあとで裏で読んでおく。最後は、ホームの1番目の種の絵（SEED_ART[0]）に重ねて終わる。まだ読めていない時は、動きを出さずに結果を出す */
+/* 種を植える動き。利用者のGIFの1〜6コマ目（種をのせた土を両手で下ろす→種が穴に入る→土を寄せる→押さえる→手がはなれる）の間を、なめらかにつないだ動く絵（public/sow/tane.webp、6秒、1回だけ動く。芽は出さない。手や土を半透明で重ねると「二重に見える」ので、形が変わる所は1コマで切りかえる）。
+   大きいので本体には入れず、開いたあとで裏で読んでおく。最後は、手が外へ出てから、ホームの1番目の種の絵（SEED_ART[0]）に変わる。まだ読めていない時は、動きを出さずに結果を出す */
 const SOW_MV = "{{sow}}"; let sowMv = null;
 function sowLoad(){ if (!sowMv) sowMv = fetch(SOW_MV).then(r => r.ok ? r.blob() : Promise.reject(r.status)).then(b => URL.createObjectURL(b)).catch(() => { sowMv = null; return ""; }); return sowMv; }
 function sowSvg(){ return `<div class="sow sow4" aria-hidden="true"><div class="sw4-cam"></div><img class="sw4-end" src="${SEED_ART[0]}" alt="" draggable="false"></div>`; }
