@@ -139,24 +139,25 @@ function dzShell(){
 const wzGo = n => { S.ui.wiz = n; S.ui.wzPop = null; save(); render(false); window.scrollTo(0, 0); };
 const wzFinish = () => { S.ui.wiz = null; S.ui.wizDone = true; S.ui.wizJust = true; if (!S.sowDone) S.ui.wzRes = true; S.ui.tab = "home"; S.ui.qopen = true; save(); render(false); window.scrollTo(0, 0); };
 /* 種をまく、数秒のアニメーション */
-const SOW2 = {G:"data:image/webp;base64,{{img:sow/G.webp}}", L:"data:image/webp;base64,{{img:sow/L.webp}}", R:"data:image/webp;base64,{{img:sow/R.webp}}", C:"data:image/webp;base64,{{img:sow/C.webp}}", S:"data:image/webp;base64,{{img:sow/S.webp}}"};
-/* 両手で土にのせた種をはこび、土の上まで下ろして置く。手は左右にぬけてさがり、土が穴におさまる。種が宙に浮いたまま手をはなさない。手の絵は、向きを変えない（回すと不自然に見える）。最後は、ホームの1番の絵と同じ見え方になる。
-   動きは層に分けて、少しずつ重ねる（05-questions.css の sw3-）。絵の準備が終わってから動かし始める */
-function sowSvg(){
-  const im = (u, c) => `<img class="${c}" src="${u}" alt="" draggable="false">`, up = x => `<div class="sw3-up"><div class="sw3-low">${x}</div></div>`;
-  const hand = (u, c) => `<div class="sw3-part ${c}"><div class="sw3-out">${im(u, "sw3-hand")}</div></div>`;
-  return `<div class="sow sow3" aria-hidden="true">
-    <div class="sw3-cam">${im(SOW2.G, "sw3-bg")}</div>
-    ${up(hand(SOW2.L, "sw3-l") + hand(SOW2.R, "sw3-r"))}
-    ${up(`<div class="sw3-settle">${im(SOW2.C, "sw3-soil")}</div>${im(SOW2.S, "sw3-soil")}`)}
-    <svg class="sw3-fx" viewBox="0 0 400 262.2"><g transform="translate(213.07 196.47)"><path class="sw-drop" d="M0 -74 q-7 11 0 16 q7 -5 0 -16z" fill="#A9DDF3" stroke="#4A97C0" stroke-width="1.8"/><ellipse class="sw-ring" cx="0" cy="0" rx="34" ry="11" fill="none" stroke="#7CC3E4" stroke-width="2.2"/></g></svg>
-    ${im(SEED_ART[0], "sw3-bg sw3-end")}</div>`;
-}
-/* 絵の準備ができたら動かす。長くても0.8秒で始める */
+/* 種を植える動き。利用者のGIFの1〜6コマ目（種をのせた土を両手で下ろす→種が穴に入る→土を寄せる→押さえる→手がはなれる）の間を、なめらかにつないだ動く絵（public/sow/tane.webp、5.7秒、1回だけ動く。芽は出さない）。
+   大きいので本体には入れず、開いたあとで裏で読んでおく。最後は、ホームの1番目の種の絵（SEED_ART[0]）に重ねて終わる。まだ読めていない時は、動きを出さずに結果を出す */
+const SOW_MV = "{{sow}}"; let sowMv = null;
+function sowLoad(){ if (!sowMv) sowMv = fetch(SOW_MV).then(r => r.ok ? r.blob() : Promise.reject(r.status)).then(b => URL.createObjectURL(b)).catch(() => { sowMv = null; return ""; }); return sowMv; }
+function sowSvg(){ return `<div class="sow sow4" aria-hidden="true"><div class="sw4-cam"></div><img class="sw4-end" src="${SEED_ART[0]}" alt="" draggable="false"></div>`; }
 function sowStart(){
+  if (S.sowDone) return;
+  if (!document.getElementById("splash")) sowLoad();
   const p = document.querySelector(".sowpop:not(.go)"); if (!p || p.dataset.wait) return; p.dataset.wait = "1";
-  const go = () => { if (document.getElementById("splash")) setTimeout(go, 200); else p.classList.add("go"); };
-  Promise.race([Promise.all([...p.querySelectorAll(".sow3 img")].map(x => x.decode ? x.decode().catch(() => {}) : 0)), new Promise(r => setTimeout(r, 800))]).then(() => requestAnimationFrame(() => requestAnimationFrame(go)));
+  const still = matchMedia("(prefers-reduced-motion:reduce)").matches, late = ms => new Promise(r => setTimeout(() => r(""), ms));
+  const go = () => {
+    if (document.getElementById("splash")) return setTimeout(go, 200);
+    Promise.race([still ? "" : sowLoad(), late(2500)]).then(u => {
+      if (!u){ p.classList.add("nomv", "go"); return; }
+      const im = new Image(); im.alt = ""; im.draggable = false; im.src = u;
+      return Promise.race([im.decode().catch(() => {}), late(800)]).then(() => { p.querySelector(".sw4-cam").appendChild(im); p.classList.add("go"); });
+    });
+  };
+  go();
 }
 function growPop(){
   const g = S.ui.growPop, z = seedNow(); if (!z) return "";
@@ -210,7 +211,7 @@ function shell(){
   <nav class="tabbar${t==="data" ? " dttab" : ""}" aria-label="メニュー"><div class="tabbar-in">
     ${TABS.map(([k,l,ic]) => `<button class="tab" data-act="tab" data-tab="${k}" ${t===k?'aria-current="page"':""}>${ic}<span>${l}</span></button>`).join("")}
   </div></nav>
-  <button class="totop" data-act="toTop" aria-label="一番上へ">▲<span>上へ</span></button>${inner ? `<div class="ipback"></div><div class="ippop" role="dialog" aria-label="入力">${inner}</div>` : S.ui.wzRes && S.family.length && t === "home" ? wzResPop() : S.ui.growPop && S.family.length ? growPop() : S.ui.askq ? askqPop() : ""}`;
+  <button class="totop" data-act="toTop" aria-label="一番上へ">▲<span>上へ</span></button>${inner ? `<div class="ipback"></div><div class="ippop" role="dialog" aria-label="入力">${inner}</div>` : S.ui.wzRes && S.family.length && t === "home" ? wzResPop() : S.ui.growPop && S.family.length ? growPop() : S.ui.askq ? askqPop() : S.ui.merit ? meritPop() : ""}`;
 }
 /* 家族ごとの配慮から、全体の配慮（S.care）を作る */
 function syncCare(){
@@ -252,7 +253,7 @@ function render(keep){
   if (keep !== false){ window.scrollTo(0, y); if (anc){ const g = document.querySelectorAll('#app ' + anc.sel)[anc.n]; if (g) window.scrollBy(0, g.getBoundingClientRect().top - ancTop); } }
 
   try{ placeLpop(); }catch(e){}
-  mayoiWait(); sowStart();
+  mayoiWait(); meritWait(); sowStart();
 }
 /* 「⋯」の吹き出し：一覧の枠の外に出して、押した行のすぐ下（下に入らない時は上）に重ねる */
 function placeLpop(){
@@ -274,7 +275,7 @@ const SCR = {};
 const AGE_ORDER = ["senior","adult","teen","child","toddler","wean","milk"];
 const sortFamily = () => { S.family.sort((a, b) => AGE_ORDER.indexOf(a.age) - AGE_ORDER.indexOf(b.age)); };
 function go(tab, anchor){
-  S.ui.madd = ""; S.ui.kadd = false; S.ui.cut = null; S.ui.askq = null;
+  S.ui.madd = ""; S.ui.kadd = false; S.ui.cut = null; S.ui.askq = null; S.ui.merit = "";
   if (tab === "koto" && anchor && anchor.startsWith("kc-")){ const it = buildKoto().find(x => x.id === anchor.slice(3)); if (it && !kIn(it)){ const q = (S.todo[it.id] = S.todo[it.id] || {}); q.on = true; delete q.hide; } }
   if (tab === "risk" && anchor && anchor !== "sec-maps" && !anchor.startsWith("map-")){ const r = S.rooms.find(x => anchor === "m-" + x.id), pl = anchor.startsWith("m-pl-") ? placeOf(anchor.slice(5)) : null; S.ui.rz = r ? {mode:"room", who:r.id, k:rzRoomSteps(r)[0]} : pl ? {mode:"place", who:pl.id, k:rzPlaceSteps(pl)[0]} : anchor === "sec-rooms" ? {mode:"room", who:""} : {mode:"place", who:""}; save(); render(false); window.scrollTo(0, 0); return; }
   if (tab === "data" && (anchor === "sec-places" || (anchor && anchor.startsWith("m-place")))){ S.ui.rz = {mode:"place", who:""}; save(); render(false); window.scrollTo(0, 0); return; }
@@ -302,6 +303,7 @@ function go(tab, anchor){
   if (el){ el.scrollIntoView({block:"start"}); window.scrollBy(0, -70); } else window.scrollTo(0, SCR[tab] || 0);
 }
 function toast(msg, undo){
+  meritHide();   /* 同じ場所に出るので、重ねない */
   let t = document.getElementById("toast");
   if (!t){ t = document.createElement("div"); t.id = "toast"; t.setAttribute("role","status");
     t.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:6px;font-weight:700;z-index:60;max-width:90vw;text-align:center";

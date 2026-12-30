@@ -8,9 +8,11 @@ let page = rd(P("src/page.html")).replace("{{splash}}", () => rd(P("src/splash.h
 const text = page + js;                                   // 文字の部品を選ぶのに使う（絵を入れる前）
 const img = s => s.replace(/\{\{img:([^}|]+)(\|nopad)?\}\}/g, (_, f, np) => { const b = fs.readFileSync(P("src/img", f)).toString("base64"); return np ? b.replace(/=+$/, "") : b; });
 page = img(page); js = img(js);
+// 大きい動く絵は別のファイル。絵が変わったら番号も変わる
+const SOW = "sow/tane.webp?v=" + crypto.createHash("sha256").update(fs.readFileSync(P("public/sow/tane.webp"))).digest("hex").slice(0, 8); js = js.replace("{{sow}}", SOW);
 // アプリの本体は別のファイル。中身ごとの番号を付けて、前の版とまざらないようにする
 const APP = "app.js?v=" + crypto.createHash("sha256").update(js).digest("hex").slice(0, 12); page = page.replaceAll("{{app}}", APP);
-const left = (page + js).match(/\{\{(img|css|js|splash|app)[^}]*\}\}/); if (left) throw new Error("入っていない部品があります：" + left[0]);
+const left = (page + js).match(/\{\{(img|css|js|splash|app|sow)[^}]*\}\}/); if (left) throw new Error("入っていない部品があります：" + left[0]);
 new Function(join("js").replace(/\{\{img:[^}]+\}\}/g, ""));   // 書き間違いがあれば、ここで止まる
 for (const bad of ["cdnjs", "googleapis", "gstatic", "window.claude"]) if ((page + js).includes(bad)) throw new Error("外とつながる部品が残っています：" + bad);
 
