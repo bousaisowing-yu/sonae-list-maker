@@ -198,7 +198,7 @@ nav.tabbar .tabbar-in{grid-template-columns:repeat(3,1fr)!important}
 .wrimg.sowimg{background:none}
 /* 種を植える動き（動く絵は public/sow/tane.webp と src/img/sow/）。sw4-cam＝絵の全体、sw6-soil＝土、sw6-p0,p1＝両手（防災Sowingのロゴの手。右は左右反対にした物）、q0,q1＝手のひらの影、s0＝種の影、t0,t1＝手にのせた土と種、f0,f1＝親指と手の付け根（土の前）、最後のコマは、end＝ホームの1番目の種の絵と同じ。同じ絵を上に重ねて終わるので、切りかわって見えない */
 .sow4{position:relative;width:100%;aspect-ratio:1132/742;max-width:380px;margin:0 auto;box-sizing:border-box;border:2px solid #A9D46F;border-radius:20px;background:#FFFEF8;overflow:hidden;isolation:isolate}
-@media (max-height:620px){.sow4{max-width:180px}}
+@media (max-height:620px){.sow4{max-width:168px}.sowpop{padding:10px 18px 12px}.sowpop .wrrow{padding:4px 6px}.sowpop .wrsub{margin:4px 0 8px}.sowpop .wrsub span{font-size:11px;padding:4px 2px}.sowtx h2{margin:0 0 4px}.sowpop .small{line-height:1.5}}
 .sow4 img{display:block;width:100%;height:auto;max-width:none}
 .sw4-cam{position:absolute;left:0;top:0;width:100%;aspect-ratio:876/680;transform:translateY(-15.6%)}
 .sow4 .sw4-end{position:absolute;left:0;top:0;opacity:0}
@@ -223,7 +223,11 @@ nav.tabbar .tabbar-in{grid-template-columns:repeat(3,1fr)!important}
 /* 結果の文：窓を、中身の高さまでなめらかに広げる */
 .sowtx{display:grid;grid-template-rows:0fr;opacity:0}.sowin{min-height:0;overflow:hidden}
 .go .sowtx{animation:sowrow .9s cubic-bezier(.4,0,.2,1) 6.15s forwards,s2in .7s ease-out 6.25s forwards}@keyframes sowrow{to{grid-template-rows:1fr}}@keyframes s2in{to{opacity:1}}
-.sowtx h2{text-align:center;font-size:22px;font-weight:900;color:#1D6B35;margin:2px 0 6px}
+/* 題の文字は、本人の絵（src/img/sow/moji.webp。白い余白だけ取った物）。先に題だけが、ふわっと1回出て、そのあと下の文が出る */
+.sowtx h2{text-align:center;font-size:22px;font-weight:900;color:#1D6B35;margin:4px 0 8px}.sowh img{display:block;width:100%;height:auto;opacity:0}.sowin>:not(h2){opacity:0}
+.sowtx{margin:0 -10px}.sowin>:not(h2){margin-left:10px!important;margin-right:10px!important}.sowin>.btn.block{width:calc(100% - 20px)}
+.go .sowh img{animation:sowh .9s ease-out 6.35s forwards}.go .sowin>:not(h2){animation:s2in .6s ease-out 7s forwards}@keyframes sowh{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:none}}
+.nomv.go .sowh img{animation-delay:.2s}.nomv.go .sowin>:not(h2){animation-delay:.6s}
 .sow .sw-drop,.sow .sw-ring{opacity:0}
 .go .sw-drop{animation:swdrop .7s ease-in 4.75s both}
 @keyframes swdrop{0%{opacity:0;transform:translateY(-14px)}25%{opacity:1}85%{opacity:1}100%{opacity:0;transform:translateY(60px)}}
@@ -238,7 +242,7 @@ nav.tabbar .tabbar-in{grid-template-columns:repeat(3,1fr)!important}
 .gr-drop{opacity:0;animation:swdrop .7s ease-in .2s both}
 .gr-star path{opacity:0;transform-box:fill-box;transform-origin:center;animation:swstar 1.2s ease-out both}.gr-star path:nth-child(1){animation-delay:2.1s}.gr-star path:nth-child(2){animation-delay:2.3s}.gr-star path:nth-child(3){animation-delay:2.5s}
 .grtx{animation-delay:2.4s}
-@media (prefers-reduced-motion:reduce){.grw *,.sow *,.wrtx,.sowtx,.wrpop,.wrback{animation-duration:.01s!important;animation-delay:0s!important}}.wrrow{display:flex;justify-content:space-between;align-items:baseline;padding:8px 6px;border-bottom:1px dashed #CFE3C6}.wrrow b{font-size:20px;color:#1D6B35}.wrrow small{font-size:13px;margin-left:2px}.wrrow.big b{font-size:30px}
+@media (prefers-reduced-motion:reduce){.grw *,.sow *,.wrtx,.sowtx,.sowtx *,.wrpop,.wrback{animation-duration:.01s!important;animation-delay:0s!important}}.wrrow{display:flex;justify-content:space-between;align-items:baseline;padding:8px 6px;border-bottom:1px dashed #CFE3C6}.wrrow b{font-size:20px;color:#1D6B35}.wrrow small{font-size:13px;margin-left:2px}.wrrow.big b{font-size:30px}
 .fvtop{position:relative}.fvtop > .fvhead{padding-right:104px}.fvin{position:absolute;right:8px;top:50%;transform:translateY(-50%);min-height:36px;padding:4px 14px;width:auto}.fvstatic{display:flex;gap:8px;align-items:baseline;padding:12px 14px}.addrow{margin-top:-4px}
 .homegrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.homegrid .btn{min-height:56px}
 .nxrow span{line-height:1.3}.nxrow em{font-style:normal;font-size:13px;font-weight:500;opacity:.8}.nxrow small{font-size:16px}

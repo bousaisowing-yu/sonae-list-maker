@@ -179,7 +179,7 @@ function wzResPop(){
   return `<div class="wrback"></div><div class="wrpop sowpop" role="dialog" aria-label="わが家の備えリストが、できました">
     <div class="wrimg sowimg">${sowSvg()}</div>
     <div class="sowtx"><div class="sowin">
-      <h2>防災の種を、まきました</h2>
+      <h2 class="sowh"><img src="data:image/webp;base64,{{img:sow/moji.webp}}" width="1080" height="197" alt="防災の種を、まきました" draggable="false"></h2>
       <p class="small">${["家族" + n + "人", S.pets.length ? "ペット" + S.pets.length + "匹" : "", esc(HOUSING_L[S.housing] || "")].filter(Boolean).join("・")}に合わせた、わが家の備えリストが、できました。備えるたびに種が育ちます。</p>
       <div class="wrrow"><span>備えるコト</span><b>${ks.n}<small>個</small></b></div>
       <p class="tiny muted" style="margin:2px 2px 0">まずは、この${ks.n}個から。</p>
