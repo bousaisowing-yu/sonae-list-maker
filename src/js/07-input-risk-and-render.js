@@ -192,6 +192,7 @@ function wzResPop(){
 function shell(){
   if (A2) return a2Shell();
   if (KM) return kmShell();
+  if (introOn()) return introShell();
   if (typeof S.ui.wiz === "number") return wizShell();
   if (S.ui.zFrom && ((S.ui.dz && !S.ui.dz.who) || (S.ui.pz && !S.ui.pz.who) || (S.ui.rz && !S.ui.rz.who))){ S.ui.dz = null; S.ui.pz = null; S.ui.rz = null; S.ui.zFrom = false; S.ui.tab = S.ui.zTab || "data"; }
   const inner = S.ui.dz ? dzShell() : S.ui.pz ? pzShell() : S.ui.hz ? hzShell() : S.ui.rz ? rzShell() : "";

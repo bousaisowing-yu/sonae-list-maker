@@ -28,6 +28,14 @@ let bad = 0; const ok = (n, v, x = "") => { console.log((v ? "○ " : "× ") + n
     const show = () => q.evaluate(() => { A2 = false; render(false); return document.querySelectorAll(".svtip").length; }); await q.evaluate(() => { S.family = [{id:"a", age:"adult", cares:{}, conds:[]}]; S = migrate(merge(defaults(), S)); S.sowDone = true; save(); }); let v = n0 === 0 && await show() === want;
     if (want) { await q.locator("[data-act=tipHow]").click(); v = v && await q.locator(".a2card").count() === 1; await show(); await q.locator("[data-act=tipOff]").click(); await q.waitForTimeout(300); await q.reload(); await ready(q); v = v && await show() === 0; await q.evaluate(() => { S.ui.tipOff -= 7 * 864e5; }); v = v && await show() === 1; }
     ok("消えることがある、の吹き出し：" + n + (want ? "には出て、×で7日間消える" : "には出ない"), v); await q.context().close(); }
+  // はじめの説明：3画面。最後の「始める」で質問へ進む。一度見たら出ない
+  { const q = await (await b.newContext({viewport:{width:390, height:844}, reducedMotion:"reduce"})).newPage(), at = () => q.evaluate(() => [INTRO, S.ui.wiz, document.querySelectorAll(".intro").length].join()), go = s => q.locator(s).click();
+    await q.goto(URL0); await ready(q); let v = await at() === "0,0,1" && await q.locator("[data-act=impFile]").isVisible(); const ys = []; for (let i = 0; i < 3; i++) { ys.push(await q.evaluate(() => Math.round(document.querySelector(".wzgo").getBoundingClientRect().top))); if (i < 2) await go(".wzgo"); }
+    v = v && await at() === "2,0,1" && new Set(ys).size === 1 && await q.locator("[data-act=wzOff]").isVisible(); await go("[data-act=inBack]"); v = v && await at() === "1,0,1"; await go(".wzgo"); await go(".wzgo"); v = v && await at() === "0,1,0";
+    await q.evaluate(() => { S.ui.wiz = 0; save(); }); await q.waitForTimeout(500); await q.reload(); await ready(q); v = v && await at() === "0,0,0" && await q.locator(".wzgo").isVisible(); ok("はじめの説明：3画面で、一度見たら出ない", v, ys.join());
+    await q.evaluate(() => { S.ui.wiz = null; S.ui.tab = "help"; render(false); }); await go("[data-act=inOpen]"); v = await at() === "0,,1"; await go("[data-act=inSkip]"); v = v && await q.locator(".hpstep").first().isVisible(); ok("はじめの説明：「使い方」からもう一度見て、もどれる", v); await q.context().close(); }
+  { const q = await (await b.newContext({reducedMotion:"reduce"})).newPage(); await q.goto(URL0); await ready(q); await q.locator("[data-act=inSkip]").click(); ok("はじめの説明：とばすと、質問へ進む", await q.evaluate(() => S.ui.wiz === 1 && S.ui.introSeen)); await q.context().close(); }
+  await p.evaluate(() => { S.ui.introSeen = true; save(); render(false); });
   ok("最初のページが出る", await p.getByText("始める").first().isVisible());
   await p.evaluate(() => navigator.serviceWorker.ready); await p.waitForTimeout(1500);
   // 質問に答えて、リストを作る

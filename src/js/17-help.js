@@ -109,6 +109,7 @@ const sourcesBox = () => `<details class="srcbox" id="sec-src"><summary>参考�
 function screenHelp(){
   return pageHead("使い方", "この順に進めます。分かるところから少しずつで大丈夫です。")
   + `<div class="stack">${HELP_STEPS.map(([tab, t, d], i) => `<button class="hpstep" data-act="tab" data-tab="${tab}"><i>${i + 1}</i><span><b>${t}</b><small>${d}</small></span><u aria-hidden="true">›</u></button>`).join("")}</div>
+  <button class="linkbtn" data-act="inOpen">はじめの説明を、もう一度見る</button>
   <section class="card stack"><h2 class="band">入力した内容</h2><ul class="hplist">
     <li><b>自動で保存されます。</b>この端末の中だけに残り、外には送られません。</li>
     <li><b>ブラウザのデータを消すと、入力も消えます。</b>心配な時は、ホームの一番下の「使い方・このアプリについて」を開いて、「ファイルに残す」を押してください。</li>
