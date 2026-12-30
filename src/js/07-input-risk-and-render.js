@@ -140,16 +140,15 @@ const wzGo = n => { S.ui.wiz = n; S.ui.wzPop = null; save(); render(false); wind
 const wzFinish = () => { S.ui.wiz = null; S.ui.wizDone = true; S.ui.wizJust = true; if (!S.sowDone) S.ui.wzRes = true; S.ui.tab = "home"; S.ui.qopen = true; save(); render(false); window.scrollTo(0, 0); };
 /* 種をまく、数秒のアニメーション */
 const SOW2 = {G:"data:image/webp;base64,{{img:sow/G.webp}}", L:"data:image/webp;base64,{{img:sow/L.webp}}", R:"data:image/webp;base64,{{img:sow/R.webp}}", C:"data:image/webp;base64,{{img:sow/C.webp}}", S:"data:image/webp;base64,{{img:sow/S.webp}}"};
-/* 両手で土にのせた種をはこび、土の穴におさめる。最後は、ホームの1番の絵と同じ見え方になる。
-   止まらずに流れて見えるように、上げる・下ろす・ひらく・さげるを別々の層に分け、少しずつ重ねて動かす（動きは 05-questions.css の sw3-）。
-   絵の開きが終わってから動かし始める（とちゅうで引っかからないように） */
+/* 両手で土にのせた種をはこび、土の上まで下ろして置き、手で土を寄せて押さえる。種は、宙に浮いたまま手をはなさない。最後は、ホームの1番の絵と同じ見え方になる。
+   動きは層に分けて、少しずつ重ねる（05-questions.css の sw3-）。絵の準備が終わってから動かし始める */
 function sowSvg(){
-  const im = (u, c) => `<img class="${c}" src="${u}" alt="" draggable="false">`, up = x => `<div class="sw3-up"><div class="sw3-low">${x}</div></div>`;
+  const im = (u, c) => `<img class="${c}" src="${u}" alt="" draggable="false">`, up = (x, c) => `<div class="sw3-up ${c || ""}"><div class="sw3-low">${x}</div></div>`;
+  const hand = (u, c) => `<div class="sw3-part ${c}"><div class="sw3-pat"><div class="sw3-out"><div class="sw3-turn">${im(u, "sw3-hand")}</div></div></div></div>`;
   return `<div class="sow sow3" aria-hidden="true">
     <div class="sw3-cam">${im(SOW2.G, "sw3-bg")}</div>
-    ${up(`<div class="sw3-l"><div class="sw3-dn">${im(SOW2.L, "sw3-hand")}</div></div><div class="sw3-r"><div class="sw3-dn">${im(SOW2.R, "sw3-hand")}</div></div>`)}
-    <div class="sw3-clip">${up(`<div class="sw3-drop"><div class="sw3-sink">${im(SOW2.C, "sw3-soil")}</div></div>`)}</div>
-    ${up(`<div class="sw3-drop">${im(SOW2.S, "sw3-soil")}</div>`)}
+    ${up(hand(SOW2.L, "sw3-l") + hand(SOW2.R, "sw3-r"), "sw3-hands")}
+    ${up(`<div class="sw3-press">${im(SOW2.C, "sw3-soil")}</div>${im(SOW2.S, "sw3-soil")}`, "sw3-seed")}
     <svg class="sw3-fx" viewBox="0 0 400 262.2"><g transform="translate(213.07 196.47)"><path class="sw-drop" d="M0 -74 q-7 11 0 16 q7 -5 0 -16z" fill="#A9DDF3" stroke="#4A97C0" stroke-width="1.8"/><ellipse class="sw-ring" cx="0" cy="0" rx="34" ry="11" fill="none" stroke="#7CC3E4" stroke-width="2.2"/></g></svg>
     ${im(SEED_ART[0], "sw3-bg sw3-end")}</div>`;
 }
