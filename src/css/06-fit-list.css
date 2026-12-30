@@ -1,6 +1,4 @@
 /* リストを、わが家に合わせる（はずす・足す・迷ったら聞く） */
-.fitbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.fitbtns .btn{padding-left:4px;padding-right:4px;font-size:15.5px;min-height:54px;white-space:nowrap}
 .cutrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 2px;border-bottom:1.5px dashed #CFE3C6}
 .cutrow:last-child{border-bottom:0}
 .cutrow b{display:block;font-size:16.5px;line-height:1.45}
@@ -24,7 +22,7 @@
 .pagehead:has(h1:only-child){padding:12px 18px}
 .vwrap{margin-top:2px}
 .vtabs{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.vt{font:inherit;font-weight:800;font-size:18px;min-height:52px;border:2px solid #C9D3C2;border-bottom:0;border-radius:18px 18px 0 0;background:#E7ECE3;color:#46563D;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+.vt{font:inherit;font-weight:800;font-size:16px;min-height:52px;white-space:nowrap;border:2px solid #C9D3C2;border-bottom:0;border-radius:18px 18px 0 0;background:#E7ECE3;color:#46563D;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 2px}
 .vt b{font-size:15px;min-width:28px;padding:1px 8px;border-radius:99px;background:#fff;color:#2B3A30}
 .vt[aria-pressed=true]{background:#fff;color:#17231C;border-color:#E3B93F;position:relative;margin-bottom:-2px;padding-bottom:2px}
 .vt[aria-pressed=true] b{background:#FFE9A0}
@@ -77,10 +75,22 @@
 .shfoot{padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:#fff;border-top:1.5px solid #CFE3C6}
 body:has(.sheet){overflow:hidden}
 .cutbox{background:#fff;border-radius:18px;padding:4px 14px}
-.adbtn.on{background:#E2F1DA!important;color:#1D6B35!important}
 .lrow.nrow .lname .lhint{display:block;margin:4px 0 2px}
 .adtgl>span,.vt b,#mayoi span{white-space:nowrap}
 .vpanel .rvrow{display:flex;flex-wrap:wrap}.vpanel .rvrow .field:not(:empty){flex:1 0 100%}
 @media (max-width:374px){.mtabs{gap:6px}.mtabs button{font-size:13.5px;padding:4px 0}.vpanel{padding-left:8px;padding-right:8px}.lrow.nrow .lname,.lrow.nrow.grp .lname,.lrow.nrow .lnm,.kopen .ktitle{font-size:16px}.lrow.nrow .lgrid{gap:3px}}
 @media (max-width:389px){.lrow.nrow .lnm,.adbox .adn{font-size:15.5px}}
 .kbody .seg:has(>label:nth-child(2):last-child){grid-template-columns:1fr 1fr}
+/* 「まだ」の下にたたむ、ほかの候補 */
+.cutb{display:flex;margin:12px auto 14px}
+.other{margin:8px -12px -6px;border-top:2px dashed #E3B93F;padding:0 14px;background:#FBF8EC;border-radius:0 0 20px 20px}
+.other .foldb{min-height:60px;font-size:17px}.other>.stack{gap:10px;padding-bottom:16px}.other .kadnote{margin:0 4px}
+.obox{background:#fff;border:1.5px solid #CFDCC8;border-radius:16px;overflow:hidden;padding:0 10px}
+.obtn{font:inherit;display:flex;justify-content:space-between;align-items:center;gap:8px;width:calc(100% + 20px);margin:0 -10px;min-height:52px;padding:6px 14px;border:0;text-align:left;background:var(--kb,#EEF5E9);color:var(--ink);cursor:pointer}
+.obtn b{font-size:16.5px;line-height:1.4}.obtn span{flex:none;font-size:13.5px;white-space:nowrap}
+.cat-info>.obtn{background:var(--c-info)}.cat-light>.obtn{background:var(--c-light)}.cat-hyg>.obtn{background:var(--c-hyg)}.cat-med>.obtn{background:var(--c-med)}.cat-temp>.obtn{background:var(--c-temp)}.cat-food>.obtn{background:var(--c-food)}
+.wantb{font:inherit;flex:none;font-size:14px;font-weight:700;min-height:44px;padding:4px 12px;border:2px solid #2F8A45;border-radius:99px;background:#fff;color:#1D6B35;white-space:nowrap;cursor:pointer}
+@media (max-width:374px){.wantb{padding:4px 8px;font-size:13px}}
+.orow .lgrid{padding-left:4px!important}.obox .kopen{padding-left:4px}.other .foldb>span:first-child{color:#1D6B35;font-weight:800}
+.ktitle .pstar.on,.obox .ktitle .pstar{margin-right:2px}
+@media (max-width:374px){.vt{font-size:14px;gap:3px}.vt b{font-size:13px;min-width:22px;padding:1px 5px}}

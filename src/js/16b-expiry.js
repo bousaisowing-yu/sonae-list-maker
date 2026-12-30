@@ -32,7 +32,7 @@ function expBox(){
 /* 開いた時：近い物があれば、前にどのページを見ていても、ホームから始める（1日に1回） */
 function expOpen(){
   const d = today0().toDateString(); if (S.ui.expDay === d || A2 || KM || typeof S.ui.wiz === "number" || !expList().length) return false;
-  S.ui.expDay = d; S.ui.tab = "home"; S.ui.expAll = S.ui.expSet = false; S.ui.madd = ""; S.ui.kadd = false; S.ui.cut = S.ui.askq = null;
+  S.ui.expDay = d; S.ui.tab = "home"; S.ui.expAll = S.ui.expSet = false; S.ui.cut = S.ui.askq = null;
   S.ui.dz = S.ui.pz = S.ui.hz = S.ui.rz = null; Object.keys(S.ui.open).forEach(k => { if (/^m[ei]/.test(k)) S.ui.open[k] = false; }); save(); return true;
 }
 Object.assign(ACT, {

@@ -283,7 +283,7 @@ const AGE_ORDER = ["senior","adult","teen","child","toddler","wean","milk"];
 const sortFamily = () => { S.family.sort((a, b) => AGE_ORDER.indexOf(a.age) - AGE_ORDER.indexOf(b.age)); };
 function go(tab, anchor){
   KM = null;
-  S.ui.madd = ""; S.ui.kadd = false; S.ui.cut = null; S.ui.askq = null; S.ui.mdone = S.ui.kdone = false; KPIN = {};
+  S.ui.cut = null; S.ui.open.otherm = S.ui.open.otherk = false; CPIN = {}; S.ui.askq = null; S.ui.mdone = S.ui.kdone = false; KPIN = {};
   if (MEMO_AT[anchor]) S.ui.open[MEMO_AT[anchor]] = true;
   if (tab === "koto" && anchor && anchor.startsWith("kc-")){ const it = buildKoto().find(x => x.id === anchor.slice(3)); if (it && !kIn(it)){ const q = (S.todo[it.id] = S.todo[it.id] || {}); q.on = true; delete q.hide; } }
   if (tab === "risk" && anchor && anchor !== "sec-maps" && !anchor.startsWith("map-")){ const r = S.rooms.find(x => anchor === "m-" + x.id), pl = anchor.startsWith("m-pl-") ? placeOf(anchor.slice(5)) : null; S.ui.rz = r ? {mode:"room", who:r.id, k:rzRoomSteps(r)[0]} : pl ? {mode:"place", who:pl.id, k:rzPlaceSteps(pl)[0]} : anchor === "sec-rooms" ? {mode:"room", who:""} : {mode:"place", who:""}; save(); render(false); window.scrollTo(0, 0); return; }

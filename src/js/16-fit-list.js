@@ -1,14 +1,19 @@
 /* ===== リストを、わが家に合わせる（はずす・足す・迷ったら聞く） ===== */
-/* 備えるコトと備えるモノの画面は、同じ形にする：題 → 足す・はずす → 「まだ」「備えた」 → 一覧。説明の文は置かない */
-const KIND_W = {mono:"モノ", koto:"コト"};
-const listTop = kind => pageHead("備える" + KIND_W[kind]) + `<div class="fitbtns"><button class="btn" data-act="${kind}Add">＋ ${KIND_W[kind]}を追加する</button><button class="btn ghost" data-act="cutOpen" data-id="${kind}">－ ${KIND_W[kind]}をはずす</button></div>`;
+/* 備えるコトと備えるモノの画面は、同じ形にする：題 → 「まだ」「備えた」 → 一覧。説明の文は置かない。
+   一覧は2つだけ。「まだ」の上がわが家の一覧、その下にたたんだ「追加する」が、まだ選んでいない候補。「＋ 追加」を押すと、上に入る */
+const KIND_W = {mono:"モノ", koto:"コト"}, OTHER = {mono:"otherm", koto:"otherk"};
+const cutBtn = kind => `<button type="button" class="btn small ghost cutb" data-act="cutOpen" data-id="${kind}">－ いらない${KIND_W[kind]}をはずす</button>`;
+/* 2つの一覧の名前。変える時は、ここだけ直す */
+const W_TODO = "これから備える", W_DONE = "備え完了";
+const wantBtn = (act, attrs, name) => `<button type="button" class="wantb" data-act="${act}" ${attrs} aria-label="${esc(name)}を追加">＋ 追加</button>`;
+const otherBox = (kind, inner) => { const id = OTHER[kind], op = !!S.ui.open[id]; return `<div class="other${op ? " on" : ""}"><button type="button" class="foldb" data-act="toggle" data-id="${id}" aria-expanded="${op}"><span>＋ ${KIND_W[kind]}を追加する</span><span aria-hidden="true">${op ? "▲" : "▼"}</span></button>${op ? `<div class="stack">${inner()}</div>` : ""}</div>`; };
 /* 「まだ」と「備えた」の切りかえ。S.ui.mdone・S.ui.kdone が true の時は「備えた」 */
 const viewDone = kind => !!S.ui[kind === "mono" ? "mdone" : "kdone"];
 const viewTabs = (kind, n0, n1) => { const d = viewDone(kind), b = (v, t, n) => `<button type="button" class="vt${v ? " ok" : ""}" data-act="vtab" data-k="${kind}" data-id="${v ? 1 : ""}" aria-pressed="${d === v}">${t}<b>${n}</b></button>`;
-  return `<div class="vtabs">${b(false, "まだ", n0)}${b(true, "✓ 備えた", n1)}</div>`; };
-const viewPanel = (kind, n0, n1, body) => `<section class="vwrap">${viewTabs(kind, n0, n1)}<div class="vpanel${viewDone(kind) ? " ok" : ""}">${body || `<p class="vnone">${viewDone(kind) ? "まだ、ありません。" : n1 ? "ぜんぶ、備えました！" : `まだ、ありません。<br>「＋ ${KIND_W[kind]}を追加する」から選びます。`}</p>`}</div></section>`;
+  return `<div class="vtabs">${b(false, W_TODO, n0)}${b(true, "✓ " + W_DONE, n1)}</div>`; };
+const viewPanel = (kind, n0, n1, body, more) => `<section class="vwrap">${viewTabs(kind, n0, n1)}<div class="vpanel${viewDone(kind) ? " ok" : ""}">${body || `<p class="vnone">${viewDone(kind) ? "まだ、ありません。" : n1 ? "ぜんぶ、備えました！" : "まだ、ありません。"}</p>`}${more || ""}</div></section>`;
 const okBtn = (on, act, attrs, name) => `<button type="button" class="okb${on ? " on" : ""}" role="checkbox" aria-checked="${on}" aria-label="${esc(name)}を備えた" data-act="${act}" ${attrs}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></button>`;
-const toView = on => on ? "「備えた」に入れました" : "「まだ」にもどしました";
+const toView = on => on ? `「${W_DONE}」に入れました` : `「${W_TODO}」にもどしました`;
 /* チェックを入れた行を、少し見せてから、もう1つの一覧に移す */
 function moveRow(t, on, msg, undo){
   t.classList.toggle("on", on); t.setAttribute("aria-checked", on); const row = t.closest(".lrow,.kcard"); if (row) row.classList.add("going");
@@ -16,13 +21,10 @@ function moveRow(t, on, msg, undo){
 }
 /* 一覧の下にたたんでおく、メモや目安 */
 const foldBox = (id, title, inner) => { const op = !!S.ui.open[id]; return `<section class="fold"><button type="button" class="foldb" data-act="toggle" data-id="${id}" aria-expanded="${op}"><span>${title}</span><span aria-hidden="true">${op ? "▲" : "▼"}</span></button>${op ? `<div class="stack foldin">${inner}</div>` : ""}</section>`; };
-/* 足す・はずすは、一覧の上に重ねて開く。閉じると、同じ所にもどる */
+/* はずす画面は、一覧の上に重ねて開く。閉じると、同じ所にもどる */
 const sheetBox = (title, tag, act, inner) => `<div class="shback" data-act="${act}"></div><div class="sheet" role="dialog" aria-modal="true" aria-label="${title}"><div class="shhead"><h2>${title}</h2>${tag ? `<span>${esc(tag)}</span>` : ""}<button type="button" data-act="${act}" aria-label="閉じる">×</button></div><div class="shbody">${inner}</div><div class="shfoot"><button type="button" class="btn block" data-act="${act}">閉じる</button></div></div>`;
 const plLabel = () => PLACES.find(p => p[0] === (S.ui.mtab || "b"))[1];
-function listSheet(){
-  const t = S.ui.tab, c = S.ui.cut;
-  return c && c.kind === t ? sheetCut() : t === "mono" && S.ui.madd ? sheetMonoAdd() : t === "koto" && S.ui.kadd ? sheetKotoAdd() : "";
-}
+const listSheet = () => S.ui.cut && S.ui.cut.kind === S.ui.tab ? sheetCut() : "";
 const sheetIn = () => { const tt = document.getElementById("toast"); if (tt) tt.style.display = "none"; const e = document.querySelector(".sheet"), b = document.querySelector(".shback"); if (e) e.classList.add("in"); if (b) b.classList.add("in"); };
 document.addEventListener("keydown", e => { if (e.key !== "Escape" || S.ui.askq) return; const b = document.querySelector(".shback"); if (b) b.click(); });
 const closePops = () => Object.keys(S.ui.open).forEach(k => { if (/^m[ei]/.test(k)) S.ui.open[k] = false; });
@@ -31,10 +33,10 @@ const firstLine = s => { const t = String(s || ""), i = t.indexOf("。"); return
 /* 今の画面で、はずせる物・コト。はずした物も、画面を閉じるまでは残して、もどせるようにする */
 function cutRows(){
   const c = S.ui.cut, off = c.off || {};
-  if (c.kind === "koto") return buildKoto().filter(i => i.id !== "ask-all" && !i.custom && (off[i.id] || kIn(i))).map(i => ({id:i.id, name:i.t, why:firstLine(i.why)}));
+  if (c.kind === "koto") return buildKoto().filter(i => i.id !== "ask-all" && !i.custom && (off[i.id] || (kIn(i) && kSt(i) !== 3))).map(i => ({id:i.id, name:i.t, why:firstLine(i.why)}));
   const pl = S.ui.mtab || "b", fid = cutWho();
   return monoRowsAll().filter(r => r.pl === pl).map(r => ({r, id:r.key + (fid && byWho(r) ? "|" + fid : "")}))
-    .filter(({r, id}) => off[id] || (rowNeed(r) && (pl !== "d" || !S.family.length || (fid ? byWho(r) && (rowSt(r).who || []).includes(fid) : !byWho(r)))))
+    .filter(({r, id}) => off[id] || (rowNeed(r) && !rowDone(r, fid) && (pl !== "d" || !S.family.length || (fid ? byWho(r) && (rowSt(r).who || []).includes(fid) : !byWho(r)))))
     .sort((a, b) => CATS.findIndex(x => x[0] === a.r.cat) - CATS.findIndex(x => x[0] === b.r.cat))
     .map(({r, id}) => ({id, key:r.key, f:id.includes("|") ? fid : "", name:r.name, why:firstLine(r.m.why), cat:r.cat}));
 }
@@ -46,14 +48,14 @@ function cutWho(){
 }
 function sheetCut(){
   const c = S.ui.cut, off = c.off || {}, koto = c.kind === "koto", rows = cutRows(), who = !koto && S.family.find(f => f.id === cutWho());
-  return sheetBox(KIND_W[c.kind] + "をはずす", koto ? "" : plLabel() + (who ? "・" + wzLabel(who) : ""), "cutClose", `<div class="cutbox">${rows.map(x => `<div class="cutrow${off[x.id] ? " off" : ""}"><div><b>${esc(x.name)}</b>${x.why ? `<small>${esc(x.why)}</small>` : ""}</div>
+  return sheetBox("いらない" + KIND_W[c.kind] + "をはずす", koto ? "" : plLabel() + (who ? "・" + wzLabel(who) : ""), "cutClose", `<div class="cutbox">${rows.map(x => `<div class="cutrow${off[x.id] ? " off" : ""}"><div><b>${esc(x.name)}</b>${x.why ? `<small>${esc(x.why)}</small>` : ""}</div>
       <button class="btn small${off[x.id] ? "" : " ghost"}" data-act="cutTog" data-id="${esc(x.id)}" aria-label="${esc(x.name)}を${off[x.id] ? "もどす" : "はずす"}">${off[x.id] ? "もどす" : "はずす"}</button></div>`).join("") || `<p class="vnone">一覧には、まだ何もありません。</p>`}</div>`);
 }
 
-/* 迷った時だけ出る、短い案内。はずす・追加するの画面で、「はずす」「もどす」を押した時と、しばらく何も押さない時に出る */
+/* 迷った時だけ出る、短い案内。はずす画面と「追加する」の中で、「はずす」「もどす」を押した時と、しばらく何も押さない時に出る */
 const MAYOI_SEC = 15;
 const mayoi = {h:0, seen:false};
-const mayoiHere = () => !KM && typeof S.ui.wiz !== "number" && !S.ui.askq && ((S.ui.tab === "mono" && (S.ui.madd || S.ui.cut)) || (S.ui.tab === "koto" && (S.ui.kadd || S.ui.cut)));
+const mayoiHere = () => !KM && typeof S.ui.wiz !== "number" && !S.ui.askq && !!OTHER[S.ui.tab] && !!(S.ui.cut || (S.ui.open[OTHER[S.ui.tab]] && !viewDone(S.ui.tab)));
 function mayoiHide(){ const e = document.getElementById("mayoi"); if (e) e.remove(); }
 function mayoiShow(){
   if (mayoi.seen || !mayoiHere() || document.getElementById("mayoi")) return;
@@ -71,7 +73,7 @@ function askqList(){
   const q = S.ui.askq; let a;
   if (q.from === "cut") a = cutRows().map(x => x.name);
   else if (S.ui.tab === "koto") a = kotoCandGroups().flatMap(([, gs]) => gs).filter(g => S.ui.open["adk" + g[0]]).flatMap(g => g[3].map(i => i.t));
-  else { const pl = S.ui.madd; a = monoRowsAll().filter(r => r.pl === pl && !rowAllPicked(r) && (CATS.some(([k, n]) => k === r.cat && !isPetRow(r) && S.ui.open["adc" + pl + n]) || CARES.some(([k, n]) => careOfRow(r) === k && S.ui.open["adc" + pl + n]))).map(r => r.name); }
+  else { const pl = S.ui.mtab || "b"; a = monoCand(pl, cutWho()).filter(r => (CATS.some(([k, n]) => k === r.cat && !isPetRow(r) && S.ui.open["adc" + pl + n]) || CARES.some(([k, n]) => careOfRow(r) === k && S.ui.open["adc" + pl + n]))).map(r => r.name); }
   return [...new Set(a)].filter(t => !askqHidden(t));
 }
 function askqText(){

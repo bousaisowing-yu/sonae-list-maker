@@ -493,7 +493,7 @@ const PRI_ORDER = {h:0, m:1, l:2};
 function kotoSorted(arr){ return arr.map((it, i) => [it, i]).sort((a, b) => PRI_ORDER[kPri(a[0])] - PRI_ORDER[kPri(b[0])] || a[1] - b[1]).map(x => x[0]); }
 const MEMO_RE = /メモ|書き出|書いておく|書き残/;
 function kotoAllItems(cand){
-  const all = buildKoto().filter(it => cand ? !kIn(it) || (S.ui.kadd && it.id !== "ask-all" && !!(S.ui.added || {})[it.id]) : kIn(it));
+  const all = buildKoto().filter(it => cand ? !kIn(it) || cPinned(it.id) : kIn(it));
   all.forEach(it => { if (!it.ui && !it.go && !it.custom && (it.how || []).some(h => MEMO_RE.test(h))) it.memo = true; if (noteOf(it) || it.id === "a-doc") it.memo = false; });
   all.forEach(it => { if (decideIdx(it) >= 0) it.grp = "decide"; });
   return all;
