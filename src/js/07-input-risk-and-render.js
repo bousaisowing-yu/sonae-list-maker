@@ -142,7 +142,7 @@ const wzFinish = () => { S.ui.wiz = null; S.ui.wizDone = true; S.ui.wizJust = tr
 /* 種を植える動き。利用者のGIFの絵から、土の動く絵（public/sow/tane.webp、7秒、1回だけ動く）と、手の絵4枚（手のひら p0・p1、手の甲 b0・b1。0＝左、1＝右）を作った。
    手は、腕ごと動かす（05-questions.css の sw6-）。手のひらで種を置く→画面の外へ引く→手の甲で戻って土を寄せ、押さえる→外へ引き上げる。見えている間は、手の絵を入れかえず、薄く重ねない（つながって見えなくなる）。芽は出さない。
    土の絵は大きいので本体には入れず、開いたあとで裏で読んでおく。最後は、ホームの1番目の種の絵（SEED_ART[0]）に変わる。まだ読めていない時は、動きを出さずに結果を出す */
-const SOW_MV = "{{sow}}"; let sowMv = null;
+const SOW_MV = (window.OTAMESHI ? "../" : "") + "{{sow}}"; let sowMv = null;
 function sowLoad(){ if (!sowMv) sowMv = fetch(SOW_MV).then(r => r.ok ? r.blob() : Promise.reject(r.status)).then(b => URL.createObjectURL(b)).catch(() => { sowMv = null; return ""; }); return sowMv; }
 const SOW_HAND = {p0:"{{img:sow/p0.webp}}", p1:"{{img:sow/p1.webp}}", b0:"{{img:sow/b0.webp}}", b1:"{{img:sow/b1.webp}}"};
 function sowSvg(){ return `<div class="sow sow4" aria-hidden="true"><div class="sw4-cam">${Object.keys(SOW_HAND).map(k => `<img class="sw6 sw6-${k}" src="data:image/webp;base64,${SOW_HAND[k]}" alt="" draggable="false">`).join("")}</div><img class="sw4-end" src="${SEED_ART[0]}" alt="" draggable="false"></div>`; }
