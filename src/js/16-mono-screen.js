@@ -79,7 +79,7 @@ function monoSheet(id){
   if (id.startsWith("mr")) return r.custom ? recSheet(r) : null;
   if (id.startsWith("mn"))return {name:r.name, body:`<div class="lrow stack">${memoBox(r)}${monoInfo(r)}</div>`};
   if (!x || !itemHave(r, x)) return askSheet(r, x, id);
-  if (x){ const on = itemHave(r, x); return {name:(x.n || "").trim() || r.name, body:`<div class="lrow stack">${itemEditInputs(r, x, +i)}<div class="lact">${on ? `<button class="linkbtn" data-act="toggle" data-id="me${k}">＋ 買い足した分を入れる</button>` : ""}<button class="linkbtn bad" data-act="stockDel" data-k="${k}" data-i="${i}">この分を消す</button></div></div>`, foot:on ? "" : `<button type="button" class="btn" data-act="regOk" data-k="${k}" data-i="${i}">備えた</button>`}; }
+  if (x){ const on = itemHave(r, x); return {name:(x.n || "").trim() || r.name, body:`<div class="lrow stack">${itemEditInputs(r, x, +i)}<div class="lact">${on ? `<button class="linkbtn" data-act="toggle" data-id="me${k}">＋ 買い足す</button>` : ""}<button class="linkbtn bad" data-act="stockDel" data-k="${k}" data-i="${i}">消す</button></div></div>`, foot:on ? "" : `<button type="button" class="btn" data-act="regOk" data-k="${k}" data-i="${i}">備えた</button>`}; }
   return null;
 }
 /* 選んだ物の一覧（1行1品。1画面にたくさん見える） */

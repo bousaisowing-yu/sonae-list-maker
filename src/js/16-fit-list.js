@@ -27,7 +27,7 @@ const viewTabs = (kind, n0, n1) => { const d = viewDone(kind), b = (v, t, n) => 
 const viewPanel = (kind, n0, n1, body, more) => `<section class="vwrap">${viewTabs(kind, n0, n1)}<div class="vpanel${viewDone(kind) ? " ok" : ""}">${body || `<p class="vnone">${viewDone(kind) ? "まだ、ありません。" : n1 ? "ぜんぶ、備えました！" : "まだ、ありません。"}</p>`}${more || ""}</div></section>`;
 const okBtn = (on, act, attrs, name) => `<button type="button" class="okb${on ? " on" : ""}" role="checkbox" aria-checked="${on}" aria-label="${esc(name)}を備えた" data-act="${act}" ${attrs}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></button>`;
 /* 買い足していく物で、もう備えた分がある時の「＋」 */
-const plusBtn = (on, act, attrs, name) => `<button type="button" class="okb plus" aria-label="${esc(name)}を買い足した分を入れる" data-act="${act}" ${attrs}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.500v13M5.500 12h13"/></svg></button>`;
+const plusBtn = (on, act, attrs, name) => `<button type="button" class="okb plus" aria-label="${esc(name)}を買い足す" data-act="${act}" ${attrs}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.500v13M5.500 12h13"/></svg></button>`;
 const toView = on => on ? `「${W_DONE}」に入れました` : `「${W_TODO}」にもどしました`;
 /* チェックを入れた行を、少し見せてから、もう1つの一覧に移す */
 function moveRow(t, on, msg, undo){

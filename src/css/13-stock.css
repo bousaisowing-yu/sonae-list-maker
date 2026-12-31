@@ -2,7 +2,7 @@
 .pagehead:has(h1:only-child) h1{text-align:center}
 .mp.got{color:#1D6B35;font-weight:700}.mp.lack{color:#8A5A00;font-weight:700}
 .okb.plus svg{border-color:#2F8A45;background:#E3F1DA}.okb.plus path{stroke:#1D6B35;stroke-width:3}
-.stform{display:grid;grid-template-columns:1fr 1fr;gap:12px}.stform .itf label{font-size:15px;color:var(--ink)}
+.stform{display:grid;grid-template-columns:1fr 1.5fr;gap:12px}.stform label .xt{margin-right:6px}.stform .itf label{font-size:15px;color:var(--ink)}
 .stform input{width:100%;height:auto;min-height:48px;font-size:18px;box-sizing:border-box}
 .stgoal{margin:0;font-size:15px}.stgoal b{font-size:18px}.stk{gap:10px}.stk>p.tiny{margin:0}
 .stlots{border:1.5px solid #6FA67A;border-radius:12px;overflow:hidden}.stlots .lbl{display:block;padding:4px 12px;background:#E3F1DA;font-size:14px;font-weight:700}
@@ -17,3 +17,4 @@
 .vpanel .lsec .okb{width:42px;padding:7px 13px 7px 7px}
 .lname[data-act]{cursor:pointer}.vpanel .lsec .lrow.nrow:not(.grp) .lname{align-self:stretch;display:flow-root;padding:8px 0 6px}
 .vpanel .lsec .lrow.nrow:not(.off):has(.lname[data-act]:active),.vpanel .lsec .khead:has(.kopen:active){background:#EAF5E2}
+@media (max-width:374px){.stform{gap:10px}.stform .itf label:has(.xb){font-size:13px;letter-spacing:-.02em}.stform label .xb{padding:0 7px;font-size:12px}.stform label .xt{margin-right:4px}}
