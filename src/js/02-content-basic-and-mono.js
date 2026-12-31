@@ -341,7 +341,8 @@ M("vjuice","野菜ジュース","food","s","l","手軽に野菜をとれる。")
 M("cheese","チーズ","food","s","l","火も水もいらず、たんぱく質をとれる。");
 M("protbar","プロテインバー","food","s","l","火も水もいらず、たんぱく質をとれる。");
 M("noodle","乾麺","food","s","l","ゆでる水と熱源があれば食べられる。乾物や乾麺は、不足しがちなミネラルを補える。");
-M("instant","即席麺","food","s","l","ゆでる水と熱源があれば食べられる。乾物や乾麺は、不足しがちなミネラルを補える。");
+/* 農林水産省 食品ストックガイド（17-help.js の一覧の chapter07）「お湯を用意できれば…カップ麺、袋麺、フリーズドライのスープ、パスタなど」。名前は2026-12-31に本人が決めた */
+M("instant","お湯で作る食品","food","s","l","カップ麺、カップスープ、スープパスタ、袋麺など。お湯があれば、食べられる物が増える。飲料水、カセットコンロ、カセットボンベ、お湯を沸かす鍋ややかんも用意しておく。");
 M("foil","アルミホイル","food","s","l","食器を包めば、洗い物と水を減らせる。");
 const LIST_IDS = new Set(["devfood","vjuice","cheese","noodle","pack","alpha","can","retort","jelly","cracker","nofire2","drug","fdrug","usual","milk","baby","afood","care","petfood","saltcandy","ors"]);
 const AGES_ONLY = {milk:["milk"], milkliq:["milk"], bottle:["milk"], cupmilk:["milk"], baby:["wean"]};
@@ -384,7 +385,7 @@ M("penb","筆談用のペン","info","d","h","声が聞こえない時や声で�
 /* 2026-12-31に、代表の希望で「2つが一緒の物」を全部分けた。［前の id, 前の名前, 分けたあとの id…］。前の入力は、分けた全部に写す（03 の splitOld） */
 const SPLIT = [["pen","筆記用具・油性マジック","marker"],["candle","ろうそく・マッチ","match"],["crank","手回し充電器・ソーラー充電器","solar"],["dry","ドライシャンプー・体ふきシート","bodysheet"],["diaperout","外出用のおむつ・おしりふき","wipesout"],["pants","大人用紙パンツ・吸水パッド","upad"],["pad","ペットシーツ・猫砂・ビニール袋","catlit","petbag"],["pretray","リードとキャリー","petlead"],["blanket","ブランケット・サバイバルブランケット","survblk"],["mouthwash","口腔洗浄液・液体ハミガキ","mouthwash2"],["helmet","防災ずきん・ヘルメット","zukin"],["milk","粉ミルク・液体ミルク","milkliq"],["care","介護食・レトルトのおかゆ","okayu"],["petfood","ペットのフードと水","petwater"],["face","洗面用具・タオル","towel"],["lens","予備の眼鏡・コンタクトレンズ","contact"],["vbank","通帳・印鑑","seal"],["petcollar","予備の首輪とリード","petlead2"],["pettape","ガムテープ・新聞紙","newsp"],["petinfo","ペットの情報を書いた紙と、写真","petphoto"],["saltcandy","塩分補給の飴・塩タブレット","salttab"],["jerry","ポリタンク・給水袋","waterbag"],["tsup","トイレの消臭剤・凝固剤・汚物袋の予備","coag","wastebag"],["slipper","室内用の靴下・スリッパ","insock"],["yutanpo","湯たんぽ・電気を使わない暖房","heater"],["heatfuel","暖房に使うガスボンベ・灯油の予備","heatoil"],["bug","虫よけ・日焼け止め","sunscr"],["cheese","チーズ・プロテインバー","protbar"],["noodle","乾麺・即席麺","instant"],["pass","パスポートや在留カードのコピー","zairyu"],["wetd","ウェットティッシュ・アルコール消毒","alcd"],["memo","メモ帳・筆記用具","pend"],["hanky","ハンカチ・タオル","toweld"],["boardd","筆談用のペン・メモ帳","penb"]];
 /* 名前だけを短くした物。品名を書かずに入れた分の、名前も直す（03 の migrate） */
-const RENAMED = [["cracker","乾パン・ビスケット・チョコ"],["retort","レトルト食品・そのまま食べられる食品"],["supp","栄養補助食品・サプリメント"],["petsmell","においのついたタオル・ブランケット"],["watersoap","水のいらない石けん・手洗いジェル"],["purif","浄水器・浄水ポット・浄水タブレット"],["shoesd","歩きやすい靴・スニーカー"]];
+const RENAMED = [["instant","即席麺"],["cracker","乾パン・ビスケット・チョコ"],["retort","レトルト食品・そのまま食べられる食品"],["supp","栄養補助食品・サプリメント"],["petsmell","においのついたタオル・ブランケット"],["watersoap","水のいらない石けん・手洗いジェル"],["purif","浄水器・浄水ポット・浄水タブレット"],["shoesd","歩きやすい靴・スニーカー"]];
 /* 品名で、どちらの物か分かる時の言葉 */
 const SPLIT_KW = {"milkliq":"液体","milk":"粉","cheese":"チーズ","protbar":"プロテイン","instant":"即席|カップ|インスタント|ラーメン","okayu":"かゆ|粥","saltcandy":"飴|あめ|アメ","salttab":"タブ","petwater":"水"};
 /* どちらかでよい物。必要な量は、合わせて数える */

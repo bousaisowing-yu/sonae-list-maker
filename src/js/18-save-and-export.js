@@ -11,8 +11,8 @@ function screenExport(){
 function rvField(pl){ const v = (S.stash && S.stash["rv" + pl]) || ((S.todo[pl === "s" ? "stock" : "bagcheck"] || {}).rvt) || ""; return field("見直す時期（日付や、見直すきっかけを書く）", `<input type="text" data-p="stash.rv${pl}" value="${esc(v)}" placeholder="例：防災の日（9月1日）、期限の1か月前">`); }
 function bagNearest(pl, id){
   let e = null;
-  try { e = monoListEntries(monoRows().filter(r => r.pl === pl)).filter(x => x.exp).sort((a, b) => a.exp.localeCompare(b.exp))[0]; } catch(x){}
-  return `<div class="note"><b>${pl === "s" ? "備蓄" : "持ち出し袋"}の中で期限がいちばん近い物</b><br>${e ? `${esc(e.name)}（${esc(e.exp.replace(/^(\d{4})-(\d{2})$/, "$1年$2月"))}）` : `まだ、期限が入っている物がありません。「備えるモノ」の${pl === "s" ? "備蓄" : "非常持ち出し袋"}で、期限（年月）を入れると、ここに出ます。`}</div>`;
+  try { e = monoListEntries(monoRows().filter(r => r.pl === pl)).filter(x => x.exp).sort((a, b) => expKey(a.exp).localeCompare(expKey(b.exp)))[0]; } catch(x){}
+  return `<div class="note"><b>${pl === "s" ? "備蓄" : "持ち出し袋"}の中で期限がいちばん近い物</b><br>${e ? `${esc(e.name)}（${esc(fmtYm(e.exp))}）` : `まだ、期限が入っている物がありません。「備えるモノ」の${pl === "s" ? "備蓄" : "非常持ち出し袋"}で、期限（年月）を入れると、ここに出ます。`}</div>`;
 }
 
 

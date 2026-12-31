@@ -1,8 +1,8 @@
 /* ===== 4 備えるモノ ===== */
 /* 品物ごとの名前と期限 */
 const rowItems = r => rowSt(r).items || [];
-const rowExp = r => { const e = rowItems(r).map(x => x.exp).filter(Boolean).sort()[0]; return e || rowSt(r).exp || ""; };
-const fmtYm = e => /^(\d{4})-(\d{2})$/.test(e || "") ? e.replace(/^(\d{4})-(\d{2})$/, (_, y, m) => y + "年" + Number(m) + "月") : (e || "");
+const rowExp = r => { const e = rowItems(r).map(x => x.exp).filter(Boolean).sort((a, b) => expKey(a).localeCompare(expKey(b)))[0]; return e || rowSt(r).exp || ""; };
+const fmtYm = e => { const m = EXP_RE.exec(e || ""); return m ? `${m[1]}年${+m[2]}月${m[3] ? +m[3] + "日" : ""}` : (e || ""); };
 /* 1品ずつの「備えた」。前からのデータ（種類の方にだけチェックがある）は、中の品物も全部備えたと読む */
 const itemHave = (r, x) => !!x.have || (!!rowSt(r).have && !rowNamed(r).some(y => y.have));
 const rowDone = (r, f) => f && byWho(r) ? whoHave(rowSt(r), f) : rowHave(r);
@@ -34,7 +34,7 @@ function itemEditInputs(r, x, i){
   const p = f => `data-p="mono.${r.key}.items.${i}.${f}" value="${esc(x[f] || "")}"`, food = isKcal(r) || isMl(r), box = (l, h, w) => `<div class="itf${w ? " wide" : ""}"><label>${l}</label>${h}</div>`, num = (f, eg) => `<input type="number" inputmode="decimal" min="0" ${p(f)} placeholder="${eg}">`;
   return `<div class="stform">${stockKind(r) ? box("品名", `<input type="text" ${p("n")}>`, 1) : ""}${box(`数（${unitOf(r)}）`, num("q", ""), !food)}
     ${food ? isMilk(r.m.id) ? box(ML_L, num("ml", "例：200")) : box(KCAL_L, num("kcal", "例：300")) : ""}
-    ${STOCK_NOEXP.has(r.m.id) ? "" : box("期限（年月）", `<span class="mph"><span class="mphl">例：2028年5月</span><input type="month" required ${p("exp")}></span>`, 1)}</div>`; }
+    ${STOCK_NOEXP.has(r.m.id) ? "" : box("期限", expPick(`mono.${r.key}.items.${i}.exp`, x.exp), 1)}</div>`; }
 function monoParts(r){
   const k = r.key, st = rowSt(r), pri = rowPri(r), m = r.m, need = rowNeed(r);
   const tgt = monoQty(m, r.pl), perKey = m.q === "diaper" ? "per.diaper" : m.q === "period" ? "per.period" : "";
@@ -66,18 +66,19 @@ function monoCard(r){
 /* 押す所の役割（2026-12-31に本人が決めた）：名前＝どんな物かを見るだけ（"mn"＋key）。丸＝登録。何を・いくつ・期限を入れ、あとから直すのも、消すのも、丸から（"me"＋key、1回分は "mi"＋key|番号） */
 /* 買い足さないけれど、期限を入れる物。丸を押すと、期限を聞く */
 const REG_IDS = new Set(["stove", "drugd"]);
-const isReg = r => !r.custom && REG_IDS.has(r.m.id);
+const isReg = r => r.custom ? !isStock(r) : REG_IDS.has(r.m.id);   /* 自分で書いて足した物は、数も聞く */
 /* 名前を押した時の中身。説明を足す時は、ここに足す */
 const monoInfo = r => [r.m.why ? `<p class="kwhy">${esc(r.m.why)}</p>` : "", monoParts(r).extra, isStock(r) ? goalHtml(r) : "", MONO_GO[r.m.id] ? `<button type="button" class="btn small ghost" data-act="monoJump" data-k="${r.key}" data-id="${MONO_GO[r.m.id][0]}">${MONO_GO[r.m.id][1]}</button>` : ""].join("");
 function monoSheet(id){
   if (id === KCAL_ID) return kcalSheet();
+  if (isAddId(id)) return monoAddSheet(id);
   const {k, r, x} = popAt(id), i = id.split("|")[1]; if (!r || (i !== undefined && !x)) return null;
   if (id.startsWith("mn")){ const h = monoInfo(r); return h ? {name:r.name, body:`<div class="lrow stack">${h}</div>`} : null; }
+  if (isStock(r) ? !x || !itemHave(r, x) : isReg(r) && !x && !rowDone(r, cutWho())) return askSheet(r, x, id);
   if (x){ const on = itemHave(r, x); return {name:(x.n || "").trim() || r.name, body:`<div class="lrow stack">${itemEditInputs(r, x, +i)}<div class="lact">${on ? `<button class="linkbtn" data-act="toggle" data-id="me${k}">＋ 買い足した分を入れる</button>` : ""}<button class="linkbtn bad" data-act="stockDel" data-k="${k}" data-i="${i}">この分を消す</button></div></div>`, foot:on ? "" : `<button type="button" class="btn" data-act="regOk" data-k="${k}" data-i="${i}">備えた</button>`}; }
-  if (isStock(r)) return stockSheet(r);
   if (!isReg(r)) return null;
   const f = cutWho(), on = rowDone(r, f);
-  return {name:r.name, body:`<div class="lrow stack"><div class="stform"><div class="itf wide"><label>期限はいつですか（年月）</label><span class="mph"><span class="mphl">例：2028年5月</span><input type="month" required data-p="mono.${k}.exp" value="${esc(rowSt(r).exp || "")}"></span></div></div>${on ? `<div class="lact"><button class="linkbtn" data-act="regOk" data-k="${k}">「${W_TODO}」にもどす</button></div>` : '<p class="tiny muted">分からない時は、空けたままで大丈夫です。</p>'}</div>`, foot:on ? "" : `<button type="button" class="btn" data-act="regOk" data-k="${k}">備えた</button>`};
+  return {name:r.name, body:`<div class="lrow stack"><div class="stform">${r.custom ? `<div class="itf wide"><label>数（個）</label>${tx(`mono.${k}.qty`, "", "number", 'inputmode="decimal" min="0"')}</div>` : ""}<div class="itf wide"><label>期限</label>${expPick(`mono.${k}.exp`, rowSt(r).exp)}</div></div>${on ? `<div class="lact"><button class="linkbtn" data-act="regOk" data-k="${k}">「${W_TODO}」にもどす</button></div>` : '<p class="tiny muted">分からない時は、空けたままで大丈夫です。</p>'}</div>`, foot:on ? "" : `<button type="button" class="btn" data-act="regOk" data-k="${k}">備えた</button>`};
 }
 /* 選んだ物の一覧（1行1品。1画面にたくさん見える） */
 function monoListEntries(rows){
@@ -89,7 +90,7 @@ function monoListEntries(rows){
     else {
       const st = rowSt(r), m = r.m;
       const who = (r.pl === "d" && r.elig && r.elig.length) ? (st.who || []).map(id => { const e = r.elig.find(x => x[0] === id); return e ? e[1] : ""; }).filter(Boolean).join("・") : "";
-      out.push({r, name:r.name, qty:st.qty ? st.qty + (m.unit || "") : "", exp:rowExp(r), item:false, who});
+      out.push({r, name:r.name, qty:st.qty ? st.qty + (m.unit || (r.custom ? "個" : "")) : "", exp:rowExp(r), item:false, who});
     }
   });
   const ci = x => { const i = CATS.findIndex(c => c[0] === x.r.cat); return i < 0 ? 99 : i; };
@@ -106,10 +107,10 @@ function monoView(entries, fid, done){
   return out.filter((e, i) => !e.grp || isStock(e.r) || (out[i + 1] && out[i + 1].child && out[i + 1].r === e.r) || op("me" + e.r.key));
 }
 const monoCount = (rows, fid, done) => rows.filter(r => { const l = rowNamed(r); return l.length ? l.some(x => itemHave(r, x) === done) : rowDone(r, fid) === done; }).length;
-function monoListHtml(entries, fid, title, done){
-  if (!entries.length) return "";
-  const groups = []; entries.forEach(e => { const c = title ? "own" : e.r.cat, g = groups[groups.length - 1]; if (g && g.cat === c) g.es.push(e); else groups.push({cat:c, es:[e]}); });
-  return groups.map(g => `<div class="lsec cat-${g.cat}"><h3>${title ? esc(title) : (CATS.find(c => c[0] === g.cat) || [0, "その他"])[1]}${(n => n ? `<small>${n}個</small>` : "")(new Set(g.es.filter(e => e.child || !(!done && rowDone(e.r, fid))).map(e => e.r.key)).size)}</h3>${g.es.map(e => monoListRow(e, fid)).join("")}</div>`).join("");
+function monoListHtml(entries, fid, title, done, key){
+  if (!entries.length && !key) return "";
+  const groups = key ? [{cat:key.startsWith("c:") ? "own" : key, es:entries}] : []; if (!key) entries.forEach(e => { const c = title ? "own" : e.r.cat, g = groups[groups.length - 1]; if (g && g.cat === c) g.es.push(e); else groups.push({cat:c, es:[e]}); });
+  return groups.map(g => `<div class="lsec cat-${g.cat}"><h3><span>${title ? esc(title) : (CATS.find(c => c[0] === g.cat) || [0, "その他"])[1]}</span>${(n => n ? `<small>${n}個</small>` : "")(new Set(g.es.filter(e => e.child || !(!done && rowDone(e.r, fid))).map(e => e.r.key)).size)}${key ? blockAdd(key, S.ui.mtab || "s") : ""}</h3>${g.es.map(e => monoListRow(e, fid)).join("")}</div>`).join("");
 }
 /* 期限。切れた物・近い物は、色で分かるようにする */
 const expTxt = (e, slim) => { const s = expState(e); return e ? `<span class="mp${s ? " ex" + s : ""}">${slim ? (s === 2 ? "期限切れ " : "") + esc(fmtYm(e)) + (s === 2 ? "" : "まで") : "期限 " + esc(fmtYm(e)) + (s === 2 ? "（切れています）" : "")}</span>` : ""; };
@@ -128,16 +129,6 @@ function monoListRow(e, fid){
 }
 /* まだ選んでいない候補。持ち歩く物は、見ている人の分だけ */
 const monoCand = (pl, fid) => monoRowsAll().filter(r => r.pl === pl && (fid ? byWho(r) && r.elig.some(e => e[0] === fid) && !(rowSt(r).who || []).includes(fid) && !cutOff(r.key + "|" + fid) : !byWho(r) && (!rowSt(r).need || rowSt(r).hide) && !cutOff(r.key)));
-function monoOther(pl, fid){
-  const cand = monoCand(pl, fid), blocks = CATS.map(([ck, cn]) => [cn, cand.filter(r => r.cat === ck && !isPetRow(r)), ck]).concat(CARES.map(([ck, cn]) => [cn, cand.filter(r => careOfRow(r) === ck), "med"])).filter(([, rs]) => rs.length);
-  return blocks.map(([cn, rs, cc]) => {
-    rs.sort((a, b) => PRI_ORDER[rowPri(a)] - PRI_ORDER[rowPri(b)]); const oid = "adc" + pl + cn, op = !!S.ui.open[oid];
-    return `<div class="obox cat-${cc}"><button type="button" class="obtn" data-act="toggle" data-id="${esc(oid)}" aria-expanded="${op}"><b>${esc(cn)}</b><span>${rs.length}個 ${op ? "▲" : "▼"}</span></button>${op ? rs.map(r => { const at = `data-k="${r.key}"${fid ? ` data-f="${fid}"` : ""}`;
-      return `<div class="lrow nrow orow"><div class="lgrid"><span class="lname"><span class="lnm">${r.m.why ? ex(r.name, r.m.why) : esc(r.name)}</span></span>${wantBtn("monoWant", at, r.name)}</div></div>`; }).join("") : ""}</div>`; }).join("")
-    + foldBox("cmform", "ここにない物を、自分で書く", `${field("品名", '<input type="text" id="cm-n" placeholder="例：折りたたみ椅子">')}
-    ${field("分類", `<select id="cm-c">${CATS.map(c => `<option value="${c[0]}">${c[1]}</option>`).join("")}</select>`)}
-    <button class="btn block" data-act="addCustomMono">一覧に入れる</button>`);
-}
 /* 人の絵（年代ごと） */
 const WHO_COL = ["#CFE8C6","#FBE0B8","#CFE3F5","#F6D3D3","#E2D6F0","#D3EDE8","#F3E7A9"];
 const WHO_ART = {nb:"{{img:person/milk.webp}}",milk:"{{img:person/milk.webp}}",wean:"{{img:person/wean.webp}}",toddler0:"{{img:person/toddler0.webp}}",toddler1:"{{img:person/toddler1.webp}}",child0:"{{img:person/child0.webp}}",child1:"{{img:person/child1.webp}}",teen0:"{{img:person/teen0.webp}}",teen1:"{{img:person/teen1.webp}}",adult0:"{{img:person/adult0.webp}}",adult1:"{{img:person/adult1.webp}}",senior0:"{{img:person/senior0.webp}}",senior1:"{{img:person/senior1.webp}}"};
@@ -155,11 +146,12 @@ function monoWho(act){
 }
 function screenMono(){
   const pl = S.ui.mtab || "s", cut = cutting("mono"), act = monoRows().filter(r => r.pl === pl && (rowNeed(r) || (cut && Object.keys(S.ui.cut.off).some(id => id.split("|")[0] === r.key)))), w = pl === "d" && S.family.length ? monoWho(act) : {rows:act, fid:"", html:""}, done = viewDone("mono");
-  const list = (rs, title) => monoListHtml(monoView(monoListEntries(rs), w.fid, done), w.fid, title, done);
-  const body = w.fid || pl === "d" ? list(w.rows) : list(w.rows.filter(r => !isPetRow(r))) + CARES.map(([ck, cn]) => list(w.rows.filter(r => careOfRow(r) === ck), cn)).join("");
+  /* 「これから備える」では、物がないまとまりも題を出して、「＋ 追加」を押せるようにする */
+  const cand = done ? [] : monoCand(pl, w.fid), keys = CATS.map(c => c[0]).concat(pl === "d" ? [] : CARES.map(c => "c:" + c[0]));
+  const body = keys.map(key => { const rs = w.rows.filter(r => inBlock(r, key, pl)), care = key.startsWith("c:"); return monoListHtml(monoView(monoListEntries(rs), w.fid, done), w.fid, care ? blockName(key) : "", done, done || (care && !rs.length && !cand.some(r => inBlock(r, key, pl))) ? "" : key); }).join("");
   const left = monoCount(w.rows, w.fid, false), n0 = left - (cut ? cutN() : 0);
   let h = pageHead("備えるモノ") + `<div class="mtabs">${PLACES.map(([k, n]) => `<button data-act="mtab" data-m="${k}" aria-pressed="${pl === k}">${n.replace(/^(普段|非常)/, "$1<br>")}</button>`).join("")}</div>${w.html}`
-    + (pl === "s" ? needBox() : "") + viewPanel("mono", n0, monoCount(w.rows, w.fid, true), body, done ? "" : (left ? cutBtn("mono") : "") + otherBox("mono", () => monoOther(pl, w.fid)));
+    + (pl === "s" ? needBox() : "") + viewPanel("mono", n0, monoCount(w.rows, w.fid, true), (done || left ? "" : `<p class="vnone">${monoCount(w.rows, w.fid, true) ? "ぜんぶ、備えました！" : "まだ、ありません。"}</p>`) + body, !done && left ? cutBtn("mono") : "");
   if (pl === "b") h += foldBox("memob", "持ち出し袋のメモ", `<div id="stash-bag">${field("非常持ち出し袋の置き場所", tx("stash.bag", "例：玄関の靴箱の上"))}</div><div class="stack reviewbox" id="rv-b">${bagNearest("b")}${rvField("b")}</div>`);
   if (pl === "s") h += foldBox("memos", "備蓄のメモ", `<div class="stack reviewbox" id="rv-s">${bagNearest("s")}${rvField("s")}</div>`);
   return h;

@@ -3,13 +3,13 @@
    ・開いている間は #sheet の中だけを描き直し、一覧は、閉じた時に、変わった所がある時だけ描き直す
    ・閉じた時は、開いた時と同じ場所（SH_Y）にもどす。iPhone は、文字を打つ時に、うしろのページを勝手に動かすため
    ・中身が長い時は .shbody だけが動く。うしろのページには、指の動きを伝えない
-   開いている項目は S.ui.open の "me…"（種類）・"mi…"（品物）・"k:…"（コト）。1つだけ開く */
+   開いている項目は S.ui.open の "me…"（種類）・"mi…"（品物）・"ma…"（追加する）・"k:…"（コト）。1つだけ開く */
 let SH_Y = null, APP_HTML = "", APP_TAB = "";
-const sheetId = () => A2 || GET || KM || introOn() || typeof S.ui.wiz === "number" || S.ui.dz || S.ui.pz || S.ui.hz || S.ui.rz || !/^(mono|koto)$/.test(S.ui.tab) ? "" : Object.keys(S.ui.open).find(k => S.ui.open[k] && (S.ui.tab === "mono" ? /^m[ein].*@/ : /^k:/).test(k)) || "";
+const sheetId = () => A2 || GET || KM || introOn() || typeof S.ui.wiz === "number" || S.ui.dz || S.ui.pz || S.ui.hz || S.ui.rz || !/^(mono|koto)$/.test(S.ui.tab) ? "" : Object.keys(S.ui.open).find(k => S.ui.open[k] && (S.ui.tab === "mono" ? /^m[aein].*@/ : /^k:/).test(k)) || "";
 function sheetHtml(id){
   const c = id.startsWith("k:") ? kotoSheet(id.slice(2)) : monoSheet(id); if (!c) return "";
   const at = `data-act="${id.startsWith("k:") ? "closeK" : "closeM"}" data-id="${esc(id)}"`;
-  return `<div class="shbg" ${at}></div><div class="shwrap"><div class="shbox" role="dialog" aria-modal="true" aria-label="${esc(c.name)}" tabindex="-1"><h2 class="shhd">${esc(c.name)}</h2><div class="shbody">${c.body}</div><div class="shft">${c.foot || ""}<button type="button" class="btn ghost" ${at}>閉じる</button></div></div></div>`;
+  return `<div class="shbg" ${at}></div><div class="shwrap"><div class="shbox" role="dialog" aria-modal="true" aria-label="${esc(c.name)}" tabindex="-1"><h2 class="shhd">${esc(c.name)}${c.back ? `<button type="button" class="shx" ${at} aria-label="閉じる">×</button>` : ""}</h2><div class="shbody">${c.body}</div><div class="shft${c.ask ? " asks" : ""}">${c.foot || ""}${c.back ? '<button type="button" class="btn ghost" data-act="askBack">戻る</button>' : `<button type="button" class="btn ghost" ${at}>${ADD.back ? "戻る" : "閉じる"}</button>`}</div></div></div>`;
 }
 /* 開いている間は true を返す。中身がなくなっていたら、閉じたことにする */
 function sheetPaint(){
@@ -23,7 +23,7 @@ function sheetPaint(){
   /* 同じ項目のままなら、下のボタンは作り直さない（押している途中でボタンが入れかわると、押したことにならないため） */
   const t = document.createElement("template"); t.innerHTML = html; const f0 = same && box.querySelector(".shft"), f1 = t.content.querySelector(".shft");
   if (f0 && f0.outerHTML === f1.outerHTML) box.querySelector(".shbody").replaceWith(t.content.querySelector(".shbody")); else box.innerHTML = html;
-  box.dataset.id = id; box.classList.toggle("in", !same); dress(box.querySelector(".shbody")); jwWrap(box.querySelector(".shhd")); sheetInert(true); sheetFit();
+  box.dataset.id = id; box.classList.toggle("in", !same); dress(box.querySelector(".shbody")); jwWrap(box.querySelector(".shhd")); sheetInert(true); sheetFit(); askFit(box);
   box.querySelector(".shbody").scrollTop = y; box.querySelector(".shbox").focus({preventScroll:true});
   return true;
 }
@@ -32,7 +32,9 @@ const sheetInert = on => document.querySelectorAll("#app > .wrap,#app > .tabbar,
 function sheetClose(){
   const id = sheetId(), y = SH_Y, row = id && [...document.querySelectorAll(`#app > .wrap [data-act="toggle"]`)].find(e => e.dataset.id === id);
   if (id) S.ui.open[id] = false;
-  if (/^m[ein].*@/.test(id)){ const {r, x} = popAt(id); if (r && !x && isStock(r)){ if (stockKey(r) !== STOCK0 && stockKey(r) !== "||||") stockAdd(r, stockDraft(r)); STOCK0 = ""; } else expMoved(id); } else if (id) kMoved(id.slice(2));
+  if (isAddId(id)) addEnd();
+  else if (/^m[ein].*@/.test(id)){ const {r, x} = popAt(id); if (r && !x && isStock(r)){ if (stockKey(r) !== STOCK0 && stockKey(r) !== "||||") stockAdd(r, stockDraft(r)); STOCK0 = ""; } else expMoved(id); } else if (id) kMoved(id.slice(2));
+  if (ADD.back && id && !isAddId(id)){ ADD.back = false; S.ui.open[ADD.id] = true; save(); render(true); const b = shBody(); if (b) b.scrollTop = ADD.y; return; }
   save(); render(true); SH_Y = null; if (y !== null) WIN_TO(0, y); if (row && row.isConnected) row.focus({preventScroll:true});
 }
 /* 文字を打つ画面（キーボード）が出たら、残りの見えている所に合わせて、小さくする */

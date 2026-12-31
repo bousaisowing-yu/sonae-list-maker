@@ -15,12 +15,11 @@ function introPic(name){
     S = migrate(merge(defaults(), {merged1:true, family:[{id:"in1", age:"adult", cares:{}, conds:[]}, {id:"in2", age:"adult", cares:{}, conds:[]}, {id:"in3", age:"child", cares:{}, conds:[]}]}));
     syncCare(); autoStar(); S.ui.wiz = null;
     if (name === "list"){
-      S.ui.tab = "mono"; S.ui.mtab = "b"; S.ui.cut = {kind:"mono", off:{}}; S.ui.open = {otherm:true}; tpl.innerHTML = screenMono();
-      const gid = $(".other .obtn")[0].dataset.id; S.ui.open[gid] = true; tpl.innerHTML = screenMono();
-      const sec = $(".vpanel > .lsec").find(e => e.matches(".cat-hyg")) || $(".vpanel > .lsec")[0], add = $(".other .obtn").find(b => b.dataset.id === gid).closest(".obox");
+      S.ui.tab = "mono"; S.ui.mtab = "b"; S.ui.cut = {kind:"mono", off:{}}; S.ui.open = {}; tpl.innerHTML = screenMono();
+      const sec = $(".vpanel > .lsec").find(e => e.matches(".cat-hyg")) || $(".vpanel > .lsec")[0];
       $(".vpanel > .lsec").forEach(e => e !== sec && e.remove()); [...sec.querySelectorAll(".lrow")].slice(0, -2).forEach(e => e.remove());
-      $(".cutb").forEach(e => e.remove()); [...add.parentNode.children].forEach(e => e !== add && e.remove()); [...add.querySelectorAll(".lrow")].slice(1).forEach(e => e.remove());
-      box.querySelectorAll(".lsec h3 small, .obtn").forEach(e => e.remove());
+      $(".cutb").forEach(e => e.remove());
+      box.querySelectorAll(".lsec h3 small").forEach(e => e.remove());
     } else {
       ["flash@s", "stove@s"].forEach(k => { S.mono[k] = {need:true, have:true}; }); S.ui.tab = "mono"; S.ui.mtab = "s"; S.ui.mdone = true; tpl.innerHTML = screenMono(); $(".lrow").slice(2).forEach(e => e.remove());
     }

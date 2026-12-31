@@ -52,7 +52,7 @@
 | 直したいもの | ファイル |
 |---|---|
 | 備えるモノの項目 | `src/js/02-content-basic-and-mono.js` |
-| 最初から一覧に出すモノ | `src/js/02-content-basic-and-mono.js` の `FIRST` と `FIRST_IF`（置き場所ごと。ここにない物は「追加する」に入る） |
+| 最初から一覧に出すモノ | `src/js/02-content-basic-and-mono.js` の `FIRST` と `FIRST_IF`（置き場所ごと。ここにない物は、まとまりごとの「＋ 追加」に入る） |
 | 家族で決めておくこと（災害ごとの質問） | `src/js/15b-kimeru.js` |
 | 備えるコトの項目 | `src/js/10-content-koto.js`（部屋と建物は `09-content-rooms-and-house.js`） |
 | 下線の言葉（押すと説明が出る） | `src/js/04d-explain.js`、`src/css/11-explain.css`。使い方は `ex("言葉", "説明")`。画面の文を増やさず、説明はここに入れる |
@@ -65,7 +65,8 @@
 | 自動保存の知らせと、ファイルに残す・ファイルから戻す | `src/js/05-first-questions.js` の `saveBar` と `fileBox`、`src/js/18-save-and-export.js` |
 | 家族に送る・家族からもらう（まだ「試すページ」`dist/tameshi/` だけに出る。`src/js/03-state-and-save.js` の `FS_ON`。リンクの「#」より後ろに中身を入れる。サーバーには届かない） | `src/js/18b-family-send.js`（確かめるのは `node test/family.cjs`） |
 | ホーム（公式LINEのボタンは種の枠のすぐ下）と、わが家のデータ（種の枠の「何割 入力ずみ」は `dataTenths`） | `src/js/13-home-and-data.js`、`src/css/15-home.css` |
-| 備えるコト・備えるモノの画面の形（「これから備える」「備え完了」の切りかえ。どちらも1行ずつにつめる、その下の「追加する」、その場ではずす形）と、迷った時の短い案内 | `src/js/16-fit-list.js`（一覧の行は `15-koto-screen.js` と `16-mono-screen.js`） |
+| 「＋ 追加」を押した時の画面、期限を年・月・日で選ぶ欄、丸を押した時に1つずつ聞く登録 | `src/js/16g-add.js`、`16h-exp-date.js`、`16i-ask-one.js` |
+| 備えるコト・備えるモノの画面の形（「これから備える」「備え完了」の切りかえ。どちらも1行ずつにつめる、その場ではずす形）と、迷った時の短い案内 | `src/js/16-fit-list.js`（一覧の行は `15-koto-screen.js` と `16-mono-screen.js`） |
 | 項目を開いた時の、重なる小さな画面（備えるコト・備えるモノで同じ。うしろの一覧は動かさない） | `src/js/16c-sheet.js`、`src/css/12-sheet.css` |
 | 買い足していく物（数・期限を1回分ずつ入れる画面、「✓ 6L　あと21L」）。モノもコトも、名前を押すと説明、丸を押すと登録 | `src/js/16a-stock.js`、`src/css/13-stock.css` |
 | 備蓄の上に出す、備える日数と、水・トイレ・カロリーの必要な量。カロリーを押した時の内訳 | `src/js/16d-need.js`、`src/css/14-need.css` |

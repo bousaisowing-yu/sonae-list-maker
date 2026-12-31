@@ -8,6 +8,7 @@ function ownWhy(it){
 }
 /* 項目を開いた時の中身（16c-sheet.js が、重なる画面に出す） */
 function kotoSheet(id){
+  if (id === "+") return {name:"コトを追加する", body:kotoOther() + askLink};
   const it = buildKoto().find(x => x.id === id); if (!it) return null;
   const cand = !!CPIN[id] && !kIn(it), st = kSt(it), t = S.todo[id] || {}, fin = kFin(id);
   const cares = (it.grp === "decide" ? `<span class="chip st phchip kc-d">普段から</span>` : PHASES[it.ph] ? `<span class="chip st phchip kc-p${it.ph}">${PHASES[it.ph].n}</span>` : "") + ((it.src === "care" || it.src === "work") ? "" : (it.cares || []).map(c => `<span class="chip tag">${CARE_TAG[c]}</span>`).join(""));
@@ -61,13 +62,13 @@ function kotoSheet(id){
   }
   /* 「完了」は、中身が長くても探さなくてよいように、いつも見える下に置く（一覧の行に丸は付けない。2026-12-31に本人が決めた） */
   const prog = it.id === "ask-all" || fin ? "" : it.ui === "read" ? `<button type="button" class="btn kst${st === 3 ? " ghost" : ""}" data-act="readDone" aria-pressed="${st === 3}">${st === 3 ? "✓ 家族で読んだ（押すと、もどせます）" : "家族で読んだ"}</button>` : `<div class="kst" role="group" aria-label="進み具合">${segRadios(`todo.${id}.st`, t.st === undefined || t.st === null || t.st === "" ? "none" : st, ST.map((s, i) => [i, s, "s" + i]), "sst")}</div>`;
-  return {name:it.t, body:`<div class="kbody">${cares ? `<span class="kchips">${cares}</span>` : ""}${body}</div>`, foot:cand ? `<button type="button" class="btn" data-act="kotoWant" data-id="${esc(id)}">＋ 追加</button>` : prog};
+  return {name:it.t, body:`<div class="kbody">${cares ? `<span class="kchips">${cares}</span>` : ""}${body}</div>`, foot:cand && addOn(id) ? "" : cand ? `<button type="button" class="btn" data-act="kotoWant" data-id="${esc(id)}">＋ 追加</button>` : prog};
 }
 function kotoCard(it, cand){
   const id = it.id, key = "k:" + id, st = kSt(it), on = st === 3, mid = it.ui === "ask" ? '<span class="chip askfin">答え待ち</span>' : st === 1 || st === 2 ? `<span class="chip stc s${st}">${ST[st]}</span>` : "";
   const cut = !cand && !on && !it.custom && id !== "ask-all" && cutting("koto");
   return `<div class="kcard${cut && cutOff(id) ? " off" : ""}" id="kc-${esc(id)}"><div class="khead">
-    <button class="kopen" data-act="toggle" data-id="${key}" aria-haspopup="dialog">${cand ? `<i class="pstar${kPri(it) === "h" ? " on" : ""}" aria-hidden="true">${kPri(it) === "h" ? "★" : ""}</i>` : ""}<span class="ktitle"><span>${esc(it.t).replace("ダイヤル171", "ダイヤル<wbr>171")}</span>${mid}</span></button>${cut ? cutRowBtn(id, it.t) : ""}${cand ? wantBtn("kotoWant", `data-id="${esc(id)}"`, it.t) : ""}</div></div>`;
+    <button class="kopen" data-act="toggle" data-id="${key}" aria-haspopup="dialog">${cand ? `<i class="pstar${kPri(it) === "h" ? " on" : ""}" aria-hidden="true">${kPri(it) === "h" ? "★" : ""}</i>` : ""}<span class="ktitle"><span>${esc(it.t).replace("ダイヤル171", "ダイヤル<wbr>171")}</span>${mid}</span></button>${cut ? cutRowBtn(id, it.t) : ""}${cand ? addBtn("kotoWant", `data-id="${esc(id)}"`, it.t, addOn(id)) : ""}</div></div>`;
 }
 /* 読んでおくコト：人ごとに「すること」だけを見せる。理由とくわしい説明は、押すと出る */
 const readBlock = () => `<div class="rdlist">${readGroups().map(g => `<section class="rdbox"><h4>${esc(g.who)}${g.names ? `<small>（${esc(g.names)}）</small>` : ""}</h4><ul class="howlist rds">${g.rows.map(x => x.s.map(l => `<li>${esc(l)}</li>`).join("")).join("")}</ul>${g.rows.some(readWas) ? `<p class="small">✓ 前に「完了」にした物があります</p>` : ""}<details class="howto"><summary>理由とくわしい説明</summary>${g.rows.map(x => `<div class="rdrow">${g.rows.length > 1 ? `<p class="rdt">${esc(x.s.join("。"))}</p>` : ""}<p class="kwhy"><b>理由：</b>${esc(x.why)}</p>${x.more ? `<ul class="howlist">${x.more.map(l => `<li>${esc(l)}</li>`).join("")}</ul>` : ""}${x.link ? `<a class="btn small ghost" href="${x.link.u}" target="_blank" rel="noopener">${esc(x.link.t)}</a>` : ""}</div>`).join("")}</details></section>`).join("")}${calmOld() ? field("前に書いた、自分が落ち着ける方法", ta("todo.mom-calm.memo", "", 2)) : ""}<p class="small muted">「すること」は、防災手帳のPDFにも載ります。</p></div>`;
@@ -124,7 +125,7 @@ function screenKoto(){
   const main = kotoDecide().concat(kotoByPhase().flatMap(x => x.items)), base = main.filter(i => KOTO_BASE.includes(i.id)), more = main.filter(i => !KOTO_BASE.includes(i.id));
   const gs = [["", base.concat(more)]].concat(kotoByCare().map(g => [g.name + "のための備え", g.items]), kotoWorkGroups().map(g => [g.name, g.items])), done = viewDone("koto"), ks = kotoStats();
   const body = gs.map(([t, l]) => { const v = l.filter(i => !cPinned(i.id) && kShow(i, done)); return v.length ? `<div class="lsec kc">${t ? `<h3>${esc(t)}</h3>` : ""}${v.map(i => kotoCard(i)).join("")}</div>` : ""; }).join("");
-  return pageHead("備えるコト") + viewPanel("koto", ks.n - ks.d - (cutting("koto") ? cutN() : 0), ks.d, body, done ? "" : (ks.n > ks.d ? cutBtn("koto") : "") + otherBox("koto", kotoOther))
+  return pageHead("備えるコト") + viewPanel("koto", ks.n - ks.d - (cutting("koto") ? cutN() : 0), ks.d, body, done ? "" : (cutting("koto") ? "" : '<button type="button" class="btn small cutb" data-act="toggle" data-id="k:+" aria-haspopup="dialog">＋ コトを追加する</button>') + (ks.n > ks.d ? cutBtn("koto") : "") )
     + foldBox("memok", "見直す時期のメモ", field("日付や見直すきっかけを、自由に書く", ta("review.note", "例：防災の日（9月1日）に全部見直す。子どもが小学校に上がった時。離乳食に変わった時。家族が増えた時。引っ越した時。", 2)));
 }
 

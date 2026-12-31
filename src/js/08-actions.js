@@ -18,7 +18,6 @@ function afterChange(p){
   }
 }
 const ITEM_DRAFT = {};
-document.addEventListener("keydown", e => { const t = e.target; if (e.key === "Enter" && t.dataset && t.dataset.dk && t.type !== "month"){ e.preventDefault(); ACT.stockOk({dataset:{k:t.dataset.dk.split("|")[0]}}); } });
 /* 生年月日（西暦）：年・月・日を、数字で打つ */
 const bdOf = m => { if (m.bdraw) return m.bdraw; const b = /^(\d{4})-(\d{2})-(\d{2})$/.exec(m.birth || ""); return b ? {y: b[1], m: String(+b[2]), d: String(+b[3])} : {y: "", m: "", d: ""}; };
 const toHalf = s => String(s || "").replace(/[０-９]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0)).replace(/\D/g, "");
@@ -216,8 +215,6 @@ const ACT = {
   goto: t => { if (t.dataset.mtab){ S.ui.mtab = t.dataset.mtab; S.ui.mview = "pick"; } go(t.dataset.tab, t.dataset.anchor); },
   mtab: t => { S.ui.last = ""; S.ui.mtab = t.dataset.m; const mt = t.closest(".mtabs"), top0 = mt ? mt.getBoundingClientRect().top : 0; save(); render(false);
     const n = document.querySelector(".mtabs"); if (n && mt) window.scrollTo(0, window.scrollY + n.getBoundingClientRect().top - top0); else window.scrollTo(0, 0); },
-  kotoWant: t => { const id = t.dataset.id, bak = JSON.stringify(S.todo[id] || {}), q = (S.todo[id] = S.todo[id] || {}); q.on = true; delete q.hide; S.ui.open["k:" + id] = false; delete CPIN[id]; save(); render(true); SH_Y = null;
-    toast(`「${W_TODO}」に入れました`, () => { S.todo[id] = JSON.parse(bak); save(); render(true); }); },
   hideM: t => { const k = t.dataset.k, hmName = ((t.closest(".icard") || document).querySelector(".iname") || {}).textContent || "品物"; S.mono[k] = S.mono[k] || {}; S.mono[k].hide = true;
     const ic = t.closest(".icard"), nb = ic && (ic.nextElementSibling && ic.nextElementSibling.classList.contains("icard") ? ic.nextElementSibling : (ic.previousElementSibling && ic.previousElementSibling.classList.contains("icard") ? ic.previousElementSibling : null)), nid = nb && nb.id, ntop = ic ? Math.max(ic.getBoundingClientRect().top, 80) : 0;
     save(); render(true);
@@ -234,8 +231,13 @@ const ACT = {
   wsHide: t => { const w = t.dataset.w, i = t.dataset.i, y = window.scrollY; setPath(`wstock.${w}.hide.${i}`, true); save(); render(false); window.scrollTo(0, y); },
   wsShow: t => { const w = t.dataset.w, i = t.dataset.i, y = window.scrollY; setPath(`wstock.${w}.hide.${i}`, false); save(); render(false); window.scrollTo(0, y); },
   wsAdd: t => { const w = t.dataset.w, el = document.getElementById("wsadd-" + w), n = el ? el.value.trim() : ""; if (!n) return; const y = window.scrollY; setPath(`wstock.${w}.extra`, ((S.wstock && S.wstock[w] && S.wstock[w].extra) || []).concat([{id:"x" + Date.now().toString(36), n}])); save(); render(false); window.scrollTo(0, y); },
-  toggle: t => { const id = t.dataset.id, pop = /^(m[ein].*@|k:)/.test(id), was = S.ui.open[id]; if (pop && was) return sheetClose();
-    if (pop){ closePops(); if (id.startsWith("k:")){ const k = id.slice(2); if (t.closest && t.closest(".obox")) CPIN[k] = true; else { KPIN[k] = viewDone("koto"); if (k !== "ask-all") (S.todo[k] = S.todo[k] || {}).on = true; } }   /* 一覧から開いた物は、中の入力を変えても、一覧から消さない */ else EXP0 = expOf(id); const q = popAt(id).r; STOCK0 = q && isStock(q) ? stockKey(q) : ""; }
+  toggle: t => { const id = t.dataset.id, pop = POP_RE.test(id), was = S.ui.open[id]; if (pop && was) return sheetClose();
+    if (pop){
+      if (isAddId(id)) addStart(id); else if (ADD.id && S.ui.open[ADD.id]){ ADD.back = true; const b = shBody(); ADD.y = b ? b.scrollTop : 0; }   /* 「追加する」の中から開いたコトは、閉じたら、そこにもどる */
+      closePops(); EXP_PART = {}; askStart(id);
+      if (isAddId(id)) {}
+      else if (id.startsWith("k:")){ const k = id.slice(2); if (t.closest && t.closest(".obox")) CPIN[k] = true; else { KPIN[k] = viewDone("koto"); if (k !== "ask-all") (S.todo[k] = S.todo[k] || {}).on = true; } }   /* 一覧から開いた物は、中の入力を変えても、一覧から消さない */
+      else { EXP0 = expOf(id); const q = popAt(id).r; STOCK0 = q && isStock(q) ? stockKey(q) : ""; } }
     S.ui.open[id] = !was; save(); render(); },
   ownWhy: t => { S.ui.kwhy = t.dataset.id; save(); render(); const i = S.customKoto.findIndex(c => c.id === t.dataset.id), e = i >= 0 && document.querySelector(`[data-p="customKoto.${i}.why"]`); if (e) e.focus(); },
   readDone: () => { const q = readSt() === 3 ? 0 : 3, o = S.todo["s-read"] = S.todo["s-read"] || {}; o.on = true; o.st = q; if (q === 3) o.doneAt = todayStr(); save(); render(true); },
@@ -279,21 +281,11 @@ const ACT = {
     save(); render(true); toast(t.trim() + `を、「${W_TODO}」に入れました`);
   },
   delCustomKoto: t => { S.customKoto = S.customKoto.filter(c => c.id !== t.dataset.id); S.ui.open["k:" + t.dataset.id] = false; save(); render(); SH_Y = null; },
-  addCustomMono: () => {
-    const n = (document.getElementById("cm-n")||{}).value || "";
-    if (!n.trim()) { toast("品名を書いてください"); return; }
-    const id = "c"+uid();
-    S.customMono.push({id, name:n.trim(), cat:(document.getElementById("cm-c")||{}).value||"info", pl:S.ui.mtab});
-    (S.mono[`${id}@${S.ui.mtab}`] = S.mono[`${id}@${S.ui.mtab}`] || {}).need = true;
-    save(); render(true); toast(n.trim() + `を、「${W_TODO}」に入れました`);
-  },
-  mper: t => { S.ui.mper = t.dataset.id; Object.keys(S.ui.open).forEach(k => { if (/^m[ein].*@/.test(k)) S.ui.open[k] = false; }); save(); render(true); },
+  mper: t => { S.ui.mper = t.dataset.id; Object.keys(S.ui.open).forEach(k => { if (/^m[aein].*@/.test(k)) S.ui.open[k] = false; }); save(); render(true); },
   monoDone: t => { const k = t.dataset.k, r = monoRowsAll().find(x => x.key === k); if (!r) return; if (isStock(r) || isReg(r)) return ACT.toggle({dataset:{id:t.dataset.i ? "mi" + k + "|" + t.dataset.i : "me" + k}});
     const st = (S.mono[k] = S.mono[k] || {}), bak = JSON.stringify(st), i = t.dataset.i, f = t.dataset.f || "", x = i ? rowItems(r)[+i] : null, inn = f && byWho(r) ? (st.who || []).includes(f) : !!st.need && !st.hide, on = !inn || !(x ? itemHave(r, x) : rowDone(r, f));
     if (!inn) monoPick(r, f);
     setHave(r, f, x, on); save(); moveRow(t, on, (x ? x.n : shortName(r.name)) + "を、" + toView(on), () => { S.mono[k] = JSON.parse(bak); save(); render(true); }); },
-  monoWant: t => { const k = t.dataset.k, f = t.dataset.f || "", r = monoRowsAll().find(x => x.key === k); if (!r) return; const bak = JSON.stringify(rowSt(r)); monoPick(r, f); setHave(r, f, null, false); save(); render(true);
-    toast(shortName(r.name) + `を、「${W_TODO}」に入れました`, () => { S.mono[k] = JSON.parse(bak); save(); render(true); }); },
   delCustomMono: t => { S.customMono = S.customMono.filter(c => c.id !== t.dataset.id); save(); render(); },
   addItem: t => { const st = (S.mono[t.dataset.k] = S.mono[t.dataset.k] || {}); (st.items = st.items || []).push({n:"", exp:"", q:""}); save(); render(); },
   mview: t => { S.ui.last = ""; S.ui.mview = t.dataset.v; const mt = t.closest(".mtabs"), top0 = mt ? mt.getBoundingClientRect().top : 0; save(); render(false);

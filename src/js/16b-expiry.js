@@ -1,5 +1,5 @@
 /* ===== 期限が近い物を知らせる（ホームの一番上・備蓄の日数の下・開くたびのテロップ） ===== */
-/* 期限は「年月」で入れるので、その月の終わりまでと数える。S.expFrom（いつから知らせるか）は、15＝15日前、1＝1か月前、2＝2か月前。
+/* 日がない期限は、その月の終わりまでと数える（16h-exp-date.js）。S.expFrom（いつから知らせるか）は、15＝15日前、1＝1か月前、2＝2か月前。
    アプリの中だけで知らせる（スマホの通知は出さない）。近い物がない時は、何も出さない */
 const EXP_WHEN = [["15","15日前"],["1","1か月前"],["2","2か月前"]];
 /* ホームは人に見られることがあるので、病気や配慮が分かる名前は出さない。押すと、その物が開く */
@@ -7,20 +7,20 @@ const EXP_HIDE = {drug:"薬", fdrug:"薬", drugd:"薬", mdsup:"医療で使う�
 const today0 = () => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); };
 /* 0＝まだ先、1＝近い、2＝切れた */
 function expState(e){
-  const m = /^(\d{4})-(\d{2})$/.exec(e || ""); if (!m) return 0;
-  const y = +m[1], n = +m[2], t = today0(), w = String(S.expFrom);
-  if (t > new Date(y, n, 0)) return 2;
-  return t >= (w === "15" ? new Date(y, n, -15) : new Date(y, n - (w === "2" ? 2 : 1), 0)) ? 1 : 0;
+  const z = expEnd(e); if (!z) return 0;
+  const y = z.getFullYear(), n = z.getMonth(), d = z.getDate(), t = today0(), w = String(S.expFrom), b = w === "2" ? 2 : 1, eom = e.length === 7;
+  if (t > z) return 2;
+  return t >= (w === "15" ? new Date(y, n, d - 15) : new Date(y, n - b, Math.min(eom ? 31 : d, new Date(y, n - b + 1, 0).getDate()))) ? 1 : 0;
 }
 function expList(){
   const o = [], pn = {b:"持ち出し袋", s:"備蓄", d:"持ち歩く物"};
   monoListEntries(activeRows()).forEach(x => { const s = x.grp ? 0 : expState(x.exp); if (s) o.push({s, exp:x.exp, name:EXP_HIDE[x.r.m.id] || shortName(x.name), pl:pn[x.r.pl], go:"mono|" + x.r.key + "|" + (x.item ? x.idx : "")}); });
   S.family.forEach(f => { const e = epiOf(f), s = e.has === "yes" ? expState(e.exp) : 0; if (s) o.push({s, exp:e.exp, name:"薬", pl:"", go:"epi|" + f.id}); });
   const fx = S.fext || {}, s = fx.has === "no" ? 0 : expState(fx.exp); if (s) o.push({s, exp:fx.exp, name:"消火器具", pl:"", go:"fext"});
-  return o.sort((a, b) => a.exp.localeCompare(b.exp));
+  return o.sort((a, b) => expKey(a.exp).localeCompare(expKey(b.exp)));
 }
 const expWhen = () => segRadios("expFrom", String(S.expFrom), EXP_WHEN);
-const expLeft = e => { const t = today0(), n = (+e.slice(0, 4) - t.getFullYear()) * 12 + (+e.slice(5) - 1 - t.getMonth()); return n === 0 ? "今月まで" : n === 1 ? "来月まで" : Number(e.slice(5)) + "月まで"; };
+const expLeft = e => { const t = today0(), n = (+e.slice(0, 4) - t.getFullYear()) * 12 + (+e.slice(5, 7) - 1 - t.getMonth()); return e.length > 7 ? `${+e.slice(5, 7)}月${+e.slice(8)}日まで` : n === 0 ? "今月まで" : n === 1 ? "来月まで" : Number(e.slice(5)) + "月まで"; };
 const expRow = x => `<button type="button" class="exprow${x.s === 2 ? " late" : ""}" data-act="expGo" data-id="${esc(x.go)}"><span><b>${esc(x.name)}</b><small>${[x.pl, fmtYm(x.exp)].filter(Boolean).map(v => `<span>${esc(v)}</span>`).join("")}</small></span><em>${x.s === 2 ? "切れています" : expLeft(x.exp)}</em><i aria-hidden="true">›</i></button>`;
 const expSetter = () => `<button type="button" class="linkbtn expwh" data-act="expPref">知らせる時期を変える</button>`;   /* 選ぶ所は、メニューの「設定」だけに置く */
 const expHead = l => l.every(x => x.s === 2) ? "期限が切れた物があります" : "期限が近い物があります";
@@ -81,6 +81,6 @@ Object.assign(ACT, {
     const pl = a.split("@")[1], r = monoRows().find(x => x.key === a);
     S.ui.mtab = pl; if (pl === "d") S.ui.mper = r && byWho(r) ? whoIds(r)[0] : "all";
     go("mono"); S.ui.mdone = !!r && (i ? itemHave(r, rowItems(r)[+i] || {}) : rowDone(r, byWho(r) ? S.ui.mper : "")); render(false); const id = a.replace(/[^\w-]/g, "_"), e = document.getElementById(i ? "lc-" + id + "-" + i : "lr-" + id);
-    if (e) window.scrollBy(0, e.getBoundingClientRect().top - 90); { const o = i ? "mi" + a + "|" + i : "me" + a; EXP0 = expOf(o); S.ui.open[o] = true; } save(); render(true);
+    if (e) window.scrollBy(0, e.getBoundingClientRect().top - 90); { const o = i ? "mi" + a + "|" + i : "me" + a; EXP0 = expOf(o); askStart(o, r && (isStock(r) || isReg(r)) ? Math.max(0, askSteps(r, i).indexOf("exp")) : 0); S.ui.open[o] = true; } save(); render(true);
   }
 });

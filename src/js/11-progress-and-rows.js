@@ -96,7 +96,7 @@ function monoRowsAll(){
       } else rows.push({key:`${m.id}@${L}`, m:(L === "b" && WHY_BAG[m.id]) ? Object.assign({}, m, {why:WHY_BAG[m.id]}) : m, pl:L, cat:m.cat, name:m.name, who:""});
     }
   });
-  S.customMono.forEach(c => rows.push({key:`${c.id}@${c.pl}`, m:{id:c.id, name:c.name, cat:c.cat, pri:"m", why:"自分で追加した物。", care:[]}, pl:c.pl, cat:c.cat, name:c.name, who:"", custom:c.id, elig:c.pl === "d" ? S.family.map((f, i) => [f.id, famName(f, i)]) : null}));
+  S.customMono.forEach(c => rows.push({key:`${c.id}@${c.pl}`, m:{id:c.id, name:c.name, cat:c.cat, pri:"m", why:"自分で追加した物。", care:c.care ? [c.care] : []}, pl:c.pl, cat:c.cat, name:c.name, who:"", custom:c.id, elig:c.pl === "d" ? S.family.map((f, i) => [f.id, famName(f, i)]) : null}));
   return rows;
 }
 const rowSt = r => S.mono[r.key] || {};

@@ -1,0 +1,19 @@
+/* まとまりごとの「＋ 追加」（16g-add.js） */
+.vpanel .lsec:has(.addb)>h3{align-items:center;gap:8px;padding:0 4px 0 12px;min-height:44px;font-size:15px}.vpanel .lsec>h3>span{flex:1;min-width:0;line-height:1.35}.vpanel .lsec>h3:last-child{border-bottom:0}
+.addb{flex:none;position:relative;font:inherit;font-size:13.5px;font-weight:700;min-height:34px;padding:2px 12px;border:1.5px solid #2F8A45;border-radius:99px;background:#fff;color:#1D6B35;white-space:nowrap;cursor:pointer}.addb::after{content:"";position:absolute;inset:-6px -4px}
+.vpanel:has(.cutr) .addb{visibility:hidden}.inpic .addb{visibility:visible!important}
+.addl{border:1.5px solid #CFDCC8;border-radius:14px;overflow:hidden}.addl:empty{display:none}
+.shbody .addl .lrow{border-bottom:1px solid #DCE8D4}.shbody .addl .lrow:last-child{border-bottom:0}.addl .lgrid{display:flex;align-items:center;gap:8px;min-height:52px!important;padding:4px 10px 4px 0!important}.addl .lname{flex:1;min-width:0;padding-left:14px}.addl .lnm{font-size:15.5px!important;line-height:1.45;font-weight:700}
+.addl .wantb,.obox .wantb{min-width:98px;min-height:42px;padding:2px 8px;font-size:14px;border-width:1.5px}.wantb.on{background:#E3F1DA;border-color:#9CC58B}
+.shft:has(.addown){flex-wrap:wrap}.addown{flex:1 0 100%}.addown label{font-size:14.5px;font-weight:700}.addown>div{display:flex;gap:8px;align-items:center;margin-top:4px}.kb .shft:has(.addown)>.btn{display:none}.addown input{flex:1;min-width:0;min-height:46px;font-size:16px}
+.addask{display:block;margin:10px auto 0;min-height:44px}
+.shbody .kadnote{margin:0 0 8px}.shbody .obox{margin-bottom:10px}.shbody .obox .khead{border-top:1px solid #DCE8D4;display:flex;align-items:center}.shbody .kcard{border:0;border-radius:0;box-shadow:none;padding:0;background:none}
+/* 1つずつ聞く登録（16i-ask-one.js） */
+.askb{display:grid;gap:10px;align-content:start}.askn{margin:0;text-align:center;font-size:14px;color:#46563D}.askt{margin:0;text-align:center;font-size:19px;line-height:1.45}.askb input{min-height:52px;font-size:18px;height:auto;box-sizing:border-box;width:100%}.askf .stgoal{text-align:center}.askh{margin:0;text-align:center}
+#nmw .lbl{display:block;font-size:14px;margin-bottom:6px}.nmb{display:flex;flex-wrap:wrap;gap:8px}.nmb button{font:inherit;font-size:16px;font-weight:700;min-height:44px;padding:6px 16px;border:1.5px solid #6FA67A;border-radius:99px;background:#F3F8EE;color:#1D6B35;text-align:left;cursor:pointer}
+.askok{margin:0;padding:10px 12px;border-radius:12px;background:#E3F1DA;font-weight:700;line-height:1.5}
+.shft.asks{flex-direction:row-reverse}.shft.asks .btn{white-space:nowrap;padding-left:6px;padding-right:6px}.shft.asks .btn:not(.ghost){flex:1.35}.shhd{position:relative}.shhd:has(.shx){padding-right:52px}.shx{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:44px;height:44px;border:0;background:none;font-size:22px;color:var(--ink);cursor:pointer}
+/* 文字を大きくした時は、下の行に回して、「年」「日」が切れないようにする */
+.exd{display:flex;flex-wrap:wrap;gap:8px;font-size:17px}.exd select{flex:1 1 4.4em;width:auto;min-width:4.4em;height:auto;min-height:52px;margin:0;padding:6px 18px 6px 8px;font-size:inherit;line-height:1.6;background-position:calc(100% - 12px) 55%,calc(100% - 6px) 55%}.exd select[data-ek=y]{flex:1.4 1 6.1em;min-width:6.1em}
+@media (max-width:374px){.exd{gap:5px;font-size:16px}.shbody:has(.obox,.addl){padding-left:8px;padding-right:8px}.addl .wantb,.obox .wantb{min-width:86px;font-size:13px;padding:2px 4px}.shbody .obox .obtn{padding:6px 10px}.obox .kopen .pstar{width:22px}}
+.exn{margin:6px 0 0}.askb .exn{text-align:center}.askb:has(.exd) .askh{display:none}.exw{margin:6px 0 0;color:#B3261E;font-weight:700;text-align:center}

@@ -1,7 +1,9 @@
 /* ===== リストを、わが家に合わせる（はずす・足す・迷ったら聞く） ===== */
 /* 備えるコトと備えるモノの画面は、同じ形にする：題 → 「まだ」「備えた」 → 一覧。説明の文は置かない。
-   一覧は2つだけ。「まだ」の上がわが家の一覧、その下にたたんだ「追加する」が、まだ選んでいない候補。「＋ 追加」を押すと、上に入る */
-const KIND_W = {mono:"モノ", koto:"コト"}, OTHER = {mono:"otherm", koto:"otherk"};
+   一覧は2つだけ。「まだ」の上がわが家の一覧、「＋ 追加」を押すと、まだ選んでいない候補が、重なる小さな画面で出る（16g-add.js） */
+const KIND_W = {mono:"モノ", koto:"コト"};
+/* 重なる小さな画面で開く物の名前（16c-sheet.js） */
+const POP_RE = /^(m[aein].*@|k:)/;
 /* はずす：画面はそのままで、行の右のはしに「はずす」が出る。はずした行は、終わるまでその場に薄く残り、「もどす」でもどせる。S.ui.cut = {kind, off:{はずした物:前の状態}} */
 const cutting = kind => !!S.ui.cut && S.ui.cut.kind === kind && S.ui.tab === kind && !viewDone(kind);
 const cutOff = id => !!(S.ui.cut && S.ui.cut.off[id]);
@@ -11,7 +13,6 @@ const cutRowBtn = (id, name) => `<button type="button" class="cutr" data-act="cu
 /* 2つの一覧の名前（コトもモノも同じ。2026-12-31に本人が決めた）。変える時は、ここだけ直す */
 const W_TODO = "これから備える", W_DONE = "備え完了";
 const wantBtn = (act, attrs, name) => `<button type="button" class="wantb" data-act="${act}" ${attrs} aria-label="${esc(name)}を追加">＋ 追加</button>`;
-const otherBox = (kind, inner) => { const id = OTHER[kind], op = !!S.ui.open[id]; return `<div class="other${op ? " on" : ""}"><button type="button" class="foldb" data-act="toggle" data-id="${id}" aria-expanded="${op}"><span>＋ ${KIND_W[kind]}を追加する</span><span aria-hidden="true">${op ? "▲" : "▼"}</span></button>${op ? `<div class="stack">${inner()}</div>` : ""}</div>`; };
 /* 「まだ」と「備えた」の切りかえ。S.ui.mdone・S.ui.kdone が true の時は「備えた」 */
 const viewDone = kind => !!S.ui[kind === "mono" ? "mdone" : "kdone"];
 const viewTabs = (kind, n0, n1) => { const d = viewDone(kind), b = (v, t, n) => `<button type="button" class="vt${v ? " ok" : ""}" data-act="vtab" data-k="${kind}" data-id="${v ? 1 : ""}" aria-pressed="${d === v}">${t}<b>${n}</b></button>`;
@@ -28,7 +29,7 @@ function moveRow(t, on, msg, undo){
 }
 /* 一覧の下にたたんでおく、メモや目安 */
 const foldBox = (id, title, inner) => { const op = !!S.ui.open[id]; return `<section class="fold"><button type="button" class="foldb" data-act="toggle" data-id="${id}" aria-expanded="${op}"><span>${title}</span><span aria-hidden="true">${op ? "▲" : "▼"}</span></button>${op ? `<div class="stack foldin">${inner}</div>` : ""}</section>`; };
-const closePops = () => Object.keys(S.ui.open).forEach(k => { if (/^(m[ein].*@|k:)/.test(k)) S.ui.open[k] = false; });
+const closePops = () => Object.keys(S.ui.open).forEach(k => { if (POP_RE.test(k)) S.ui.open[k] = false; });
 const shortName = t => String(t).replace(/（.*?）/g, "");
 const firstLine = s => { const t = String(s || ""), i = t.indexOf("。"); return i < 0 ? t : t.slice(0, i + 1); };
 /* 今の画面で、はずせる物・コト。はずした物も、終わるまでは残して、もどせるようにする */
@@ -47,10 +48,10 @@ function cutWho(){
   if (S.ui.mper === "all") return "";
   return (S.family.find(f => f.id === S.ui.mper) || S.family[0]).id;
 }
-/* 迷った時だけ出る、短い案内。はずす画面と「追加する」の中で、「もどす」を押した時と、しばらく何も押さない時に出る */
+/* 迷った時だけ出る、短い案内。はずしている間に、「もどす」を押した時と、しばらく何も押さない時に出る */
 const MAYOI_SEC = 15;
 const mayoi = {h:0, seen:false};
-const mayoiHere = () => !KM && typeof S.ui.wiz !== "number" && !S.ui.askq && !!OTHER[S.ui.tab] && !!(S.ui.cut || (S.ui.open[OTHER[S.ui.tab]] && !viewDone(S.ui.tab)));
+const mayoiHere = () => !KM && typeof S.ui.wiz !== "number" && !S.ui.askq && !!KIND_W[S.ui.tab] && !!S.ui.cut;
 function mayoiHide(){ const e = document.getElementById("mayoi"); if (e) e.remove(); }
 function mayoiShow(){
   if (mayoi.seen || !mayoiHere() || document.getElementById("mayoi")) return;
@@ -68,7 +69,7 @@ function askqList(){
   const q = S.ui.askq; let a;
   if (q.from === "cut") a = cutRows().map(x => x.name);
   else if (S.ui.tab === "koto") a = kotoCandGroups().flatMap(([, gs]) => gs).filter(g => S.ui.open["adk" + g[0]]).flatMap(g => g[3].map(i => i.t));
-  else { const pl = S.ui.mtab || "s"; a = monoCand(pl, cutWho()).filter(r => (CATS.some(([k, n]) => k === r.cat && !isPetRow(r) && S.ui.open["adc" + pl + n]) || CARES.some(([k, n]) => careOfRow(r) === k && S.ui.open["adc" + pl + n]))).map(r => r.name); }
+  else { const [key, pl] = q.from.slice(2).split("@"); a = addSort(monoCand(pl, cutWho()).filter(r => inBlock(r, key, pl))).map(r => r.name); }
   return [...new Set(a)].filter(t => !askqHidden(t));
 }
 function askqText(){
@@ -94,8 +95,8 @@ Object.assign(ACT, {
       else { c.off[id] = {need:st.need, who:(st.who || []).slice()}; if (f) st.who = (st.who || []).filter(x => x !== f); else { st.need = false; st.who = []; } } }
     if (back) delete c.off[id]; save(); render(true); if (back) mayoiShow(); },
   mayoiNo: () => { mayoi.seen = true; mayoiHide(); },
-  askqOpen: () => { mayoi.seen = true; mayoiHide(); S.ui.askq = {from:S.ui.cut ? "cut" : "add", on:[], done:false}; render(true); },
+  askqOpen: () => { mayoi.seen = true; mayoiHide(); const id = sheetId(); S.ui.askq = {from:isAddId(id) ? id : "cut", on:[], done:false}; closePops(); render(true); },
   askqTog: t => { const q = S.ui.askq, id = t.dataset.id, p = document.querySelector(".askqs"), y = p ? p.scrollTop : 0; q.on = q.on.includes(id) ? q.on.filter(x => x !== id) : q.on.concat(id); q.done = false; render(true); const z = document.querySelector(".askqs"); if (z) z.scrollTop = y; },
   askqCopy: async () => { await copyText(askqText()); if (S.ui.askq){ S.ui.askq.done = true; render(true); } },
-  askqNo: () => { S.ui.askq = null; render(true); }
+  askqNo: () => { const id = S.ui.askq.from; S.ui.askq = null; if (isAddId(id)) S.ui.open[id] = true; render(true); }
 });

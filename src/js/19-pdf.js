@@ -42,7 +42,7 @@ const petBlocks = () => S.pets.map((pt, i) => `<div class="pp-card"><div class="
 const pText = (t) => `<div class="pp-box">${t}</div>`;
 
 /* ===== 防災手帳用：2列の部品 ===== */
-const shortYm = e => String(e || "").replace(/^(\d{4})-(\d{2})$/, (_, y, m) => y + "." + Number(m));
+const shortYm = e => String(e || "").replace(EXP_RE, (_, y, m, d) => y + "." + Number(m) + (d ? "." + Number(d) : ""));
 /* 電話番号は、途中で折り返さない */
 const escTel = s => nl(s).replace(/\d[\d-]{6,}\d/g, m => `<span style="white-space:nowrap">${m}</span>`);
 /* 長い文も切らない（薬の名前や電話番号が欠けると、危ないため）。折り返して、全部出す */

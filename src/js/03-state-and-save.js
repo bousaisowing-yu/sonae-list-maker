@@ -31,7 +31,7 @@ function defaults(){
     medical: {dev:[], devOther:"", battery:"", vendor:"", vtel:"", nurse:"", ntel:"", helper:"", htel:"", think:""},
     terrainNote: "",
     per: {diaper:"", period:""},
-    mono: {}, customKoto: [], customMono: [],
+    mono: {}, customKoto: [], customMono: [], names: [],
     ui: {tab:"home", open:{}, mtab:"s", exportedAt:""}
   };
 }
@@ -120,7 +120,7 @@ function migrate(o){
   [["tp","tissue"],["mask","sanit"]].forEach(([a, b]) => ["b","s"].forEach(L => { const m = o.mono || {}, x = m[a + "@" + L]; if (x && !m[b + "@" + L]){ m[b + "@" + L] = Object.assign(JSON.parse(JSON.stringify(x)), {items:[], qty:"", exp:"", have:!!x.have || (x.items || []).some(i => i.have)}); } }));
   splitOld(o);
   RENAMED.forEach(([id, was]) => ["d","b","s"].forEach(L => (((o.mono || {})[id + "@" + L] || {}).items || []).forEach(x => { if ((x.n || "").trim() === was) x.n = shortName(MONO.find(m => m.id === id).name); })));
-  stockFix(o.mono);
+  stockFix(o.mono, o.customMono);
   if (o.housing === "own") o.housing = "own-house";
   if (o.housing === "rent") o.housing = "rent-house";
   if (Array.isArray(o.split)){
