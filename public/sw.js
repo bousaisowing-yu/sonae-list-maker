@@ -8,7 +8,8 @@ self.addEventListener("install", ev => {
   ev.waitUntil((async () => {
     const fresh = u => new Request(u, {cache: "no-cache"});
     const top = await fetch(fresh("./")); if (!await same(top)) throw new Error("ページがまだ前の版です");
-    const c = await caches.open(CACHE); await c.addAll(CORE.slice(1).map(fresh)); await c.put("./", top);
+    const k = await fetch(fresh("k/")); if (!await same(k)) throw new Error("ページがまだ前の版です");
+    const c = await caches.open(CACHE); await c.put("k/", k); await c.addAll(CORE.slice(1).map(fresh)); await c.put("./", top);
     await Promise.all(FONTS.map(f => c.add(f).catch(() => {})));
     await self.skipWaiting();
   })());
@@ -22,8 +23,8 @@ self.addEventListener("fetch", ev => {
   if (req.method !== "GET" || u.origin !== location.origin) return;
   if (req.mode === "navigate") {
     /* 端末にある版を、すぐに出す。新しい版は裏で入れて、次に開いた時に出す */
-    if (u.pathname !== top && u.pathname !== top + "index.html") return;
-    ev.respondWith(caches.match("./", {cacheName: CACHE}).then(r => r || fetch(req).then(async x => { if (await same(x)) put("./", x); return x; })));
+    const at = u.pathname === top || u.pathname === top + "index.html" ? "./" : u.pathname === top + "k/" ? "k/" : ""; if (!at) return;   /* k/：家族からもらったリンクのページ */
+    ev.respondWith(caches.match(at, {cacheName: CACHE}).then(r => r || fetch(req).then(async x => { if (await same(x)) put(at, x); return x; })));
     return;
   }
   ev.respondWith(caches.match(req, {cacheName: CACHE}).then(r => r || fetch(req).then(x => put(req, x))));

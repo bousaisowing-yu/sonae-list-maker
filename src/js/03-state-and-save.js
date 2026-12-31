@@ -2,7 +2,7 @@
 /* 保存は、使う人の端末の中（localStorage）だけ。外には送らない。KEY を変えると、入力が消えて見えるので、変えない */
 const KEY = "wagaya-bosai-karte-v1";
 /* お試し版（otameshi/）：いつも、初めて開いた人の画面から始まる。端末の中の本物の入力は、読まないし、書きかえない */
-const TRY = !!window.OTAMESHI, TOP = TRY ? "../" : "";
+const TRY = !!window.OTAMESHI, KP = !!window.KPAGE, TOP = TRY || KP ? "../" : "";   /* KP：家族からもらったリンクのページ（k/）。18b-family-send.js */
 const store = () => TRY ? window.OTAMESHI : localStorage;
 const uid = () => Math.random().toString(36).slice(2, 8);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));

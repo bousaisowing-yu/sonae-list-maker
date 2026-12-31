@@ -63,7 +63,7 @@
 | 「使い方」から見る3画面の説明 | `src/js/05b-intro.js` |
 | ホーム画面に追加する案内 | `src/js/04b-add-to-home.js` |
 | 自動保存の知らせと、ファイルに残す・ファイルから戻す | `src/js/05-first-questions.js` の `saveBar` と `fileBox`、`src/js/18-save-and-export.js` |
-| 家族に送る・家族からもらう（リンクの「#」より後ろに中身を入れる。サーバーには届かない） | `src/js/18b-family-send.js`（確かめるのは `node test/family.cjs`） |
+| 家族に送る・家族からもらう（リンクの「#」より後ろに中身を入れる。サーバーには届かない。iPhone は `k/` のページで開く。`k/` は `tools/build.mjs` が作り、アイコンに中身が残るように manifest を付けない） | `src/js/18b-family-send.js`（確かめるのは `node test/family.cjs`） |
 | ホーム（公式LINEのボタンは種の枠のすぐ下）と、わが家のデータ（種の枠の「何割 入力ずみ」は `dataTenths`） | `src/js/13-home-and-data.js`、`src/css/15-home.css` |
 | 「＋ 追加」を押した時の画面、期限を年・月・日で選ぶ欄、丸を押した時に1つずつ聞く登録 | `src/js/16g-add.js`、`16h-exp-date.js`、`16i-ask-one.js` |
 | 備えるコト・備えるモノの画面の形（「これから備える」「備え完了」の切りかえ。どちらも1行ずつにつめる、その場ではずす形）と、迷った時の短い案内 | `src/js/16-fit-list.js`（一覧の行は `15-koto-screen.js` と `16-mono-screen.js`） |

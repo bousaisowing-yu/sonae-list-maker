@@ -400,7 +400,7 @@ addEventListener("visibilitychange", etipBack);
 /* 電波がない時も開けるようにする／保存した内容が消えにくいように、ブラウザに頼む */
 if (!TRY && "serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
   /* 開くたびに、新しい版がないかも見る（あれば裏で入れて、次に開いた時に出る） */
-  const reg = () => navigator.serviceWorker.register("sw.js").then(r => r.update()).catch(() => {});
+  const reg = () => navigator.serviceWorker.register(TOP + "sw.js").then(r => r.update()).catch(() => {});
   if (document.readyState === "complete") reg(); else addEventListener("load", reg);
 }
 try{ if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); }catch(e){}

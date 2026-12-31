@@ -5,12 +5,12 @@ const NEW = path.join(__dirname, "..", "dist"), T = {html:"text/html; charset=ut
 // 次の版を、番号だけ変えて作る
 const NEXT = fs.mkdtempSync(path.join(os.tmpdir(), "sonae-next-")); fs.cpSync(NEW, NEXT, {recursive:true});
 const v0 = fs.readFileSync(path.join(NEW, "sw.js"), "utf8").match(/app\.js\?v=(\w+)/)[1], ver = +fs.readFileSync(path.join(NEW, "app.js"), "utf8").match(/APP_VER = (\d+)/)[1];
-for (const f of ["index.html", "sw.js"]) fs.writeFileSync(path.join(NEXT, f), fs.readFileSync(path.join(NEW, f), "utf8").replaceAll(v0, "nextnextnext").replace(/sonae-\w{12}"/, 'sonae-nextnextnext"'));
+for (const f of ["index.html", "k/index.html", "sw.js"]) fs.writeFileSync(path.join(NEXT, f), fs.readFileSync(path.join(NEW, f), "utf8").replaceAll(v0, "nextnextnext").replace(/sonae-\w{12}"/, 'sonae-nextnextnext"'));
 fs.writeFileSync(path.join(NEXT, "app.js"), fs.readFileSync(path.join(NEW, "app.js"), "utf8").replace("APP_VER = " + ver, "APP_VER = " + (ver + 1)));
 let bad = 0; const ok = (n, v, x = "") => { console.log((v ? "○ " : "× ") + n, x); if (!v) bad++; };
-const site = async dir => { const o = {dir, stale:null, fail:0, down:false}; const srv = http.createServer((q, r) => { if (o.down) return q.socket.destroy(); let u = q.url.split("?")[0].replace(/^\/app/, ""); if (u === "/" || u === "") u = "/index.html";
+const site = async dir => { const o = {dir, stale:null, fail:0, down:false}; const srv = http.createServer((q, r) => { if (o.down) return q.socket.destroy(); let u = q.url.split("?")[0].replace(/^\/app/, ""); if (u === "/" || u === "") u = "/index.html"; else if (u.endsWith("/")) u += "index.html";
     if (u === "/app.js" && o.fail > 0) { o.fail--; return q.socket.destroy(); }
-    const f = path.join(u === "/index.html" && o.stale || o.dir, u); if (!fs.existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, {"content-type": T[f.split(".").pop()] || "application/octet-stream", "cache-control": "max-age=600"}); r.end(fs.readFileSync(f)); });
+    const f = path.join(u.endsWith("index.html") && o.stale || o.dir, u); if (!fs.existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, {"content-type": T[f.split(".").pop()] || "application/octet-stream", "cache-control": "max-age=600"}); r.end(fs.readFileSync(f)); });
   await new Promise(r => srv.listen(0, r)); o.url = `http://localhost:${srv.address().port}/app/`; return o; };
 (async () => {
   const b = await pw.chromium.launch();

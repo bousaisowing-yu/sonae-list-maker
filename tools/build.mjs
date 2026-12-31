@@ -34,6 +34,11 @@ const MARK = "v-" + crypto.createHash("sha256").update(trial).digest("hex").slic
 fs.mkdirSync(P("dist/otameshi")); fs.writeFileSync(P("dist/otameshi/index.html"), trial.replace("{{mark}}", MARK)); fs.writeFileSync(P("dist/otameshi", MARK), "お試し版の、今の版の印\n");
 // ホーム画面のアイコンからも、本物のアプリではなく、お試し版が開くように、専用の設定を付ける
 { const m = JSON.parse(rd(P("public/manifest.webmanifest"))); m.name = "お試し版：" + m.name; m.short_name = "お試し版"; m.icons.forEach(i => { i.src = "../" + i.src; }); fs.writeFileSync(P("dist/otameshi/manifest.webmanifest"), JSON.stringify(m)); }
+// 家族からもらったリンクのページ（k/）：同じアプリ。iPhone で、ホーム画面に追加した時に、中身の入った住所がそのまま残るように、manifest を付けない。iPhone・iPad でない時は、いつものページへ送る
+let kp = page.replace('<link rel="manifest" href="manifest.webmanifest">', "").replace('<meta charset="utf-8">', () => `<meta charset="utf-8"><script>window.KPAGE = 1; if (!(/iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1))) location.replace("../" + location.search + location.hash);</script>`);
+for (const f of [APP, "font/font.css", "icon/icon-192.png", "icon/apple-touch-icon.png"]) { if (!kp.includes(`"${f}"`)) throw new Error("もらったリンクのページで場所を直せません：" + f); kp = kp.replaceAll(`"${f}"`, `"../${f}"`); }
+if (kp.includes('rel="manifest"') || !kp.includes("window.KPAGE")) throw new Error("もらったリンクのページを作れません");
+fs.mkdirSync(P("dist/k")); fs.writeFileSync(P("dist/k/index.html"), kp);
 // 前の「試すページ」（tameshi/）：もう本物のアプリに入ったので、開いた人と、前に送ったリンクを、本物のアプリへ送る
 fs.mkdirSync(P("dist/tameshi")); fs.writeFileSync(P("dist/tameshi/index.html"), '<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="robots" content="noindex"><title>わが家の備えリストメーカー</title><script>location.replace("../" + location.search + location.hash)</script><p><a href="../">わが家の備えリストメーカーを開く</a></p></html>\n');
 // アイコンの絵が変わった時に、入れてあるスマホが気づけるように、絵ごとの番号を付ける
@@ -46,6 +51,6 @@ const fonts = [...rd(P("public/font/font.css")).matchAll(/@font-face\s*\{([^}]*)
   return r[1].split(",").some(x => { const [a, z] = x.trim().replace(/^U\+/i, "").split("-").map(h => parseInt(h, 16)); for (let i = a; i <= (z ?? a); i++) if (chars.has(i)) return true; return false; });
 }).map(([, b]) => "font/" + b.match(/url\(\.\/([^)]+)\)/)[1]);
 const core = ["./", APP, "manifest.webmanifest", "font/font.css", "lib/html2canvas.min.js", "lib/jspdf.umd.min.js", "icon/icon-192.png", "icon/apple-touch-icon.png"];
-const h = crypto.createHash("sha256").update(page); for (const f of core.slice(2)) h.update(fs.readFileSync(P("dist", f)));
+const h = crypto.createHash("sha256").update(page).update(kp); for (const f of core.slice(2)) h.update(fs.readFileSync(P("dist", f)));
 fs.writeFileSync(P("dist/sw.js"), rd(P("public/sw.js")).replace("{{hash}}", h.digest("hex").slice(0, 12)).replaceAll("{{app}}", APP).replace("{{core}}", JSON.stringify(core)).replace("{{fonts}}", JSON.stringify(fonts)));
 console.log(`できました：dist/（最初のページ ${(page.length / 1e6).toFixed(2)}MB、本体 ${(js.length / 1e6).toFixed(1)}MB、先に置く書体 ${fonts.length}個 ${(fonts.reduce((n, f) => n + fs.statSync(P("dist", f)).size, 0) / 1e6).toFixed(1)}MB）`);
