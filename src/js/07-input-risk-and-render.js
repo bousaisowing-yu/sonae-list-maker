@@ -248,7 +248,7 @@ function dress(root){
 }
 function render(keep){
   try{ bldgDerive(); }catch(e){}
-  syncCare();
+  syncCare(); stockFix(S.mono);
   try { if (autoStar()) save(); } catch(e){}
   seedCheck();
   const app = document.getElementById("app"), sid = sheetId();

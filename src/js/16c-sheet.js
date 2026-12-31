@@ -18,7 +18,12 @@ function sheetPaint(){
   if (!html){ box.innerHTML = ""; box.dataset.id = ""; sheetInert(false); return false; }
   const same = box.dataset.id === id && box.firstChild, y = same ? box.querySelector(".shbody").scrollTop : 0;
   if (SH_Y === null) SH_Y = window.scrollY;
-  exOff(); box.innerHTML = html; box.dataset.id = id; box.classList.toggle("in", !same); dress(box); sheetInert(true); sheetFit();
+  if (!same){ const o = document.getElementById("toast"); if (o) o.style.display = "none"; }   /* 前の知らせが、下のボタンにかぶらないように */
+  exOff();
+  /* 同じ項目のままなら、下のボタンは作り直さない（押している途中でボタンが入れかわると、押したことにならないため） */
+  const t = document.createElement("template"); t.innerHTML = html; const f0 = same && box.querySelector(".shft"), f1 = t.content.querySelector(".shft");
+  if (f0 && f0.outerHTML === f1.outerHTML) box.querySelector(".shbody").replaceWith(t.content.querySelector(".shbody")); else box.innerHTML = html;
+  box.dataset.id = id; box.classList.toggle("in", !same); dress(box.querySelector(".shbody")); jwWrap(box.querySelector(".shhd")); sheetInert(true); sheetFit();
   box.querySelector(".shbody").scrollTop = y; box.querySelector(".shbox").focus({preventScroll:true});
   return true;
 }
@@ -27,7 +32,7 @@ const sheetInert = on => document.querySelectorAll("#app > .wrap,#app > .tabbar,
 function sheetClose(){
   const id = sheetId(), y = SH_Y, row = id && [...document.querySelectorAll(`#app > .wrap [data-act="toggle"]`)].find(e => e.dataset.id === id);
   if (id) S.ui.open[id] = false;
-  if (/^m[ei].*@/.test(id)) expMoved(id); else if (id) kMoved(id.slice(2));
+  if (/^m[ei].*@/.test(id)){ const {r, x} = popAt(id); if (r && !x && isStock(r)){ if (stockKey(r) !== STOCK0 && stockKey(r) !== "||") stockAdd(r, stockDraft(r)); STOCK0 = ""; } else expMoved(id); } else if (id) kMoved(id.slice(2));
   save(); render(true); SH_Y = null; if (y !== null) WIN_TO(0, y); if (row && row.isConnected) row.focus({preventScroll:true});
 }
 /* 文字を打つ画面（キーボード）が出たら、残りの見えている所に合わせて、小さくする */

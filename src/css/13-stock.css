@@ -1,0 +1,11 @@
+/* 買い足していく物（16a-stock.js）と、題・大切な物の印 */
+.pagehead:has(h1:only-child) h1{text-align:center}
+/* 備蓄の水・トイレ・食べ物：蛍光ペンの印 */
+.lnm.mk{background:linear-gradient(transparent 38%,#FFE46B 38%,#FFE46B 96%,transparent 96%);-webkit-box-decoration-break:clone;box-decoration-break:clone;padding:0 3px;margin:0 -3px}
+.mp.got{color:#1D6B35;font-weight:700}.mp.lack{color:#8A5A00;font-weight:700}
+.okb.plus svg{border-color:#2F8A45;background:#E3F1DA}.okb.plus path{stroke:#1D6B35;stroke-width:3}
+.stform{display:grid;grid-template-columns:1fr 1fr;gap:12px}.stform .itf label{font-size:15px;color:var(--ink)}
+.stform input{width:100%;height:auto;min-height:48px;font-size:18px;box-sizing:border-box}
+.stgoal{margin:0;font-size:15px}.stgoal b{font-size:18px}.stk{gap:10px}.stk>p.tiny{margin:0}
+.stlots{border:1.5px solid #6FA67A;border-radius:12px;overflow:hidden}.stlots .lbl{display:block;padding:4px 12px;background:#E3F1DA;font-size:14px;font-weight:700}
+.stlot{font:inherit;width:100%;min-height:44px;display:flex;align-items:center;gap:8px;padding:4px 12px;border:0;border-top:1px solid #DCE8D4;background:#fff;color:var(--ink);text-align:left;cursor:pointer}.stlot b{flex:1;min-width:0;font-size:15px}.stlot>span{font-size:13px;color:#3F4F45}.stlot em{font-style:normal;font-size:14px;color:#1D6B35;text-decoration:underline}

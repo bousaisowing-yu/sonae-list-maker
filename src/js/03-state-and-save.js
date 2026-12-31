@@ -32,7 +32,7 @@ function defaults(){
     terrainNote: "",
     per: {diaper:"", period:""},
     mono: {}, customKoto: [], customMono: [],
-    ui: {tab:"home", open:{}, mtab:"b", exportedAt:""}
+    ui: {tab:"home", open:{}, mtab:"s", exportedAt:""}
   };
 }
 function merge(base, add){
@@ -104,6 +104,9 @@ function migrate(o){
   Object.values(o.mono || {}).forEach(st => { if (st.need === undefined && (st.have || (st.who || []).length) && !st.skip) st.need = true; });
   ["b","s"].forEach(L => { const m = o.mono || {}, st = m["nofire@" + L]; if (st && st.items && !m["nofire2@" + L]){ m["nofire2@" + L] = st; delete m["nofire@" + L]; } });
   oldMono(o);
+  /* 2026-12-31に分けた物（紙とティッシュ、マスクと消毒液）。前の印を、両方に付ける */
+  [["tp","tissue"],["mask","sanit"]].forEach(([a, b]) => ["b","s"].forEach(L => { const m = o.mono || {}, x = m[a + "@" + L]; if (x && !m[b + "@" + L]){ m[b + "@" + L] = Object.assign(JSON.parse(JSON.stringify(x)), {items:[], qty:"", exp:"", have:!!x.have || (x.items || []).some(i => i.have)}); } }));
+  stockFix(o.mono);
   if (o.housing === "own") o.housing = "own-house";
   if (o.housing === "rent") o.housing = "rent-house";
   if (Array.isArray(o.split)){

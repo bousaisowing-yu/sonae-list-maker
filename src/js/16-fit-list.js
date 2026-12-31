@@ -18,6 +18,8 @@ const viewTabs = (kind, n0, n1) => { const d = viewDone(kind), b = (v, t, n) => 
   return `<div class="vtabs">${b(false, W_TODO, n0)}${b(true, "✓ " + W_DONE, n1)}</div>`; };
 const viewPanel = (kind, n0, n1, body, more) => `<section class="vwrap">${viewTabs(kind, n0, n1)}<div class="vpanel${viewDone(kind) ? " ok" : ""}">${body || `<p class="vnone">${viewDone(kind) ? "まだ、ありません。" : n1 ? "ぜんぶ、備えました！" : "まだ、ありません。"}</p>`}${more || ""}</div></section>`;
 const okBtn = (on, act, attrs, name) => `<button type="button" class="okb${on ? " on" : ""}" role="checkbox" aria-checked="${on}" aria-label="${esc(name)}を備えた" data-act="${act}" ${attrs}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></button>`;
+/* 買い足していく物で、もう備えた分がある時の「＋」 */
+const plusBtn = (on, act, attrs, name) => `<button type="button" class="okb plus" aria-label="${esc(name)}を買い足した分を入れる" data-act="${act}" ${attrs}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.500v13M5.500 12h13"/></svg></button>`;
 const toView = on => on ? `「${W_DONE}」に入れました` : `「${W_TODO}」にもどしました`;
 /* チェックを入れた行を、少し見せてから、もう1つの一覧に移す */
 function moveRow(t, on, msg, undo){
@@ -33,7 +35,7 @@ const firstLine = s => { const t = String(s || ""), i = t.indexOf("。"); return
 function cutRows(){
   const c = S.ui.cut, off = c.off || {};
   if (c.kind === "koto") return buildKoto().filter(i => i.id !== "ask-all" && !i.custom && (off[i.id] || (kIn(i) && kSt(i) !== 3))).map(i => ({id:i.id, name:i.t, why:firstLine(i.why)}));
-  const pl = S.ui.mtab || "b", fid = cutWho();
+  const pl = S.ui.mtab || "s", fid = cutWho();
   return monoRowsAll().filter(r => r.pl === pl).map(r => ({r, id:r.key + (fid && byWho(r) ? "|" + fid : "")}))
     .filter(({r, id}) => off[id] || (rowNeed(r) && !rowDone(r, fid) && (pl !== "d" || !S.family.length || (fid ? byWho(r) && (rowSt(r).who || []).includes(fid) : !byWho(r)))))
     .sort((a, b) => CATS.findIndex(x => x[0] === a.r.cat) - CATS.findIndex(x => x[0] === b.r.cat))
@@ -41,7 +43,7 @@ function cutRows(){
 }
 /* 普段持ち歩くものは、選んでいる人の分だけを出す（一覧の monoWho と同じ選び方） */
 function cutWho(){
-  if ((S.ui.mtab || "b") !== "d" || !S.family.length) return "";
+  if ((S.ui.mtab || "s") !== "d" || !S.family.length) return "";
   if (S.ui.mper === "all") return "";
   return (S.family.find(f => f.id === S.ui.mper) || S.family[0]).id;
 }
@@ -66,11 +68,11 @@ function askqList(){
   const q = S.ui.askq; let a;
   if (q.from === "cut") a = cutRows().map(x => x.name);
   else if (S.ui.tab === "koto") a = kotoCandGroups().flatMap(([, gs]) => gs).filter(g => S.ui.open["adk" + g[0]]).flatMap(g => g[3].map(i => i.t));
-  else { const pl = S.ui.mtab || "b"; a = monoCand(pl, cutWho()).filter(r => (CATS.some(([k, n]) => k === r.cat && !isPetRow(r) && S.ui.open["adc" + pl + n]) || CARES.some(([k, n]) => careOfRow(r) === k && S.ui.open["adc" + pl + n]))).map(r => r.name); }
+  else { const pl = S.ui.mtab || "s"; a = monoCand(pl, cutWho()).filter(r => (CATS.some(([k, n]) => k === r.cat && !isPetRow(r) && S.ui.open["adc" + pl + n]) || CARES.some(([k, n]) => careOfRow(r) === k && S.ui.open["adc" + pl + n]))).map(r => r.name); }
   return [...new Set(a)].filter(t => !askqHidden(t));
 }
 function askqText(){
-  const on = S.ui.askq.on, k = S.ui.tab === "koto" ? "備えるコト" : `備えるモノ（${PLACES.find(p => p[0] === (S.ui.mtab || "b"))[1]}）`;
+  const on = S.ui.askq.on, k = S.ui.tab === "koto" ? "備えるコト" : `備えるモノ（${PLACES.find(p => p[0] === (S.ui.mtab || "s"))[1]}）`;
   return `わが家の備えリストメーカーを使っています。\n${k}で、${on.length ? "わが家に必要か、迷っています。\n\n" + on.map(t => "・" + t).join("\n") : "何がいるか、迷っています。"}\n\nよろしくお願いします。`;
 }
 function askqPop(){

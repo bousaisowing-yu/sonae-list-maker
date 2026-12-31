@@ -56,7 +56,7 @@ const riskCells = () => allPlaces().map(p => { const l = landOf(p.id), pn = (l.p
 /* ===== 備えるモノリスト（準備や買い物の時に、チェックする紙） ===== */
 const mlBox = on => `<i class="ml-ck">${on ? "✓" : ""}</i>`;
 function mlItem(e){
-  const r = e.r, m = r.m || {}, st = rowSt(r), name = e.item ? r.name + "：" + e.name : e.name;
+  const r = e.r, m = r.m || {}, st = rowSt(r), name = e.item && e.name !== shortName(r.name) ? r.name + "：" + e.name : e.name;
   /* 持ち歩く物は、人ごとにチェックする */
   if (byWho(r) && !e.item) return `<div class="ml-it"><span class="ml-nm">${esc(name)}<span class="ml-who">${whoIds(r).map(id => `<span>${mlBox(whoHave(st, id))}${esc((r.elig.find(x => x[0] === id) || [])[1] || "")}</span>`).join("")}</span></span></div>`;
   const have = e.item ? !!(rowItems(r)[e.idx] || {}).have : rowHave(r);
@@ -107,7 +107,7 @@ function blocksSummary(){
   B.push(...withH("5 備えるモノ", [pText(`全体 ${ms.d} / ${ms.n} 件を備えた（必要な物のうち）。<br>${PLACES.map(([k, n]) => { const s = monoStats(k); return `${esc(n)} ${s.d}/${s.n}`; }).join(" ／ ")}`)]));
   PLACES.forEach(([k, n]) => {
     const rows = activeRows().filter(r => r.pl === k).sort((a, b) => PRI_ORDER[rowPri(a)] - PRI_ORDER[rowPri(b)]);
-    B.push(...withH(n, tbl("44px 1fr 54px 80px", ["優先度","品物","用意","数量・期限"], rows.map(r => [pP(rowPri(r)), esc(r.who ? r.name + "（" + r.who + "）" : r.name), rowHave(r) ? "できた" : "まだ", esc([rowSt(r).qty ? rowSt(r).qty + (r.m.unit || "") : "", rowSt(r).exp || ""].filter(Boolean).join(" ／ ") || "—")]), 7)));
+    B.push(...withH(n, tbl("44px 1fr 54px 80px", ["優先度","品物","用意","数量・期限"], rows.map(r => [pP(rowPri(r)), esc(r.who ? r.name + "（" + r.who + "）" : r.name), rowHave(r) ? "できた" : "まだ", esc([isStock(r) && stockSum(r).sum ? fmtN(stockSum(r).sum) + unitOf(r) : rowSt(r).qty ? rowSt(r).qty + (r.m.unit || "") : "", rowExp(r)].filter(Boolean).join(" ／ ") || "—")]), 7)));
   });
   return B;
 }

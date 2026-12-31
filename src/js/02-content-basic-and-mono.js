@@ -158,11 +158,13 @@ M("power","ポータブル電源","light","s","m","停電中にスマホや小�
 M("extbat","外部バッテリー（複数）","light","b","h","停電しても機器を動かし続ける。必要な数や時間は、主治医や医療機器の会社に確認して入れる。",["medical"]);
 
 /* --- 衛生 --- */
-M("toilet","携帯トイレ・簡易トイレ","hyg","bs","h","断水や停電でトイレが流せない。1人1日5回分が目安。最低3日分、できれば7日分を備える。",[],{unit:"回分",q:"toilet"});
-M("tp","トイレットペーパー・ティッシュ","hyg","bs","h","避難所や自宅ですぐ不足する。");
+M("toilet","非常用トイレ","hyg","bs","h","断水や停電でトイレが流せない。便器に袋を付けて使う携帯トイレや、便座が付いた簡易トイレがある。1人1日5回分が目安。最低3日分、できれば7日分を備える。",[],{unit:"回分",q:"toilet"});
+M("tp","トイレットペーパー","hyg","bs","h","避難所や自宅ですぐ不足する。");
+M("tissue","ティッシュ","hyg","bs","h","避難所や自宅ですぐ不足する。");
 M("wet","ウェットティッシュ","hyg","bs","h","水が使えない時に手や体をふける。");
 M("dry","ドライシャンプー・体ふきシート","hyg","s","l","断水で髪や体を洗えない。東日本大震災でも、入浴できないつらさが多く語られた。");
-M("mask","マスク・手指消毒液","hyg","bs","h","避難所は人が多く、感染症が広がりやすい。");
+M("mask","マスク","hyg","bs","h","避難所は人が多く、感染症が広がりやすい。");
+M("sanit","手指消毒液","hyg","bs","h","避難所は人が多く、感染症が広がりやすい。水が使えない時も、手をきれいにできる。");
 M("teeth","歯みがきセット（水がいらない物も）","hyg","bs","m","水が少なくても、口の中を清潔に保てる。");
 M("diaper","紙おむつ","hyg","bs","h","断水や避難所で替えが不足しやすく、肌荒れも防げる。",["infant","toddler"],{unit:"枚",q:"diaper"});
 M("wipes","おしりふき","hyg","bs","h","水が使えない時も、おしりをきれいにできる。1人3日分で3パックが目安。",["infant","toddler"],{unit:"パック",q:"wipes"});
@@ -347,8 +349,8 @@ M("boardd","筆談用のペン・メモ帳","info","d","h","声が聞こえな�
    ここにない物は、「追加する」から選ぶ。置き場所ごとに決める。
    家族に合わせて出る物（ミルク、おむつ、ペットの物など）は、ここに書かず、それぞれの優先度 h で決まる */
 const FIRST = {
-  b:new Set(["water","nofire2","toilet","tp","wet","flash","radio","batt","mask","cloth","note"]),
-  s:new Set(["water","pack","alpha","can","retort","nofire2","stove","gascan","lighter2","toilet","tp","wet","trash","mask","flash","radio","batt"]),
+  b:new Set(["water","nofire2","toilet","tp","tissue","wet","flash","radio","batt","mask","sanit","cloth","note"]),
+  s:new Set(["water","pack","alpha","can","retort","nofire2","stove","gascan","lighter2","toilet","tp","tissue","wet","trash","mask","sanit","flash","radio","batt"]),
   d:new Set(["mobi","note","idcard","kidcard"])
 };
 /* 当てはまる人・家にだけ、最初から出す物。f は家族の1人 */
