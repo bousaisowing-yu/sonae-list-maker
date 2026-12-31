@@ -22,11 +22,16 @@ fs.writeFileSync(P("dist/index.html"), page); fs.writeFileSync(P("dist/app.js"),
 // お試し版：同じアプリを、いつも初めて開いた人の画面から始める。入力は画面を閉じるまでの間だけ覚えて、端末には残さない
 let trial = page.replace("<body>", () => `<body><script>window.OTAMESHI = (m => ({getItem: k => k in m ? m[k] : null, setItem: (k, v) => { m[k] = String(v); }, removeItem: k => { delete m[k]; }}))({});
 /* アイコンから開いた時は、いったん閉じて開き直すと、最初の画面に戻す（スマホが前の画面を覚えていることがあるため）。リンクやファイルを開いて戻った時は、続きのまま */
-(() => { let tap = 0, back = false; addEventListener("click", () => { tap = Date.now(); }, true);
-  document.addEventListener("visibilitychange", () => { if (document.hidden) back = Date.now() - tap > 1500 && (navigator.standalone === true || matchMedia("(display-mode:standalone)").matches); else if (back) { back = false; location.reload(); } }); })();</script>`).replace("<title>", "<title>お試し版：").replace('web-app-title" content="備えリストメーカー"', 'web-app-title" content="お試し版"');
+/* いつも最新の版を出す：開いた時と、戻ってきた時に、この版の印のファイルがまだあるかを見る。なければ新しい版が出ているので、読み直す。電波がない時は、何もしないで今の画面のまま使う */
+(() => { let tap = 0, back = false;
+  const look = async again => { let r; try{ r = await fetch("{{mark}}?" + Date.now(), {method:"HEAD", cache:"no-store"}); }catch(e){ return; }
+    if (r.status === 404) { try{ if (Date.now() - (sessionStorage.getItem("otameshi") || 0) < 15000) return; sessionStorage.setItem("otameshi", Date.now()); }catch(e){ return; } location.reload(); } else if (again) location.reload(); };
+  look(); addEventListener("click", () => { tap = Date.now(); }, true);
+  document.addEventListener("visibilitychange", () => { if (document.hidden) back = Date.now() - tap > 1500 && (navigator.standalone === true || matchMedia("(display-mode:standalone)").matches); else { const b = back; back = false; look(b); } }); })();</script>`).replace("<title>", "<title>お試し版：").replace('web-app-title" content="備えリストメーカー"', 'web-app-title" content="お試し版"');
 for (const f of [APP, "font/font.css", "icon/icon-192.png", "icon/apple-touch-icon.png"]) { if (!trial.includes(`"${f}"`)) throw new Error("お試し版で場所を直せません：" + f); trial = trial.replaceAll(`"${f}"`, `"../${f}"`); }
 if (!trial.includes("window.OTAMESHI = ") || !trial.includes('content="お試し版"')) throw new Error("お試し版の印が入っていません");
-fs.mkdirSync(P("dist/otameshi")); fs.writeFileSync(P("dist/otameshi/index.html"), trial);
+const MARK = "v-" + crypto.createHash("sha256").update(trial).digest("hex").slice(0, 12) + ".txt"; if (!trial.includes("{{mark}}")) throw new Error("お試し版に、版の印が入っていません");
+fs.mkdirSync(P("dist/otameshi")); fs.writeFileSync(P("dist/otameshi/index.html"), trial.replace("{{mark}}", MARK)); fs.writeFileSync(P("dist/otameshi", MARK), "お試し版の、今の版の印\n");
 // ホーム画面のアイコンからも、本物のアプリではなく、お試し版が開くように、専用の設定を付ける
 { const m = JSON.parse(rd(P("public/manifest.webmanifest"))); m.name = "お試し版：" + m.name; m.short_name = "お試し版"; m.icons.forEach(i => { i.src = "../" + i.src; }); fs.writeFileSync(P("dist/otameshi/manifest.webmanifest"), JSON.stringify(m)); }
 // 試すページ：まだ公開していない「家族に送る」を、本物のスマホで試す所。入力は、今のアプリとは別の場所に保存する（src/js/03-state-and-save.js の TAMESHI）
