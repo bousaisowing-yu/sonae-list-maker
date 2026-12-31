@@ -101,6 +101,7 @@ const SOURCES = [
     ["国立障害者リハビリテーションセンターなど", "災害時の発達障害の人への支援の研究報告", "", "https://www.rehab.go.jp/application/files/9916/5053/4232/h24-1.pdf"],
     ["厚生労働省の会議", "北海道の地震の時の在宅医療の資料", "", "https://www.mhlw.go.jp/content/10802000/000489035.pdf"],
     ["厚生労働省の会議", "東日本大震災の時の妊産婦についての資料", "", "https://www.mhlw.go.jp/file/05-Shingikai-10801000-Iseikyoku-Soumuka/0000111513.pdf"],
+    ["厚生労働省", "介護保険最新情報 vol.245（避難所の高齢者の調査）", "2011年", "https://www.kaigo.pref.yamaguchi.lg.jp/cms/file/1112/000585_f10.pdf"],
     ["環境省", "東日本大震災における被災動物対応記録集", "2013年", "https://www.env.go.jp/nature/dobutsu/aigo/2_data/pamph/h2508c/full.pdf"]]],
   ["赤ちゃん・妊娠中の人", [
     ["NPO法人 MAMA-PLUG", "あかちゃんとママを守る防災ノート", "", "https://www.bousai.go.jp/kaigirep/kentokai/hinanzyokakuho/wg_situ/pdf/dai3kaisankou4.pdf"],
