@@ -8,7 +8,7 @@ const cutOff = id => !!(S.ui.cut && S.ui.cut.off[id]);
 const cutN = () => cutRows().filter(x => cutOff(x.id)).length;   /* 今見えている一覧で、はずした数 */
 const cutBtn = kind => `<button type="button" class="btn small ${cutting(kind) ? "cutb on" : "ghost cutb"}" data-act="${cutting(kind) ? "cutClose" : "cutOpen"}" data-id="${kind}">${cutting(kind) ? "✓ はずすのを終わる" : `－ いらない${KIND_W[kind]}をはずす`}</button>`;
 const cutRowBtn = (id, name) => `<button type="button" class="cutr" data-act="cutTog" data-id="${esc(id)}" aria-label="${esc(name)}を${cutOff(id) ? "もどす" : "はずす"}">${cutOff(id) ? "もどす" : "はずす"}</button>`;
-/* 2つの一覧の名前。変える時は、ここだけ直す */
+/* 2つの一覧の名前（コトもモノも同じ。2026-12-31に本人が決めた）。変える時は、ここだけ直す */
 const W_TODO = "これから備える", W_DONE = "備え完了";
 const wantBtn = (act, attrs, name) => `<button type="button" class="wantb" data-act="${act}" ${attrs} aria-label="${esc(name)}を追加">＋ 追加</button>`;
 const otherBox = (kind, inner) => { const id = OTHER[kind], op = !!S.ui.open[id]; return `<div class="other${op ? " on" : ""}"><button type="button" class="foldb" data-act="toggle" data-id="${id}" aria-expanded="${op}"><span>＋ ${KIND_W[kind]}を追加する</span><span aria-hidden="true">${op ? "▲" : "▼"}</span></button>${op ? `<div class="stack">${inner()}</div>` : ""}</div>`; };

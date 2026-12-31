@@ -56,7 +56,7 @@
 | 家族で決めておくこと（災害ごとの質問） | `src/js/15b-kimeru.js` |
 | 備えるコトの項目 | `src/js/10-content-koto.js`（部屋と建物は `09-content-rooms-and-house.js`） |
 | 下線の言葉（押すと説明が出る） | `src/js/04d-explain.js`、`src/css/11-explain.css`。使い方は `ex("言葉", "説明")`。画面の文を増やさず、説明はここに入れる |
-| わかりにくい言葉の説明と、事例（本当にあった話） | `src/js/04e-words-and-cases.js`。言葉は `WORDS` に足すと、画面の文の中に自動で下線がつく。事例は公的な資料にある話だけを `CASES` に書き（「だから、…」の文は付けない）、`KOTO_CASE` と `MONO_CASE` で項目につなぐ。資料は `src/js/17-help.js` にも足す |
+| わかりにくい言葉の説明と、事例（本当にあった話） | `src/js/04e-words-and-cases.js`。言葉は `WORDS` に足すと、画面の文の中に自動で下線がつく。事例は公的な資料にある話だけを `CASES` に書き（資料の元の文を、一字も変えずに写す。まとめの文は付けない）、`KOTO_CASE` と `MONO_CASE` で項目につなぐ。資料は `src/js/17-help.js` にも足す |
 | 最初の質問 | `src/js/05-first-questions.js`（大きさは `src/css/10-questions-small.css`） |
 | 折り返し（言葉の途中で行を変えない） | `src/js/04c-line-break.js` |
 | 始める前の3画面の説明 | `src/js/05b-intro.js` |
@@ -64,7 +64,7 @@
 | 自動保存の知らせと、ファイルに残す・ファイルから戻す | `src/js/05-first-questions.js` の `saveBar` と `fileBox`、`src/js/18-save-and-export.js` |
 | 家族に送る・家族からもらう（まだ「試すページ」`dist/tameshi/` だけに出る。`src/js/03-state-and-save.js` の `FS_ON`。リンクの「#」より後ろに中身を入れる。サーバーには届かない） | `src/js/18b-family-send.js`（確かめるのは `node test/family.cjs`） |
 | ホームと、わが家のデータ | `src/js/13-home-and-data.js` |
-| 備えるコト・備えるモノの画面の形（「これから備える」「備え完了」の切りかえ、その下の「追加する」、その場ではずす形）と、迷った時の短い案内 | `src/js/16-fit-list.js`（一覧の行は `15-koto-screen.js` と `16-mono-screen.js`） |
+| 備えるコト・備えるモノの画面の形（「これから備える」「備え完了」の切りかえ。どちらも1行ずつにつめる、その下の「追加する」、その場ではずす形）と、迷った時の短い案内 | `src/js/16-fit-list.js`（一覧の行は `15-koto-screen.js` と `16-mono-screen.js`） |
 | 期限が近い物の知らせ | `src/js/16b-expiry.js` |
 | 使い方の文 | `src/js/17-help.js` |
 | PDF | `src/js/19-pdf.js` |

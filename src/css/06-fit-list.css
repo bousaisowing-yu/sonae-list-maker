@@ -81,3 +81,18 @@
 .lrow.off .lname,.kcard.off .kopen{opacity:.45}.off .okb{visibility:hidden}
 .cutb.on{position:sticky;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:5;box-shadow:0 2px 10px rgba(0,0,0,.25)}
 body:has(.cutb.on) #mayoi{bottom:calc(146px + env(safe-area-inset-bottom,0px))}
+/* 2つの一覧とも、前の一覧のように、分類ごとの色の箱に、1行ずつギュッとつめる */
+.vpanel{padding:10px 8px;display:flex;flex-direction:column;gap:8px}
+.vpanel .lsec{margin:0;border:1.5px solid #6FA67A;border-radius:12px;overflow:hidden;background:#fff}
+.vpanel .lsec>h3{display:flex;justify-content:space-between;font-size:14px;padding:3px 12px;margin:0;border-radius:0;border-bottom:1.5px solid #6FA67A}.vpanel .lsec>h3 small{font-size:12.5px;font-weight:700}
+.vpanel .lsec .lrow.nrow,.vpanel .lsec .kcard{border-bottom:1px solid #DCE8D4;margin-left:0;padding:0 4px}.vpanel .lsec .lrow.nrow:last-child,.vpanel .lsec .kcard:last-child{border-bottom:0}
+.vpanel .lsec .lrow.nrow:not(.grp) .lgrid{min-height:36px;padding:0;gap:2px}
+.vpanel .lsec .okb{width:36px;height:36px;padding:7px}.vpanel .lsec .okb svg{width:22px;height:22px;border-width:2px;padding:2px}
+.vpanel .lsec .lrow.nrow:not(.grp) .lname{padding:3px 0}.vpanel .lsec .lrow.nrow:not(.grp) .lname::after{content:"";display:block;clear:both}
+.vpanel .lsec .lrow.nrow:not(.grp) .lnm{display:inline;font-size:15px;line-height:1.35;font-weight:700}
+.vpanel .lsec .lrow.nrow .lname small.lwho{float:right;font-size:13px;line-height:20px;margin:0 0 0 10px;white-space:nowrap}
+.vpanel .lsec .lrow.nrow .lmore{width:48px;height:36px;font-size:18px}
+.vpanel .lsec .khead{min-height:36px;gap:2px}.vpanel .lsec .kopen{min-height:36px;padding:3px 0;gap:4px}.vpanel .lsec .kopen .ktitle{font-size:15px;line-height:1.35;font-weight:700}.vpanel .lsec .kar{width:48px}
+.vpanel .lsec .lrow.grp .lgrid{min-height:36px;padding:0 0 0 8px}.vpanel .lsec .lrow.grp .lname{font-size:15px}.vpanel .lsec .lrow.grp .lnm{font-size:15px}.vpanel .lsec .lrow.grp .lhint{min-height:30px;padding:1px 10px;font-size:13px;margin:0}
+.vpanel .lsec .cutr{width:48px;height:32px;border-radius:10px;font-size:13px}.vpanel .lsec .lname .lhint{float:right;min-height:30px;padding:1px 10px;font-size:13px;margin:0 0 0 8px}.vpanel .lsec .kbody{padding:2px 8px 14px}
+.vpanel .cutb{margin:4px auto}.vpanel .other{margin:0 -8px -10px}
