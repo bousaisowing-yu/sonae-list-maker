@@ -90,6 +90,23 @@ let bad = 0; const ok = (n, v, x = "") => { console.log((v ? "○ " : "× ") + n
     const w = q.locator(".qfrow .xw"), pop = q.locator("#xpop"), n = () => q.evaluate(() => S.family.length + "," + document.querySelector(".qflist").getBoundingClientRect().top); const a = await n();
     await w.first().click(); const t1 = (await pop.innerText()).replace(/[\u200b\u2060]/g, ""), in1 = await pop.evaluate(e => { const r = e.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight; }), a1 = await n(); await w.first().click(); const c1 = await pop.count(); await w.first().click(); await q.locator(".wzq").click();
     ok("下線の言葉：押すと説明が出て、画面は動かず、もう一度押すか外を押すと閉じる", t1 === "65歳以上の人です。" && in1 && a === a1 && !c1 && await pop.count() === 0 && (await q.evaluate(() => [...document.querySelectorAll(".one1")].every(e => e.getClientRects().length === 1))));
+    /* 入力する画面は、ホーム・わが家のデータ・備えるコトの、どこから開いても、最初の質問と同じ大きさ。全部の画面を開いて、1つも抜けがないか見る */
+    { const r = await q.evaluate(() => { const keep = JSON.stringify(S), bad = [], px = (e, k) => parseFloat(getComputedStyle(e)[k]); let n = 0;
+        S.ui.wiz = null; if (!S.pets.length) ACT.wzPetAdd({dataset:{kind:"dog"}}); if (!S.family.length) S.family.push(mkMember("adult")); if (!S.rooms.length) S.rooms.push({id:"rt", name:"寝室", kind:"room", red:Object.keys(THINGS).slice(0, 4), things:{fall:[],drop:[],move:[],fly:[]}, other:{fall:"",drop:"",move:"",fly:""}, safe:"", near:"", block:"", picks:[]});
+        const off = () => { S.ui.dz = S.ui.pz = S.ui.hz = S.ui.rz = null; };
+        const see = w => { render(false); n++; const o = document.querySelector(".ippop"), h = o && o.querySelector(".wzq"); if (!h) return bad.push(w + "：出ない"); if (px(h, "fontSize") > 20 || o.offsetWidth > 376) bad.push(w + "：題か幅が大きい");
+          o.querySelectorAll("main input:not([type=checkbox]):not([type=radio]),main select").forEach(e => { if (e.offsetWidth && (e.offsetHeight > 50 || e.offsetHeight < 44 || px(e, "fontSize") < 16)) bad.push(w + "：欄 " + e.offsetHeight); });
+          o.querySelectorAll("main .opt span,main .wzb,main .btn,main .rzchips button,main .rzbig button").forEach(e => { if (e.offsetWidth && !e.closest(".zdelb") && (e.offsetHeight < 43 || e.offsetHeight > 70)) bad.push(w + "：押す所 " + e.offsetHeight + e.textContent.slice(0, 8)); }); };
+        for (const tab of ["home", "data", "koto"]){ S.ui.tab = tab; off(); const m = S.family[0], p = S.pets[0], rm = S.rooms[0];
+          S.ui.dz = {who:""}; see(tab + "家族"); dzSteps(m).forEach(k => { S.ui.dz = {who:m.id, k}; see(tab + k); }); off();
+          S.ui.pz = {who:""}; see(tab + "ペット"); pzSteps(p).forEach(k => { S.ui.pz = {who:p.id, k}; see(tab + k); }); off();
+          S.ui.hz = {k:"h1"}; hzSteps().forEach(k => { S.ui.hz = {k}; see(tab + k); }); off();
+          S.ui.rz = {mode:"room", who:""}; see(tab + "部屋"); rzRoomSteps(rm).forEach(k => { S.ui.rz = {mode:"room", who:rm.id, k}; see(tab + k); });
+          S.ui.rz = {mode:"place", who:""}; see(tab + "場所"); ["hz", "terrain", "shindo", "nankai", "prob"].forEach(k => { S.ui.rz = {mode:"place", who:"home", staff:k !== "hz", k}; see(tab + k); }); off(); }
+        /* 備えるコトの「入力する」ボタンから */
+        S.ui.tab = "koto"; const gos = buildKoto().filter(x => x.go && /^(data|risk)$/.test(x.go.tab)); gos.forEach(x => { off(); go(x.go.tab, x.go.anchor); see("コト " + x.go.label); }); off();
+        S = JSON.parse(keep); render(false); return {n, gos:gos.length, bad:bad.slice(0, 12)}; });
+      ok("わが家の情報を入れる画面は、どこから開いても、全部、最初の質問と同じ大きさ", r.n > 90 && r.gos > 2 && !r.bad.length, JSON.stringify(r)); }
     { await q.evaluate(() => { S.places = []; S.ui.wiz = 6; render(false); }); const top0 = await q.evaluate(() => document.querySelector(".rzform").getBoundingClientRect().top + scrollY);
       for (const [k, n] of [["work", ""], ["school", "みどり小学校"], ["other", "祖父母の家"]]) { await q.selectOption("#rzf-kind", k); await q.fill("#rzf-name", n); await q.locator("[data-act=rzReg]").click(); }
       const r = await q.evaluate(() => { const f = document.querySelector(".rzform").getBoundingClientRect(), w = [...document.querySelectorAll(".wzreg .wzp")], z = w[2].getBoundingClientRect(); return {t:w.map(e => e.querySelector("b").textContent.replace(/[\u200b\u2060]/g, "")).join(), below:w[0].getBoundingClientRect().top > f.bottom, h:Math.max(...w.map(e => e.offsetHeight)), see:z.bottom <= document.querySelector(".wznav").getBoundingClientRect().top, top:f.top + scrollY}; });

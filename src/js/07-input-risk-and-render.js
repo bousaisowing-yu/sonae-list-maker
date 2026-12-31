@@ -57,7 +57,7 @@ function rzShell(){
   if (z.mode === "room" && !z.who){
     const have = new Set(S.rooms.map(r => r.name));
     return listShell("家の中の安全（部屋ごと）", "入れる部屋を選んでください。寝ている時間が長い、寝室から始めるのがおすすめです。", (S.rooms.length ? roomsSorted().map(r => `<div class="wzp${roomDone(r) ? " on" : ""}"><div class="wzph"><b>${esc(roomTitle(r))}<small class="dzprog">${roomDone(r) ? "入力済み" : "まだ"}${delBtn(r.id, "rzDelRoom")}</small></b><button type="button" class="wzb${roomDone(r) ? " sel" : ""}" data-act="rzWho" data-id="${r.id}">${roomDone(r) ? "✓ 見直す" : "入れる"}</button></div>${delRow(r.id, "rzDelRoom")}</div>`).join("") : `<p class="small">まだ部屋が入っていません。下から足してください。</p>`)
-      + `<span class="lbl">部屋を足す</span><div class="opts">${ROOM_PRESETS.slice().sort((a, b) => roomSortKey({name:a[0], kind:a[1]}) - roomSortKey({name:b[0], kind:b[1]})).filter(([n]) => !have.has(n) || n === "個室").map(([n, k]) => `<button class="btn ghost small" data-act="rzAddRoom" data-name="${n}" data-kind="${k}">＋ ${n}</button>`).join("")}<button class="btn ghost small" data-act="rzAddRoom" data-name="" data-kind="room">＋ その他</button></div>`, "rzMenu", "← ホームへ");
+      + `<span class="lbl">部屋を足す</span><div class="opts">${ROOM_PRESETS.slice().sort((a, b) => roomSortKey({name:a[0], kind:a[1]}) - roomSortKey({name:b[0], kind:b[1]})).filter(([n]) => !have.has(n) || n === "個室").map(([n, k]) => `<button class="btn ghost small" data-act="rzAddRoom" data-name="${n}" data-kind="${k}">＋ ${n}</button>`).join("")}<button class="btn ghost small" data-act="rzAddRoom" data-name="" data-kind="room">＋ その他</button></div>`, "", "");
   }
   if (z.mode === "place" && !z.who){
     const kindL = plKindL;
@@ -66,7 +66,7 @@ function rzShell(){
         <div class="rz2"><button type="button" class="wzb${placeDone(p) ? " sel" : ""}" data-act="rzWho" data-id="${p.id}">${placeDone(p) ? "✓ " : ""}ハザードマップ<small>${placeDone(p) ? "入力済み" : "未入力"}</small></button><button type="button" class="wzb${staffDone(p) ? " sel" : ""}" data-act="rzStaff" data-id="${p.id}">${staffDone(p) ? "✓ " : ""}揺れやすさ<small>${staffDone(p) ? "入力済み" : "未入力"}</small></button></div></div>`; }).join("");
     z.staff = false;
     return listShell("場所ごとのリスク", "最初の質問で登録した場所が並んでいます。場所ごとに「ハザードマップ」を入れてください。「揺れやすさ」（土地の成り立ち・震度など）は、分かる範囲でかまいません。分からなければ、相談や訪問の時に、防災Sowingのスタッフが調べて入れます。", rows
-      + `<button class="btn block big" data-act="rzStartPlaces">全部の場所のハザードマップを順番に入れる（${allPlaces().length}か所）</button><p class="tiny muted">場所を増やしたり消したりする時は、「わが家のデータ」の「最初の質問に、もう一度答える」を押してください。</p>`, "rzMenu", "← ホームへ");
+      + `<button class="btn block big" data-act="rzStartPlaces">全部の場所のハザードマップを順番に入れる（${allPlaces().length}か所）</button><p class="tiny muted">場所を増やしたり消したりする時は、「わが家のデータ」の「最初の質問に、もう一度答える」を押してください。</p>`, "", "");
   }
   if (z.mode === "room"){ const r = S.rooms.find(x => x.id === z.who); if (!r){ z.who = ""; return rzShell(); } const st = rzRoomSteps(r); let j = st.indexOf(z.k); if (j < 0){ j = 0; z.k = st[0]; } return stepShell(roomTitle(r), RZR_T[z.k], rzRoomBody(r, z.k) + askBox([r.id + ":" + z.k]), j, st.length); }
   const p = placeOf(z.who); if (!p){ z.who = ""; return rzShell(); } const st = rzPlaceSteps(p); let j = st.indexOf(z.k); if (j < 0){ j = 0; z.k = st[0]; } return stepShell(p.label + (z.staff ? "：揺れやすさ" : ""), RZP_T[z.k], (z.staff && j === 0 ? `<p class="small muted">分かる範囲で入れてください。分からなければ、飛ばしてかまいません。相談や訪問の時に、防災Sowingのスタッフが調べて入れることもできます。</p>` : "") + rzPlaceBody(p, z.k) + askBox((z.staff ? [] : [p.id + ":hz"]).concat(MAPS.map(m => "map:" + m.k))), j, st.length, true);

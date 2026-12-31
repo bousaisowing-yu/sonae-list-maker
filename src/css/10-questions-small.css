@@ -45,8 +45,5 @@
 .wq .wzreg{gap:4px}.wq .wzreg .wzp{padding:0 4px 0 12px;gap:0;border-width:1.5px;border-radius:12px}.wq .wzreg .wzph{min-height:44px;gap:6px}.wq .wzreg .wzph b{font-size:15.5px;line-height:1.35}
 .wq .wzreg .zdelb{min-width:44px;min-height:44px;padding:0 6px;align-self:center}.wq .wzreg .zdel{margin:0 8px 8px 0}
 .wzreg .new{animation:plnew 1.6s ease-out}@keyframes plnew{0%,40%{background:#FFF1B8}}
-/* 家族・ペット・部屋・場所の一覧も、「消す」を行の中に入れて低くする */
-.ippop .wzppl{gap:6px}.ippop .wzp{padding:6px 10px 6px 12px;gap:4px;border-width:1.5px;border-radius:14px}.ippop .wzph{min-height:46px}.ippop .wzph b{font-size:17px;line-height:1.3}
-.ippop .dzprog .zdelb{font-size:13px;min-height:32px;padding:0 10px;margin:-6px 0;vertical-align:middle}.ippop .rz2{margin-top:0}.ippop .rz2 .wzb{padding:4px 6px;font-size:15px}
 @media (prefers-reduced-motion:reduce){.wzreg .new{animation:none}}
 .wq main > .card > .lbl:has(+ .wzreg){margin:2px 0 -4px}

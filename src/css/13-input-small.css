@@ -1,0 +1,51 @@
+/* わが家の情報を入れる画面（家族・ペット・建物・部屋・場所）を、最初の質問（10-questions-small.css）と同じ大きさ・余白・並べ方にする。
+   どの画面も .ippop の中に出るので、画面ごとに書かず、ここだけで全部にきかせる。画面を足した時も、そのままそろう。
+   押す所は 44px、文字を入れる欄は 16px より小さくしない */
+.ippop{width:min(94vw,376px);border-width:2px;border-radius:22px;background:#fff}
+@media (min-width:700px){.ippop{width:460px}}
+.ippop .wz .wrap{padding:12px 14px 10px}.ippop .wzlogo{display:none}
+.ippop .wzstep{margin:0 0 8px;gap:5px}.ippop .wzstep b{font-size:14.5px;text-align:center}.ippop .wzstep .wzdots i{height:6px}
+.ippop main > .card{padding:0;gap:10px;border:0;border-radius:0;background:none;box-shadow:none;outline:0}.ippop main > .card::before,.ippop main > .card::after{display:none}
+.ippop .wzq{font-size:20px;line-height:1.4;margin:0;text-align:center;text-wrap:balance}.ippop .wzhint{font-size:14.5px;line-height:1.55;margin:0;text-align:center}
+/* 欄 */
+.ippop .field{gap:4px}.ippop .lbl{font-size:14.5px;line-height:1.4}.ippop .card > .lbl:not(.vh){margin-bottom:-6px}
+.ippop input:is([type=text],[type=tel],[type=number],[type=month],[type=date]),.ippop select,.ippop textarea{min-height:46px;font-size:16px;font-weight:400;padding:6px 12px}
+.ippop select{padding-right:36px}.ippop textarea{height:64px;min-height:64px;line-height:1.5}.ippop .agebox{min-height:44px;font-size:15px;padding:4px 12px;border-width:1.5px}
+.ippop .field.inl{display:grid;grid-template-columns:104px minmax(0,1fr);align-items:center;gap:8px}
+.ippop .grid2{grid-template-columns:1fr;gap:10px}.ippop .field > .grid2{grid-template-columns:1.3fr 1fr;gap:6px}.ippop .field > .grid2 input{padding:6px 8px}
+/* 「なし」「分からない」は、欄の名前の右に。名前が題と同じで出ない時は、入れる所の右に */
+.ippop .field:has(> .nonewrap:not([hidden])){display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 8px}
+.ippop .field:has(> .nonewrap:not([hidden])) > *{grid-column:1/-1}.ippop .field:has(> .nonewrap:not([hidden])) > .lbl:not(.vh){grid-column:1;grid-row:1}
+.ippop .field > .nonewrap:not([hidden]){grid-column:2;grid-row:1;margin:0}.ippop .field:has(> .nonewrap:not([hidden])) > .lbl.vh + *{grid-column:1;grid-row:1}
+.ippop .nonewrap .opt span{padding:4px 10px;border-width:1.5px}
+/* 選ぶ物：横いっぱいに2つずつ */
+.ippop .opts{display:grid;grid-template-columns:1fr 1fr;gap:6px}.ippop .opts .opt,.ippop .opts .opt span{width:100%;box-sizing:border-box}.ippop .opts .opt span{height:100%}
+.ippop .opt span{min-height:44px;font-size:14.5px;line-height:1.3;padding:4px 7px 4px 8px;gap:5px;border-radius:12px}.ippop .opt span::before{width:18px;height:18px}.ippop .opt input:checked + span::before{font-size:12.5px;line-height:14px}
+.ippop .opts:not(.yn) .opt:last-child:nth-child(odd):not(:only-child){grid-column:1/-1}.ippop .opts:not(.yn) .opt:last-child:nth-child(odd):not(:only-child) span{justify-content:center}
+.ippop .opts.yn{display:grid;gap:0;align-self:stretch}.ippop .opts.yn:has(.opt:only-child){grid-template-columns:1fr}.ippop .opts.yn .opt{min-width:0}.ippop .opts.yn .opt span{justify-content:center}
+.ippop .sub{padding:10px;gap:8px}.ippop .sub-h{font-size:15.5px;border-left-width:4px;padding-left:8px}
+.ippop .sub .opts:not(.yn):not(.col){display:flex}.ippop .sub .opts:not(.yn):not(.col) .opt{width:auto;flex:1 1 auto}.ippop .sub .opts:not(.yn):not(.col) .opt span{padding:4px 9px}
+.ippop .sub:not(.cond) .field.inl{grid-template-columns:48px minmax(0,1fr)}
+.ippop .pick{padding:9px 10px;gap:10px;border-width:1.5px;border-radius:12px;font-size:15px}.ippop .pick input{width:22px;height:22px;margin:0}
+.ippop .howlist{font-size:14.5px;line-height:1.5;gap:3px}.ippop .stdbox{font-size:14.5px;line-height:1.5;padding:8px 10px;border-width:1.5px}.ippop .stdbox b{font-size:15.5px}.ippop .info,.ippop .small{font-size:14px;line-height:1.5}
+/* 地図を見て入れる画面 */
+.ippop .rzlite{gap:8px}.ippop .rzhow{font-size:14.5px;line-height:1.5;padding:8px 10px 8px 28px}.ippop .rkcard{padding:0;border:0;gap:8px;background:none;box-shadow:none}
+.ippop .rkcard select,.ippop .rkcard input[type=text]{min-height:46px;font-size:16px;border-width:2px;border-radius:12px}.ippop .rknote{font-size:14px;line-height:1.5;margin:0;padding:8px 10px}
+.ippop .rzchips{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}.ippop .rzchips button,.ippop .rzbig button{min-height:44px;font-size:15px;padding:4px 6px;border-radius:12px}.ippop .rzbig{gap:6px}
+.ippop .rzchips button:last-child:nth-child(3n+1){grid-column:1/-1}
+.ippop .howto ol{font-size:14.5px !important;line-height:1.55}.ippop .rzlite > .opt span{width:100%;box-sizing:border-box;justify-content:center}
+/* ボタン */
+.ippop main .btn{min-height:44px;font-size:15.5px;padding:6px 14px}.ippop main .btn.small{font-size:14.5px;padding:4px 12px}.ippop .askbox{margin-top:0}
+.ippop .wznav{padding:8px 14px 8px;border-radius:0 0 20px 20px}.ippop .wznav-in{gap:2px}.ippop .wznav .btn{min-height:48px;font-size:17px}.ippop .wznav .linkbtn{min-height:36px;font-size:14px}
+/* 一覧：1つを1行に。「消す」は行の中に入れる */
+.ippop .wzppl{gap:5px}.ippop .wzp{padding:3px 6px 3px 12px;gap:4px;border-width:1.5px;border-radius:12px}.ippop .wzph{min-height:46px;gap:6px}.ippop .wzph b{font-size:16px;line-height:1.3}
+.ippop .wzph .wzb{min-height:44px;font-size:15px;padding:0 10px;border-width:1.5px}.ippop .wzp .zdel{margin:0 4px 6px 0}
+.ippop .dzprog{font-size:12.5px}.ippop .dzprog .zdelb{font-size:13px;min-height:32px;padding:0 10px;margin:-6px 0;vertical-align:middle}
+.ippop .rz2{margin:0 0 3px;gap:6px}.ippop .rz2 .wzb{min-height:44px;padding:2px 6px;font-size:14.5px;gap:0;border-width:1.5px;line-height:1.3}
+.ippop .wzp:has(.rz2) .wzph{min-height:28px}.ippop .wzp:has(.rz2){padding-right:12px;padding-bottom:6px}
+@media (max-width:374px){.ippop .wz .wrap{padding:10px 10px 8px}.ippop .wzq{font-size:18.5px}.ippop .field.inl{grid-template-columns:100px minmax(0,1fr)}.ippop .field.inl .lbl{font-size:14px}.ippop .field > .grid2{grid-template-columns:1fr}.ippop .opt span{font-size:14px;padding:4px 5px 4px 6px;gap:4px}.ippop .opt span::before{width:16px;height:16px}.ippop .opt input:checked + span::before{font-size:11px;line-height:12px}.ippop .wznav{padding:8px 10px}}
+/* わが家のデータ：開いた時の一覧も、同じ低さに */
+.dtsec > .membody:not([hidden]){padding:6px 12px 12px;gap:8px}.dtsec .membody .stack{gap:6px}.dtsec .fvcard{border-width:1.5px;border-radius:12px}
+.dtsec .fvhead{min-height:48px;align-items:center;padding:5px 12px;gap:2px 8px}.dtsec .fvhead b{font-size:16px;line-height:1.3}.dtsec .fvhead small{font-size:12.5px}.dtsec .fvtop > .fvhead{padding-right:100px}
+.dtsec .fvin{min-height:44px;right:2px;padding:4px 12px;font-size:14.5px;background-clip:padding-box;border:3px solid transparent;box-shadow:none}
+.dtsec .membody > .btn.block,.dtsec .membody .addrow,.dtsec .membody .secclose{min-height:44px;font-size:15px;padding:6px 14px;margin-top:0}
