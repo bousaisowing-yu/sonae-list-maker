@@ -3,10 +3,13 @@ let PENDING = false;
 function ageOf(b){ const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(b || ""); if (!m) return null; const n = new Date(); let a = n.getFullYear() - +m[1]; if (n.getMonth() + 1 < +m[2] || (n.getMonth() + 1 === +m[2] && n.getDate() < +m[3])) a--; return a >= 0 && a < 130 ? a : null; }
 function ageText(b){ const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(b || ""); if (!m) return ""; const n = new Date(); let mo = (n.getFullYear() - +m[1]) * 12 + (n.getMonth() + 1 - +m[2]); if (n.getDate() < +m[3]) mo--; if (mo < 0 || mo > 1560) return ""; if (mo < 12) return mo + "か月"; if (mo < 36) { const y = Math.floor(mo / 12), r = mo % 12; return y + "歳" + (r ? r + "か月" : ""); } return Math.floor(mo / 12) + "歳"; }
 function subText(b){ const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(b || ""); if (!m) return ""; const a = ageText(b); return m[1] + "年" + Number(m[2]) + "月" + Number(m[3]) + "日" + (a ? "・" + a : ""); }
+/* 入力の小さな画面を閉じた時の行き先。備えるコト・モノから開いた時は、そこにもどる */
+const zHome = () => { if (!["data","risk","koto","mono"].includes(S.ui.tab)) S.ui.tab = "home"; };
 const TEXTY = new Set(["text","tel","number","month","date","search","textarea"]);
 function todayStr(){ const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
 function afterChange(p){
   const ms = /^todo\.(.+)\.st$/.exec(p);
+  if (ms){ if (!CPIN[ms[1]]) S.todo[ms[1]].on = true; if (ms[1] === "kimeru" && (S.km || {}).auto) S.km.auto = false; }   /* 「未着手」にもどしても、一覧からは消さない */
   if (ms && String(getPath(p)) === "3"){ const t = S.todo[ms[1]] = S.todo[ms[1]] || {}; t.doneAt = todayStr(); }
   if (/^family\.\d+\.age$/.test(p)){
     const a = getPath(p);
@@ -145,18 +148,18 @@ const ACT = {
   pzWho: t => { S.ui.pz = {who:t.dataset.id, k:"name"}; save(); render(false); window.scrollTo(0, 0); },
   pzAdd: () => { ACT.wzPetAdd({dataset:{kind:"dog"}}); const p = S.pets[S.pets.length - 1]; S.ui.pz = {who:p.id, k:"name"}; save(); render(false); window.scrollTo(0, 0); },
   szNext: t => { if (S.ui.rz){ const z = S.ui.rz, isR = z.mode === "room", it = isR ? S.rooms.find(x => x.id === z.who) : placeOf(z.who), st = it ? (isR ? rzRoomSteps(it) : rzPlaceSteps(it)) : [], j = st.indexOf(z.k); if (!it || j >= st.length - 1){ if (it) endToast(isR ? roomTitle(it) : it.label, isR ? roomDone(it) : z.staff ? staffDone(it) : placeDone(it), t); const ps = allPlaces(), nx = !isR && z.seq ? ps[ps.findIndex(p => p.id === z.who) + 1] : null; if (nx){ z.who = nx.id; z.k = "haz"; } else { z.who = ""; z.seq = false; } } else z.k = st[j + 1]; save(); render(false); window.scrollTo(0, 0); return; }
-    if (S.ui.hz){ const st = hzSteps(), j = st.indexOf(S.ui.hz.k); if (j >= st.length - 1){ S.ui.hz = null; if (S.ui.tab !== "data" && S.ui.tab !== "risk") S.ui.tab = "home"; endToast("自宅の建物", true, t); } else S.ui.hz.k = st[j + 1]; }
+    if (S.ui.hz){ const st = hzSteps(), j = st.indexOf(S.ui.hz.k); if (j >= st.length - 1){ S.ui.hz = null; zHome(); endToast("自宅の建物", true, t); } else S.ui.hz.k = st[j + 1]; }
     else if (S.ui.pz){ const p = S.pets.find(x => x.id === S.ui.pz.who), st = pzSteps(p), j = st.indexOf(S.ui.pz.k); if (!p || j >= st.length - 1){ S.ui.pz = {who:""}; if (p) endToast(petName(p, S.pets.indexOf(p)), true, t); } else S.ui.pz.k = st[j + 1]; }
     save(); render(false); window.scrollTo(0, 0); },
   szBack: () => { if (S.ui.rz){ const z = S.ui.rz, isR = z.mode === "room", it = isR ? S.rooms.find(x => x.id === z.who) : placeOf(z.who), st = it ? (isR ? rzRoomSteps(it) : rzPlaceSteps(it)) : [], j = st.indexOf(z.k); if (j <= 0) z.who = ""; else z.k = st[j - 1]; save(); render(false); window.scrollTo(0, 0); return; }
-    if (S.ui.hz){ const st = hzSteps(), j = st.indexOf(S.ui.hz.k); if (j <= 0){ S.ui.hz = null; if (S.ui.tab !== "data" && S.ui.tab !== "risk") S.ui.tab = "home"; } else S.ui.hz.k = st[j - 1]; }
+    if (S.ui.hz){ const st = hzSteps(), j = st.indexOf(S.ui.hz.k); if (j <= 0){ S.ui.hz = null; zHome(); } else S.ui.hz.k = st[j - 1]; }
     else if (S.ui.pz){ const st = pzSteps(S.pets.find(x => x.id === S.ui.pz.who)), j = st.indexOf(S.ui.pz.k); if (j <= 0) S.ui.pz = {who:""}; else S.ui.pz.k = st[j - 1]; }
     save(); render(false); window.scrollTo(0, 0); },
   szList: () => { if (S.ui.rz){ S.ui.rz.who = ""; save(); render(false); window.scrollTo(0, 0); return; }
-    if (S.ui.hz){ S.ui.hz = null; if (S.ui.tab !== "data" && S.ui.tab !== "risk") S.ui.tab = "home"; } else S.ui.pz = {who:""}; save(); render(false); window.scrollTo(0, 0); },
+    if (S.ui.hz){ S.ui.hz = null; zHome(); } else S.ui.pz = {who:""}; save(); render(false); window.scrollTo(0, 0); },
   rzRooms: () => { S.ui.rz = {mode:"room"}; S.ui.zDel = ""; save(); render(false); window.scrollTo(0, 0); },
   rzOpen: () => { S.ui.rz = {mode:"place"}; save(); render(false); window.scrollTo(0, 0); },
-  rzMenu: () => { S.ui.rz = null; if (S.ui.tab !== "data" && S.ui.tab !== "risk") S.ui.tab = "home"; S.ui.zDel = ""; save(); render(false); window.scrollTo(0, 0); },
+  rzMenu: () => { S.ui.rz = null; zHome(); S.ui.zDel = ""; save(); render(false); window.scrollTo(0, 0); },
   rzMode: t => { S.ui.rz = {mode:t.dataset.v, who:""}; save(); render(false); window.scrollTo(0, 0); },
   rzWho: t => { const z = S.ui.rz; z.who = t.dataset.id; z.seq = false; z.staff = false; z.k = z.mode === "room" ? rzRoomSteps(S.rooms.find(x => x.id === z.who))[0] : rzPlaceSteps(placeOf(z.who))[0]; save(); render(false); window.scrollTo(0, 0); },
   rzAddRoom: t => { S.rooms.push({id:uid(), name:t.dataset.name || "", kind:t.dataset.kind || "room", red:[], things:{fall:[],drop:[],move:[],fly:[]}, other:{fall:"",drop:"",move:"",fly:""}, safe:"", near:"", block:"", picks:[]}); const r = S.rooms[S.rooms.length - 1]; S.ui.rz = {mode:"room", who:r.id, k:rzRoomSteps(r)[0]}; save(); render(false); window.scrollTo(0, 0); },
@@ -177,7 +180,7 @@ const ACT = {
   dzNext: t => { const z = S.ui.dz, m = S.family.find(x => x.id === z.who); if (!m) return; const st = dzSteps(m), j = st.indexOf(z.k); if (j >= st.length - 1){ S.ui.dz = {who:""}; { const g = gStat(m); endToast(wzLabel(m) + "さん", g.n === g.t, t); } } else z.k = st[j + 1]; save(); render(false); window.scrollTo(0, 0); },
   dzBack: () => { const z = S.ui.dz, m = S.family.find(x => x.id === z.who); const st = m ? dzSteps(m) : [], j = st.indexOf(z.k); if (j <= 0) S.ui.dz = {who:""}; else z.k = st[j - 1]; save(); render(false); window.scrollTo(0, 0); },
   dzList: () => { S.ui.dz = {who:""}; save(); render(false); window.scrollTo(0, 0); },
-  dzClose: () => { const mono = S.ui.zFrom && S.ui.zTab === "mono" && S.ui.tab === "mono"; S.ui.dz = null; S.ui.pz = null; S.ui.rz = null; S.ui.hz = null; S.ui.zFrom = false; S.ui.zDel = ""; if (mono){ save(); render(true); return; } if (S.ui.tab !== "data" && S.ui.tab !== "risk") S.ui.tab = "home"; save(); render(false); window.scrollTo(0, 0); },
+  dzClose: () => { const back = S.ui.tab === "mono" || S.ui.tab === "koto"; S.ui.dz = null; S.ui.pz = null; S.ui.rz = null; S.ui.hz = null; S.ui.zFrom = false; S.ui.zDel = ""; if (back){ save(); render(true); return; } zHome(); save(); render(false); window.scrollTo(0, 0); },
   wzPop: t => { S.ui.wzPop = +t.dataset.i; render(true); },
   wzPopClose: () => { S.ui.wzPop = null; save(); render(true); },
   wzCare: t => { const m = S.family[+t.dataset.i], k = t.dataset.k, on = !wzOn(m, k); m.cares = m.cares || {};
@@ -215,9 +218,6 @@ const ACT = {
     const n = document.querySelector(".mtabs"); if (n && mt) window.scrollTo(0, window.scrollY + n.getBoundingClientRect().top - top0); else window.scrollTo(0, 0); },
   kotoWant: t => { const id = t.dataset.id, bak = JSON.stringify(S.todo[id] || {}), q = (S.todo[id] = S.todo[id] || {}); q.on = true; delete q.hide; S.ui.open["k:" + id] = false; delete CPIN[id]; save(); render(true); SH_Y = null;
     toast(`「${W_TODO}」に入れました`, () => { S.todo[id] = JSON.parse(bak); save(); render(true); }); },
-  kotoDone: t => { const id = t.dataset.id, it = buildKoto().find(x => x.id === id); if (!it) return; const on = kSt(it) !== 3, bak = JSON.stringify(S.todo[id] || {}), km = (S.km || {}).auto, q = (S.todo[id] = S.todo[id] || {});
-    q.on = true; q.st = on ? 3 : 0; if (on) q.doneAt = todayStr(); if (id === "kimeru" && km) S.km.auto = false; S.ui.open["k:" + id] = false; delete KPIN[id]; delete CPIN[id]; delete q.hide; save();
-    moveRow(t, on, toView(on), () => { S.todo[id] = JSON.parse(bak); if (id === "kimeru" && km) S.km.auto = km; save(); render(true); }); },
   hideM: t => { const k = t.dataset.k, hmName = ((t.closest(".icard") || document).querySelector(".iname") || {}).textContent || "品物"; S.mono[k] = S.mono[k] || {}; S.mono[k].hide = true;
     const ic = t.closest(".icard"), nb = ic && (ic.nextElementSibling && ic.nextElementSibling.classList.contains("icard") ? ic.nextElementSibling : (ic.previousElementSibling && ic.previousElementSibling.classList.contains("icard") ? ic.previousElementSibling : null)), nid = nb && nb.id, ntop = ic ? Math.max(ic.getBoundingClientRect().top, 80) : 0;
     save(); render(true);
@@ -235,7 +235,7 @@ const ACT = {
   wsShow: t => { const w = t.dataset.w, i = t.dataset.i, y = window.scrollY; setPath(`wstock.${w}.hide.${i}`, false); save(); render(false); window.scrollTo(0, y); },
   wsAdd: t => { const w = t.dataset.w, el = document.getElementById("wsadd-" + w), n = el ? el.value.trim() : ""; if (!n) return; const y = window.scrollY; setPath(`wstock.${w}.extra`, ((S.wstock && S.wstock[w] && S.wstock[w].extra) || []).concat([{id:"x" + Date.now().toString(36), n}])); save(); render(false); window.scrollTo(0, y); },
   toggle: t => { const id = t.dataset.id, pop = /^(m[ein].*@|k:)/.test(id), was = S.ui.open[id]; if (pop && was) return sheetClose();
-    if (pop){ closePops(); if (id.startsWith("k:")){ const k = id.slice(2); if (t.closest && t.closest(".obox")) CPIN[k] = true; else KPIN[k] = viewDone("koto"); } else EXP0 = expOf(id); const q = popAt(id).r; STOCK0 = q && isStock(q) ? stockKey(q) : ""; }
+    if (pop){ closePops(); if (id.startsWith("k:")){ const k = id.slice(2); if (t.closest && t.closest(".obox")) CPIN[k] = true; else { KPIN[k] = viewDone("koto"); if (k !== "ask-all") (S.todo[k] = S.todo[k] || {}).on = true; } }   /* 一覧から開いた物は、中の入力を変えても、一覧から消さない */ else EXP0 = expOf(id); const q = popAt(id).r; STOCK0 = q && isStock(q) ? stockKey(q) : ""; }
     S.ui.open[id] = !was; save(); render(); },
   ownWhy: t => { S.ui.kwhy = t.dataset.id; save(); render(); const i = S.customKoto.findIndex(c => c.id === t.dataset.id), e = i >= 0 && document.querySelector(`[data-p="customKoto.${i}.why"]`); if (e) e.focus(); },
   readDone: () => { const q = readSt() === 3 ? 0 : 3, o = S.todo["s-read"] = S.todo["s-read"] || {}; o.on = true; o.st = q; if (q === 3) o.doneAt = todayStr(); save(); render(true); },

@@ -22,7 +22,7 @@ function introPic(name){
       $(".cutb").forEach(e => e.remove()); [...add.parentNode.children].forEach(e => e !== add && e.remove()); [...add.querySelectorAll(".lrow")].slice(1).forEach(e => e.remove());
       box.querySelectorAll(".lsec h3 small, .obtn").forEach(e => e.remove());
     } else {
-      ["kimeru", "talk"].forEach(id => { S.todo[id] = {st:3}; }); S.ui.tab = "koto"; S.ui.kdone = true; tpl.innerHTML = screenKoto(); $(".kcard").slice(2).forEach(e => e.remove());
+      ["flash@s", "stove@s"].forEach(k => { S.mono[k] = {need:true, have:true}; }); S.ui.tab = "mono"; S.ui.mtab = "s"; S.ui.mdone = true; tpl.innerHTML = screenMono(); $(".lrow").slice(2).forEach(e => e.remove());
     }
     $("[id]").forEach(e => e.removeAttribute("id")); $("[data-act]").forEach(e => e.removeAttribute("data-act")); $("[tabindex]").forEach(e => e.removeAttribute("tabindex"));
     IN_PIC[name] = `<div class="inpic" role="img" aria-label="${name === "list" ? "一覧の絵。いらないモノは「はずす」、足りないモノは「追加」を押します" : "備え完了の一覧の絵"}"><div inert aria-hidden="true">${box.querySelector(".vwrap").outerHTML}</div></div>`;

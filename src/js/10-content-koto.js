@@ -96,6 +96,23 @@ const readNames = k => k === "infant" || Array.isArray(k) ? "" : S.family.filter
 /* 同じ人の分は、名前を1回だけ書いて、まとめる */
 const readGroups = () => readRows().reduce((o, x) => { const g = o.find(y => y.who === x.who); if (g) g.rows.push(x); else o.push({who:x.who, names:readNames(x.care), rows:[x]}); return o; }, []);
 /* ===== 備えるコトの一覧を、入力から組み立てる ===== */
+/* 「わが家のデータ」に入れると終わるコト。入れたら消すのではなく、自動で「備え完了」にする（前は消えていて、「入れたのに消えた」となった）。
+   K_FIN は、入れ終わったかどうか。はじめから一覧にある物（KOTO_BASE）と、自分で一覧に入れた物（kWas）は、入れ終わっても残す */
+const landFin = id => { const l = S.land[id] || {}; return HAZ.some(([k]) => l[k] === "yes" || l[k] === "no") && !HAZ.some(([k]) => l[k] === "unk"); };
+const K_FIN = {
+  hazard: () => landFin("home"),
+  rooms: () => S.rooms.some(r => r.red.length && r.safe),
+  bldg: () => !!S.bldg.qual && S.bldg.qual !== "unknown",
+  "in-family": () => S.family.length > 0 && S.family.every(m => gFilled(m, "gb") && gFilled(m, "gc")),
+  "in-pet": () => S.pets.length > 0 && S.pets.every(x => { const g = petStat(x); return g.n >= g.t; }),
+  "in-house": () => !!(S.housing && S.bldg.structure && (S.bldg.year || U("b_year"))),
+  "in-risk": () => allPlaces().every(placeDone),
+  "b:papers": () => S.bldg.kakunin === "yes" || S.bldg.qual === "g3",
+  "b:diag": () => !!S.bldg.qual && !bldgOpts().some(o => o.key === "diag")
+};
+const kFin = id => K_FIN[id] ? K_FIN[id]() : String(id).startsWith("land-") ? landFin(String(id).slice(5)) : false;
+const kWas = id => { const t = S.todo[id] || {}; return t.on === true || (t.on !== false && t.st > 0); };
+const kAsk = id => !kFin(id) || kWas(id) || KOTO_BASE.includes(id);
 function buildKoto(){
   const L = [];
   const A = o => L.push(Object.assign({pri:"m", how:[], links:[], cares:[], src:"common"}, o));
@@ -111,32 +128,32 @@ function buildKoto(){
     facts:["セーフティーゾーンとは、次の5つがそろった場所\n①何も落ちてこない\n②何も倒れてこない\n③何も移動してこない\n④何も飛んでこない\n⑤建物に耐震性がある","ただし、必ず安全とは限らない。揺れの強さや、建物・家具の状態によっては、安全でなくなることがある"],
     how:["「地震 その時10のポイント」で、動き方の基本を確認する","家族が集まる時間をつくり、「揺れたら、自分はどこで身を守るか」を話す","セーフティーゾーンを家・職場・学校ごとに決める","話した内容を、下の欄に書く（防災手帳にも載ります）"],
     links:[{t:"東京消防庁「地震 その時10のポイント」のページを開く", u:"https://www.tfd.metro.tokyo.lg.jp/lfe/bou_topic/jisin/point10.html"}], ui:"talk"});
-  if (!S.bldg.qual || S.bldg.qual === "unknown")
+  if (kAsk("bldg"))
     A({id:"bldg", ph:0, pri:"h", src:"input", t:"自宅の耐震性能を確認する",
       why:"",
       how:["建築確認済証など、建築確認日が分かる書類を探す（旧耐震か新耐震かは、建築年ではなく、この日付で決まる）","耐震等級の書類（住宅性能評価書など）が、あるか探す","耐震診断を受けたことがあるか、家族や購入時の書類で確認する"],
       go:{tab:"data", anchor:"sec-bldg", label:"自宅の建物の情報を入力する"}});
   { const miss = S.family.filter(m => !gFilled(m, "gb") || !gFilled(m, "gc"));
-    if (miss.length) A({id:"in-family", ph:0, pri:"h", src:"input", t:"家族の情報を入れる（1人ずつ）",
+    if (miss.length || (S.family.length && kAsk("in-family"))) A({id:"in-family", ph:0, pri:"h", src:"input", t:"家族の情報を入れる（1人ずつ）",
       why:"名前・生年月日・持病・薬・アレルギー・助けや配慮がいることを入れると、その人に合った備えが、リストに増える。けがや病気で話せない時も、本人情報シートや防災手帳で、まわりの人に伝えられる。",
       how:["「わが家のデータ」で1人ずつ、名前と生年月日を入れる","持病・薬・アレルギーがあれば入れる。なければ「なし」を選ぶ","助けや配慮がいれば、「必要な配慮」を選ぶ。なければ「なし」を選ぶ","入力済み " + (S.family.length - miss.length) + "／" + S.family.length + "人（まだ：" + miss.map(m => famName(m) + ((m.name || "").trim() ? "（" + (AGE_SHORT[m.age] || "") + "）" : "")).join("、") + "）"],
       go:{tab:"data", anchor:"sec-family", label:"家族の入力を見る"}}); }
-  if (!S.rooms.some(r => r.red.length && r.safe))
+  if (kAsk("rooms"))
     A({id:"rooms", ph:0, pri:"h", src:"input", t:"家の中の危険な物を、部屋ごとに入力する",
       why:"先に危険な物を把握しておくと、どこから対策するかを決められる。",
       how:["部屋ごとに、落ちる・倒れる・動く・飛んでくる物を選ぶ","安全な場所（セーフティーゾーン）が、多いか少ないかを選ぶ"],
       go:{tab:"risk", anchor:"sec-rooms", label:"部屋の安全を入力する"}});
-  if (S.pets.some(x => { const g = petStat(x); return g.n < g.t; }))
+  if (S.pets.length && kAsk("in-pet"))
     A({id:"in-pet", ph:0, pri:"h", src:"input", t:"ペットの情報を入れる（1匹ずつ）",
       why:"はぐれた時や避難所に連れて行く時に、名前・マイクロチップ・ワクチン・かかりつけの病院が分かると、探す時や受け入れてもらう時に役に立つ。",
       how:["「わが家のデータ」の「ペット」で、名前の横の「入力する」を押す","名前・種類・マイクロチップ・ワクチン・かかりつけの病院などを、分かるところから入れる"],
       go:{tab:"data", anchor:"sec-pets", label:"ペットの情報を入力する"}});
-  if (!S.housing || !S.bldg.structure || !(S.bldg.year || U("b_year")))
+  if (kAsk("in-house"))
     A({id:"in-house", ph:0, pri:"h", src:"input", t:"自宅の情報を入れる",
       why:"住まいの種類・構造・建築確認日が分かると、耐震性能の確認につながり、わが家に必要な備えが出る。",
       how:["「わが家のデータ」の「自宅の建物」で、「入力する」を押す","住まい・構造・建築確認日などを、分かるところから入れる"],
       go:{tab:"data", anchor:"sec-bldg", label:"自宅の情報を入力する"}});
-  if (allPlaces().some(p => !placeDone(p)))
+  if (kAsk("in-risk"))
     A({id:"in-risk", ph:0, pri:"h", src:"input", t:"災害のリスクを入力する（場所ごと）",
       why:"自宅や職場・学校など、普段よく過ごす場所ごとに、どんな災害の危険があるかで、避難先や備えが変わる。",
       how:["「わが家のデータ」の「災害のリスク」で、場所の横の「入力する」を押す","ハザードマップを見て、色がついていた災害を選ぶ","まだ登録していない場所があれば、「＋ 場所を追加する」で足す"],
@@ -146,6 +163,8 @@ function buildKoto(){
     A({id:`b:${op.key}`, ph:0, pri:op.key === "diag" || op.key === "papers" ? "h" : "m", src:"input", t:op.label,
       why:"耐震性能を、書類や専門家の確認ではっきりさせて、次の備えにつなげる。", how:op.how,
       go:{tab:"data", anchor:"sec-bldg", label:"自宅の建物の情報を見る"}, consult:op.key === "consult"}));
+  /* 建物の情報を入れると、すること自体がなくなる物。一覧に入れていた時は、「備え完了」に残す */
+  [["papers", "建築確認日が分かる書類を探す"], ["diag", "耐震診断を受ける"]].forEach(([k, t]) => { if (kFin("b:" + k) && kWas("b:" + k)) A({id:"b:" + k, ph:0, pri:"h", src:"input", t, why:"", how:[], go:{tab:"data", anchor:"sec-bldg", label:"自宅の建物の情報を見る"}}); });
   if (C.hearing) A({id:"h-phone", ph:0, pri:"h", cares:["hearing"], src:"care",
     t:"地震や避難の知らせにすぐ気づけるように、携帯電話を身につける",
     why:"放送が聞こえなくても、携帯の通知や振動で、知らせに気づける。",
@@ -156,14 +175,13 @@ function buildKoto(){
     how:["多言語に対応した防災アプリを入れる","アプリの言語を母語に設定する","家族全員のスマホに入れる"]});
 
   /* --- 急性期 --- */
-  const lh = S.land.home || {};
-  if (!(HAZ.some(([k]) => lh[k]) || lh.shindo))
+  if (kAsk("hazard"))
     A({id:"hazard", ph:1, pri:"h", src:"input", t:"自宅の土地のリスクをハザードマップで確認する",
       why:"津波・洪水・土砂災害の危険があるかで、避難先や集合場所が変わる。",
       how:["市区町村のハザードマップで、自宅の場所を見る","もっとくわしく知りたい人は、「国土地理院地図」で昔どんな土地だったか、「J-SHIS MAP」で強い揺れの起きやすさを見る","見た結果を、「わが家のデータ」に入力する"],
       go:{tab:"risk", anchor:"m-pl-home", label:"自宅の土地のリスクを入力する"}});
-  S.places.forEach(p => { const l = S.land[p.id] || {};
-    if (!(HAZ.some(([k]) => l[k]) || l.shindo))
+  S.places.forEach(p => {
+    if (kAsk("land-" + p.id))
       A({id:"land-" + p.id, ph:1, pri:"m", src:"input", t:`「${plName(p)}」の土地のリスクを確認する`,
         why:"家族が職場や学校にいる時に、災害が起きるかもしれない。その場所にどんな危険があるかを、先に知っておく。", how:["市区町村のハザードマップで、その場所を見る","見た結果を「災害のリスク」に入力する"],
         go:{tab:"risk", anchor:"m-pl-" + p.id, label:"この場所の入力を見る"}}); });
@@ -485,7 +503,7 @@ function buildKoto(){
 }
 const kPri = it => (S.todo[it.id] && S.todo[it.id].pri) || it.pri;
 /* 全部決めて自動で「完了」になった後に、「あり」の災害がふえたら、「準備中」にもどす */
-const kSt = it => it.id === "ask-all" ? 0 : it.id === "kimeru" && (S.km || {}).auto && (S.todo.kimeru || {}).st === 3 && !kmAll() ? 2 : it.id === "s-read" ? readSt() : (S.todo[it.id] && S.todo[it.id].st) || 0;
+const kSt = it => it.id === "ask-all" ? 0 : it.id === "kimeru" && (S.km || {}).auto && (S.todo.kimeru || {}).st === 3 && !kmAll() ? 2 : it.id === "s-read" ? readSt() : kFin(it.id) ? 3 : (S.todo[it.id] && S.todo[it.id].st) || 0;
 const RV_OWN = new Set(["bagcheck","stock","a-stock","alarm","alarmchk","fext","epi","breakerchk","fextchk","stockchk"]);
 const kRvOwn = it => RV_OWN.has(it.id) || it.ui === "rvtext";
 const kRv = it => kRvOwn(it) ? ((S.todo[it.id] && S.todo[it.id].rv) || it.rv0 || "12m") : ((S.review && S.review.when) || "12m");
@@ -493,7 +511,7 @@ const PRI_ORDER = {h:0, m:1, l:2};
 function kotoSorted(arr){ return arr.map((it, i) => [it, i]).sort((a, b) => PRI_ORDER[kPri(a[0])] - PRI_ORDER[kPri(b[0])] || a[1] - b[1]).map(x => x[0]); }
 const MEMO_RE = /メモ|書き出|書いておく|書き残/;
 function kotoAllItems(cand){
-  const all = buildKoto().filter(it => cand ? !kIn(it) || cPinned(it.id) : kIn(it));
+  const all = buildKoto().filter(it => cand ? (!kIn(it) && !kFin(it.id)) || cPinned(it.id) : kIn(it));
   all.forEach(it => { if (!it.ui && !it.go && !it.custom && (it.how || []).some(h => MEMO_RE.test(h))) it.memo = true; if (noteOf(it) || it.id === "a-doc") it.memo = false; });
   all.forEach(it => { if (decideIdx(it) >= 0) it.grp = "decide"; });
   return all;

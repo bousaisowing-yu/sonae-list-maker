@@ -197,6 +197,7 @@ function shell(){
   if (S.ui.zFrom && ((S.ui.dz && !S.ui.dz.who) || (S.ui.pz && !S.ui.pz.who) || (S.ui.rz && !S.ui.rz.who))){ S.ui.dz = null; S.ui.pz = null; S.ui.rz = null; S.ui.zFrom = false; S.ui.tab = S.ui.zTab || "data"; }
   const inner = S.ui.dz ? dzShell() : S.ui.pz ? pzShell() : S.ui.hz ? hzShell() : S.ui.rz ? rzShell() : "";
   const t = S.ui.tab;
+  if (!inner) kFinTell();
   tipHold(!!(inner || S.ui.askq || EXP_POP || (S.family.length && (S.ui.growPop || (S.ui.wzRes && t === "home")))));
   const screen = t==="home" ? screenHome() : t==="data" ? screenData() : t==="risk" ? screenRisk() : t==="koto" ? screenKoto() : t==="mono" ? screenMono() : t==="help" ? screenHelp() : t==="send" ? screenSend() : t==="menu" ? screenMenu() : t==="pref" ? screenPref() : t==="about" ? screenAbout() : screenExport();
   return `
@@ -273,11 +274,16 @@ const AGE_ORDER = ["senior","adult","teen","child","toddler","wean","milk","nb"]
 /* 画面で同じ年代に見える人（乳児は、milk と wean を1つに数える） */
 const ageSame = (a, b) => a === b || (["milk","wean"].includes(a) && ["milk","wean"].includes(b));
 const sortFamily = () => { S.family.sort((a, b) => AGE_ORDER.indexOf(a.age) - AGE_ORDER.indexOf(b.age)); };
+/* 備えるコトから、入力の画面を開いた時：閉じたら備えるコトにもどり、終わったコトを知らせる */
+let KFIN0 = null;
+const kFinNow = () => buildKoto().filter(i => kIn(i) && kSt(i) !== 3).map(i => [i.id, i.t]);
+function kFinTell(){ if (!KFIN0 || S.ui.tab !== "koto") return; const l = KFIN0.filter(([id]) => kFin(id)); KFIN0 = null; if (l.length) setTimeout(() => toast(l.length > 1 ? `${l.length}個を、${toView(true)}` : `「${l[0][1]}」を、${toView(true)}`), 60); }
 function go(tab, anchor){
+  if ((tab === "risk" || tab === "data") && S.ui.tab === "koto" && anchor){ KFIN0 = kFinNow(); S.ui.zFrom = /^(m|g)-/.test(anchor); S.ui.zTab = "koto"; } else KFIN0 = null;
   KM = null; closePops(); SH_Y = null; S.ui.wipe = false;
   S.ui.cut = null; S.ui.open.otherm = S.ui.open.otherk = false; CPIN = {}; S.ui.askq = null; S.ui.mdone = S.ui.kdone = false; KPIN = {};
   if (MEMO_AT[anchor]) S.ui.open[MEMO_AT[anchor]] = true;
-  if (tab === "koto" && anchor && anchor.startsWith("kc-")){ const it = buildKoto().find(x => x.id === anchor.slice(3)); if (it && !kIn(it)){ const q = (S.todo[it.id] = S.todo[it.id] || {}); q.on = true; delete q.hide; } }
+  if (tab === "koto" && anchor && anchor.startsWith("kc-")){ const it = buildKoto().find(x => x.id === anchor.slice(3)); if (it){ const q = (S.todo[it.id] = S.todo[it.id] || {}); if (!kIn(it) || q.on !== true){ q.on = true; delete q.hide; } } }
   if (tab === "risk" && anchor && anchor !== "sec-maps" && !anchor.startsWith("map-")){ const r = S.rooms.find(x => anchor === "m-" + x.id), pl = anchor.startsWith("m-pl-") ? placeOf(anchor.slice(5)) : null; S.ui.rz = r ? {mode:"room", who:r.id, k:rzRoomSteps(r)[0]} : pl ? {mode:"place", who:pl.id, k:rzPlaceSteps(pl)[0]} : anchor === "sec-rooms" ? {mode:"room", who:""} : {mode:"place", who:""}; save(); render(false); window.scrollTo(0, 0); return; }
   if (tab === "data" && (anchor === "sec-places" || (anchor && anchor.startsWith("m-place")))){ S.ui.rz = {mode:"place", who:""}; save(); render(false); window.scrollTo(0, 0); return; }
   if (tab === "data" && anchor === "sec-bldg"){ S.ui.hz = {k:"h1"}; save(); render(false); window.scrollTo(0, 0); return; }
@@ -294,7 +300,7 @@ function go(tab, anchor){
       if (sx) delete S.ui.shut["s" + sx]; }
   }
   if (anchor && anchor.startsWith("g-") && S.ui.shut){ delete S.ui.shut[anchor.slice(2)]; delete S.ui.shut[anchor.slice(4)]; S.ui.forceG = S.ui.forceG || {}; S.ui.forceG[anchor.slice(2)] = true; delete S.ui.shut["ssec-family"]; }
-  if (anchor && anchor.startsWith("kc-")){ const id = anchor.slice(3); S.ui.open["k:" + id] = true; S.ui.kdone = kSt({id}) === 3; S.ui.shut = S.ui.shut || {}; Object.keys(S.ui.shut).forEach(k => { if (k.startsWith("skp-") && k !== "skp-del") delete S.ui.shut[k]; }); }
+  if (anchor && anchor.startsWith("kc-")){ const id = anchor.slice(3); S.ui.open["k:" + id] = true; S.ui.kdone = kSt(buildKoto().find(x => x.id === id) || {id}) === 3; S.ui.shut = S.ui.shut || {}; Object.keys(S.ui.shut).forEach(k => { if (k.startsWith("skp-") && k !== "skp-del") delete S.ui.shut[k]; }); }
   save(); render(false);
   let el = anchor && document.getElementById(anchor);
   if (anchor && (!el || el.getClientRects().length === 0) && S.ui.shut){

@@ -21,3 +21,14 @@
 @media (max-width:359px){.telop.ntip{font-size:14px;padding-left:12px}}
 /* 「追加する」の中の名前も、一覧とそろえて下線なし */
 .orow .xw{text-decoration:none}
+
+/* 備えるコトの行：左の丸はなし。行の全部が押せる */
+.vpanel .lsec .kcard .kopen{padding:7px 12px;min-height:44px}
+.shft:has(.kst){flex-wrap:wrap}.kst{flex:1 0 100%!important}.kst .seg.sst{grid-template-columns:repeat(4,1fr);gap:6px}.kst .seg span{min-height:44px;padding:4px 2px;font-size:14.5px}.kb .kst{display:none}
+/* 「追加する」の中：★の場所・文・ボタンを、たてにそろえる。文は、ボタンの左を広く使う */
+.obox{padding:0}.obox .obtn{width:100%;margin:0}
+.obox .kcard .khead,.obox .orow .lgrid{display:flex;align-items:center;gap:8px;min-height:52px;padding:4px 10px 4px 0!important}
+.obox .kopen{padding:4px 0;gap:0;min-height:44px}.obox .kopen .pstar{flex:none;width:28px;margin:0;text-align:center;font-size:15px;line-height:1;opacity:1}
+.obox .kopen .ktitle,.obox .orow .lnm{font-size:15px!important;line-height:1.45;font-weight:700}
+.obox .orow .lname{flex:1;min-width:0;padding-left:14px}
+.obox .wantb{min-height:40px;padding:2px 10px;font-size:13.5px;border-width:1.5px}

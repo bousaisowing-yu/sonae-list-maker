@@ -318,7 +318,7 @@ nav.tabbar .tabbar-in{grid-template-columns:repeat(4,1fr)!important}
 .intro .wzfam{margin-top:0}
 /* アプリの画面を小さくした絵 */
 .inpic{width:100%;margin:auto 0;text-align:left;pointer-events:none}.inpic>div{zoom:.78}.inpic .vpanel{box-shadow:0 4px 12px rgba(60,110,40,.12)}
-.intro .in2 .inpic>div{zoom:.74}.intro .in1 .wzgo,.intro .in2 .wzgo{margin-top:12px}
+.intro .in2 .inpic>div{zoom:.66}.intro .in1 .wzgo,.intro .in2 .wzgo{margin-top:12px}
 /* 3画面で、ボタンの場所が動かないように、カードの高さをそろえる */
 .wz0.intro main{flex:0 0 auto}.wz0.intro .wzintro{box-sizing:border-box;min-height:clamp(423px,51vh,520px);margin-bottom:26px}
 @media (max-width:374px){.wz0.intro .wzintro{min-height:357px}.intro .inpic>div,.intro .in2 .inpic>div{zoom:.62}.intro .in2 .inseed img{aspect-ratio:1.25}}
