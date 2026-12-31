@@ -168,7 +168,7 @@ function screenMono(){
   const cand = done ? [] : monoCand(pl, w.fid), keys = CATS.map(c => c[0]).concat(pl === "d" ? [] : CARES.map(c => "c:" + c[0]));
   const body = keys.map(key => { const rs = w.rows.filter(r => inBlock(r, key, pl)), care = key.startsWith("c:"); return monoListHtml(monoView(monoListEntries(rs, w.fid), w.fid, done), w.fid, care ? blockName(key) : "", done, done || (care && !rs.length && !cand.some(r => inBlock(r, key, pl))) ? "" : key, done ? pl + "|" + key : ""); }).join("");
   const left = monoCount(w.rows, w.fid, false), n0 = left - (cut ? cutN() : 0);
-  let h = pageHead("備えるモノ") + `<div class="mtabs">${PLACES.map(([k, n]) => `<button data-act="mtab" data-m="${k}" aria-pressed="${pl === k}">${n.replace(/^(普段|非常)/, "$1<br>")}</button>`).join("")}</div>${w.html}`
+  let h = pageSign("mono", "備えるモノ") + `<div class="mtabs">${PLACES.map(([k, n]) => `<button data-act="mtab" data-m="${k}" aria-pressed="${pl === k}">${n.replace(/^(普段|非常)/, "$1<br>")}</button>`).join("")}</div>${w.html}`
     + (pl === "s" ? needBox() : "") + viewPanel("mono", n0, monoCount(w.rows, w.fid, true), (done || left ? "" : `<p class="vnone">${monoCount(w.rows, w.fid, true) ? "ぜんぶ、備えました！" : "まだ、ありません。"}</p>`) + body, cutEnd("mono"));
   if (pl === "b") h += foldBox("memob", "持ち出し袋のメモ", `<div id="stash-bag">${field("非常持ち出し袋の置き場所", tx("stash.bag", "例：玄関の靴箱の上"))}</div><div class="stack reviewbox" id="rv-b">${bagNearest("b")}${rvField("b")}</div>`);
   if (pl === "s") h += foldBox("memos", "備蓄のメモ", `<div class="stack reviewbox" id="rv-s">${bagNearest("s")}${rvField("s")}</div>`);
