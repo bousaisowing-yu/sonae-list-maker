@@ -238,7 +238,7 @@ const ACT = {
       closePops(); EXP_PART = {}; askStart(id);
       if (isAddId(id)) {}
       else if (id.startsWith("k:")){ const k = id.slice(2); if (t.closest && t.closest(".obox")) CPIN[k] = true; else { KPIN[k] = viewDone("koto"); if (k !== "ask-all") (S.todo[k] = S.todo[k] || {}).on = true; } }   /* 一覧から開いた物は、中の入力を変えても、一覧から消さない */
-      else { EXP0 = expOf(id); const q = popAt(id).r; STOCK0 = q && isStock(q) ? stockKey(q) : ""; } }
+      else { EXP0 = expOf(id); const q = popAt(id).r; STOCK0 = q ? stockKey(q) : ""; } }
     S.ui.open[id] = !was; save(); render(); },
   ownWhy: t => { S.ui.kwhy = t.dataset.id; save(); render(); const i = S.customKoto.findIndex(c => c.id === t.dataset.id), e = i >= 0 && document.querySelector(`[data-p="customKoto.${i}.why"]`); if (e) e.focus(); },
   readDone: () => { const q = readSt() === 3 ? 0 : 3, o = S.todo["s-read"] = S.todo["s-read"] || {}; o.on = true; o.st = q; if (q === 3) o.doneAt = todayStr(); save(); render(true); },
@@ -284,10 +284,8 @@ const ACT = {
   delCustomKoto: t => { S.customKoto = S.customKoto.filter(c => c.id !== t.dataset.id); S.ui.open["k:" + t.dataset.id] = false; save(); render(); SH_Y = null; },
   mper: t => { S.ui.mper = t.dataset.id; Object.keys(S.ui.open).forEach(k => { if (/^m[aeinr].*@/.test(k)) S.ui.open[k] = false; }); save(); render(true); },
   monoDone: t => { const k = t.dataset.k, r = monoRowsAll().find(x => x.key === k); if (!r) return; if (r.custom && !r.m.rec && !t.dataset.i && !rowDone(r, t.dataset.f || "")){ ACT.toggle({dataset:{id:"mr" + k}}); REC_NEXT = true; return render(true); }
-    if (isStock(r) || isReg(r)) return ACT.toggle({dataset:{id:t.dataset.i ? "mi" + k + "|" + t.dataset.i : "me" + k}});
-    const st = (S.mono[k] = S.mono[k] || {}), bak = JSON.stringify(st), i = t.dataset.i, f = t.dataset.f || "", x = i ? rowItems(r)[+i] : null, inn = f && byWho(r) ? (st.who || []).includes(f) : !!st.need && !st.hide, on = !inn || !(x ? itemHave(r, x) : rowDone(r, f));
-    if (!inn) monoPick(r, f);
-    setHave(r, f, x, on); save(); moveRow(t, on, (x ? x.n : shortName(r.name)) + "を、" + toView(on), () => { S.mono[k] = JSON.parse(bak); save(); render(true); }); },
+    if (r.custom && !t.dataset.i && !recOf(r).length && !rowDone(r, t.dataset.f || "")){ stockAdd(r, {}); save(); return render(true); }   /* 何も記録しない物は、押すだけ */
+    ACT.toggle({dataset:{id:t.dataset.i ? "mi" + k + "|" + t.dataset.i : "me" + k}}); },
   delCustomMono: t => { S.customMono = S.customMono.filter(c => c.id !== t.dataset.id); save(); render(); },
   addItem: t => { const st = (S.mono[t.dataset.k] = S.mono[t.dataset.k] || {}); (st.items = st.items || []).push({n:"", exp:"", q:""}); save(); render(); },
   mview: t => { S.ui.last = ""; S.ui.mview = t.dataset.v; const mt = t.closest(".mtabs"), top0 = mt ? mt.getBoundingClientRect().top : 0; save(); render(false);

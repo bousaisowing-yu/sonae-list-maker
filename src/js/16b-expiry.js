@@ -3,7 +3,7 @@
    アプリの中だけで知らせる（スマホの通知は出さない）。近い物がない時は、何も出さない */
 const EXP_WHEN = [["15","15日前"],["1","1か月前"],["2","2か月前"]];
 /* ホームは人に見られることがあるので、病気や配慮が分かる名前は出さない。押すと、その物が開く */
-const EXP_HIDE = {drug:"薬", fdrug:"薬", drugd:"薬", mdsup:"医療で使う物", suction:"医療で使う物", care:"食べ物", afood:"食べ物"};
+const EXP_HIDE = {drug:"薬", fdrug:"薬", drugd:"薬", mdsup:"医療で使う物", suction:"医療で使う物", stoma:"医療で使う物", hearing:"電池", care:"食べ物", afood:"食べ物"};
 const today0 = () => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); };
 /* 0＝まだ先、1＝近い、2＝切れた */
 function expState(e){
@@ -79,8 +79,8 @@ Object.assign(ACT, {
     if (k === "fext") return ACT.kotoJump({dataset:{id:"fext"}});
     if (k === "epi"){ S.ui.dz = {who:a, k:"ga"}; S.ui.tab = "data"; save(); render(false); window.scrollTo(0, 0); return; }
     const pl = a.split("@")[1], r = monoRows().find(x => x.key === a);
-    S.ui.mtab = pl; if (pl === "d") S.ui.mper = r && byWho(r) ? whoIds(r)[0] : "all";
+    S.ui.mtab = pl; if (pl === "d") S.ui.mper = r && byWho(r) ? ((i && rowItems(r)[+i]) || {}).f || whoIds(r)[0] : "all";
     go("mono"); S.ui.mdone = !!r && (i ? itemHave(r, rowItems(r)[+i] || {}) : rowDone(r, byWho(r) ? S.ui.mper : "")); render(false); const id = a.replace(/[^\w-]/g, "_"), e = document.getElementById(i ? "lc-" + id + "-" + i : "lr-" + id);
-    if (e) window.scrollBy(0, e.getBoundingClientRect().top - 90); { const o = i ? "mi" + a + "|" + i : "me" + a; EXP0 = expOf(o); askStart(o, r && (isStock(r) || isReg(r)) ? Math.max(0, askSteps(r, i).indexOf("exp")) : 0); S.ui.open[o] = true; } save(); render(true);
+    if (e) window.scrollBy(0, e.getBoundingClientRect().top - 90); { const o = i ? "mi" + a + "|" + i : "me" + a; EXP0 = expOf(o); askStart(o, r ? Math.max(0, askSteps(r, i).indexOf("exp")) : 0); S.ui.open[o] = true; } save(); render(true);
   }
 });

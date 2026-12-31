@@ -3,7 +3,7 @@
    空けたまま「次へ」で進める。備えたあとは、同じ種類を続けて入れられる。もう備えた分を直す時は、1つずつではなく、欄を並べて出す（16-mono-screen.js の itemEditInputs） */
 const REG1 = {id:"", i:0, done:"", h:0};
 const askStart = (id, i) => { REG1.id = id; REG1.i = i || 0; REG1.done = ""; REG1.h = 0; };
-const askSteps = (r, x) => r.custom ? (l => l.length ? l : ["q"])(recOf(r).filter(k => (k !== "kcal" || isStock(r)) && (k !== "n" || !x))) : isReg(r) ? ["exp"] : [stockKind(r) && !x ? "n" : "", "q", STOCK_NOEXP.has(r.m.id) ? "" : "exp", isKcal(r) ? "kcal" : isMl(r) ? "ml" : ""].filter(Boolean);
+const askSteps = (r, x) => r.custom ? (l => l.length ? l : ["q"])(recOf(r).filter(k => k !== "n" || !x)) : [stockKind(r) && !x ? "n" : "", hasQ(r) ? "q" : "", hasExp(r) ? "exp" : "", isKcal(r) ? "kcal" : isMl(r) ? "ml" : ""].filter(Boolean);
 const nameEg = r => r.custom ? "品名" : "例：" + esc(STOCK_EX[r.m.id] || "商品の名前");
 /* 自分で足した物は、置き場所ごとに別の id なので、同じ名前（お菓子など）なら、同じ種類と見る */
 const nameIds = r => r.custom ? S.customMono.filter(c => c.name === r.name).map(c => c.id) : [r.m.id];
@@ -25,7 +25,7 @@ const nameBtns = (r, typed) => { const l = nameList(r, typed); return l.length ?
 document.addEventListener("input", e => { const t = e.target, w = t.dataset && /\|n$/.test(t.dataset.dk || "") && document.getElementById("nmw"); if (!w) return; const r = popAt("me" + t.dataset.dk.split("|")[0]).r; if (r) w.innerHTML = nameBtns(r, t.value); });
 /* 今ある分。押すと、その分を直せる */
 function askLots(r){
-  const k = r.key, u = unitOf(r), kind = stockKind(r), s = stockSum(r), lots = rowItems(r).map((x, i) => [x, i]).filter(([x]) => (x.n || "").trim() && itemHave(r, x)); if (!lots.length) return "";
+  const k = r.key, u = unitOf(r), kind = stockKind(r), s = stockSum(r, cutWho()), lots = rowItems(r).map((x, i) => [x, i]).filter(([x]) => lotFor(r, cutWho())(x) && (x.n || "").trim() && itemHave(r, x)); if (!lots.length) return "";
   return `<div class="stlots"><span class="lbl">今ある分${s.sum ? `（合計 ${fmtN(s.sum)}${u}${(k => k ? "・" + fmtN(k) + "kcal" : "")(isKcal(r) ? sumLots([r], "kcal") : 0)}）` : ""}</span>${lots.map(([x, i]) => `<button type="button" class="stlot" data-act="toggle" data-id="mi${k}|${i}"><b>${kind || x.n.trim() !== shortName(r.name) ? esc(x.n) : x.q ? esc(fmtN(x.q)) + u : "備えた"}</b><span>${(kind && x.q ? `<span class="mp">${esc(x.q)}${u}</span>` : "") + expTxt(x.exp, true)}</span><em>直す</em></button>`).join("")}</div>`;
 }
 function askSheet(r, x, id){
@@ -43,16 +43,16 @@ function askSheet(r, x, id){
   }[f]();
   const last = i === L.length - 1;
   return {name, ask:1, back:i > 0, body:`<div class="askb"><p class="askn">${i + 1}／${L.length}</p><h3 class="askt">${Q[0]}</h3><div class="stack askf">${Q[1]}</div><p class="tiny muted askh">分からない時は、空けたままで大丈夫です。</p>${i || x ? "" : askLots(r)}</div>`,
-    foot:last ? `<button type="button" class="btn" data-act="${x || isReg(r) ? "regOk" : "stockOk"}" data-k="${k}"${x ? ` data-i="${n}"` : ""}>備えた</button>` : `<button type="button" class="btn" data-act="askNext">次へ</button>`};
+    foot:last ? `<button type="button" class="btn" data-act="${x ? "regOk" : "stockOk"}" data-k="${k}"${x ? ` data-i="${n}"` : ""}>備えた</button>` : `<button type="button" class="btn" data-act="askNext">次へ</button>`};
 }
 /* 自分で書いて足した物は、何を記録するか（品名・数・期限・カロリー）を選べる（2026-12-31に本人が決めた）。customMono の rec に持つ。品名は、食べ物なら最初から聞く。「お菓子」と足して、中に「ビスケット」「あめ」と、いくつでも入れられる。
    rn は、「品名」ができてから選んだ印（385）。印のない食べ物は、前に選んだ物なので、品名も聞く。
    足した時に聞く。前に足してあって、まだ選んでいない物は、最初に丸を押した時に聞く。あとから変えるのは、名前を押した画面から。カロリーは、食べ物だけ */
 const REC_L = [["n","品名"],["q","数"],["exp","期限"],["kcal","カロリー"]];
-const recOf = r => (l => r.cat === "food" && l.length && !r.m.rn && !l.includes("n") ? ["n"].concat(l) : l)(r.m.rec || (r.cat === "food" ? ["q", "exp", "kcal"] : ["q"])).filter(k => (k !== "kcal" || r.cat === "food") && (k !== "n" || r.pl !== "d"));
+const recOf = r => (l => r.cat === "food" && l.length && !r.m.rn && !l.includes("n") ? ["n"].concat(l) : l)(r.m.rec || (r.cat === "food" ? ["q", "exp", "kcal"] : ["q"])).filter(k => k !== "kcal" || r.cat === "food");
 let REC_NEXT = false;   /* 丸を押して開いた時は、選んだあとに、そのまま登録へ進む */
 function recSheet(r){
-  const l = recOf(r); return {name:r.name, ask:1, body:`<div class="askb"><h3 class="askt">何を記録しますか</h3><p class="tiny muted askh">いらない所は、押すと外れます。</p><div class="recs">${REC_L.filter(x => (x[0] !== "kcal" || r.cat === "food") && (x[0] !== "n" || r.pl !== "d")).map(([k, n]) => `<button type="button" data-act="recTog" data-k="${r.key}" data-id="${k}" aria-pressed="${l.includes(k)}"><i aria-hidden="true">${l.includes(k) ? "✓" : ""}</i>${n}</button>`).join("")}</div></div>`, foot:`<button type="button" class="btn" data-act="recOk" data-k="${r.key}">${REC_NEXT ? "次へ" : "決める"}</button>`};
+  const l = recOf(r); return {name:r.name, ask:1, body:`<div class="askb"><h3 class="askt">何を記録しますか</h3><p class="tiny muted askh">いらない所は、押すと外れます。</p><div class="recs">${REC_L.filter(x => x[0] !== "kcal" || r.cat === "food").map(([k, n]) => `<button type="button" data-act="recTog" data-k="${r.key}" data-id="${k}" aria-pressed="${l.includes(k)}"><i aria-hidden="true">${l.includes(k) ? "✓" : ""}</i>${n}</button>`).join("")}</div></div>`, foot:`<button type="button" class="btn" data-act="recOk" data-k="${r.key}">${REC_NEXT ? "次へ" : "決める"}</button>`};
 }
 const recSet = (k, l) => { const c = S.customMono.find(x => x.id === k.split("@")[0]); if (!c) return; c.rec = l; c.rn = 1;
   const st = S.mono[k]; if (st && !st.have && l.includes("n") && (st.qty || st.exp)){ ITEM_DRAFT[k] = Object.assign({q:st.qty, exp:st.exp}, ITEM_DRAFT[k]); st.qty = st.exp = ""; } };   /* 入れかけの数と期限は、そのまま続きから */

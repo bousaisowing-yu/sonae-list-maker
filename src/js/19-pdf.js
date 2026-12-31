@@ -69,7 +69,7 @@ function blocksMono(){
   const B = [], known = CATS.map(c => c[0]);
   B.push(`<div class="ml-top">${stamp()} 作成　／　そろえたら、□にチェックを入れます。</div>`);
   PLACES.forEach(([pl, n]) => {
-    const ents = monoListEntries(activeRows().filter(r => r.pl === pl)).filter(e => !e.grp);
+    const ents = monoListEntries(activeRows().filter(r => r.pl === pl), "", true).filter(e => !e.grp);
     const bl = CATS.concat([["", "その他"]]).flatMap(([ck, cn]) => {
       const es = ents.filter(e => ck ? e.r.cat === ck : !known.includes(e.r.cat));
       return es.length ? pChunks(es, 6).map((ch, i) => `<div class="pp-cat${i ? " ml-cont" : ""}"><div class="pp-catt"${i ? " hidden data-ml" : ""}><span hidden data-ml>${esc(n)}：</span>${esc(cn)}${i ? "（つづき）" : ""}</div><div class="ml-2c">${ch.map(mlItem).join("")}</div></div>`) : []; });
@@ -106,7 +106,7 @@ function blocksSummary(){
   B.push(...withH("5 備えるモノ", [pText(`全体 ${ms.d} / ${ms.n} 件を備えた（必要な物のうち）。<br>${PLACES.map(([k, n]) => { const s = monoStats(k); return `${esc(n)} ${s.d}/${s.n}`; }).join(" ／ ")}`)]));
   PLACES.forEach(([k, n]) => {
     const rows = activeRows().filter(r => r.pl === k).sort((a, b) => PRI_ORDER[rowPri(a)] - PRI_ORDER[rowPri(b)]);
-    B.push(...withH(n, tbl("44px 1fr 54px 80px", ["優先度","品物","用意","数量・期限"], rows.map(r => [pP(rowPri(r)), esc(r.who ? r.name + "（" + r.who + "）" : r.name), rowHave(r) ? "できた" : "まだ", esc([isStock(r) && stockSum(r).sum ? fmtN(stockSum(r).sum) + unitOf(r) : rowSt(r).qty ? rowSt(r).qty + (r.m.unit || "") : "", rowExp(r)].filter(Boolean).join(" ／ ") || "—")]), 7)));
+    B.push(...withH(n, tbl("44px 1fr 54px 80px", ["優先度","品物","用意","数量・期限"], rows.map(r => [pP(rowPri(r)), esc(r.who ? r.name + "（" + r.who + "）" : r.name), rowHave(r) ? "できた" : "まだ", esc([stockSum(r).sum ? fmtN(stockSum(r).sum) + unitOf(r) : rowSt(r).qty ? rowSt(r).qty + (r.m.unit || "") : "", rowExp(r)].filter(Boolean).join(" ／ ") || "—")]), 7)));
   });
   return B;
 }

@@ -110,7 +110,7 @@ const careOfRow = r => { const m = r.m || {}; if (m.all || !(m.care || []).lengt
 const isPetRow = r => careOfRow(r) !== null;
 const rowNamed = r => rowItems(r).filter(x => (x.n || "").trim());
 /* 持ち歩く物は、だれがそろえたかを st.hw（人ごと）に持つ。前からのデータ（st.have だけ）は、全員分として読む */
-const whoHave = (st, fid) => st.hw ? !!st.hw[fid] : !!st.have;
+const whoHave = (st, fid) => (st.hw ? !!st.hw[fid] : !!st.have) || (st.items || []).some(x => x.have && (x.n || "").trim() && (!x.f || x.f === fid));
 const byWho = r => r.pl === "d" && !!(r.elig && r.elig.length);
 const whoIds = r => (rowSt(r).who || []).filter(id => r.elig.some(e => e[0] === id));
 const rowHave = r => byWho(r) ? rowNeed(r) && whoIds(r).every(id => whoHave(rowSt(r), id)) : rowNeed(r) && (!!rowSt(r).have || rowNamed(r).some(x => x.have));
