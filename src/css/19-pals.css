@@ -2,7 +2,13 @@
 .seedcard .sdbox{position:relative;width:100%;max-width:380px}
 .pals{position:absolute;inset:2px;overflow:hidden;border-radius:18px;pointer-events:none}
 .pal{position:absolute;display:block}.pal img{display:block;width:100%;height:auto}
-.pal-dog{left:5%;bottom:-2%;width:24%}
+/* 小鳥：先に顔だけ出して、様子を見てから、ぴょんと上がる */
+.pal-bird{left:4%;bottom:-3%;width:23%}
+.pal-bird img{transform-origin:55% 92%;animation:palnod 8s ease-in-out 5s infinite}
+.pal-bird.come{animation:palpeek 1.9s linear var(--pd,1s) both}
+.pal-bird.come img{animation-delay:calc(var(--pd,1s) + 2.4s)}
+@keyframes palpeek{0%{transform:translateY(106%);animation-timing-function:cubic-bezier(.2,.7,.3,1)}24%,62%{transform:translateY(36%);animation-timing-function:cubic-bezier(.2,.6,.4,1)}82%{transform:translateY(-10%);animation-timing-function:cubic-bezier(.6,0,.8,.5)}100%{transform:none}}
+.pal-dog{right:5%;bottom:-2%;width:24%}
 .pal-dog img{transform-origin:50% 88%;animation:palnod 8s ease-in-out 5s infinite}
 .pal-dog.come{animation:palup .85s linear var(--pd,1s) both}
 .pal-dog.come img{animation-delay:calc(var(--pd,1s) + 1.3s)}
