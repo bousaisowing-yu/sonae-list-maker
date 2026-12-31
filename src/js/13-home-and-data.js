@@ -43,16 +43,28 @@ const SEED_ART = ["data:image/webp;base64,{{img:seed/01.webp}}",
   "data:image/webp;base64,{{img:seed/14.webp}}",
   "data:image/webp;base64,{{img:seed/15.webp}}"];
 function seedImg(st){ return `<img class="sdart" src="${SEED_ART[st]}" width="1132" height="742" alt="${esc(SEED_ST[st].n)}の絵">`; }
+/* わが家のデータに、何割入れたか（種の枠に出す）。5つの見出し（家族・ペット・建物・家の中・リスク）を、2割ずつに数える。
+   数え方は、中の「入力済み」「できた」と同じ（「なし」「分からない」も、入れた数に入る。ペットがいない家は、ペットは済み）。年代は、最初の質問で選ぶので1つに数える。
+   端数は切り捨て。5つとも済むまで、10割にしない */
+function dataTenths(){
+  const ids = ["sec-family","sec-pets","sec-bldg","sec-drooms","sec-dplaces"], pl = allPlaces(), nb = bldgNeed();
+  if (ids.every(id => [2, -1].includes(dtState(id)))) return 10;
+  const part = xs => { const n = xs.reduce((a, x) => a + x[0], 0), t = xs.reduce((a, x) => a + x[1], 0); return t ? n / t : 0; }, yes = (xs, f) => xs.map(x => [f(x) ? 1 : 0, 1]);
+  const v = part(S.family.map(m => { const g = gStat(m); return [g.n + (m.ageSet !== false ? 1 : 0), g.t + 1]; })) + (S.pets.length ? part(S.pets.map(p => { const g = petStat(p); return [g.n, g.t]; })) : 1)
+    + part(yes(nb, Boolean)) + part(yes(S.rooms, roomDone)) + part(yes(pl, placeDone));
+  return Math.min(9, Math.floor(v * 2 + 1e-9));
+}
+const dataTx = () => { const k = dataTenths(); return k === 10 ? "<b>✓</b> 全部入りました" : k ? `<b>${k}</b>割 入力ずみ` : "これから"; };
 function seedCard(){
   const z = seedNow(); if (!z) return "";
   const cur = SEED_ST[z.st];
   const marks = SEED_ST.map((x, i) => `<span class="sdmk ${i <= z.st ? "on" : ""}" style="left:${x.at}%"></span>`).join("");
-  const next = z.full ? "すべて備えました。満開です！ 時々、期限や中身を見直しましょう。" : `あと <b>${z.need}個</b> 備えると、「${z.nx.n}」に育ちます。`;
+  const next = z.full ? "すべて備えました。満開です！ 時々、期限や中身を見直しましょう。" : `あと <b>${z.need}個</b> 備えると、<span class="nb">「${z.nx.n}」に育ちます。</span>`;
   return `<section class="card seedcard ${S.ui.seedUp ? "grow" : ""}" style="flex-direction:column;align-items:stretch;gap:6px"><div class="seedimg">${seedImg(z.st)}</div>
-    <div class="seedtx"><div class="seedst">${esc(cur.n)}<small>${z.p}%</small></div><div class="small muted" style="text-align:center">わが家の防災の種　${z.st + 1} / ${SEED_ST.length} 段階</div>
+    <div class="seedtx"><div class="seedst">${esc(cur.n)}<small>${z.p}%</small></div>
     <div class="sdbar"><i style="width:${z.p}%"></i>${marks}</div>
-    <p class="small">${next}</p>
-    <div class="seedcnt"><button class="w" data-act="tab" data-tab="koto">備えるコト <b>${kotoStats().d}</b> / ${kotoStats().n}個</button>${[["d","普段持ち歩く"],["b","持ち出し袋"],["s","備蓄"]].map(([pl, nm]) => { const m = monoStats(pl); return `<button data-act="gotolist" data-tab="mono" data-mtab="${pl}"><i>備えるモノ</i>${nm}<br><b>${m.d}</b> / ${m.n}個</button>`; }).join("")}</div></div></section>`;
+    <p class="small seednx">${next}</p>
+    <div class="seedcnt"><button class="w" data-act="tab" data-tab="data">わが家のデータ　${dataTx()}</button><button class="w" data-act="tab" data-tab="koto">備えるコト <b>${kotoStats().d}</b> / ${kotoStats().n}個</button>${[["d","普段持ち歩く"],["b","持ち出し袋"],["s","備蓄"]].map(([pl, nm]) => { const m = monoStats(pl); return `<button data-act="gotolist" data-tab="mono" data-mtab="${pl}"><i>備えるモノ</i>${nm}<br><b>${m.d}</b> / ${m.n}個</button>`; }).join("")}</div></div></section>`;
 }
 /* 段階が上がった時だけ、お知らせを出す */
 function seedCheck(){
@@ -108,28 +120,9 @@ function nextCard(){
 function screenHome(){
   const xb = expBox(), tip = xb && saveTip();   /* 期限の知らせがある時は、「消えることがある」の吹き出しを、重ねずに下に置く */
   let h = xb + (tip ? `<div class="tipflow">${tip}</div>` : "") + seedCard();
-  if (S.family.length) h += `<section class="card stack"><h2 class="band">わが家の情報</h2><button class="btn ghost block big" data-act="tab" data-tab="data">わが家のデータ</button></section>`;
-  else h += nextCard();
+  if (!S.family.length) h += nextCard();
   h += lineCard();
-  h += `<button class="btn ghost block big printbtn" data-act="tab" data-tab="export">印刷する（PDF）</button>`;
   if (FS_ON && S.family.length) h += `<button class="btn ghost block big printbtn" data-act="tab" data-tab="send">家族に送る</button>`;
-  /* 設定は、全部ここにまとめる（2026-12-31に本人が決めた）。ほかの画面には置かず、ここへの短いリンクだけにする */
-  const head = (act, nm, on) => `<button class="sethead" data-act="${act}" aria-expanded="${on}"><span>${nm}</span><span class="arw">${on ? "▲" : "▼"}</span></button>`;
-  const pf = !!(S.ui.prefOpen || S.ui.wipe), op = !!S.ui.setOpen;
-  h += `<section class="card stack setbox" id="prefbox">${head("prefTog", "設定", pf)}
-    ${pf ? `<div class="stack setbody">
-    <div class="sub stack"><b>期限が近い物を、いつから知らせますか</b>${expWhen()}</div>
-    ${fileBox()}
-    <div class="sub stack"><b>入力した内容をすべて消す</b>
-    ${S.ui.wipe ? `<div class="note">入力した内容がすべて消えます。元には戻せません。先に、上の「ファイルに残す」を押しておくと安心です。本当に消しますか？</div>
-    <button class="btn block bad" data-act="wipe2">はい、すべて消す</button>
-    <button class="btn block ghost" data-act="wipeNo">やめる</button>` : `<button class="btn block ghost bad" data-act="wipe1">入力した内容をすべて消す</button>`}</div>
-    </div>` : ""}</section>`;
-  h += `<section class="card stack setbox">${head("setTog", "使い方・このアプリについて", op)}
-    ${op ? `<div class="stack setbody">
-    <button class="btn ghost block" data-act="tab" data-tab="help">使い方</button>
-    <div class="sub stack"><b>バージョン</b><div class="appver" aria-label="バージョン ${APP_VER}"><span class="vk">Version</span><span class="vn">${APP_VER}</span></div><p class="appstart">制作開始　2026年11月3日</p><p class="tiny muted">入力した内容は、${FS_ON ? "自分で「家族に送る」を押した時のほかは、" : ""}外に送られません。命に関わる内容は、防災Sowingと専門家の確認を受けて整えていきます。</p></div>
-    </div>` : ""}</section>`;
   return h;
 }
 const GV_ALL = ["mobility","vision","hearing","medical","dev","autism","mental","internal","injury","cogn"];
@@ -171,12 +164,12 @@ const noBtn = (m, i, k, label) => { const c = YNC[k], locked = c.real(m); return
 const ynRadios = (m, i, k) => { const cur = ynOf(m, k), locked = YNC[k].real(m); return `<div class="opts yn">${[["yes","あり"],["no","なし"]].map(([v, l]) => `<label class="opt"><input type="radio" name="yn-${m.id}-${k}" data-yn="${i}:${k}" value="${v}" ${cur === v ? "checked" : ""} ${v === "no" && locked ? "disabled" : ""}><span>${l}</span></label>`).join("")}</div>${locked ? `<p class="why lock">入力した内容があるので、「なし」は選べません。</p>` : ""}`; };
 const gFilled = (m, k) => { const c = m.cares || {}; switch (k) {
   case "gb": return !!((m.name || "").trim() && m.ageSet !== false && (!pregAsk(m) || pregOf(m).state));
-  case "gt": return !!((m.tel || "").trim() || (m.addr || "").trim());
+  case "gt": return !!((m.tel || "").trim() || (m.addr || "").trim() || m.emWho);   /* 小さい子は電話がないので、緊急連絡先だけでもよい */
   case "gf": return !!(eatsPicked(m).length || m.kcal);
   case "gm": return !!((condHas(m) || m.noCond) && m.pbook);
   case "gr": return !!((histHas(m) || m.noHist) && (surgHas(m) || m.noSurg));
   case "gp": { const p = pregOf(m); return p.state === "pregnant" ? !!p.due : false; }
-  case "gc": return !!(CARES_SHOW.some(([x]) => c[x]) || m.noCare);
+  case "gc": return !!(CARES_SHOW.some(([x]) => c[x]) || m.noCare || !wzLater(5));   /* 最初の質問で「あとで」を押した時だけ、まだ。選ばずに進んだ時は「必要な人は、いない」 */
   case "ga": return !!(allergyHas(m) || m.noAllergy);
   case "gh": return !!(MCARE.some(([x]) => (m.mcare || {})[x]) || m.mcNone);
   case "gw": { const kg = (m.wf || {}).kaigo; if (isSenior(m)) return !!(kg && (kg === "none" || WF.some(([x]) => (m.wf || {})[x]) || m.wfNone)); return !!((WF.some(([x]) => (m.wf || {})[x]) || m.wfNone) && kg); }

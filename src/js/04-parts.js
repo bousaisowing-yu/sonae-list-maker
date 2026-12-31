@@ -44,8 +44,9 @@ const IC = {
   data:'<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.6 2.7-6 6-6s6 2.4 6 6"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14.2c3 .2 5 2.2 5 5.3"/></svg>',
   risk:'<svg viewBox="0 0 24 24"><path d="M12 3l10 18H2z"/><path d="M12 10v5"/><path d="M12 18.3v.2"/></svg>',
   koto:'<svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 9l2 2 3-4"/><path d="M8 16h8"/></svg>',
-  mono:'<svg viewBox="0 0 24 24"><path d="M7 8V6a5 5 0 0110 0v2"/><rect x="4" y="8" width="16" height="13" rx="3"/><path d="M9 13h6"/></svg>'
+  mono:'<svg viewBox="0 0 24 24"><path d="M7 8V6a5 5 0 0110 0v2"/><rect x="4" y="8" width="16" height="13" rx="3"/><path d="M9 13h6"/></svg>',
+  menu:'<svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>'
 };
-const TABS = [["home","ホーム",IC.home],["koto","備えるコト",IC.koto],["mono","備えるモノ",IC.mono]];
+const TABS = [["home","ホーム",IC.home],["koto","備えるコト",IC.koto],["mono","備えるモノ",IC.mono],["menu","メニュー",IC.menu]];
 
 

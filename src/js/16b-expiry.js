@@ -22,7 +22,7 @@ function expList(){
 const expWhen = () => segRadios("expFrom", String(S.expFrom), EXP_WHEN);
 const expLeft = e => { const t = today0(), n = (+e.slice(0, 4) - t.getFullYear()) * 12 + (+e.slice(5) - 1 - t.getMonth()); return n === 0 ? "今月まで" : n === 1 ? "来月まで" : Number(e.slice(5)) + "月まで"; };
 const expRow = x => `<button type="button" class="exprow${x.s === 2 ? " late" : ""}" data-act="expGo" data-id="${esc(x.go)}"><span><b>${esc(x.name)}</b><small>${[x.pl, fmtYm(x.exp)].filter(Boolean).map(v => `<span>${esc(v)}</span>`).join("")}</small></span><em>${x.s === 2 ? "切れています" : expLeft(x.exp)}</em><i aria-hidden="true">›</i></button>`;
-const expSetter = () => `<button type="button" class="linkbtn expwh" data-act="expPref">知らせる時期を変える</button>`;   /* 選ぶ所は、ホームの「設定」だけに置く */
+const expSetter = () => `<button type="button" class="linkbtn expwh" data-act="expPref">知らせる時期を変える</button>`;   /* 選ぶ所は、メニューの「設定」だけに置く */
 const expHead = l => l.every(x => x.s === 2) ? "期限が切れた物があります" : "期限が近い物があります";
 function expBox(){
   const l = expList(); if (!l.length) return "";
@@ -70,7 +70,7 @@ function etipBack(){
 }
 Object.assign(ACT, {
   expAll: () => { S.ui.expAll = true; render(true); },
-  expPref: () => { EXP_POP = false; S.ui.prefOpen = true; go("home", "prefbox"); },
+  expPref: () => { EXP_POP = false; go("pref"); },
   expPop: () => { etipHide(); closePops(); SH_Y = null; EXP_POP = true; render(true); },
   expNo: () => { EXP_POP = false; render(true); },
   expGo: t => {

@@ -30,7 +30,7 @@ document.documentElement.style.setProperty("--art-hero", `url("${IMG.hero}")`);
 /* 最初のページの「家族からもらった内容を入れる」 */
 const FS_LK = () => FS_ON ? `<button class="linkbtn" data-act="fsPaste">家族からもらった内容を入れる</button>` : "";
 const saveBar = over => `<div class="savebar${over ? " over on-" + over : ""}">${TRY ? `<span class="autosv">お試し版（保存されません）</span>` : TAMESHI ? `<span class="autosv">「家族に送る」を試すページ</span>` : storageOK && a2Used() ? `<span class="autosv" id="autosv">✓ 自動で保存しています</span>` : ""}<input type="file" id="top-imp" accept=".json,application/json" hidden></div>`;
-/* ファイルに残す・ファイルから戻す（スマホを替える時）。ふだんは自動で保存されるので、ホームの一番下だけに出す */
+/* ファイルに残す・ファイルから戻す（スマホを替える時）。ふだんは自動で保存されるので、メニューの「設定」だけに出す */
 const fileBox = () => `<div class="sub stack"><b>${ex("スマホを替える時", "入力した内容を、新しいスマホにうつせます。")}</b>
     <button class="btn block ghost" data-act="expJson">前のスマホで：ファイルに残す</button>
     <button class="btn block ghost" data-act="impFile">新しいスマホで：ファイルから戻す</button></div>`;
