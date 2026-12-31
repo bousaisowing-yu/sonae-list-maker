@@ -1,0 +1,37 @@
+/* 一番最初の画面（05c-first-page.js） */
+:root:has(.fpp){background:#84DFFD}
+.fpp{position:relative;overflow:hidden;background:#FCFDE2;min-height:calc(100vh - env(safe-area-inset-top,0px));min-height:calc(100dvh - env(safe-area-inset-top,0px));margin-bottom:calc(-1*env(safe-area-inset-bottom,0px));font-family:'Maru',var(--font-b)}
+@supports (overflow:clip){.fpp{overflow:clip}}
+.fpp .wrap{position:relative;z-index:1;padding-top:0;padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+/* 上の帯は、うしろの絵と同じ絵を敷く（iPhone のぼかし対策。05-first-questions.js の saveBar の説明） */
+.fpp .savebar.over{background:#84DFFD}.fpp .savebar.over::before{aspect-ratio:1024/246;background:var(--art-first) center bottom/cover no-repeat}
+body.scd .fpp .savebar.over{background:#fff}
+.fpp .autosv{position:relative;top:-9px;font-size:11.5px;padding:5px 9px}
+.fptop{margin:-50px calc(-1*max(16px,env(safe-area-inset-left,0px))) 0}.fptop img{display:block;width:100%;height:auto}
+.fpp main{flex:1;display:flex;flex-direction:column;align-items:center;width:100%;max-width:440px;margin:0 auto;--g:clamp(0px,(100dvh - 620px)/8,20px)}
+.fp{gap:0;position:relative;box-sizing:border-box;width:100%;padding:12px 12px 0;text-align:center;color:#17602F;font-family:'Maru',var(--font-b);border:2.5px solid #B5E36F;border-radius:26px;background:linear-gradient(#fff 70%,#EAF8B4);box-shadow:0 4px 12px rgba(80,140,40,.14);outline:none}
+.fpp .fp{margin:calc(4px + var(--g)*.6) 0 0}
+.fp .fpt{margin:0;font-family:inherit;font-size:min(33px,8.1vw);line-height:1.3;font-weight:800;letter-spacing:0;color:#17602F}.fp .fpt,.fp .fpl,.fp .fpmk span{white-space:nowrap}.fpt .hl{background:linear-gradient(transparent 80%,#F9DC5C 80%,#F9DC5C 97%,transparent 97%);padding:0 10px}
+.fpsp{flex:none;width:26px;height:26px}.fpsp.a{position:absolute;left:12px;top:12px;width:32px;height:32px}.fpsp.c{transform:scaleX(-1)}.fpsp.b{transform:rotate(-18deg)}
+.fpmk{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 0}.fpmk>div{background:#F0FCD6;border-radius:18px;padding:8px 2px 8px;min-width:0}
+.fpmk img{display:block;height:calc(38px + var(--g,0px));width:auto;margin:0 auto 2px}.fpmk b{display:block;font-size:18px;font-weight:800;line-height:1.35}.fpmk span{display:block;font-size:14.5px;font-weight:700;line-height:1.4}
+.fpl{display:flex;align-items:center;justify-content:center;gap:5px;margin:10px 0 0;font-size:17px;font-weight:700;line-height:1.3;white-space:nowrap}
+.fpl b{background:#FFE562;border-radius:50%;padding:3px 20px 5px;font-size:20px;font-weight:800;margin-left:4px}.fpl i{font-style:normal;font-size:28px;line-height:1.1;margin:0 1px}
+.fpsc{display:block;width:calc(100% + 24px);max-width:none;height:48px;object-fit:cover;object-position:center bottom;margin:0 -12px 0;-webkit-mask:linear-gradient(transparent,#000 16px);mask:linear-gradient(transparent,#000 16px)}
+.fp .btn.wzgo{position:relative;width:100%;min-height:62px;margin:-20px 0 -22px;font-family:inherit;font-size:26px;font-weight:800;border:0;border-radius:40px;background:linear-gradient(#34B456,#0A8C33)!important;box-shadow:0 0 0 3px #fff,0 6px 14px rgba(40,100,40,.25)!important}
+.fpp .fp .jw,.fp .fpt .jw,.fp .fpl .jw,.fpk .jw{white-space:nowrap;text-wrap:nowrap}
+.fpk{display:flex;gap:6px;align-items:center;justify-content:center;margin:calc(32px + var(--g)) 0 0;font-size:min(13.5px,3.5vw);font-weight:700;line-height:1.5;color:#17602F}.fpk svg{flex:none;width:15px;height:17px}
+.fpa{margin:var(--g) 0 0;text-align:center}.fpa .linkbtn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 8px;font-family:inherit;font-size:16px;font-weight:700;color:#17602F}.fpa svg{width:21px;height:19px}.fpa.s{margin-top:0}.fpa.s .linkbtn{font-size:14.5px}
+.fpleaf{position:absolute;bottom:0;width:min(25% + max(0px,(100dvh - 740px)*.12),170px);height:auto;pointer-events:none}.fpleaf.l{left:0}.fpleaf.r{right:0}
+@media (max-width:374px){.fp{padding:8px 8px 0}.fp .fpt{font-size:26px}.fpsp.a{left:7px;top:8px;width:24px;height:24px}.fpmk{gap:6px;margin-top:6px}.fpmk>div{padding:5px 0}.fpmk img{height:38px}.fpmk b{font-size:16px}.fpmk span{font-size:12.5px}.fpl{font-size:14.5px;margin-top:6px}.fpl b{font-size:17px;padding:2px 14px 3px}.fpl i{font-size:23px}.fpsp{width:20px;height:20px}.fpsc{height:44px;width:calc(100% + 16px);margin:-2px -8px 0}.fp .btn.wzgo{min-height:54px;font-size:22px}.fpk{font-size:11.5px;margin-top:30px}.fpa .linkbtn{font-size:14.5px}.fpa.s .linkbtn{font-size:13.5px}}
+/* 小さいスマホで、ブラウザの帯が出ている時も、「始める」とその下まで見えるように */
+@media (max-height:620px) and (min-width:340px){.fp{padding-top:6px}.fp .fpt{font-size:29px;line-height:1.22}.fpmk{margin-top:6px}.fpmk>div{padding:5px 2px}.fpmk img{height:38px}.fpmk b{font-size:17px;line-height:1.25}.fpmk span{font-size:13.5px}.fpl{margin-top:6px}.fpl b{padding:1px 18px 3px}.fp .btn.wzgo{min-height:54px;font-size:23px}.fpk{margin-top:28px}.fpa.s{margin-top:-10px}}
+/* iPad など：まん中に、少し大きく。絵の左右の端は、空の色にとけこませる */
+@media (min-width:700px){.fpp{--hw:760px;--sky:linear-gradient(#84DFFD 50px,#C9F1FB 62%,#CDF07E 88%)}.fpp .wrap{max-width:none}.fpp main{max-width:460px;padding-top:clamp(0px,(100dvh - 820px)/8,32px)}
+.fptop{background:var(--sky)}.fptop img{max-width:var(--hw);margin:0 auto;--m:linear-gradient(90deg,transparent,#000 16px,#000 calc(100% - 16px),transparent);-webkit-mask:var(--m);mask:var(--m)}
+.fpp .savebar.over::before{aspect-ratio:auto;height:calc(var(--hw)*246/1024);background:linear-gradient(90deg,#84DFFD,transparent 16px,transparent calc(100% - 16px),#84DFFD) center top/var(--hw) 100% no-repeat,var(--art-first) center top/var(--hw) auto no-repeat,var(--sky)}}
+@media (min-width:700px) and (max-height:900px){.fpp{--hw:600px}}
+@media (min-width:700px) and (min-height:1000px){.fpp main{zoom:1.25}}
+/* 「使い方」から見る説明の1枚目：ほかの2枚と、ボタンの高さをそろえる */
+.wz0.intro .fp{display:flex;flex-direction:column;margin:10px 0 26px;border-width:2px;min-height:clamp(423px,51vh,520px)}.wz0.intro .fpsc{flex:none}.wz0.intro .fpmk,.wz0.intro .fpl{margin-top:auto}.wz0.intro .fpsc{margin-top:auto}.wz0.intro .fpmk img{height:56px}.wz0.intro .fp .btn.wzgo{flex:none;min-height:66px;margin-bottom:-26px}
+@media (max-width:374px){.wz0.intro .fp{min-height:357px}}

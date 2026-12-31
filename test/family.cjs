@@ -13,7 +13,7 @@ const UA = {ios:"Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) Version/
   const shot = async (p, n) => { if (process.env.SHOT) { await p.waitForTimeout(400); await p.screenshot({path:path.join(process.env.SHOT, n + ".png")}); } };
   const act = (p, a) => p.locator(`[data-act=${a}]`).first().click();
   // 送る人
-  const p = await open("ios", 1); await shot(p, "0-first"); ok("最初のページに、もらった内容を入れる所がある", await p.locator(".wzback0 [data-act=fsPaste]").isVisible());
+  const p = await open("ios", 1); await shot(p, "0-first"); ok("最初のページに、もらった内容を入れる所がある", await p.locator(".fpp [data-act=fsPaste]").isVisible());
   await p.evaluate(() => { S = migrate(merge(defaults(), {merged1:true, housing:"own-house", mono:{"lighter2@s":{need:true}}, msgTel:"0721-11-1111",
     family:[{id:"a", name:"ゆうこ", age:"adult", ageSet:true, cares:{}, conds:[], tel:"090-1234-5678", addr:"ひみつ町1-2"}, {id:"b", name:"そら", age:"child", ageSet:true, cares:{}, conds:[]}, {id:"c", name:"ばあば", age:"senior", ageSet:true, sex:"f", birth:"1948-04-05", cares:{mobility:true, medical:true, allergy:true}, allergy:"そば", conds:[{id:"q", n:"こうけつあつ", hosp:"ちゅうおう病院", htel:"0721222222", meds:[{n:"あむろ", dose:"1", time:"朝"}]}], epi:{has:"yes"}}],
     places:[{id:"w", kind:"work", label:"会社 0721-33-3333", whos:["a"]}], land:{home:{flood:"yes"}}, meet:{quake:{a:"みどり公園", b:"学校 ０９０－９９９９－８８８８"}}, customMono:[{id:"cm", name:"いんすりん", cat:"med", pl:"b"}], pets:[{id:"pp", name:"ぽち", kind:"dog", illness:"しんぞう"}], medical:{vendor:"さんそ会社"}, hosp:{n:"びょういん", t:"0721444444"}}));

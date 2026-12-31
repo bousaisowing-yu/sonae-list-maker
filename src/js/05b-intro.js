@@ -1,9 +1,9 @@
-/* ===== はじめの説明（始める前の3画面） ===== */
-/* 初めて開いた時に、「始める」のページの代わりに出す。1画面に、伝えることは1つ。最後の「始める」で、質問に進む。
-   一度「始める」か「とばす」を押した人には出さない（S.ui.introSeen）。「使い方」から、もう一度見られる。
+/* ===== はじめの説明（3画面） ===== */
+/* 「使い方」の「はじめの説明を、もう一度見る」から開く。1画面に、伝えることは1つ。1枚目の中身は、一番最初の画面（05c-first-page.js）と同じ。
+   2026-12-31 から、初めて開いた時には出さない（一番最初の画面1枚だけにした）。
    画面の絵は、アプリと同じ部品から作る（introPic） */
 let INTRO = 0, INTRO_BACK = false; /* 今の画面（0〜2）と、「使い方」から開いたか。保存しない */
-const introOn = () => INTRO_BACK || (S.ui.wiz === 0 && !S.ui.introSeen);
+const introOn = () => INTRO_BACK;
 /* 説明の中の絵：備えるモノ・備えるコトの画面を、例の家族で本当に描いて、要る所だけを切り出す。
    アプリと同じ部品なので、一覧や「追加する」の見た目を変えると、ここも一緒に変わる。押しても動かない（inert）。
    切り出す所の名前（.vtabs .lsec .lrow .kcard .other .obox）を変えたら、ここも直す（test/check.cjs でも確かめている） */
@@ -30,8 +30,7 @@ function introPic(name){
   return IN_PIC[name];
 }
 const introPages = [
-  () => [`<span class="nw">わが家に合わせた</span><br><span class="hl">備えが作れます</span>`,
-    WZ_MK + `<p class="wzlead">質問に答えるだけ。<span class="min"><b>約3分</b></span></p><img class="wzfam" src="data:image/webp;base64,${WZ_FAM}" alt="">`],
+  () => ["", fpBody()],
   () => [`<span class="nw">リストは、自分で</span><br><span class="hl">変えられます</span>`,
     introPic("list")],
   () => [`<span class="nw">備えるたびに、</span><br><span class="hl">防災の種が育ちます</span>`,
@@ -42,8 +41,8 @@ function introShell(){
   return `<div class="wz wzbg wz0 intro"><div class="wrap">
     ${saveBar("hero")}
     ${heroBand()}
-    <main class="stack"><section class="card wzintro in${n}" aria-label="説明 ${n + 1}／${P.length}">
-      <h2 class="wzt">${pg[0]}</h2>${pg[1]}
+    <main class="stack"><section class="card ${n ? "wzintro" : "fp"} in${n}" aria-label="説明 ${n + 1}／${P.length}">
+      ${pg[0] ? `<h2 class="wzt">${pg[0]}</h2>` : ""}${pg[1]}
       <button class="btn wzgo" data-act="inNext"><span>${!last ? "次へ" : INTRO_BACK ? "使い方にもどる" : "始める"}</span><i aria-hidden="true">›</i></button>
     </section>
     <div class="indots" aria-hidden="true">${P.map((_, j) => `<i class="${j === n ? "on" : ""}"></i>`).join("")}</div>
