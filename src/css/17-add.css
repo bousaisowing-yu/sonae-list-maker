@@ -1,7 +1,9 @@
 /* まとまりごとの「＋ 追加」（16g-add.js） */
 .vpanel .lsec:has(.addb)>h3{align-items:center;gap:8px;padding:0 4px 0 12px;min-height:44px;font-size:15px}.vpanel .lsec>h3>span{flex:1;min-width:0;line-height:1.35}.vpanel .lsec>h3:last-child{border-bottom:0}
 .addb{flex:none;position:relative;font:inherit;font-size:13.5px;font-weight:700;min-height:34px;padding:2px 12px;border:1.5px solid #2F8A45;border-radius:99px;background:#fff;color:#1D6B35;white-space:nowrap;cursor:pointer}.addb::after{content:"";position:absolute;inset:-6px -4px}
-.vpanel:has(.cutr) .addb{visibility:hidden}.inpic .addb{visibility:visible!important}
+.addb.cuth{border-color:#B4532A;color:#8F3D18}.addb.cuth.on{background:#2F8A45;border-color:#2F8A45;color:#fff}.vpanel .lsec:has(.addb)>h3{gap:6px}.addb+.addb::after{inset:-6px -4px -6px -2px}
+@media (max-width:374px){.addb{padding:2px 8px;font-size:12.5px}.vpanel .lsec:has(.addb)>h3{padding-left:8px;font-size:14px}}
+.lsec:has(.cutr) .addb:not(.cuth){visibility:hidden}.inpic .addb{visibility:visible!important}
 .addl{border:1.5px solid #CFDCC8;border-radius:14px;overflow:hidden}.addl:empty{display:none}
 .shbody .addl .lrow{border-bottom:1px solid #DCE8D4}.shbody .addl .lrow:last-child{border-bottom:0}.addl .lgrid{display:flex;align-items:center;gap:8px;min-height:52px!important;padding:4px 10px 4px 0!important}.addl .lname{flex:1;min-width:0;padding-left:14px}.addl .lnm{font-size:15.5px!important;line-height:1.45;font-weight:700}
 .addl .wantb,.obox .wantb{min-width:98px;min-height:42px;padding:2px 8px;font-size:14px;border-width:1.5px}.wantb.on{background:#E3F1DA;border-color:#9CC58B}

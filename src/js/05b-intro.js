@@ -15,10 +15,10 @@ function introPic(name){
     S = migrate(merge(defaults(), {merged1:true, family:[{id:"in1", age:"adult", cares:{}, conds:[]}, {id:"in2", age:"adult", cares:{}, conds:[]}, {id:"in3", age:"child", cares:{}, conds:[]}]}));
     syncCare(); autoStar(); S.ui.wiz = null;
     if (name === "list"){
-      S.ui.tab = "mono"; S.ui.mtab = "b"; S.ui.cut = {kind:"mono", off:{}}; S.ui.open = {}; tpl.innerHTML = screenMono();
+      S.ui.tab = "mono"; S.ui.mtab = "b"; S.ui.cut = {kind:"mono", key:"hyg", off:{}}; S.ui.open = {}; tpl.innerHTML = screenMono();
       const sec = $(".vpanel > .lsec").find(e => e.matches(".cat-hyg")) || $(".vpanel > .lsec")[0];
       $(".vpanel > .lsec").forEach(e => e !== sec && e.remove()); [...sec.querySelectorAll(".lrow")].slice(0, -2).forEach(e => e.remove());
-      $(".cutb").forEach(e => e.remove());
+      $(".cutb").forEach(e => e.remove()); $(".cuth").forEach(e => { e.textContent = "－ はずす"; e.classList.remove("on"); });
       box.querySelectorAll(".lsec h3 small").forEach(e => e.remove());
     } else {
       ["flash@s", "stove@s"].forEach(k => { S.mono[k] = {need:true, have:true}; }); S.ui.tab = "mono"; S.ui.mtab = "s"; S.ui.mdone = true; tpl.innerHTML = screenMono(); $(".lrow").slice(2).forEach(e => e.remove());

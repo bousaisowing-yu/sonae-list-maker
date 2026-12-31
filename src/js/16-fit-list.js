@@ -4,11 +4,14 @@
 const KIND_W = {mono:"モノ", koto:"コト"};
 /* 重なる小さな画面で開く物の名前（16c-sheet.js） */
 const POP_RE = /^(m[aeinr].*@|k:)/;
-/* はずす：画面はそのままで、行の右のはしに「はずす」が出る。はずした行は、終わるまでその場に薄く残り、「もどす」でもどせる。S.ui.cut = {kind, off:{はずした物:前の状態}} */
+/* はずす：画面はそのままで、行の右のはしに「はずす」が出る。はずした行は、終わるまでその場に薄く残り、「もどす」でもどせる。S.ui.cut = {kind, key:まとまり, off:{はずした物:前の状態}} */
 const cutting = kind => !!S.ui.cut && S.ui.cut.kind === kind && S.ui.tab === kind && !viewDone(kind);
 const cutOff = id => !!(S.ui.cut && S.ui.cut.off[id]);
 const cutN = () => cutRows().filter(x => cutOff(x.id)).length;   /* 今見えている一覧で、はずした数 */
-const cutBtn = kind => `<button type="button" class="btn small ${cutting(kind) ? "cutb on" : "ghost cutb"}" data-act="${cutting(kind) ? "cutClose" : "cutOpen"}" data-id="${kind}">${cutting(kind) ? "✓ はずすのを終わる" : `－ いらない${KIND_W[kind]}をはずす`}</button>`;
+/* モノは、まとまりの題の右の「－ はずす」で、そのまとまりだけをはずす（S.ui.cut.key）。コトは、一覧の上に1つだけ */
+const cutHere = r => cutting("mono") && inBlock(r, S.ui.cut.key || "", r.pl);
+const cutHead = (kind, key, name) => { const on = cutting(kind) && (S.ui.cut.key || "") === key; return `<button type="button" class="addb cuth${on ? " on" : ""}" data-act="${on ? "cutClose" : "cutOpen"}" data-id="${kind}" data-key="${esc(key)}" aria-label="${esc(name)}${on ? "を、はずすのを終わる" : "から、はずす"}">${on ? "✓ 終わる" : "－ はずす"}</button>`; };
+const cutEnd = kind => cutting(kind) ? `<button type="button" class="btn small cutb on" data-act="cutClose">✓ はずすのを終わる</button>` : "";
 const cutRowBtn = (id, name) => `<button type="button" class="cutr" data-act="cutTog" data-id="${esc(id)}" aria-label="${esc(name)}を${cutOff(id) ? "もどす" : "はずす"}">${cutOff(id) ? "もどす" : "はずす"}</button>`;
 /* 2つの一覧の名前（コトもモノも同じ。2026-12-31に本人が決めた）。変える時は、ここだけ直す */
 const W_TODO = "これから備える", W_DONE = "備え完了";
@@ -37,7 +40,7 @@ function cutRows(){
   const c = S.ui.cut, off = c.off || {};
   if (c.kind === "koto") return buildKoto().filter(i => i.id !== "ask-all" && !i.custom && (off[i.id] || (kIn(i) && kSt(i) !== 3))).map(i => ({id:i.id, name:i.t, why:firstLine(i.why)}));
   const pl = S.ui.mtab || "s", fid = cutWho();
-  return monoRowsAll().filter(r => r.pl === pl).map(r => ({r, id:r.key + (fid && byWho(r) ? "|" + fid : "")}))
+  return monoRowsAll().filter(r => r.pl === pl && inBlock(r, c.key || "", pl)).map(r => ({r, id:r.key + (fid && byWho(r) ? "|" + fid : "")}))
     .filter(({r, id}) => off[id] || (rowNeed(r) && !rowDone(r, fid) && (pl !== "d" || !S.family.length || (fid ? byWho(r) && (rowSt(r).who || []).includes(fid) : !byWho(r)))))
     .sort((a, b) => CATS.findIndex(x => x[0] === a.r.cat) - CATS.findIndex(x => x[0] === b.r.cat))
     .map(({r, id}) => ({id, key:r.key, f:id.includes("|") ? fid : "", name:r.name, why:firstLine(r.m.why), cat:r.cat}));
@@ -86,7 +89,7 @@ function askqPop(){
 }
 Object.assign(ACT, {
   vtab: t => { S.ui[t.dataset.k === "mono" ? "mdone" : "kdone"] = !!t.dataset.id; KPIN = {}; S.ui.cut = null; closePops(); save(); render(true); },
-  cutOpen: t => { S.ui.cut = {kind:t.dataset.id, off:{}}; closePops(); render(true); },
+  cutOpen: t => { S.ui.cut = {kind:t.dataset.id, key:t.dataset.key || "", off:{}}; closePops(); render(true); },
   cutClose: () => { const n = Object.keys(S.ui.cut.off).length; S.ui.cut = null; save(); render(true); if (n) toast(n + "個、はずしました"); },
   cutTog: t => { const id = t.dataset.id, c = S.ui.cut, back = c.off[id];
     if (c.kind === "koto"){ const q = (S.todo[id] = S.todo[id] || {}); if (back){ if (back.on === undefined) delete q.on; else q.on = back.on; } else { c.off[id] = {on:q.on}; q.on = false; } }
