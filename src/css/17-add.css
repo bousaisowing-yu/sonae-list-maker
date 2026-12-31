@@ -69,4 +69,4 @@
 .shbody :is(.obox,.addl) .wantb{min-width:0;width:88px;padding:2px 4px;font-size:13px}
 .ktitle.dot .chip{margin-left:0;margin-right:4px}
 /* 木の看板の題。帯の絵の草に少し重ねて、前の緑の題と同じくらいの高さに収める */
-.pagesign{margin:-20px 0 -6px;position:relative;z-index:1}.pagesign h1{text-align:center;line-height:0;margin:0}.pagesign img{display:block;width:80%;max-width:336px;height:auto;margin:0 auto}
+.pagesign{margin:-27px -4px -9px;position:relative;z-index:1}.pagesign h1{text-align:center;line-height:0;margin:0}.pagesign img{display:block;width:100%;max-width:420px;height:auto;margin:0 auto}
