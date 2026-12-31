@@ -137,7 +137,7 @@ function dzShell(){
   </div></nav></div>`;
 }
 const wzGo = n => { S.ui.wiz = n; S.ui.wzPop = null; save(); render(false); window.scrollTo(0, 0); };
-const wzFinish = () => { S.ui.wiz = null; S.ui.wizDone = true; S.ui.wizJust = true; if (!S.sowDone) S.ui.wzRes = true; S.ui.tab = "home"; S.ui.qopen = true; save(); render(false); window.scrollTo(0, 0); };
+const wzFinish = () => { S.ui.wiz = null; S.ui.wzFix = false; S.ui.wizDone = true; S.ui.wizJust = true; if (!S.sowDone) S.ui.wzRes = true; S.ui.tab = "home"; S.ui.qopen = true; save(); render(false); window.scrollTo(0, 0); };
 /* 種をまく、数秒のアニメーション */
 /* 種を植える動き。利用者のGIFの土の絵から、土の動く絵（public/sow/tane.webp、6秒、1回だけ動く）と、防災Sowingのロゴから取り出した手の絵 te.webp（左手。右手は、左右反対にして使う）を作った。
    手は、腕ごと動かす（05-questions.css の sw6-）。両手が、土にのせた種（t0、t1＝手の上にある間のふちの線）を持って、画面の下から入る→ゆっくり一度で置く（押さえたり、はねたりしない）→手を添えたまま少し止まる→両手が土から離れ、手の形がはっきり見えてから、手だけがふわっと消える（土と種は残る）→うしろの景色が変わり、最後の絵（.sw4-end＝ホームの1番目の絵）になる。手のひらと手首は、ロゴで文字やハートにかくれている所を、見えている線につないで足した。のせた土は、ホームの1番目の絵の、山のてっぺんと同じ形（置いたらそのまま絵になる）。親指と手の付け根は、土の前（f0・f1）。まわりの土は、最初から、ホームの1番目の絵と同じ形（ひとりでに変えない）。影は、手とは別の絵（ka・s0）。土に落ちる影は、土の動く絵に入れてある。種は手と一緒に動き、手が離れる時には、もう最後の場所にある（ひとりでに動かさない、土をかぶせない）。手の絵は、入れかえず、薄く重ねない（つながって見えなくなる）。芽は出さない。

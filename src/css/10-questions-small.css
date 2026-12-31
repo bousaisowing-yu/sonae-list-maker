@@ -47,3 +47,11 @@
 .wzreg .new{animation:plnew 1.6s ease-out}@keyframes plnew{0%,40%{background:#FFF1B8}}
 @media (prefers-reduced-motion:reduce){.wzreg .new{animation:none}}
 .wq main > .card > .lbl:has(+ .wzreg){margin:2px 0 -4px}
+
+/* 入れた情報の一覧：1つの質問を1行に。押すと、その質問だけ直せる */
+.wzsum{display:flex;flex-direction:column}
+.wzsr{all:unset;box-sizing:border-box;width:100%;display:grid;grid-template-columns:104px minmax(0,1fr) 12px;align-items:center;gap:8px;min-height:46px;padding:6px 2px;border-top:1.5px solid #DCEBD3;cursor:pointer;line-height:1.4}
+.wzsr:last-child{border-bottom:1.5px solid #DCEBD3}.wzsr:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.wzsr .k{font-size:14px;font-weight:700;color:#1D6B35}.wzsr .v{font-size:15.5px;font-weight:700}.wzsr .v.no{font-weight:500;color:#8A5A00}.wzsr i{font-style:normal;font-size:20px;color:#2F8A45;text-align:right}
+@media (max-width:374px){.wzsr{grid-template-columns:98px minmax(0,1fr) 10px;gap:6px}}
+.wzsr .v span{display:inline-block}
