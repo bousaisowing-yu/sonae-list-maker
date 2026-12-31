@@ -108,7 +108,7 @@ function monoListEntries(rows){
 function monoView(entries, fid, done){
   const op = k => !!S.ui.open[k], out = [];
   entries.forEach(e => { const r = e.r;
-    if (e.grp) out.push(e);
+    if (e.grp){ if (!done || op("me" + r.key)) out.push(e); }   /* 「備え完了」では、種類の行を出さずにつめる。品物を足すのは、「⋯」の中から */
     else if (e.child){ if (itemHave(r, rowItems(r)[e.idx] || {}) === done || op("mi" + r.key + "|" + e.idx)) out.push(e); }
     else if (rowDone(r, fid) === done || op("me" + r.key)) out.push(e); });
   return out.filter((e, i) => !e.grp || (out[i + 1] && out[i + 1].child && out[i + 1].r === e.r) || op("me" + e.r.key));
@@ -117,21 +117,22 @@ const monoCount = (rows, fid, done) => rows.filter(r => { const l = rowNamed(r);
 function monoListHtml(entries, fid, seen, title){
   if (!entries.length) return "";
   const groups = []; entries.forEach(e => { const c = title ? "own" : e.r.cat, g = groups[groups.length - 1]; if (g && g.cat === c) g.es.push(e); else groups.push({cat:c, es:[e]}); });
-  return groups.map(g => `<div class="lsec cat-${g.cat}"><h3>${title ? esc(title) : (CATS.find(c => c[0] === g.cat) || [0, "その他"])[1]}</h3>${g.es.map(e => monoListRow(e, fid, seen)).join("")}</div>`).join("");
+  return groups.map(g => `<div class="lsec cat-${g.cat}"><h3>${title ? esc(title) : (CATS.find(c => c[0] === g.cat) || [0, "その他"])[1]}<small>${g.es.filter(e => !e.grp).length}個</small></h3>${g.es.map(e => monoListRow(e, fid, seen)).join("")}</div>`).join("");
 }
 /* 期限。切れた物・近い物は、色で分かるようにする */
-const expTxt = e => { const s = expState(e); return e ? `<span class="mp${s ? " ex" + s : ""}">期限 ${esc(fmtYm(e))}${s === 2 ? "（切れています）" : ""}</span>` : ""; };
+const expTxt = (e, slim) => { const s = expState(e); return e ? `<span class="mp${s ? " ex" + s : ""}">${slim ? (s === 2 ? "期限切れ " : "") + esc(fmtYm(e)) + (s === 2 ? "" : "まで") : "期限 " + esc(fmtYm(e)) + (s === 2 ? "（切れています）" : "")}</span>` : ""; };
 function monoListRow(e, fid, seen){
   const r = e.r, st = rowSt(r), m = r.m, key = r.key, kid = String(key).replace(/[^\w-]/g, "_"), x = e.child ? rowItems(r)[e.idx] || {} : null;
   const oid = x ? "mi" + key + "|" + e.idx : "me" + key, rid = x ? "lc-" + kid + "-" + e.idx : "lr-" + kid, open = !!S.ui.open[oid], done = x ? itemHave(r, x) : rowDone(r, fid);
+  const slim = !e.grp;   /* 品物は、名前と、数・期限だけを、1行に出す */
   const mp = v => v ? `<span class="mp">${esc(v)}</span>` : "", tgt = done || e.grp || x || LIST_IDS.has(m.id) ? 0 : monoQty(m, r.pl);
-  const sub = e.grp ? "" : [mp(fid ? "" : e.who), mp(e.qty), mp(e.kcal), mp(e.ml), !e.qty && tgt ? mp("目安 " + tgt.toLocaleString("ja-JP") + (m.unit || "")) : "", expTxt(e.exp)].join("");
-  const hint = e.grp ? `<button class="lhint" data-act="toggle" data-id="${oid}">＋ 品物を足す</button>` : MONO_GO[m.id] ? `<button class="lhint" data-act="monoJump" data-k="${key}" data-id="${MONO_GO[m.id][0]}">${MONO_GO[m.id][2]}</button>` : done && !e.exp && (x || EXP_IDS.has(m.id)) && r.cat !== "" && (EXP_IDS.has(m.id) || LIST_IDS.has(m.id)) ? `<button class="lhint" data-act="toggle" data-id="${oid}">期限を入れる</button>` : "";
+  const sub = e.grp ? "" : [mp(fid ? "" : e.who), mp(e.qty), mp(slim ? "" : e.kcal), mp(slim ? "" : e.ml), !e.qty && tgt ? mp("目安 " + tgt.toLocaleString("ja-JP") + (m.unit || "")) : "", expTxt(e.exp, slim)].join("");
+  const hint = e.grp ? `<button class="lhint" data-act="toggle" data-id="${oid}">＋ 品物を足す</button>` : !x && !done && MONO_GO[m.id] ? `<button class="lhint" data-act="monoJump" data-k="${key}" data-id="${MONO_GO[m.id][0]}">${MONO_GO[m.id][2]}</button>` : "";
   let pop = "";
   if (open){
     const rm = `<button class="linkbtn bad" data-act="removeNeed" data-k="${key}"${fid ? ` data-f="${fid}"` : ""}>一覧からはずす</button>`;
     let body = "";
-    if (x) body = `<div class="ldetail stack"><div class="itrow editing">${itemEditInputs(r, x, e.idx)}</div><div class="lact"><button class="linkbtn bad" data-act="delItem" data-k="${key}" data-i="${e.idx}">この品物を消す</button></div></div>`;
+    if (x) body = `<div class="ldetail stack"><div class="itrow editing">${itemEditInputs(r, x, e.idx)}</div><div class="lact">${slim ? `<button class="linkbtn" data-act="toggle" data-id="me${key}">＋ ${esc(shortName(r.name))}に品物を足す</button>` : ""}<button class="linkbtn bad" data-act="delItem" data-k="${key}" data-i="${e.idx}">この品物を消す</button></div></div>`;
     else if (!seen.has(key)){ seen.add(key); body = `<div class="lact">${rm}</div>` + monoDetail(r); }
     pop = `<div class="lpopbg" data-act="closeM" data-id="${oid}"></div><div class="lpop"><b class="lpt">${!x && r.m.why ? ex(e.name, r.m.why) : esc(e.name)}</b>${body}<div class="lclose"><button class="btn small ghost" data-act="closeM" data-id="${oid}" data-row="${rid}">閉じる</button></div></div>`;
   }

@@ -109,7 +109,7 @@ function kotoOther(){
 /* 開いているコトは、「完了」にしても、閉じるまで今の一覧に残す（KPIN は、どちらで開いたか） */
 let KPIN = {}, CPIN = {};   /* CPIN は、「追加する」の中で開いているコト。閉じるまで、そこに残す */
 const cPinned = id => !!CPIN[id] && !!S.ui.open["k:" + id];
-const kMoved = id => { const on = kSt({id}) === 3; if (CPIN[id]){ delete CPIN[id]; const it = buildKoto().find(x => x.id === id); if (on || (it && kIn(it))) toast(on ? toView(true) : `「${wTodo()}」に入れました`); return; } if (KPIN[id] !== undefined && KPIN[id] !== on) toast(toView(on)); delete KPIN[id]; };
+const kMoved = id => { const on = kSt({id}) === 3; if (CPIN[id]){ delete CPIN[id]; const it = buildKoto().find(x => x.id === id); if (on || (it && kIn(it))) toast(on ? toView(true) : `「${W_TODO}」に入れました`); return; } if (KPIN[id] !== undefined && KPIN[id] !== on) toast(toView(on)); delete KPIN[id]; };
 function kShow(it, done){
   const id = it.id, open = !!S.ui.open["k:" + id], v = (open && KPIN[id] !== undefined ? KPIN[id] : kSt(it) === 3) === done; if (v && open) KPIN[id] = done; return v;
 }
