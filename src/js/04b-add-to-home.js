@@ -19,36 +19,39 @@ const saveTip = () => { const e = a2Env(); if (TIP_AT === Infinity || !e.ios || 
 const A2_SHARE = `<svg class="a2ic" viewBox="0 0 24 24" role="img" aria-label="共有のマーク"><path d="M8 9H5.5v12h13V9H16M12 15V2.5M7.8 6.5 12 2.4l4.2 4.1" fill="none" stroke="#1B6FD0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const a2Dots = up => `<svg class="a2ic" viewBox="0 0 24 24" role="img" aria-label="点が3つのマーク"><g fill="#2A3A2E">${[5, 12, 19].map(n => up ? `<circle cx="12" cy="${n}" r="2.2"/>` : `<circle cx="${n}" cy="12" r="2.2"/>`).join("")}</g></svg>`;
 const a2Shell = () => `<div class="wz wzbg a2"><div class="wrap">${saveBar("hero")}${heroBand()}<main class="stack">${a2Screen()}</main></div></div>`;
+/* 1画面に収める。手順は1行ずつ。細かい説明は、下線の言葉（ex）を押すと出る */
 function a2Screen(){
   const e = a2Env(), inApp = e.line || e.app, br = e.ios ? "Safari" : "ブラウザ", used = a2Used();
-  const step = (t, sub) => `<li><div><b>${t}</b>${sub ? `<span>${sub}</span>` : ""}</div></li>`;
-  const icon = `<div class="a2app"><img src="${TOP}icon/icon-192.png" alt=""><span>備えリストメーカー</span></div>`;
+  const step = (t, sub) => `<li><div><b>${t}</b>${sub ? `<span>${sub}</span>` : ""}</div></li>`, keep = `<button class="btn small" data-act="expJson">ファイルに残す</button>`;
+  const head = t => `<div class="a2head"><img src="${TOP}icon/icon-192.png" alt="備えリストメーカーのアイコン"><h2 class="wzq">${t}</h2></div>`;
   let h, lead, main;
-  if (A2_DONE) return `<section class="card a2card"><h2 class="wzq"><span class="hl">追加できました</span></h2>${icon}<p class="a2lead">この画面を閉じて、ホーム画面のアイコンから開いてください。</p></section>
+  if (A2_DONE) return `<section class="card a2card">${head(`<span class="hl">追加できました</span>`)}<p class="a2lead">この画面を閉じて、アイコンから開いてください。</p></section>
     <p class="a2skip"><button class="linkbtn" data-act="a2Skip">このまま、ここで始める</button></p>`;
   if (inApp){
-    h = `先に、<span class="hl">${br}</span>で<br>開きましょう`;
-    lead = `今は、${e.line ? "LINE" : "別のアプリ"}の中で開いています。${br}で開くと、ホーム画面に追加できます。`;
-    main = (e.line ? `<a class="btn block a2go" href="${esc(location.origin + location.pathname)}?openExternalBrowser=1">${br}で開く</a>` : "")
-      + `<p class="a2sub">${e.line ? "開かない時は、" : ""}この画面のメニューから、「${e.ios ? "Safariで開く" : "ブラウザで開く"}」${e.line ? "" : "や「外部ブラウザで開く」"}を選んでください。</p>` + (used ? `<p class="a2sub">ここで入れた内容は、${br}にはうつりません。先に、ファイルに残してください。${br}で開いたら、最初のページの「前に入力した内容を戻す」で戻せます。</p><button class="btn block ghost" data-act="expJson">ファイルに残す</button>` : "");
+    const menu = e.ios ? "「Safariで開く」" : "「ブラウザで開く」";
+    h = `<h2 class="wzq">先に、<span class="hl">${br}</span>で開きましょう</h2>`;
+    lead = `${e.line ? "LINE" : "このアプリ"}の中からは、ホーム画面に追加できません。`;
+    main = (used ? `<div class="a2keep"><p>入力は${ex("うつりません", `ここで入力した内容は、${br}には自動でうつりません。先に、ファイルに残してください。${br}で開いたら、最初のページの「前に入力した内容を戻す」で戻せます。`)}</p>${keep}</div>` : "")
+      + (e.line ? `<a class="btn block a2go" href="${esc(location.origin + location.pathname)}?openExternalBrowser=1">${br}で開く</a><p class="a2sub">${ex("開かない時", `この画面のメニューから、${menu}を選んでください。`)}</p>`
+        : `<p class="a2sub">この画面のメニューから、<b>${menu}</b>か<b>「外部ブラウザで開く」</b>を選んでください。</p>`);
   } else {
-    h = `先に、<span class="hl">ホーム画面</span>に<br>追加しましょう`;
-    lead = e.ios ? "ここで入れた内容は、しばらく開かないと消えることがあります。アイコンから開くと、消えにくくなります。" : "次からは、アイコンを押すだけで開けます。";
-    main = icon + (e.ios ? `<ol class="a2steps">
-        ${used ? step("今までの入力を、ファイルに残す", `<button class="btn small" data-act="expJson">ファイルに残す</button>`) : ""}
-        ${e.dots ? step(`画面の下の${a2Dots()}を押して、「共有」を選ぶ`, `${A2_SHARE}が見えている時は、それを押します。`) : step(`${A2_SHARE}を押す`, "画面の下か、上にあります。")}
-        ${step("「ホーム画面に追加」を選ぶ", "見えない時は、下へ動かすか、「その他」を押します。")}
-        ${step("「追加」を押す", e.dots ? "「Webアプリとして開く」は、オンのままにします。" : "")}
-        ${used ? step("アイコンから開いて、「前に入力した内容を戻す」を押す", "残したファイルを選ぶと、入力が戻ります。") : ""}
+    h = head(`先に、<span class="hl">ホーム画面</span>に<br>追加しましょう`);
+    lead = e.ios ? `入力した内容が、${ex("消えにくく", "ここで入れた内容は、しばらく開かないと消えることがあります。ホーム画面のアイコンから開くと、消えにくくなります。")}なります。` : "次からは、アイコンを押すだけで開けます。";
+    main = e.ios ? `<ol class="a2steps">
+        ${used ? `<li class="a2k"><b>今までの入力を</b>${keep}</li>` : ""}
+        ${e.dots ? step(`画面の下の${a2Dots()}から「${ex("共有", "四角から矢印が出ているマークが見えている時は、それを押してください。")}」を押す`) : step(`${A2_SHARE}（${ex("共有", "画面の下か、上にあります。")}）を押す`)}
+        ${step(`「${ex("ホーム画面に追加", "見えない時は、下へ動かすか、「その他」を押してください。")}」を押す`)}
+        ${step(`「${e.dots ? ex("追加", "「Webアプリとして開く」は、オンのままにしてください。") : "追加"}」を押す`)}
+        ${used ? step(`アイコンから開いて、「${ex("前に入力した内容を戻す", "残したファイルを選ぶと、入力が戻ります。")}」を押す`) : ""}
         ${GET ? step("アイコンから開いて、「家族からもらった内容を入れる」を押す") : ""}
       </ol>` : window.A2_PROMPT ? `<button class="btn block a2go" data-act="a2Install">ホーム画面に追加する</button>` : `<ol class="a2steps">
         ${step(`画面の右上の${a2Dots(1)}を押す`)}
-        ${step("「ホーム画面に追加」か「インストールしてショートカットを作成」を選ぶ")}
+        ${step("「ホーム画面に追加」を選ぶ", "または「インストールしてショートカットを作成」")}
         ${step("画面の案内にそって、追加する")}
-      </ol>`);
+      </ol>`;
   }
-  return `<section class="card a2card"><h2 class="wzq">${h}</h2><p class="a2lead">${lead}</p>${main}</section>
-    <p class="a2done"><b>もう追加した人は、</b><br>ホーム画面のアイコンから開いてください。</p>
+  return `<section class="card a2card">${h}<p class="a2lead">${lead}</p>${main}</section>
+    <p class="a2done">もう追加した人は、アイコンから開いてください</p>
     <p class="a2skip"><button class="linkbtn" data-act="a2Skip">追加しないで、このまま${used ? "使う" : "始める"}</button></p>`;
 }
 /* Android：追加が終わったら、アイコンから開くように伝える */
