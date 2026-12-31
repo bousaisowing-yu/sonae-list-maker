@@ -37,13 +37,13 @@ function exFollow(){
 }
 document.addEventListener("click", e => { const t = e.target; if (!t || !t.closest) return;
   const w = t.closest(".xw"); if (w){ e.preventDefault(); e.stopPropagation(); exOn === w ? exOff() : exShow(w); } else if (exOn){ if (t.closest("#xpop")){ e.preventDefault(); e.stopPropagation(); } exOff(); } }, true);
-document.addEventListener("keydown", e => { if (e.key === "Escape") return exOff(); if ((e.key === "Enter" || e.key === " ") && e.target.classList && /^(xw|lnm|ul)( |$)/.test(e.target.className)){ e.preventDefault(); e.stopPropagation(); e.target.click(); } }, true);
+document.addEventListener("keydown", e => { if (e.key === "Escape") return exOff(); if ((e.key === "Enter" || e.key === " ") && e.target.classList && /^(xw|lnm|ul|whoini)( |$)/.test(e.target.className)){ e.preventDefault(); e.stopPropagation(); e.target.click(); } }, true);
 /* 指で動かしたら閉じる。押してすぐ（キーボードが閉じて動く時）は、閉じずについていく */
 document.addEventListener("scroll", e => { if (!exOn || e.target.id === "xpop") return; const y = exOn.getBoundingClientRect().top; if (Date.now() - exAt < 1000) exTop = y; else if (Math.abs(y - exTop) > 24) exOff(); }, true);
 window.addEventListener("resize", () => { if (exOn && innerWidth !== exVw) exOff(); });
 
 /* 入力の吹き出し：題や欄の名前の下にある説明を、その題・名前の「説明」ボタンに移す。題と同じ欄の名前は、くり返さない */
-const EX_DROP = /^(タップして選ぶ|タップして、日付を選ぶ|当てはまるものを選ぶ|選ぶと、.*|数字を打つ|いくつでも選べます)$/, EX_KEEP = /kcal|ml|西暦|メモ|分かれば/;
+const EX_DROP = /^(タップして選ぶ|タップして、日付を選ぶ|当てはまるものを選ぶ|選ぶと、.*|数字を打つ|いくつでも選べます|書いてもよい)$/, EX_KEEP = /kcal|ml|西暦|メモ|分かれば/;
 function exTidy(root){
   /* カロリーの画面から開く「カロリーと食事」（16d-need.js）も、欄の名前の「説明」ボタンに入れる */
   root.querySelectorAll(".kced .field").forEach(f => { const l = f.querySelector(":scope > .lbl"), d = f.querySelectorAll("details.whyd"); if (!l || !d.length) return; const x = [...d].flatMap(e => [...e.querySelectorAll(".why")].map(w => w.textContent.trim())).join("\n"); d.forEach(e => e.remove()); l.innerHTML = exT(l.textContent.replace(/（当てはまるものを選ぶ）$/, ""), x); });

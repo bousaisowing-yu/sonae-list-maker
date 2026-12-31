@@ -164,7 +164,7 @@ const ACT = {
   rzMenu: () => { S.ui.rz = null; zHome(); S.ui.zDel = ""; save(); render(false); window.scrollTo(0, 0); },
   rzMode: t => { S.ui.rz = {mode:t.dataset.v, who:""}; save(); render(false); window.scrollTo(0, 0); },
   rzWho: t => { const z = S.ui.rz; z.who = t.dataset.id; z.seq = false; z.staff = false; z.k = z.mode === "room" ? rzRoomSteps(S.rooms.find(x => x.id === z.who))[0] : rzPlaceSteps(placeOf(z.who))[0]; save(); render(false); window.scrollTo(0, 0); },
-  rzAddRoom: t => { S.rooms.push({id:uid(), name:t.dataset.name || "", kind:t.dataset.kind || "room", red:[], things:{fall:[],drop:[],move:[],fly:[]}, other:{fall:"",drop:"",move:"",fly:""}, safe:"", near:"", block:"", picks:[]}); const r = S.rooms[S.rooms.length - 1]; S.ui.rz = {mode:"room", who:r.id, k:rzRoomSteps(r)[0]}; save(); render(false); window.scrollTo(0, 0); },
+  rzAddRoom: t => { const r = newRoom(t.dataset.name, t.dataset.kind); S.ui.rz = {mode:"room", who:r.id, k:rzRoomSteps(r)[0]}; save(); render(false); window.scrollTo(0, 0); },
   rzAddPlace: t => { S.places.push({id:uid(), kind:t.dataset.kind, label:""}); save(); render(true); setTimeout(() => { const el = document.querySelector(`[data-p="places.${S.places.length - 1}.label"]`); if (el){ el.scrollIntoView({block:"center"}); el.focus(); } }, 50); },
   rzHz: t => { const l = landOf(S.ui.rz.who), k = t.dataset.k, on = l[k] !== "yes"; HAZ.forEach(([hk]) => { if (l[hk] !== "yes") setPath("land." + S.ui.rz.who + "." + hk, "no"); }); setPath("land." + S.ui.rz.who + "." + k, on ? "yes" : "no"); { const l2 = landOf(S.ui.rz.who); if (!on && !HAZ.some(([hk]) => l2[hk] === "yes")) HAZ.forEach(([hk]) => setPath("land." + S.ui.rz.who + "." + hk, "")); } save(); render(false); },
   rzHzAll: t => { const off = t.dataset.v === "unk" && HAZ.every(([hk]) => landOf(S.ui.rz.who)[hk] === "unk"); HAZ.forEach(([hk]) => setPath("land." + S.ui.rz.who + "." + hk, off ? "" : t.dataset.v)); save(); render(false); },
@@ -274,7 +274,7 @@ const ACT = {
   addWorst: t => { S.worst[t.dataset.w].push({id:uid(), when:"", text:"", acts:{}}); save(); render(); },
   delWorst: t => { S.worst[t.dataset.w].splice(+t.dataset.i, 1); save(); render(); },
   copyMail: async () => { try{ await navigator.clipboard.writeText(CONTACT.mail); toast("メールアドレスをコピーしました"); }catch(e){ toast(CONTACT.mail); } },
-  addRoom: t => { S.rooms.push({id:uid(), name:t.dataset.name||"", kind:t.dataset.kind||"room", red:[], things:{fall:[],drop:[],move:[],fly:[]}, other:{fall:"",drop:"",move:"",fly:""}, safe:"", near:"", block:"", picks:[]}); save(); render(); },
+  addRoom: t => { newRoom(t.dataset.name, t.dataset.kind); save(); render(); },
   delRoom: t => { S.rooms.splice(+t.dataset.i, 1); save(); render(); },
   addCustomKoto: () => {
     const t = (document.getElementById("ck-t")||{}).value || "";
@@ -284,6 +284,10 @@ const ACT = {
     save(); render(true); toast(t.trim() + `を、「${W_TODO}」に入れました`);
   },
   delCustomKoto: t => { S.customKoto = S.customKoto.filter(c => c.id !== t.dataset.id); S.ui.open["k:" + t.dataset.id] = false; save(); render(); SH_Y = null; },
+  /* 顔を選ぶ（17b-face.js）。備えるモノの文字の丸から開いた時は、その人にも切りかえる */
+  faceOpen: t => { FACE_OF = t.dataset.id; if (S.ui.tab === "mono") ACT.mper(t); else render(true); },
+  faceSet: t => { const m = S.family.find(f => f.id === FACE_OF); if (m){ if (t.dataset.f) m.face = t.dataset.f; else delete m.face; } FACE_OF = ""; save(); render(true); },
+  faceNo: () => { FACE_OF = ""; render(true); },
   mper: t => { S.ui.mper = t.dataset.id; Object.keys(S.ui.open).forEach(k => { if (/^m[aeinr].*@/.test(k)) S.ui.open[k] = false; }); save(); render(true); },
   monoDone: t => { const k = t.dataset.k, r = monoRowsAll().find(x => x.key === k); if (!r) return; if (r.custom && !r.m.rec && !t.dataset.i && !rowDone(r, t.dataset.f || "")){ ACT.toggle({dataset:{id:"mr" + k}}); REC_NEXT = true; return render(true); }
     if (r.custom && !t.dataset.i && !recOf(r).length && !rowDone(r, t.dataset.f || "")){ stockAdd(r, {}); save(); return render(true); }   /* 何も記録しない物は、押すだけ */

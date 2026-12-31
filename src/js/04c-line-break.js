@@ -12,7 +12,7 @@ function jwCut(s, max){
   const o = [];
   JW_P.parse(s).flatMap(x => x.length > 10 ? x.split(/(?=医療費受給者証|保健福祉手帳)/) : /.対応食/.test(x) ? x.split(/(?=対応食)/) : [x]).forEach(x => { const p = o[o.length - 1];
     /* 「使える所」「出る時」「1／6」「わが家」は、離さない */
-    if (p !== undefined && ((/^[時所日人道物方食]/.test(x) && !/[、。）」\s]$/.test(p)) || /^\s*[／、。）」↗]/.test(x) || /[〜～＝＋]$/.test(p) || /^[〜～＝？]/.test(x) || /どう$/.test(p) || (/わが$/.test(p) && x[0] === "家") || (/に$/.test(p) && /^くく?/.test(x)))) o[o.length - 1] += x; else o.push(x); });
+    if (p !== undefined && ((/^[時所日人道物方食]/.test(x) && !/[、。）」\s]$/.test(p)) || /^\s*[／、。）」↗]/.test(x) || /[〜～＝＋]$/.test(p) || /^[〜～＝？]/.test(x) || /どう$/.test(p) || (/わが$/.test(p) && x[0] === "家") || (/[てで]$/.test(p) && /^こない/.test(x)) || (/に$/.test(p) && /^くく?/.test(x)))) o[o.length - 1] += x; else o.push(x); });
   /* 「 や（ だけが、行の終わりに残らないように、次の言葉につける */
   for (let i = 0; i < o.length - 1; i++){ const h = /[「『（]+$/.exec(o[i]); if (h){ o[i] = o[i].slice(0, h.index); o[i + 1] = h[0] + o[i + 1]; if (!o[i]) o.splice(i--, 1); } }
   /* 1〜2文字だけが、最後の行に残らないように、前の言葉とつなぐ */

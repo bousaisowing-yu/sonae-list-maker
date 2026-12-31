@@ -1,0 +1,10 @@
+/* 家族の顔（17b-face.js） */
+.whoini{position:relative;width:60px;height:60px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:25px;font-weight:700;line-height:1;color:#24513A;cursor:pointer}
+.whoini.add::after,.fvface.add::after{content:"＋";position:absolute;right:-5px;bottom:-3px;width:22px;height:22px;box-sizing:border-box;border:1.5px solid #2F8A45;border-radius:50%;background:#fff;color:#1D6B35;font-size:14px;font-weight:700;line-height:19px;text-align:center}
+.facepop h2{font-size:18px;text-align:center;margin:2px 0 12px}.fcgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.fcgrid button{padding:4px;border:3px solid transparent;border-radius:16px;background:none;cursor:pointer;display:flex;justify-content:center}.fcgrid button[aria-pressed=true]{border-color:#2F8A45;background:#E6F4DF}
+.fcgrid .whopic{width:100%;max-width:68px;height:auto;aspect-ratio:1}.facepop>.linkbtn{display:block;margin:0 auto 8px}
+.fvface{position:relative;flex:none;padding:0;border:0;background:none;cursor:pointer;width:44px;height:44px;margin-left:8px}.fvface .whopic,.fvface .whoini{width:44px;height:44px;font-size:19px}
+.fvface.add::after{width:19px;height:19px;font-size:12px;line-height:16px;right:-4px}
+.dtsec .fvtop.hasf{display:flex;align-items:center}.dtsec .fvtop.hasf>.fvhead{flex:1;min-width:0;width:auto}
+.dtsec .fvtop.hasf>.fvhead{background:none}

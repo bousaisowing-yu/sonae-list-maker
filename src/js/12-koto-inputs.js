@@ -32,10 +32,11 @@ const TERRAIN_DETAIL = {
   dune:[["砂州・砂堆・砂丘","液状化（砂丘の縁辺部・砂州間低地）、高潮洪水（砂州・砂堆）"]],
   reclaim:[["盛土地・埋立地","液状化、地盤崩壊、高潮洪水"]]};
 const terrainNote = k => !k || k === "other" || !TERRAIN_DETAIL[k] ? "" : `<div class="terrain-note"><b>国土地理院の表の、この地形と災害リスク</b><ul>${TERRAIN_DETAIL[k].map(([n, r]) => `<li><b>${n}</b>：${r || "表に記載なし"}</li>`).join("")}</ul><span class="tiny">地形だけでは、危険は決まりません。ハザードマップで確認してください。</span></div>`;
-const roomRows = r => { if (r.kind === "path") return [["地震の時に通れるか", r.pass === "yes" ? "通れそう" : r.pass === "no" ? "通れなくなりそう" : r.pass === "unk" ? "分からない" : "未確認"]];
+const roomRows = r => { const pass = ["地震の時に通れるか", r.pass === "yes" ? "通れそう" : r.pass === "no" ? "通れなくなりそう" : r.pass === "unk" ? "分からない" : "未確認"];
   const rows = []; const reds = (r.red || []).filter(x => x !== "none");
   reds.forEach(k => { const labs = ((r.things || {})[k] || []).map(v => ((THINGS[k] || []).find(t => t[0] === v) || ["", v])[1]); const o = ((r.other || {})[k] || "").trim(); if (o) labs.push(o); rows.push([RED_L[k], labs.length ? labs.join("、") : "（物は未選択）"]); });
   if (!reds.length) rows.push(["レッドゾーン", (r.red || []).includes("none") ? "見た範囲では、なし" : "未確認"]);
+  if (r.kind === "path") return rows.concat([pass]);
   rows.push(["セーフティーゾーン", r.safe === "many" ? "多い" : r.safe === "few" ? "少ない" : r.safe === "unk" ? "分からない" : "未確認"]);
   rows.push(["出入り口", r.exit === "yes" ? "ふさがれそう" : r.exit === "no" ? "ふさがれなさそう" : r.exit === "unk" ? "分からない" : "未確認"]);
   if (SLEEP_ROOM(r)) rows.push(["普段寝ている場所", r.sleep === "yes" ? "レッドゾーンになっている" : r.sleep === "no" ? "レッドゾーンではない" : r.sleep === "unk" ? "分からない" : "未確認"]);

@@ -36,7 +36,14 @@ const hazYes = k => allPlaces().some(p => landOf(p.id)[k] === "yes");
 const careOn = k => !!S.care[k];
 const activeCares = () => CARES.filter(([k]) => S.care[k] && !(k === "dev" && S.devAuto)).map(([k]) => k);
 const careIntersect = arr => (arr||[]).filter(k => S.care[k]);
-const roomTitle = r => r.name && r.name.trim() ? r.name.trim() : "部屋";
+const roomTitle = r => r.name && r.name.trim() ? r.name.trim() : r.def || "部屋";
+/* 「寝室2」のような、同じ種類の2つ目からの部屋も、元の種類（寝室）として扱う */
+const roomBase = r => (r.name || "").trim().replace(/[0-9０-９]+$/, "");
+/* 同じ名前があれば、2・3…をつける */
+const roomUniq = (n, me) => { const has = x => S.rooms.some(r => r !== me && roomTitle(r) === x); if (!has(n)) return n; let k = 2; while (has(n + k)) k++; return n + k; };
+/* 部屋を足す。「個室」と「その他」（own）は、名前を自分で書く。書かない間は、def の名前で出す */
+const newRoom = (name, kind) => { const own = !name || name === "個室", t = roomUniq(name || "部屋"), r = {id:uid(), name:own ? "" : t, kind:kind || "room", red:[], things:{fall:[],drop:[],move:[],fly:[]}, other:{fall:"",drop:"",move:"",fly:""}, safe:"", near:"", block:"", picks:[]}; if (own){ r.own = true; r.def = t; } S.rooms.push(r); return r; };
+const roomOwn = r => r.kind !== "path" && (r.own || roomBase(r) === "個室" || !ROOM_PRESETS.some(([n]) => n === roomBase(r)));
 
 /* ===== 描画の土台 ===== */
 const IC = {

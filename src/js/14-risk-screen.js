@@ -25,7 +25,7 @@ land:`<path d="M4 50 22 20l10 14 8-10 20 26z" fill="#fff"/>`};
 const rkq = (ic, t) => `<div class="rkqh"><span class="rkic"><svg viewBox="0 0 64 64" width="26" height="26" aria-hidden="true">${RK_IC[ic]}</svg></span><b>${t}</b></div>`;
 const seg3 = p => `<div class="rkseg">${[["yes","あり","sg-yes"],["no","なし","sg-no"],["","未確認","sg-unk"]].map(([v,l,c]) => `<label class="sg ${c}"><input type="radio" name="${p}" data-p="${p}" value="${v}" ${String(val(p) ?? "") === v ? "checked" : ""}><span>${l}</span></label>`).join("")}</div>`;
 const rkOpen = (u, t) => `<a class="btn ghost block rkopen" href="${u}" target="_blank" rel="noopener">${esc(t)}&nbsp;↗</a>`;
-const SLEEP_ROOM = r => r.kind !== "path" && !["リビング","キッチン"].includes(r.name);
+const SLEEP_ROOM = r => r.kind !== "path" && !["リビング","キッチン"].includes(roomBase(r));
 function screenRisk(){
   if (!DZR){ S.ui.tab = "data"; return screenData(); }
   let h = pageHead("災害のリスクを知る", "場所ごとの災害リスクと、部屋ごとの安全を入力します。入力すると、そのリスクに必要な備えるコトが、反映されます。");
@@ -70,7 +70,7 @@ function screenRisk(){
       <ol class="howlist"><li>部屋を見て、レッドゾーン（落ちてくる・倒れてくる・移動してくる・飛んでくる）に、当てはまるものを選びます。</li>
       <li>選んだものは、何の物かを選びます。</li>
       <li>最後に、セーフティーゾーンが多いか、少ないかを選びます。</li></ol>
-      <p>廊下・玄関・土間は、物が置いてあって、通りにくいかだけを選びます。</p>
+      <p>廊下・玄関・土間は、最後に、地震の時に通れそうかを選びます。</p>
       <p>選んだ物は、備えるコトに、「リビングの本棚が倒れる危険に備える」のように入ります。</p></div>
     <div class="zone zone-red"><b>レッドゾーン</b>：地震の時に、物が落ちてくる・倒れてくる・移動してくる・飛んでくる場所。</div>
     <div class="zone zone-safe"><b>セーフティーゾーン</b>：そのどれもない場所。</div>
@@ -80,8 +80,8 @@ function screenRisk(){
       ${shR ? `<div class="sumplace"><dl>${roomRows(r).map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join("")}</dl></div>` : ""}
       <div class="stack membody" ${shR ? "hidden" : ""}>
       <div class="room-h">${tx(`rooms.${i}.name`, "部屋の名前")}</div>
-      ${field("レッドゾーン（当てはまるものを選ぶ）", `<div class="redlist">${RED.map(([k, l]) => { const on = r.red.includes(k); return `<label class="opt blk"><input type="checkbox" data-set="rooms.${i}.red" data-val="${k}" ${on ? "checked" : ""}><span>${redOpt(k, l)}</span></label>` + (on && k !== "none" ? `<div class="sub"><b class="sub-h">${RED_L[k]}物は何ですか</b>
-             ${sets(`rooms.${i}.things.${k}`, THINGS[k])}
+      ${field("レッドゾーン（当てはまるものを選ぶ）", `<div class="redlist">${RED.map(([k, l]) => { const on = r.red.includes(k); return `<label class="opt blk"><input type="checkbox" data-set="rooms.${i}.red" data-val="${k}" ${on ? "checked" : ""}><span>${redOpt(k, l, r)}</span></label>` + (on && k !== "none" ? `<div class="sub"><b class="sub-h">${RED_L[k]}物は何ですか</b>
+             ${sets(`rooms.${i}.things.${k}`, thingsOf(r, k))}
              ${field("その他（書いてもよい）", tx(`rooms.${i}.other.${k}`, "例：大きな置き時計"))}</div>` : ""); }).join("")}</div>`)}
            ${r.kind === "path"
              ? field("地震の時に、通れそうですか", radsel(`rooms.${i}.pass`, [["yes","通れそう"],["no","通れなくなりそう"],["unk","分からない"]])) + '<p class="tiny muted">' + esc(roomTitle(r)) + 'は、地震の後に、外へ逃げる通り道です。選んだ物を見て、判断します。</p>'
@@ -90,7 +90,7 @@ function screenRisk(){
       <p class="tiny muted">選んだ物は、備えるコトに「リビングの本棚が倒れる危険に備える」のように入ります。</p>
     <button class="btn ghost block closeb" data-act="closeBlock" data-id="${r.id}" data-card="m-${r.id}">▲ 閉じる</button></div></div>`; }).join("")}
     <div class="stack"><span class="lbl">部屋を追加する</span><div class="opts">${ROOM_PRESETS.map(([n, k]) => `<button class="btn ghost small" data-act="addRoom" data-name="${n}" data-kind="${k}">＋ ${n}</button>`).join("")}<button class="btn ghost small" data-act="addRoom" data-name="" data-kind="room">＋ その他</button></div></div>`, "", S.rooms.length ? S.rooms.map(r => { const reds = r.red.filter(x => x !== "none").map(k => RED_L[k]).join("、");
-      const rows = r.kind === "path" ? [["地震の時に通れるか", r.pass === "yes" ? "通れそう" : r.pass === "no" ? "通れなくなりそう" : r.pass === "unk" ? "分からない" : "未確認"]]
+      const rows = r.kind === "path" ? [["レッドゾーン", r.red.includes("none") && !reds ? "なし" : (reds || "未確認")], ["地震の時に通れるか", r.pass === "yes" ? "通れそう" : r.pass === "no" ? "通れなくなりそう" : r.pass === "unk" ? "分からない" : "未確認"]]
         : [["レッドゾーン", r.red.includes("none") && !reds ? "なし" : (reds || "未確認")], ["セーフティーゾーン", r.safe === "many" ? "多い" : r.safe === "few" ? "少ない" : r.safe === "unk" ? "分からない" : "未確認"], ["出入り口", r.exit === "yes" ? "ふさがれそう" : r.exit === "no" ? "ふさがれなさそう" : r.exit === "unk" ? "分からない" : "未確認"]];
       return `<div class="sumplace"><b>${esc(roomTitle(r))}</b><dl>${rows.map(([a, b]) => `<dt>${a}</dt><dd>${esc(b)}</dd>`).join("")}</dl></div>`; }).join("") : "（部屋は、まだ入れていません）");
   return h;

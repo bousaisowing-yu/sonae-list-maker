@@ -114,14 +114,18 @@ const RED = [["drop","落ちてくる"],["fall","倒れてくる"],["move","移�
 const THINGS = {
   fly:[["dish","食器"],["glass","窓ガラス"],["mirror","鏡"],["frame","額縁"],["shard","割れた物の破片"]],
   drop:[["light","照明"],["aircon","エアコン"],["fan","換気扇"],["ceil","天井の物"],["shelftop","棚の上の物"],["clock","壁掛け時計"]],
-  fall:[["bookshelf","本棚"],["cupboard","食器棚"],["dresser","タンス"],["fridge","冷蔵庫"],["tvstand","テレビ・テレビ台"],["altar","仏壇"],["piano","ピアノ"]],
+  fall:[["bookshelf","本棚"],["cupboard","食器棚"],["dresser","タンス"],["fridge","冷蔵庫"],["tvstand","テレビ・テレビ台"],["altar","仏壇"],["piano","ピアノ"],["shoebox","げた箱"],["umbrella","傘立て"]],
   move:[["fridge","冷蔵庫"],["washer","洗濯機"],["caster","キャスター付きの家具"],["piano","ピアノ"],["microwave","電子レンジ"]]
 };
 const KIND_VERB = {fall:"固定する", drop:"落ちないようにする", move:"動かないよう固定する", fly:"飛び散らないようにする"};
 const RED_L = Object.fromEntries(RED);
 /* 選ぶ言葉だけでは何のことか分からないので、どんな物かを、最初から下に出す（2026-12-31、本人）。物の名前は、次の質問で選ぶ THINGS と同じ */
+/* 玄関・廊下・土間（kind が path）は、そこにありそうな物だけを出す。げた箱と傘立ては、玄関などだけ */
+const PATH_TH = {drop:["light","shelftop","clock"], fall:["shoebox","umbrella","bookshelf"], move:["caster"], fly:["mirror","glass","frame","shard"]}, PATH_ONLY = ["shoebox","umbrella"];
+const thingsOf = (r, k) => THINGS[k].filter(([v]) => (((r.things || {})[k]) || []).includes(v) || (r.kind === "path" ? PATH_TH[k].includes(v) : !PATH_ONLY.includes(v)));
+const RED_EXP = {drop:"照明、棚の上の物など", fall:"げた箱、傘立てなど", move:"キャスター付きの家具など", fly:"割れた鏡や窓ガラスなど"};
 const RED_EX = {drop:"照明、棚の上の物、壁掛け時計など", fall:"本棚、タンス、食器棚、冷蔵庫など", move:"冷蔵庫、キャスター付きの家具など", fly:"食器、割れた窓ガラスや鏡など"};
-const redOpt = (k, l) => RED_EX[k] ? `<b class="rxw">${esc(l)}<small>${RED_EX[k]}</small></b>` : esc(l);
+const redOpt = (k, l, r) => RED_EX[k] ? `<b class="rxw">${esc(l)}<small>${(r.kind === "path" ? RED_EXP : RED_EX)[k]}</small></b>` : esc(l);
 
 /* 備えるモノ：3つの置き場所と5つの分類 */
 const PLACES = [["d","普段持ち歩くもの"],["b","非常持ち出し袋"],["s","備蓄"]];

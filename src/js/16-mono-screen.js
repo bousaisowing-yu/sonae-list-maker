@@ -152,20 +152,15 @@ function monoListRow(e, fid){
 }
 /* まだ選んでいない候補。持ち歩く物は、見ている人の分だけ */
 const monoCand = (pl, fid) => monoRowsAll().filter(r => r.pl === pl && (fid ? byWho(r) && r.elig.some(e => e[0] === fid) && !(rowSt(r).who || []).includes(fid) && !cutOff(r.key + "|" + fid) : !byWho(r) && (!rowSt(r).need || rowSt(r).hide) && !cutOff(r.key)));
-/* 人の絵（年代ごと） */
+/* 人の絵。アプリは決めず、本人が選ぶ（17b-face.js） */
 const WHO_COL = ["#CFE8C6","#FBE0B8","#CFE3F5","#F6D3D3","#E2D6F0","#D3EDE8","#F3E7A9"];
 const WHO_ART = {nb:"{{img:person/milk.webp}}",milk:"{{img:person/milk.webp}}",wean:"{{img:person/wean.webp}}",toddler0:"{{img:person/toddler0.webp}}",toddler1:"{{img:person/toddler1.webp}}",child0:"{{img:person/child0.webp}}",child1:"{{img:person/child1.webp}}",teen0:"{{img:person/teen0.webp}}",teen1:"{{img:person/teen1.webp}}",adult0:"{{img:person/adult0.webp}}",adult1:"{{img:person/adult1.webp}}",senior0:"{{img:person/senior0.webp}}",senior1:"{{img:person/senior1.webp}}"};
-/* 同じ年代が2人以上いる時は、2種類の絵を順番に使う */
-function whoPic(m, i){
-  const nth = S.family.filter(f => f.age === m.age).findIndex(f => f.id === m.id), art = WHO_ART[m.age] || WHO_ART[m.age + (Math.max(nth, 0) % 2)] || WHO_ART.adult0;
-  return `<img class="whopic" src="data:image/webp;base64,${art}" alt="" style="background:${WHO_COL[i % WHO_COL.length]}">`;
-}
 /* だれの持ち物を見ているか。null は「みんなで使う物」 */
 function monoWho(act){
   const share = act.filter(r => !byWho(r)), of = f => act.filter(r => byWho(r) && ((rowSt(r).who || []).includes(f.id) || cutOff(r.key + "|" + f.id)));
   const sh = share.length || monoCand("d", "").length, cur = sh && S.ui.mper === "all" ? null : S.family.find(f => f.id === S.ui.mper) || S.family[0], rows = cur ? of(cur) : share;
   const tab = (id, on, pic, nm, n) => `<button class="whob" data-act="mper" data-id="${id}" aria-pressed="${on}">${pic}<b>${esc(nm).replace("（", "<br>（")}</b>${n ? "" : "<small>✓ そろった</small>"}</button>`;
-  return {rows, fid:cur ? cur.id : "", html:`<div class="whos">${S.family.map((f, i) => { const l = of(f); return tab(f.id, cur === f, whoPic(f, i), wzLabel(f), l.length ? monoCount(l, f.id, false) : 1); }).join("")}${sh ? tab("all", !cur, "", "みんなで使う物", share.length ? monoCount(share, "", false) : 1) : ""}</div>`};
+  return {rows, fid:cur ? cur.id : "", html:`<div class="whos">${S.family.map((f, i) => { const l = of(f); return tab(f.id, cur === f, whoPic(f, i, true), wzLabel(f), l.length ? monoCount(l, f.id, false) : 1); }).join("")}${sh ? tab("all", !cur, "", "みんなで使う物", share.length ? monoCount(share, "", false) : 1) : ""}</div>`};
 }
 function screenMono(){
   const pl = S.ui.mtab || "s", cut = cutting("mono"), act = monoRows().filter(r => r.pl === pl && (rowNeed(r) || (cut && Object.keys(S.ui.cut.off).some(id => id.split("|")[0] === r.key)))), w = pl === "d" && S.family.length ? monoWho(act) : {rows:act, fid:"", html:""}, done = viewDone("mono");

@@ -2,7 +2,7 @@
 const ASK = "固定のやり方が分からない時は、ホームセンターの家具固定のコーナーで、家具の写真を見せて店員に聞く";
 const VERB = {fall:"倒れる", drop:"落ちる", move:"動く", fly:"割れて飛ぶ"};
 function thingPri(kind, k){
-  if (kind === "fall") return "h";
+  if (kind === "fall") return k === "umbrella" ? "m" : "h";
   if (kind === "drop") return ["light","aircon","fan","ceil"].includes(k) ? "h" : "m";
   if (kind === "fly") return ["glass","mirror","dish"].includes(k) ? "h" : "m";
   return "m";
@@ -17,6 +17,7 @@ const FRIDGE_HOW = rent => ["冷蔵庫の説明書で、固定してよい位置
 function thingHow(kind, k, rent, sleep){
   if (kind === "fall"){
     if (k === "fridge") return FRIDGE_HOW(rent);
+    if (k === "umbrella") return ["出口や通り道の近くには、置かない","倒れても、出口をふさがない位置に置く"];
     if (k === "tvstand") return ["テレビ台を、床や壁に固定する（テレビは重心が高く、台ごと倒れることがある）","テレビを、ストラップで台や壁に固定する。形や重さに合わせて、4本以上が目安","粘着マットは、台の面に凹凸が大きいと付かない","壁にヒートンとロープで止める時は、壁の間柱など、強い所に付ける"].concat(rent ? ["壁に穴を開けてよいか、管理会社に聞く"] : []);
     if (k === "piano") return ["ピアノは重いので、固定の方法は、専門の業者に相談する","ピアノ用の固定器具（ジャッキ機能付きの粘着マット、敷板式など）を使う","アップライトピアノは、壁際に置き、壁と固定する"];
     const h = (rent ? FIX_RENT : FIX_OWN).slice();

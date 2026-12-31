@@ -1,15 +1,16 @@
 /* ===== 災害のリスクを、順番に入れる ===== */
 const ROOM_ORDER = ["寝室","リビング","キッチン","子ども部屋","個室"];
-const roomSortKey = r => r.kind === "path" ? 100 + ["廊下","玄関","土間"].indexOf(r.name) : (ROOM_ORDER.indexOf(r.name) < 0 ? 50 : ROOM_ORDER.indexOf(r.name));
+const roomSortKey = r => r.kind === "path" ? 100 + ["廊下","玄関","土間"].indexOf(roomBase(r)) : (ROOM_ORDER.indexOf(roomBase(r)) < 0 ? 50 : ROOM_ORDER.indexOf(roomBase(r)));
 const roomsSorted = () => S.rooms.slice().sort((a, b) => roomSortKey(a) - roomSortKey(b));
-const roomDone = r => r.kind === "path" ? !!r.pass : !!(r.red.length && r.safe && r.exit && (!SLEEP_ROOM(r) || r.sleep));
+const roomDone = r => r.kind === "path" ? !!(r.red.length && r.pass) : !!(r.red.length && r.safe && r.exit && (!SLEEP_ROOM(r) || r.sleep));
 const reds = r => r.red.filter(x => x !== "none");
-const rzRoomSteps = r => r.kind === "path" ? ["pass"] : ["red"].concat(reds(r).length ? ["things"] : []).concat(["exit", "safe"]).concat(SLEEP_ROOM(r) ? ["sleep"] : []);
-const RZR_T = {red:"レッドゾーンは、ありますか", things:"当てはまる物を選んでください", exit:"出入り口は、地震で、ふさがれそうですか", safe:"セーフティーゾーンは、多いですか", sleep:"寝ている場所は、レッドゾーンになっていませんか", pass:"地震の時に、通れそうですか"};
+const rzRoomSteps = r => (roomOwn(r) ? ["name"] : []).concat(["red"], reds(r).length ? ["things"] : []).concat(r.kind === "path" ? ["pass"] : ["exit", "safe"]).concat(SLEEP_ROOM(r) ? ["sleep"] : []);
+const RZR_T = {name:"部屋の名前", red:"レッドゾーンは、ありますか", things:"当てはまる物を選んでください", exit:"出入り口は、地震で、ふさがれそうですか", safe:"セーフティーゾーンは、多いですか", sleep:"寝ている場所は、レッドゾーンになっていませんか", pass:"地震の時に、通れそうですか"};
 function rzRoomBody(r, k){
   const i = S.rooms.indexOf(r);
-  if (k === "red") return `<p class="redlead">レッドゾーンは、地震の時に、物が落ちてきたり、倒れてきたりする、危ない場所です。この部屋に当てはまるものを、全部選んでください。</p><div class="redlist">${RED.map(([v, l]) => `<label class="opt blk"><input type="checkbox" data-set="rooms.${i}.red" data-val="${v}" ${r.red.includes(v) ? "checked" : ""}><span>${redOpt(v, l)}</span></label>`).join("")}</div>`;
-  if (k === "things") return reds(r).map(v => `<div class="sub"><b class="sub-h">${RED_L[v]}物</b>${sets(`rooms.${i}.things.${v}`, THINGS[v])}${field("その他（書いてもよい）", tx(`rooms.${i}.other.${v}`, "例：大きな置き時計"))}</div>`).join("") + `<p class="tiny muted">選んだ物は、備えるコトに「${esc(roomTitle(r))}の本棚が倒れる危険に備える」のように入ります。</p>`;
+  if (k === "name") return field("部屋の名前", tx(`rooms.${i}.name`, "例：書斎"));
+  if (k === "red") return `<p class="redlead">レッドゾーンは、地震の時に、物が落ちてきたり、倒れてきたりする、危ない場所です。${r.kind === "path" ? "この場所" : "この部屋"}に当てはまるものを、全部選んでください。</p><div class="redlist">${RED.map(([v, l]) => `<label class="opt blk"><input type="checkbox" data-set="rooms.${i}.red" data-val="${v}" ${r.red.includes(v) ? "checked" : ""}><span>${redOpt(v, l, r)}</span></label>`).join("")}</div>`;
+  if (k === "things") return reds(r).map(v => `<div class="sub"><b class="sub-h">${RED_L[v]}物</b>${sets(`rooms.${i}.things.${v}`, thingsOf(r, v))}${field("その他（書いてもよい）", tx(`rooms.${i}.other.${v}`, "例：大きな置き時計"))}</div>`).join("") + `<p class="tiny muted">選んだ物は、備えるコトに「${esc(roomTitle(r))}の${r.kind === "path" ? "げた箱" : "本棚"}が倒れる危険に備える」のように入ります。</p>`;
   if (k === "exit") return field("出入り口は、地震で、ふさがれそうですか", radsel(`rooms.${i}.exit`, [["yes","ふさがれそう"],["no","ふさがれなさそう"],["unk","分からない"]])) + `<p class="small muted">倒れた家具や落ちた物で、ドアが開かなくなったり、通れなくなったりしないかを見ます。</p>`;
   if (k === "safe") return `<p class="redlead">セーフティーゾーンは、何も落ちてこない、倒れてこない、移動してこない、飛んでこない場所です。</p>` + field("セーフティーゾーンは、多いですか", radsel(`rooms.${i}.safe`, [["many","多い"],["few","少ない"],["unk","分からない"]]));
   if (k === "sleep") return field("普段寝ている場所は、レッドゾーンになっていませんか", radsel(`rooms.${i}.sleep`, [["yes","なっている"],["no","なっていない"],["unk","分からない"]])) + `<p class="small muted">寝ている時は、すぐに動けません。頭の近くに、落ちてくる・倒れてくる物がないかを見ます。</p>`;
@@ -53,11 +54,12 @@ function rzPlaceBody(p, k){
 }
 function rzShell(){
   const z = S.ui.rz; if (!z.mode) z.mode = "place";
+  /* 自分で書いた名前が、ほかの部屋と同じなら、書き終わった時に数字をつけて見分けられるようにする */
+  if (!(z.who && z.k === "name")) S.rooms.forEach((r, i) => { if ((r.name || "").trim() && S.rooms.slice(0, i).some(x => roomTitle(x) === roomTitle(r))) r.name = roomUniq(roomTitle(r), r); });
   if (!z.mode) return listShell("災害のリスクをくわしく入れる", "どちらから入れても大丈夫です。部屋は、家の中を見るだけで答えられます。", `<div class="wzp"><div class="wzph"><b>① 部屋ごとの安全<small class="dzprog">入力済み ${S.rooms.filter(roomDone).length}／${S.rooms.length}部屋</small></b><button type="button" class="wzb" data-act="rzMode" data-v="room">入れる</button></div></div><div class="wzp"><div class="wzph"><b>② 場所ごとのリスク<small class="dzprog">入力済み ${allPlaces().filter(placeDone).length}／${allPlaces().length}か所</small></b><button type="button" class="wzb" data-act="rzMode" data-v="place">入れる</button></div></div>`, "", "");
   if (z.mode === "room" && !z.who){
-    const have = new Set(S.rooms.map(r => r.name));
     return listShell("家の中の安全（部屋ごと）", "入れる部屋を選んでください。寝ている時間が長い、寝室から始めるのがおすすめです。", (S.rooms.length ? roomsSorted().map(r => `<div class="wzp${roomDone(r) ? " on" : ""}"><div class="wzph"><b>${esc(roomTitle(r))}<small class="dzprog">${roomDone(r) ? "入力済み" : "まだ"}${delBtn(r.id, "rzDelRoom")}</small></b><button type="button" class="wzb${roomDone(r) ? " sel" : ""}" data-act="rzWho" data-id="${r.id}">${roomDone(r) ? "✓ 見直す" : "入れる"}</button></div>${delRow(r.id, "rzDelRoom")}</div>`).join("") : `<p class="small">まだ部屋が入っていません。下から足してください。</p>`)
-      + `<span class="lbl">部屋を足す</span><div class="opts">${ROOM_PRESETS.slice().sort((a, b) => roomSortKey({name:a[0], kind:a[1]}) - roomSortKey({name:b[0], kind:b[1]})).filter(([n]) => !have.has(n) || n === "個室").map(([n, k]) => `<button class="btn ghost small" data-act="rzAddRoom" data-name="${n}" data-kind="${k}">＋ ${n}</button>`).join("")}<button class="btn ghost small" data-act="rzAddRoom" data-name="" data-kind="room">＋ その他</button></div>`, "", "");
+      + `<span class="lbl">部屋を足す</span><div class="opts">${ROOM_PRESETS.slice().sort((a, b) => roomSortKey({name:a[0], kind:a[1]}) - roomSortKey({name:b[0], kind:b[1]})).map(([n, k]) => `<button class="btn ghost small" data-act="rzAddRoom" data-name="${n}" data-kind="${k}">＋ ${n}</button>`).join("")}<button class="btn ghost small" data-act="rzAddRoom" data-name="" data-kind="room">＋ その他</button></div>`, "", "");
   }
   if (z.mode === "place" && !z.who){
     const kindL = plKindL;
@@ -200,7 +202,7 @@ function shell(){
   const inner = S.ui.dz ? dzShell() : S.ui.pz ? pzShell() : S.ui.hz ? hzShell() : S.ui.rz ? rzShell() : "";
   const t = S.ui.tab;
   if (!inner) kFinTell();
-  tipHold(!!(inner || S.ui.askq || EXP_POP || (S.family.length && (S.ui.growPop || (S.ui.wzRes && t === "home")))));
+  tipHold(!!(inner || S.ui.askq || EXP_POP || FACE_OF || (S.family.length && (S.ui.growPop || (S.ui.wzRes && t === "home")))));
   const screen = t==="home" ? screenHome() : t==="data" ? screenData() : t==="risk" ? screenRisk() : t==="koto" ? screenKoto() : t==="mono" ? screenMono() : t==="help" ? screenHelp() : t==="send" ? screenSend() : t==="menu" ? screenMenu() : t==="pref" ? screenPref() : t==="about" ? screenAbout() : screenExport();
   return `
   <div class="wrap">
@@ -216,7 +218,7 @@ function shell(){
   <nav class="tabbar${t==="data" ? " dttab" : ""}" aria-label="画面の切りかえ"><div class="tabbar-in">
     ${TABS.map(([k,l,ic]) => `<button class="tab" data-act="tab" data-tab="${k}" ${t===k||(k==="menu"&&MENU_SUB.includes(t))?'aria-current="page"':""}>${ic}<span>${l}</span></button>`).join("")}
   </div></nav>
-  <button class="totop" data-act="toTop" aria-label="一番上へ">▲<span>上へ</span></button>${inner ? `<div class="ipback"></div><div class="ippop" role="dialog" aria-label="入力">${inner}</div>` : S.ui.wzRes && S.family.length && t === "home" ? wzResPop() : S.ui.growPop && S.family.length ? growPop() : S.ui.askq ? askqPop() : EXP_POP ? expPop() : ""}<div id="sheet"></div>`;
+  <button class="totop" data-act="toTop" aria-label="一番上へ">▲<span>上へ</span></button>${inner ? `<div class="ipback"></div><div class="ippop" role="dialog" aria-label="入力">${inner}</div>` : S.ui.wzRes && S.family.length && t === "home" ? wzResPop() : S.ui.growPop && S.family.length ? growPop() : S.ui.askq ? askqPop() : EXP_POP ? expPop() : FACE_OF ? facePop() : ""}<div id="sheet"></div>`;
 }
 /* 家族ごとの配慮から、全体の配慮（S.care）を作る */
 function syncCare(){

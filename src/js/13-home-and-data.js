@@ -44,15 +44,15 @@ const SEED_ART = ["data:image/webp;base64,{{img:seed/01.webp}}",
   "data:image/webp;base64,{{img:seed/15.webp}}"];
 function seedImg(st){ return `<img class="sdart" src="${SEED_ART[st]}" width="1132" height="742" alt="${esc(SEED_ST[st].n)}の絵">`; }
 /* わが家のデータに、何割入れたか（種の枠に出す）。5つの見出し（家族・ペット・建物・家の中・リスク）を、2割ずつに数える。
-   数え方は、中の「入力済み」「できた」と同じ（「なし」「分からない」も、入れた数に入る。ペットがいない家は、ペットは済み）。年代は、最初の質問で選ぶので1つに数える。
-   端数は切り捨て。5つとも済むまで、10割にしない */
+   「分からない」は、まだの分として数える（2026-12-31、本人）。「なし」は、入れた数に入る。ペットがいない家は、ペットは済み。年代は、最初の質問で選ぶので1つに数える。
+   端数は切り捨て。5つとも済んで、「分からない」が1つもなくなるまで、10割にしない */
 function dataTenths(){
-  const ids = ["sec-family","sec-pets","sec-bldg","sec-drooms","sec-dplaces"], pl = allPlaces(), nb = bldgNeed();
-  if (ids.every(id => [2, -1].includes(dtState(id)))) return 10;
-  const part = xs => { const n = xs.reduce((a, x) => a + x[0], 0), t = xs.reduce((a, x) => a + x[1], 0); return t ? n / t : 0; }, yes = (xs, f) => xs.map(x => [f(x) ? 1 : 0, 1]);
-  const v = part(S.family.map(m => { const g = gStat(m); return [g.n + (m.ageSet !== false ? 1 : 0), g.t + 1]; })) + (S.pets.length ? part(S.pets.map(p => { const g = petStat(p); return [g.n, g.t]; })) : 1)
-    + part(yes(nb, Boolean)) + part(yes(S.rooms, roomDone)) + part(yes(pl, placeDone));
-  return Math.min(9, Math.floor(v * 2 + 1e-9));
+  const nb = bldgNeed(), ask = askTopics();
+  const part = xs => { const n = xs.reduce((a, x) => a + Math.max(0, x[0]), 0), t = xs.reduce((a, x) => a + x[1], 0); return t ? n / t : 0; }, yes = (xs, f) => xs.map(x => [f(x) ? 1 : 0, 1]);
+  const v = [part(S.family.map(m => { const g = gStat(m); return [g.n + (m.ageSet !== false ? 1 : 0), g.t + 1]; })), S.pets.length ? part(S.pets.map(p => { const g = petStat(p); return [g.n - petUnk(p), g.t]; })) : 1,
+    part([[nb.filter(Boolean).length - unkN("sec-bldg"), nb.length]]), part(yes(S.rooms, r => roomDone(r) && !ask.some(x => x.rk && x.at === r.id + ":" + x.rk))),
+    part(yes(allPlaces(), p => placeDone(p) && !ask.some(x => x.at === p.id + ":hz")).concat(ask.filter(x => x.at.startsWith("map:")).map(() => [0, 1])))];
+  return v.every(x => x >= 1) ? 10 : Math.min(9, Math.floor(v.reduce((a, x) => a + x, 0) * 2 + 1e-9));
 }
 const dataTx = () => { const k = dataTenths(); return k === 10 ? "<b>✓</b> 全部入りました" : k ? `<b>${k}</b>割 入力ずみ` : "これから"; };
 function seedCard(){
@@ -255,7 +255,7 @@ const addIn = h => {
     const fam = new Set(S.family.map(m => m.id)), pet = new Set(S.pets.map(x => x.id)), room = new Set(S.rooms.map(x => x.id));
   return h.replace(/(<div class="fvcard" id="m-([^"]+)"><button type="button" class="fvhead"[\s\S]*?<\/button>)/g, (all, head, id) => {
       const btn = fam.has(id) ? `data-act="inGo" data-go="dzWho" data-id="${id}"` : pet.has(id) ? `data-act="inGo" data-go="pzWho" data-id="${id}"` : room.has(id) ? `data-act="inGo" data-go="rzGo" data-mode="room" data-id="${id}"` : id.startsWith("pl-") ? `data-act="inGo" data-go="rzGo" data-mode="place" data-id="${id.slice(3)}"` : "";
-      return btn ? head.replace('<button type="button" class="fvhead"', '<div class="fvtop"><button type="button" class="fvhead"') + `<button class="btn small fvin" ${btn}>入力する</button></div>` : head; });
+      return btn ? head.replace('<button type="button" class="fvhead"', `<div class="fvtop${fam.has(id) ? " hasf" : ""}">${fam.has(id) ? faceBtn(id) : ""}<button type="button" class="fvhead"`) + `<button class="btn small fvin" ${btn}>入力する</button></div>` : head; });
 };
 function screenData(){
   S.ui.shut = S.ui.shut || {}; S.family.forEach(m => { if (S.ui.shut[m.id] === undefined) S.ui.shut[m.id] = true; });
