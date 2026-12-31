@@ -385,28 +385,32 @@ nav.tabbar .tabbar-in{grid-template-columns:repeat(3,1fr)!important}
 .hw-r i{flex:1;border-bottom:1px solid #8FA583;height:24px}
 .sh-hero .hw-r{min-height:32px;font-size:15px}.sh-hero .hw-r span{width:80px}.sh-hero .hw-r em{font-size:17px}.sh-hero .pp-hw{max-width:440px}
 /* ホーム画面に追加する案内 */
-.a2 .wrap{padding-bottom:28px}.a2 main{word-break:auto-phrase;text-wrap:pretty}
-.a2card{padding:22px 18px 20px;text-align:center}
-.a2card .wzq{font-size:26px;line-height:1.45;margin:0;color:#17472B}
+.a2 .wrap{padding-bottom:12px}.a2 main{word-break:auto-phrase;gap:10px;width:100%;max-width:344px;margin-left:auto;margin-right:auto;box-sizing:border-box}
+.a2 main > .a2card{padding:14px 16px;text-align:center;border-radius:18px}
+.a2card .wzq{font-size:20px;line-height:1.4;margin:0;color:#17472B}
 .a2card .hl{background:linear-gradient(transparent 66%,#FFE57A 66%,#FFE57A 94%,transparent 94%)}
-.a2lead{font-size:16px;line-height:1.7;margin:10px 0 0;text-align:left}
-.a2app{display:flex;flex-direction:column;align-items:center;gap:5px;margin:16px 0 0;font-size:13px}
-.a2app img{width:72px;height:72px;border-radius:17px;box-shadow:0 2px 8px rgba(40,80,40,.22)}
-.a2steps{list-style:none;counter-reset:a;margin:16px 0 0;padding:0;text-align:left;display:grid;gap:14px}
-.a2steps li{counter-increment:a;display:flex;gap:12px;align-items:flex-start}
-.a2steps li::before{content:counter(a);flex:none;width:30px;height:30px;border-radius:50%;background:#2E7D32;color:#fff;font-weight:700;font-size:17px;line-height:30px;text-align:center}
-.a2steps b{display:block;font-size:17.5px;line-height:1.7}
-.a2steps span,.a2sub{font-size:14.5px;line-height:1.7;color:var(--ink2)}
+.a2head{display:flex;align-items:center;justify-content:center;gap:14px}
+.a2head img{width:56px;height:56px;border-radius:13px;box-shadow:0 2px 6px rgba(40,80,40,.22)}
+.a2lead{font-size:14.5px;line-height:1.55;margin:8px 0 0;text-wrap:balance}
+.a2steps{list-style:none;counter-reset:a;margin:10px 0 0;padding:0;text-align:left;display:grid;gap:8px}
+.a2steps li{counter-increment:a;display:flex;gap:10px;align-items:center;min-height:32px}
+.a2steps li::before{content:counter(a);flex:none;width:26px;height:26px;border-radius:50%;background:#2E7D32;color:#fff;font-weight:700;font-size:15px;line-height:26px;text-align:center}
+.a2steps b{display:block;font-size:15.5px;line-height:1.55}
+.a2steps span:not(.xw),.a2sub{font-size:13.5px;line-height:1.55;color:var(--ink2)}
+.a2steps .a2k b{flex:none}.a2steps .a2k .btn,.a2keep .btn{min-height:44px;padding:4px 14px;font-size:15px}
+.a2k .btn,.a2keep .btn{white-space:nowrap}.a2keep{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:10px}.a2keep p{margin:0;font-size:14.5px;line-height:1.55}
 .a2ic{width:26px;height:26px;vertical-align:-7px;margin:0 4px;padding:2px;box-sizing:border-box;border:1px solid #C9D6C4;border-radius:7px;background:#fff}
-.a2steps span .a2ic{width:22px;height:22px;vertical-align:-6px;margin-left:0}
-.a2go{margin-top:18px;min-height:60px;font-size:20px;border-radius:40px;display:flex;align-items:center;justify-content:center;text-decoration:none}
-.a2sub{margin:12px 0 0;text-align:left}
-.a2done{margin:0;padding:12px 14px;border-radius:14px;background:#FFF6D2;text-align:center;font-size:16px;line-height:1.7}
+.a2go{margin-top:12px;min-height:50px;font-size:17px;border-radius:40px;display:flex;align-items:center;justify-content:center;text-decoration:none}
+.a2sub{margin:10px 0 0}.a2sub b{color:var(--ink)}
+.a2done{margin:0;padding:7px 8px;border-radius:12px;background:#FFF6D2;text-align:center;font-size:14px;line-height:1.5}
+@media (max-width:374px){.a2 main > .a2card{padding:12px}.a2card .wzq{font-size:18.5px}.a2steps b{font-size:14.5px}.a2done{font-size:13px}.a2steps .a2k .btn,.a2keep .btn{padding:4px 10px;font-size:14px}}
+@media (max-height:600px){.a2 .wrap{padding-bottom:4px}.a2 main{gap:6px}.a2 main > .a2card{padding-top:10px;padding-bottom:10px}.a2head img{width:48px;height:48px}.a2lead{margin-top:5px}.a2steps{gap:3px;margin-top:6px}.a2go,.a2keep{margin-top:8px}.a2sub{margin-top:6px}.a2done{padding:4px 8px}}
+@media (min-width:700px){.a2 main{max-width:440px}}
 .a2skip{margin:0;text-align:center}
 
 /* 家族に送る・家族からもらう */
 .fsbox .wzq{font-size:21px;line-height:1.5;margin:0;text-align:center}
 .fswho{margin:14px 0 0;padding:12px;border-radius:14px;background:#F1F9E8;font-size:18px;font-weight:700;color:#17472B}
 .a2card .note{margin-top:14px}
-.a2steps .btn.small{margin-top:6px}.a2steps .fsin{padding:0;min-height:0;font-size:inherit}
+.a2steps div .btn.small{margin-top:4px}.a2steps .fsin{padding:0;min-height:0;font-size:inherit}
 .wz0 .wzback0{gap:0 14px;flex-wrap:wrap}.wz0 .wzback0 .linkbtn{font-size:13px}
