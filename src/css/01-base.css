@@ -236,7 +236,7 @@ ul.plain{margin:0;padding-left:1.25em;display:flex;flex-direction:column;gap:4px
 .phase-h h2{font-size:23px}
 .sel{user-select:all;font-weight:700;word-break:break-all}
 /* 備えるモノの分類色（淡い色。優先度の赤・黄・青とは別） */
-:root{--c-info:#E7E2F6;--c-light:#EEE5D6;--c-hyg:#D6EFEC;--c-med:#F5E0EA;--c-food:#E2EFC9}
+:root{--c-info:#E7E2F6;--c-light:#EEE5D6;--c-hyg:#C5EADF;--c-med:#F5E0EA;--c-food:#F7EDB0}
 
 
 .cat-h{border-radius:var(--r-s);padding:10px 16px;color:var(--ink)}

@@ -3,11 +3,11 @@
 .ndd{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:8px}.ndl{flex:none;font-size:16px;font-weight:700}
 /* 高さは決めない（決めると、文字の下が切れる）。文字を大きくした時は、下の行に回る */
 .need select.nds{flex:1 1 7em;min-width:7em;min-height:48px;height:auto;margin:0;padding:6px 36px 6px 12px;font-size:17px;font-weight:700;line-height:1.6}
-.ndg{display:grid;grid-template-columns:1fr 1fr;gap:6px}.ndc{background:#F3F8EE;border-radius:10px;padding:5px 8px;min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;column-gap:6px}.ndc.ok{background:#DDF0D3}.ndc.wide{grid-column:1/-1}
+.ndg{display:grid;grid-template-columns:1fr 1fr;gap:6px}.ndc{background:#F3F8EE;border-radius:10px;padding:5px 8px;min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;column-gap:6px}/* 色は、下の一覧の「水」「トイレ・衛生」「食べ物」の題と同じ。足りている時は、色を変えずに ✓ と緑の文字で伝える */.nd-water{background:var(--c-water)}.nd-hyg{background:var(--c-hyg)}.nd-food{background:var(--c-food)}.ndc.wide{grid-column:1/-1}
 .ndk{font-size:14px;font-weight:700}.ndc b{font-size:19px;line-height:1.4;white-space:nowrap}.ndc b small{font-size:13px;margin-left:1px}.ndc b i{font-style:normal;font-size:14px}
 .ndh{font-size:13px;color:#3F4F45;white-space:nowrap;margin-left:auto}.ndc.ok .ndh{color:#1D6B35;font-weight:700}.ndc:not(.wide) .ndh{flex-basis:100%;text-align:right}
 @media (max-width:374px){.need{padding:8px 6px}.ndc{padding:5px 6px}.ndc b{font-size:17px}.ndc.wide b{font-size:16px}.ndh{font-size:12.500px}}
-.ndc[data-act]{cursor:pointer}.ndc[data-act]:active{background:#DDF0D3}
+.ndc[data-act]{cursor:pointer}.ndc[data-act]:active{filter:brightness(.96)}
 .kct{display:grid;gap:4px}.kct>div{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:3px 12px;border-radius:10px;background:#F3F8EE}.kct span{font-size:14px;font-weight:700}.kct b{font-size:19px;white-space:nowrap}.kct small{font-size:13px;margin-left:1px}.kct .lk{background:#FFF1C9}.kct .ok{background:#DDF0D3;color:#1D6B35}
 .kc0{margin:0;padding:10px 12px;border-top:1px solid #DCE8D4;font-size:14px}.stlot b small{display:block;font-size:12px;font-weight:500;color:#46563D}.stlot span strong{font-size:14px;color:var(--ink)}.stlot em{flex:none}
 .kct span{white-space:nowrap}
