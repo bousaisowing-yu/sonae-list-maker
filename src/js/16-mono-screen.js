@@ -68,6 +68,7 @@ function monoCard(r){
 const monoInfo = r => r.custom ? `<p class="kwhy">自分で追加した物。</p><button type="button" class="btn small ghost" data-act="toggle" data-id="mr${r.key}">記録することを変える</button>` : [r.m.why ? `<p class="kwhy">${esc(r.m.why)}</p>` : "", monoParts(r).extra, goalHtml(r), MONO_GO[r.m.id] ? `<button type="button" class="btn small ghost" data-act="monoJump" data-k="${r.key}" data-id="${MONO_GO[r.m.id][0]}">${MONO_GO[r.m.id][1]}</button>` : ""].join("");
 function monoSheet(id){
   if (id === KCAL_ID) return kcalSheet();
+  if (id.startsWith(KCAL_ED)) return kcalEdit(id);
   if (isAddId(id)) return monoAddSheet(id);
   const {k, r, x} = popAt(id), i = id.split("|")[1]; if (!r || (i !== undefined && !x)) return null;
   if (id.startsWith("mr")) return r.custom ? recSheet(r) : null;
@@ -104,17 +105,33 @@ function monoView(entries, fid, done){
   return out;
 }
 const monoCount = (rows, fid, done) => rows.filter(r => { const l = byWho(r) ? [] : rowNamed(r); return l.length ? l.some(x => itemHave(r, x) === done) : rowDone(r, fid) === done; }).length;
+/* 「備え完了」の中は、缶詰などの種類ごとに1行にまとめる。押すと開き、期限が早い順に並ぶ。同じ名前の物も1行にまとめ、もう一度押すと、期限ごとに見える（2026-12-31に本人が決めた）。
+   1回分しかない種類は、まとめずに、そのまま出す。開いた所は MOPEN に持つ（保存しない。最初は閉じている） */
+let MOPEN = {};
+const lotSort = l => l.slice().sort((a, b) => (a.exp ? expKey(a.exp) : "9").localeCompare(b.exp ? expKey(b.exp) : "9"));
+function sumRow(id, name, l, u, inn){
+  const q = a => a.length && a.every(x => Number(x.q) > 0) ? fmtN(Math.round(a.reduce((n, x) => n + Number(x.q), 0) * 10) / 10) + u : "", on = !!MOPEN[id], st = n => l.filter(x => expState(x.exp) === n), late = st(2), near = st(1), mp = (c, t) => `<span class="mp ${c}">${t}</span>`;
+  return `<button type="button" class="kr${inn ? " in" : ""}" data-act="mopen" data-id="${esc(id)}" aria-expanded="${on}"><span class="krw"><span class="krn">${esc(name)}</span><small>${q(l) ? mp("", q(l)) : ""}${late.length ? mp("ex2", "期限切れ" + (q(late) ? " " + q(late) : "")) : near.length ? mp("ex1", "期限が近い" + (q(near) ? " " + q(near) : "")) : ""}</small></span><i aria-hidden="true">${on ? "▲" : "▼"}</i></button>`;
+}
+function doneRows(entries, fid){
+  const by = new Map(); entries.forEach(e => by.set(e.r.key, (by.get(e.r.key) || []).concat(e)));
+  return [...by.values()].map(es => { const r = es[0].r; if (es.length === 1) return monoListRow(es[0], fid);
+    const lot = e => rowItems(r)[e.idx] || {}, row = e => monoListRow(e, fid), sorted = lotSort(es), names = new Map(), u = unitOf(r), id = "k|" + r.key;
+    sorted.forEach(e => names.set(e.name, (names.get(e.name) || []).concat(e)));
+    return sumRow(id, names.size === 1 ? es[0].name : shortName(r.name), es.map(lot), u) + (MOPEN[id] ? `<div class="krs">${names.size === 1 ? sorted.map(row).join("") : [...names].map(([n, l]) => { if (l.length === 1) return row(l[0]); const nid = "n|" + r.key + "|" + n; return sumRow(nid, n, l.map(lot), u, true) + (MOPEN[nid] ? `<div class="krs">${l.map(row).join("")}</div>` : ""); }).join("")}</div>` : ""); }).join("");
+}
 /* 「備え完了」は、まとまりの題を押すと、閉じたり開いたりできる（2026-12-31に本人が決めた）。最初は開いている。閉じた所は S.ui.mfold に「置き場所|まとまり」で持つ。fold は、その名前 */
 const foldHead = (fold, name, n) => { const shut = !!(S.ui.mfold || {})[fold]; return `<h3 class="fh"><button type="button" data-act="mfold" data-id="${esc(fold)}" aria-expanded="${!shut}"><span>${esc(name)}</span><small>${n}個</small><i aria-hidden="true">${shut ? "▼" : "▲"}</i></button></h3>`; };
 function monoListHtml(entries, fid, title, done, key, fold){
-  if (fold && entries.length) return `<div class="lsec cat-${title ? "own" : entries[0].r.cat}">${foldHead(fold, title || CATS.find(c => c[0] === entries[0].r.cat)[1], new Set(entries.map(e => e.r.key)).size)}${(S.ui.mfold || {})[fold] ? "" : entries.map(e => monoListRow(e, fid)).join("")}</div>`;
+  if (fold && entries.length) return `<div class="lsec cat-${title ? "own" : entries[0].r.cat}">${foldHead(fold, title || CATS.find(c => c[0] === entries[0].r.cat)[1], new Set(entries.map(e => e.r.key)).size)}${(S.ui.mfold || {})[fold] ? "" : doneRows(entries, fid)}</div>`;
   if (!entries.length && !key) return "";
   const groups = key ? [{cat:key.startsWith("c:") ? "own" : key, es:entries}] : []; if (!key) entries.forEach(e => { const c = title ? "own" : e.r.cat, g = groups[groups.length - 1]; if (g && g.cat === c) g.es.push(e); else groups.push({cat:c, es:[e]}); });
   return groups.map(g => `<div class="lsec cat-${g.cat}"><h3><span>${title ? esc(title) : (CATS.find(c => c[0] === g.cat) || [0, "その他"])[1]}</span>${(n => n ? `<small>${key ? "あと" : ""}${n}個</small>` : "")(new Set(g.es.filter(e => e.child || !(!done && rowDone(e.r, fid))).map(e => e.r.key)).size)}${key ? `${entries.some(e => !e.child && !rowDone(e.r, fid) || cutOff(e.r.key + (fid && byWho(e.r) ? "|" + fid : ""))) ? cutHead("mono", key, blockName(key)) : ""}${blockAdd(key, S.ui.mtab || "s")}` : ""}</h3>${g.es.map(e => monoListRow(e, fid)).join("")}</div>`).join("");
 }
-Object.assign(ACT, {mfold: t => { const id = t.dataset.id, f = (S.ui.mfold = S.ui.mfold || {}); if (f[id]) delete f[id]; else f[id] = true; save(); render(true); const b = [...document.querySelectorAll("[data-act=mfold]")].find(e => e.dataset.id === id); if (b) b.focus({preventScroll:true}); }});
+Object.assign(ACT, {mopen: t => { const id = t.dataset.id; if (MOPEN[id]) delete MOPEN[id]; else MOPEN[id] = true; render(true); const b = [...document.querySelectorAll("[data-act=mopen]")].find(e => e.dataset.id === id); if (b) b.focus({preventScroll:true}); }, mfold: t => { const id = t.dataset.id, f = (S.ui.mfold = S.ui.mfold || {}); if (f[id]) delete f[id]; else f[id] = true; save(); render(true); const b = [...document.querySelectorAll("[data-act=mfold]")].find(e => e.dataset.id === id); if (b) b.focus({preventScroll:true}); }});
 /* 期限。切れた物・近い物は、色で分かるようにする */
-const expTxt = (e, slim) => { const s = expState(e); return e ? `<span class="mp${s ? " ex" + s : ""}">${slim ? (s === 2 ? "期限切れ " : "") + esc(fmtYm(e)) + (s === 2 ? "" : "まで") : "期限 " + esc(fmtYm(e)) + (s === 2 ? "（切れています）" : "")}</span>` : ""; };
+const fmtSl = e => { const m = EXP_RE.exec(e || ""); return m ? `${m[1]}/${+m[2]}${m[3] ? "/" + +m[3] : ""}` : (e || ""); };   /* 一覧の行では、折れないように短く書く */
+const expTxt = (e, slim) => { const s = expState(e); return e ? `<span class="mp${s ? " ex" + s : ""}">${slim ? (s === 2 ? "期限切れ " : "") + esc(fmtSl(e)) + (s === 2 ? "" : "まで") : "期限 " + esc(fmtYm(e)) + (s === 2 ? "（切れています）" : "")}</span>` : ""; };
 function monoListRow(e, fid){
   if (e.grp) e = Object.assign({}, e, {grp:false});
   const r = e.r, st = rowSt(r), m = r.m, key = r.key, kid = String(key).replace(/[^\w-]/g, "_"), x = e.child ? rowItems(r)[e.idx] || {} : null;

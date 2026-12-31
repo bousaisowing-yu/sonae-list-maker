@@ -263,7 +263,7 @@ function render(keep){
       const sel = a.dataset.p ? `[data-p="${a.dataset.p}"]` : a.dataset.ynno ? `[data-ynno="${a.dataset.ynno}"]` : "";
       if (sel){ const all = [...document.querySelectorAll("#app " + sel)]; const n = all.indexOf(a); if (n >= 0){ anc = {sel, n}; ancTop = a.getBoundingClientRect().top; } } } }
   LASTCH = null;
-  exOff(); app.innerHTML = APP_HTML = html; APP_TAB = S.ui.tab; dress(app);
+  exOff(); app.innerHTML = APP_HTML = html; APP_TAB = S.ui.tab; dress(app); barH();
   if (keep !== false){ window.scrollTo(0, y); if (anc){ const g = document.querySelectorAll('#app ' + anc.sel)[anc.n]; if (g) window.scrollBy(0, g.getBoundingClientRect().top - ancTop); } }
   if (sid && !app.querySelector(".ippop,.wrpop")){ WIN_TO(0, y); sheetPaint(); }
   if (KM) kmWire();

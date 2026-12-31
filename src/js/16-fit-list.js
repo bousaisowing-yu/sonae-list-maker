@@ -17,6 +17,10 @@ const cutRowBtn = (id, name) => `<button type="button" class="cutr" data-act="cu
 const W_TODO = "これから備える", W_DONE = "備え完了";
 const wantBtn = (act, attrs, name) => `<button type="button" class="wantb" data-act="${act}" ${attrs} aria-label="${esc(name)}を追加">＋ 追加</button>`;
 /* 「まだ」と「備えた」の切りかえ。S.ui.mdone・S.ui.kdone が true の時は「備えた」 */
+const barBottom = () => { const e = document.querySelector("#app .savebar"); return e ? (parseFloat(getComputedStyle(e).top) || 0) + e.offsetHeight : 0; };
+/* 2つの一覧の切りかえは、上の帯のすぐ下に固定する（06-fit-list.css の .vtabs。2026-12-31に本人が決めた） */
+const barH = () => { const e = document.querySelector("#app .savebar"); if (e) document.documentElement.style.setProperty("--sbh", e.offsetHeight + "px"); };
+window.addEventListener("resize", () => barH());
 const viewDone = kind => !!S.ui[kind === "mono" ? "mdone" : "kdone"];
 const viewTabs = (kind, n0, n1) => { const d = viewDone(kind), b = (v, t, n) => `<button type="button" class="vt${v ? " ok" : ""}" data-act="vtab" data-k="${kind}" data-id="${v ? 1 : ""}" aria-pressed="${d === v}">${t}<b>${n}</b></button>`;
   return `<div class="vtabs">${b(false, W_TODO, n0)}${b(true, "✓ " + W_DONE, n1)}</div>`; };
@@ -88,7 +92,8 @@ function askqPop(){
     <button type="button" class="btn ghost block" data-act="askqNo">閉じる</button></div>`;
 }
 Object.assign(ACT, {
-  vtab: t => { S.ui[t.dataset.k === "mono" ? "mdone" : "kdone"] = !!t.dataset.id; KPIN = {}; S.ui.cut = null; closePops(); save(); render(true); },
+  vtab: t => { S.ui[t.dataset.k === "mono" ? "mdone" : "kdone"] = !!t.dataset.id; KPIN = {}; S.ui.cut = null; closePops(); save(); render(true);
+    const w = document.querySelector(".vwrap"), y = w ? w.getBoundingClientRect().top - barBottom() : 0; if (y < 0) WIN_TO(0, window.scrollY + y); },   /* 下の方で切りかえた時は、一覧の頭から見せる */
   cutOpen: t => { S.ui.cut = {kind:t.dataset.id, key:t.dataset.key || "", off:{}}; closePops(); render(true); },
   cutClose: () => { const n = Object.keys(S.ui.cut.off).length; S.ui.cut = null; save(); render(true); if (n) toast(n + "個、はずしました"); },
   cutTog: t => { const id = t.dataset.id, c = S.ui.cut, back = c.off[id];

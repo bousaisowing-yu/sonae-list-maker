@@ -80,8 +80,8 @@ Object.assign(ACT, {
     if (k === "epi"){ S.ui.dz = {who:a, k:"ga"}; S.ui.tab = "data"; save(); render(false); window.scrollTo(0, 0); return; }
     const pl = a.split("@")[1], r = monoRows().find(x => x.key === a);
     S.ui.mtab = pl; if (pl === "d") S.ui.mper = r && byWho(r) ? ((i && rowItems(r)[+i]) || {}).f || whoIds(r)[0] : "all";
-    if (r) S.ui.mfold = {};   /* 閉じたまとまりの中の物も、見えるようにする */
+    if (r) S.ui.mfold = {}; if (r && i){ MOPEN["k|" + a] = true; MOPEN["n|" + a + "|" + ((rowItems(r)[+i] || {}).n || "").trim()] = true; }   /* 閉じたまとまりの中の物も、見えるようにする */
     go("mono"); S.ui.mdone = !!r && (i ? itemHave(r, rowItems(r)[+i] || {}) : rowDone(r, byWho(r) ? S.ui.mper : "")); render(false); const id = a.replace(/[^\w-]/g, "_"), e = document.getElementById(i ? "lc-" + id + "-" + i : "lr-" + id);
-    if (e) window.scrollBy(0, e.getBoundingClientRect().top - 90); { const o = i ? "mi" + a + "|" + i : "me" + a; EXP0 = expOf(o); askStart(o, r ? Math.max(0, askSteps(r, i).indexOf("exp")) : 0); S.ui.open[o] = true; } save(); render(true);
+    if (e) window.scrollBy(0, e.getBoundingClientRect().top - 150); { const o = i ? "mi" + a + "|" + i : "me" + a; EXP0 = expOf(o); askStart(o, r ? Math.max(0, askSteps(r, i).indexOf("exp")) : 0); S.ui.open[o] = true; } save(); render(true);
   }
 });

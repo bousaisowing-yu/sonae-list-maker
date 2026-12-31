@@ -9,7 +9,7 @@ const sheetId = () => A2 || GET || KM || introOn() || typeof S.ui.wiz === "numbe
 function sheetHtml(id){
   const c = id.startsWith("k:") ? kotoSheet(id.slice(2)) : monoSheet(id); if (!c) return "";
   const at = `data-act="${id.startsWith("k:") ? "closeK" : "closeM"}" data-id="${esc(id)}"`;
-  return `<div class="shbg" ${at}></div><div class="shwrap"><div class="shbox" role="dialog" aria-modal="true" aria-label="${esc(c.name)}" tabindex="-1"><h2 class="shhd">${esc(c.name)}${c.back ? `<button type="button" class="shx" ${at} aria-label="閉じる">×</button>` : ""}</h2><div class="shbody">${c.body}</div><div class="shft${c.ask ? " asks" : ""}">${c.foot || ""}${c.back ? '<button type="button" class="btn ghost" data-act="askBack">戻る</button>' : `<button type="button" class="btn ghost" ${at}>${ADD.back ? "戻る" : "閉じる"}</button>`}</div></div></div>`;
+  return `<div class="shbg" ${at}></div><div class="shwrap"><div class="shbox" role="dialog" aria-modal="true" aria-label="${esc(c.name)}" tabindex="-1"><h2 class="shhd">${esc(c.name)}${c.back ? `<button type="button" class="shx" ${at} aria-label="閉じる">×</button>` : ""}</h2><div class="shbody">${c.body}</div><div class="shft${c.ask ? " asks" : ""}">${c.foot || ""}${c.back ? '<button type="button" class="btn ghost" data-act="askBack">戻る</button>' : `<button type="button" class="btn ghost" ${at}>${ADD.back ? "戻る" : c.only || "閉じる"}</button>`}</div></div></div>`;
 }
 /* 開いている間は true を返す。中身がなくなっていたら、閉じたことにする */
 function sheetPaint(){
@@ -32,6 +32,7 @@ const sheetInert = on => document.querySelectorAll("#app > .wrap,#app > .tabbar,
 function sheetClose(){
   const id = sheetId(), y = SH_Y, row = id && [...document.querySelectorAll(`#app > .wrap [data-act="toggle"]`)].find(e => e.dataset.id === id);
   if (id) S.ui.open[id] = false;
+  if (id.startsWith(KCAL_ED)){ S.ui.open[KCAL_ID] = true; save(); render(true); const b = shBody(); if (b) b.scrollTop = KC_Y; return; }
   if (isAddId(id)) addEnd(); else if (/^mr.*@/.test(id)) REC_NEXT = false;
   else if (/^m[ein].*@/.test(id)){ const {r, x} = popAt(id); if (r && !x){ if (stockKey(r) !== STOCK0 && stockKey(r) !== "||||") stockAdd(r, stockDraft(r)); STOCK0 = ""; } else expMoved(id); } else if (id) kMoved(id.slice(2));
   if (ADD.back && id && !isAddId(id)){ ADD.back = false; S.ui.open[ADD.id] = true; save(); render(true); const b = shBody(); if (b) b.scrollTop = ADD.y; return; }

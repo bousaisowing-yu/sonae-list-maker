@@ -135,7 +135,7 @@ function kcalPanel(){
   const days = Number(S.days) || 3;
   const all = S.family.map((f, i) => { const e = eatsOf(f), mo = e.length > 0 && e.every(k => k === "milk"), ml1 = Number(f.mlOnce) || 0, mlN = Number(f.mlTimes) || 0;
     const k0 = Number(f.kcal) || 0, est = !mo && !k0 && !INF0.includes(f.age);   /* まだ入れていない人は、災害の時の参照量（16d-need.js の KCAL_DIS） */
-    return {id:f.id, in:mo ? ml1 && mlN : k0, n:famName(f, i), k:mo ? 0 : k0 || (est ? KCAL_DIS[0] : 0), k2:mo ? 0 : k0 || (est ? KCAL_DIS[1] : 0), e, have:0, mo, milk:e.includes("milk"), mlNeed:ml1 * mlN * days, mlHave:0}; });
+    return {id:f.id, est, in:mo ? ml1 && mlN : k0, n:famName(f, i), k:mo ? 0 : k0 || (est ? KCAL_DIS[0] : 0), k2:mo ? 0 : k0 || (est ? KCAL_DIS[1] : 0), e, have:0, mo, milk:e.includes("milk"), mlNeed:ml1 * mlN * days, mlHave:0}; });
   const mem = all.filter(x => x.k > 0), anyMilk = all.some(x => x.milk);
   const need = mem.reduce((a, x) => a + x.k, 0) * days;
   let have = 0, lost = 0, over = 0, overMl = 0; const lostNames = [], lostMilk = [];
@@ -163,12 +163,13 @@ function kcalPanel(){
   });
   const f = n => Math.round(n).toLocaleString("ja-JP");
   if (!mem.length && !anyMilk) return `<div class="info"><b>食料のカロリー</b><br>「わが家のデータ」の家族に、1日に必要なカロリーを入れると、ここに、${days}日分の必要なカロリーが出ます。</div>`;
+  const row = (a, b, c) => `<div class="kcw ${c || ""}"><span>${a}</span><b>${b}</b></div>`;
   const line = x => { const parts = []; let lack = false;
     if (x.milk){ const ok = x.mlHave >= x.mlNeed; if (x.mlNeed && !ok) lack = true;
-      parts.push(x.mlNeed ? `<div class="kcn"><span>ミルク 必要 ${f(x.mlNeed)}ml</span><span>備え ${f(x.mlHave)}ml</span><span class="kcr ${ok ? "" : "lk"}">${ok ? "足りています" : "あと " + f(x.mlNeed - x.mlHave) + "ml"}</span></div>` : `<div class="kcn"><span class="kcr">ミルクの1回の量と回数を入れてください</span></div>`); }
+      parts.push(x.mlNeed ? `${row("必要なミルク", f(x.mlNeed) + "ml")}${row("今ある分", f(x.mlHave) + "ml")}${ok ? row("足りています", "✓", "kcr") : row("あと", f(x.mlNeed - x.mlHave) + "ml", "kcr lk")}` : `<div class="kcn"><span class="kcr">ミルクの1回の量と回数を入れてください</span></div>`); }
     if (!x.mo){ const nd = x.k * days, ok = x.have >= nd; if (x.k && !ok) lack = true;
-      parts.push(`<div class="kcn"><span>${x.milk ? "ミルク以外 " : ""}必要 ${x.k ? f(nd) + (x.k2 > x.k ? "〜" + f(x.k2 * days) : "") : "—"}</span><span>備え ${f(x.have)}</span><span class="kcr ${x.k && !ok ? "lk" : ""}">${!x.k ? "必要なカロリーを入れてください" : ok ? "足りています" : "あと " + f(nd - x.have)}</span></div>`); }
-    return `<div class="kcp ${lack ? "lack" : ""}"><div><b>${esc(x.n)}</b> <span class="tiny muted">${esc(x.e.map(eatsName).join("・"))}</span><button type="button" class="kcin" data-act="kcalData" data-id="${x.id}" aria-label="${esc(x.n)}の1日の量を${x.in ? "直す" : "入れる"}">${x.in ? "直す" : "入れる"}</button></div>${parts.join("")}</div>`; };
+      parts.push(!x.k ? `<div class="kcn"><span class="kcr">必要なカロリーを入れてください</span></div>` : row((x.milk ? "ミルク以外に必要" : "必要") + (x.est ? "（目安）" : ""), f(nd) + (x.k2 > x.k ? "〜" + f(x.k2 * days) : "")) + row("今ある分", f(x.have)) + (ok ? row("足りています", "✓", "kcr") : row("あと", f(nd - x.have), "kcr lk"))); }
+    return `<div class="kcp ${lack ? "lack" : ""}"><div><b>${esc(x.n)}</b> <span class="tiny muted">${esc(x.e.map(eatsName).join("・"))}</span></div>${parts.join("")}<button type="button" class="kcin" data-act="kcalData" data-id="${x.id}" aria-label="${esc(x.n)}のカロリーと食事を${x.in ? "直す" : "入れる"}">カロリーと食事を${x.in ? "直す" : "入れる"}</button></div>`; };
   return `<div class="info stack kcalbox"><b>1人ずつ（${days}日分。単位 kcal${anyMilk ? "、ミルクは ml" : ""}）</b>
     <div class="kcpl">${all.map(line).join("")}</div>
     ${over ? `<p class="tiny muted">食べる人の必要量をこえた分が${f(over)}kcalあります（人ごとの「備え」には、数えていません）。</p>` : ""}${overMl ? `<p class="tiny muted">ミルクの必要量をこえた分が${f(overMl)}mlあります（「備え」には、数えていません）。</p>` : ""}${lost ? `<p class="tiny short">食べる人がいない品物があります（${f(lost)}kcal）：${lostNames.map(esc).join("、")}。「わが家のデータ」で食べるものを選んでください。</p>` : ""}${lostMilk.length ? `<p class="tiny short">ミルクを飲む人がいません。「わが家のデータ」の「食べるもの」で、「母乳・ミルク」を選んでください。</p>` : ""}

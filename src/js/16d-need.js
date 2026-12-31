@@ -32,6 +32,11 @@ function kcalSheet(){
     <div class="stlots"><span class="lbl">備えた食べ物</span>${li.join("") || '<p class="kc0">まだありません</p>'}</div>${late.length ? `<p class="tiny short">期限が切れたので、数えていません：${late.map(esc).join("、")}</p>` : ""}
     ${kcalPanel()}</div>`};
 }
-/* 1人ずつの「入れる」：その人の、カロリーを入れる画面を直接開く。閉じたら「備えるモノ」に戻る */
-Object.assign(ACT, {kcalData: t => { const m = S.family.find(x => x.id === t.dataset.id); if (!m) return; const st = dzSteps(m); closePops(); SH_Y = null; S.ui.zFrom = true; S.ui.zTab = "mono"; S.ui.dz = {who:m.id, k:st.includes("gf:kcal") ? "gf:kcal" : st.find(k => k.startsWith("gf")) || st[0]}; save(); render(true); }});
+/* 1人ずつの「カロリーと食事を直す」：その2つだけを、1つの画面に出す。閉じると、カロリーの画面にもどる（2026-12-31に本人が決めた） */
+const KCAL_ED = "mnkced@"; let KC_Y = 0;
+function kcalEdit(id){
+  const i = S.family.findIndex(x => x.id === id.slice(KCAL_ED.length)), m = S.family[i]; if (!m) return null;
+  return {name:famName(m, i) + "のカロリーと食事", only:"カロリーの画面にもどる", body:`<div class="stack kced">${dzBody(m, "gf:kcal")}${dzBody(m, "gf:eat")}</div>`};
+}
+Object.assign(ACT, {kcalData: t => { const b = shBody(); KC_Y = b ? b.scrollTop : 0; closePops(); S.ui.open[KCAL_ED + t.dataset.id] = true; save(); render(true); }});
 document.addEventListener("change", e => { const t = e.target; if (t.dataset && t.dataset.needdays !== undefined){ S.days = Number(t.value); save(); render(true); const x = document.querySelector("[data-needdays]"); if (x) x.focus({preventScroll:true}); } });
