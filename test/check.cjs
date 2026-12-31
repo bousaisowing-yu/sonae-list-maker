@@ -103,6 +103,7 @@ let bad = 0; const ok = (n, v, x = "") => { console.log((v ? "○ " : "× ") + n
           S.ui.hz = {k:"h1"}; hzSteps().forEach(k => { S.ui.hz = {k}; see(tab + k); }); off();
           S.ui.rz = {mode:"room", who:""}; see(tab + "部屋"); rzRoomSteps(rm).forEach(k => { S.ui.rz = {mode:"room", who:rm.id, k}; see(tab + k); });
           S.ui.rz = {mode:"place", who:""}; see(tab + "場所"); ["hz", "terrain", "shindo", "nankai", "prob"].forEach(k => { S.ui.rz = {mode:"place", who:"home", staff:k !== "hz", k}; see(tab + k); }); off(); }
+        S.ui.tab = "data"; S.family[0].care = S.family[0].care || {}; S.care.medical = true; S.family[0].cares = Object.assign({}, S.family[0].cares, {medical:true}); S.ui.shut = Object.assign({}, S.ui.shut, {"ssec-family":false}); render(false); { const e = [...document.querySelectorAll(".dtsec .membody input:not([type=checkbox]),.dtsec .membody .opt span")].filter(x => x.offsetWidth); if (!e.length) bad.push("データの中の欄が出ない"); e.forEach(x => { if (x.offsetHeight > 50 || x.offsetHeight < 43) bad.push("データの中の欄 " + x.offsetHeight); }); }
         /* 備えるコトの「入力する」ボタンから */
         S.ui.tab = "koto"; const gos = buildKoto().filter(x => x.go && /^(data|risk)$/.test(x.go.tab)); gos.forEach(x => { off(); go(x.go.tab, x.go.anchor); see("コト " + x.go.label); }); off();
         S = JSON.parse(keep); render(false); return {n, gos:gos.length, bad:bad.slice(0, 12)}; });
