@@ -72,7 +72,7 @@
 | メニュー（一番下の4つ目）。「印刷する」「設定」「使い方」「このアプリについて」の入口は、ここだけに置く | `src/js/13b-menu.js` |
 | 設定（期限を知らせる時期、ファイルに残す・戻す、すべて消す）。設定を足す時は、ここにまとめる | `src/js/13b-menu.js` の `screenPref` |
 | 使い方の文 | `src/js/17-help.js` |
-| 印刷する画面（紙の名前の一覧）。押すと重なる小さな画面が出る。紙ごとの短い説明は `PRN_ABOUT` | `src/js/18-save-and-export.js` の `screenExport`、`src/js/19-pdf.js` の `prnAsk`、`src/css/15-print.css` |
+| 印刷する画面（紙の名前の一覧）。押すと重なる小さな画面が出る。紙ごとの短い説明は `PRN_ABOUT` | `src/js/18-save-and-export.js` の `screenExport`、切り取りカードは `blocksCards`、`src/js/19-pdf.js` の `prnAsk`、`src/css/15-print.css` |
 | PDF | `src/js/19-pdf.js` |
 
 `src/js` は、全部で1つのプログラムです。ファイルをまたいで同じ名前を使っているので、番号の順番は変えません。

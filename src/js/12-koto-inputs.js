@@ -83,7 +83,7 @@ const medsList = f => { const a = medsOf(f); return a.length > 1 ? "\n" + a.map(
 const acardOld = () => ["allergy","meds","name","tel"].some(k => String(S.acard[k] || "").trim());
 const acardBlock = () => allergyPeople().map(f => { const i = S.family.indexOf(f), r = [["アレルギー", (f.allergy || "").trim()],["飲んでいる薬", f.noPdf ? "カードに載せない設定です" : medsText(f)],["緊急連絡先", emText(f)]];
     return `<div class="sub"><b>${esc(famName(f, i))}さんのカードに出る内容</b>${r.map(([k, v]) => `<p class="small">${k}：${v ? esc(v) : "まだ入っていません"}</p>`).join("")}<button type="button" class="btn small ghost" data-act="goto" data-tab="data" data-anchor="g-ga${f.id}">「わが家のデータ」で入れる</button></div>`; }).join("")
-  + (acardOld() ? `<div class="sub"><b>前にここに書いた内容</b><p class="small">このまま、別のカードとして防災手帳に載ります。「わが家のデータ」に入れ直したら、消してかまいません。</p>${field("アレルギーの内容", ta("acard.allergy", "", 2))}${field("飲んでいる薬", ta("acard.meds", "", 2))}<div class="grid2">${field("緊急連絡先の名前", tx("acard.name"))}${field("電話番号", tel("acard.tel"))}</div></div>` : "");
+  + (acardOld() ? `<div class="sub"><b>前にここに書いた内容</b><p class="small">このまま、「切り取りカード」に載ります。「わが家のデータ」に入れ直したら、消してかまいません。</p>${field("アレルギーの内容", ta("acard.allergy", "", 2))}${field("飲んでいる薬", ta("acard.meds", "", 2))}<div class="grid2">${field("緊急連絡先の名前", tx("acard.name"))}${field("電話番号", tel("acard.tel"))}</div></div>` : "");
 /* 産院の名前と電話番号は、「わが家のデータ」の妊娠の欄から出す */
 const hospRows = () => S.family.filter(f => pregOf(f).state === "pregnant").map(f => [f, String(pregOf(f).hosp || "").trim(), String(pregOf(f).htel || "").trim()]);
 const hospOld = () => [S.hosp.n, S.hosp.t].some(v => String(v || "").trim());

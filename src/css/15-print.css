@@ -14,3 +14,4 @@
 .prhelp{margin:0;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 24px;font-size:14.5px}.prn #pdf-why{margin:0}.prn #pdf-why:empty{display:none}
 .prn .shft .btn{padding-left:8px;padding-right:8px;white-space:nowrap}.prn .thumbs{grid-template-columns:1fr 1fr}
 @media (max-width:374px){.prn .shft .btn{font-size:16px}}
+.prnp[hidden]{display:none}.prwho select{width:100%;min-height:46px;height:auto;font-size:16px;padding:6px 36px 6px 12px}
