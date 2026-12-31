@@ -6,7 +6,7 @@
    ・数、種の育ち方、PDFの「できた」は、1回分ずつではなく、物ごとに1つと数える（rowHave） */
 /* 期限を聞かない物 */
 const STOCK_NOEXP = new Set(["lwater","tp","tissue","trash","mask","diaper","wipes","period","pad","pants","napkin"]);
-const STOCK_IDS = new Set([...LIST_IDS, "water", "toilet", "gascan", "batt", "warm", "wet", "sanit", "lwater", "petdrug", "mdsup", "suction", ...STOCK_NOEXP]);
+const STOCK_IDS = new Set([...LIST_IDS, "water", "toilet", "gascan", "batt", "warm", "wet", "sanit", "lwater", "medcom", "supp", "petdiet", "heatfuel", "petdrug", "mdsup", "suction", ...STOCK_NOEXP]);
 /* 数の単位（M の unit がない物）と、名前の例 */
 const STOCK_UNIT = {batt:"本", tp:"ロール", tissue:"箱", mask:"枚", sanit:"本", trash:"枚", pants:"枚", napkin:"枚"};
 const STOCK_EX = {pack:"白いご飯", alpha:"五目ご飯", can:"さば缶", retort:"カレー", nofire2:"クラッカー", cracker:"乾パン", usual:"ふりかけ", noodle:"カップ麺", milk:"液体ミルク", baby:"おかゆ", care:"やわらかいおかゆ", drug:"薬の名前", fdrug:"薬の名前"};
