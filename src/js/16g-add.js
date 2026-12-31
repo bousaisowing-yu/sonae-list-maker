@@ -18,7 +18,7 @@ const askLink = `<button type="button" class="linkbtn addask" data-act="askqOpen
 function monoAddSheet(id){
   const [key, pl] = id.slice(2).split("@"), fid = cutWho(), cand = new Set(monoCand(pl, fid).map(r => r.key)), rs = addSort(monoRowsAll().filter(r => r.pl === pl && inBlock(r, key, pl) && (cand.has(r.key) || addOn(r.key))));
   return {name:"「" + blockName(key) + "」に追加する", body:`<div class="addl cat-${key}">${rs.map(r => `<div class="lrow nrow orow"><div class="lgrid"><span class="lname"><span class="lnm">${r.m.why && !r.custom ? ex(r.name, r.m.why) : esc(r.name)}</span></span>${addBtn("monoWant", `data-k="${r.key}"${fid ? ` data-f="${fid}"` : ""}`, r.name, addOn(r.key))}</div></div>`).join("")}</div>${rs.length ? askLink : ""}`,
-    foot:`<div class="addown"><label for="cm-n">ここにない物は、名前を書いて足せます</label><div><input type="text" id="cm-n" placeholder="品名"><button type="button" class="wantb" data-act="addCustomMono" data-key="${esc(key)}" data-pl="${pl}">＋ 追加</button></div></div>`};
+    foot:`<div class="addown"><label for="cm-n">ここにない物は、名前を書いて足せます</label><div><input type="text" id="cm-n" placeholder="品名"><button type="button" class="wantb" data-act="addCustomMono" data-key="${esc(key)}" data-pl="${pl}">追加</button></div></div>`};
 }
 /* 閉じる時に、いくつ足したかを知らせる */
 function addEnd(){ const n = Object.keys(ADD.bak).length; ADD.id = ""; ADD.bak = {}; ADD.back = false; if (n) toast(`${n}個を、「${W_TODO}」に入れました`); }

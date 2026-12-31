@@ -21,7 +21,7 @@ const cutEnd = kind => cutting(kind) ? `<button type="button" class="btn small c
 const cutRowBtn = (id, name) => `<button type="button" class="cutr" data-act="cutTog" data-id="${esc(id)}" aria-label="${esc(name)}を${cutOff(id) ? "もどす" : "はずす"}">${cutOff(id) ? "もどす" : "はずす"}</button>`;
 /* 2つの一覧の名前（コトもモノも同じ。2026-12-31に本人が決めた）。変える時は、ここだけ直す */
 const W_TODO = "これから備える", W_DONE = "備え完了";
-const wantBtn = (act, attrs, name) => `<button type="button" class="wantb" data-act="${act}" ${attrs} aria-label="${esc(name)}を追加">＋ 追加</button>`;
+const wantBtn = (act, attrs, name) => `<button type="button" class="wantb" data-act="${act}" ${attrs} aria-label="${esc(name)}を追加">追加</button>`;
 /* 「まだ」と「備えた」の切りかえ。S.ui.mdone・S.ui.kdone が true の時は「備えた」 */
 const barBottom = () => { const e = document.querySelector("#app .savebar"); return e ? (parseFloat(getComputedStyle(e).top) || 0) + e.offsetHeight : 0; };
 /* 2つの一覧の切りかえは、上の帯のすぐ下に固定する（06-fit-list.css の .vtabs。2026-12-31に本人が決めた） */
