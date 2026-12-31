@@ -8,9 +8,15 @@ const POP_RE = /^(m[aeinr].*@|k:)/;
 const cutting = kind => !!S.ui.cut && S.ui.cut.kind === kind && S.ui.tab === kind && !viewDone(kind);
 const cutOff = id => !!(S.ui.cut && S.ui.cut.off[id]);
 const cutN = () => cutRows().filter(x => cutOff(x.id)).length;   /* 今見えている一覧で、はずした数 */
-/* モノは、まとまりの題の右の「－ はずす」で、そのまとまりだけをはずす（S.ui.cut.key）。コトは、一覧の上に1つだけ */
+/* モノは、まとまりの題の右の「はずす」で、そのまとまりだけをはずす（S.ui.cut.key）。コトは、一覧の上に1つだけ */
 const cutHere = r => cutting("mono") && inBlock(r, S.ui.cut.key || "", r.pl);
-const cutHead = (kind, key, name) => { const on = cutting(kind) && (S.ui.cut.key || "") === key; return `<button type="button" class="addb cuth${on ? " on" : ""}" data-act="${on ? "cutClose" : "cutOpen"}" data-id="${kind}" data-key="${esc(key)}" aria-label="${esc(name)}${on ? "を、はずすのを終わる" : "から、はずす"}">${on ? "✓ 終わる" : "－ はずす"}</button>`; };
+const cutHead = (kind, key, name) => { const on = cutting(kind) && (S.ui.cut.key || "") === key; return `<button type="button" class="addb cuth${on ? " on" : ""}" data-act="${on ? "cutClose" : "cutOpen"}" data-id="${kind}" data-key="${esc(key)}" aria-label="${esc(name)}${on ? "を、はずすのを終わる" : "から、はずす"}">${on ? "✓ 終わる" : "はずす"}</button>`; };
+/* 下の「はずすのを終わる」は、題の横の「終わる」が見えない所まで動かした時だけ出す */
+function cutSee(){ const b = document.querySelector(".cutb.on"), h = document.querySelector(".cuth.on"); if (!b || !h) return; const r = h.getBoundingClientRect(), t = document.querySelector(".vtabs"), n = document.querySelector(".tabbar");
+  b.classList.toggle("hid", r.top >= (t ? t.getBoundingClientRect().bottom : 0) - 4 && r.bottom <= (n ? n.getBoundingClientRect().top : innerHeight)); }
+window.addEventListener("scroll", cutSee, {passive:true});
+/* 備えた分がある物を、はずす時に、行の下で確かめる */
+const cutAsk = (id, r, f) => { if (!S.ui.cut || S.ui.cut.ask !== id) return ""; const s = stockSum(r, f), u = unitOf(r); return `<div class="cutask" role="alert"><p>備えた分${s.sum ? `（${fmtN(s.sum)}${u}）` : ""}も、一緒に消えます。</p><div><button type="button" class="btn small ghost" data-act="cutNo">やめる</button><button type="button" class="btn small bad" data-act="cutTog" data-id="${esc(id)}" data-ok="1">はずす</button></div></div>`; };
 const cutEnd = kind => cutting(kind) ? `<button type="button" class="btn small cutb on" data-act="cutClose">✓ はずすのを終わる</button>` : "";
 const cutRowBtn = (id, name) => `<button type="button" class="cutr" data-act="cutTog" data-id="${esc(id)}" aria-label="${esc(name)}を${cutOff(id) ? "もどす" : "はずす"}">${cutOff(id) ? "もどす" : "はずす"}</button>`;
 /* 2つの一覧の名前（コトもモノも同じ。2026-12-31に本人が決めた）。変える時は、ここだけ直す */
@@ -45,7 +51,7 @@ function cutRows(){
   if (c.kind === "koto") return buildKoto().filter(i => i.id !== "ask-all" && !i.custom && (off[i.id] || (kIn(i) && kSt(i) !== 3))).map(i => ({id:i.id, name:i.t, why:firstLine(i.why)}));
   const pl = S.ui.mtab || "s", fid = cutWho();
   return monoRowsAll().filter(r => r.pl === pl && inBlock(r, c.key || "", pl)).map(r => ({r, id:r.key + (fid && byWho(r) ? "|" + fid : "")}))
-    .filter(({r, id}) => off[id] || (rowNeed(r) && !rowDone(r, fid) && (pl !== "d" || !S.family.length || (fid ? byWho(r) && (rowSt(r).who || []).includes(fid) : !byWho(r)))))
+    .filter(({r, id}) => off[id] || (rowNeed(r) && (pl !== "d" || !S.family.length || (fid ? byWho(r) && (rowSt(r).who || []).includes(fid) : !byWho(r)))))
     .sort((a, b) => CATS.findIndex(x => x[0] === a.r.cat) - CATS.findIndex(x => x[0] === b.r.cat))
     .map(({r, id}) => ({id, key:r.key, f:id.includes("|") ? fid : "", name:r.name, why:firstLine(r.m.why), cat:r.cat}));
 }
@@ -67,7 +73,7 @@ function mayoiShow(){
   document.body.appendChild(e);
 }
 /* 画面を描くたびと、何かを押すたびに、数え直す */
-function mayoiWait(){ clearTimeout(mayoi.h); if (!mayoiHere()) mayoiHide(); else if (!mayoi.seen) mayoi.h = setTimeout(mayoiShow, MAYOI_SEC * 1000); }
+function mayoiWait(){ cutSee(); clearTimeout(mayoi.h); if (!mayoiHere()) mayoiHide(); else if (!mayoi.seen) mayoi.h = setTimeout(mayoiShow, MAYOI_SEC * 1000); }
 document.addEventListener("click", mayoiWait);
 
 /* 聞く画面。文を作ってコピーし、公式LINEを開く。アプリからは何も送らない */
@@ -91,17 +97,27 @@ function askqPop(){
     ${q.done ? `<a class="btn block" href="${CONTACT.line}" target="_blank" rel="noopener noreferrer"><span><span class="nb">防災Sowingの</span><span class="nb">公式LINEを開く</span></span></a><p class="small">LINEに貼り付けて、送ってください。</p>` : `<button type="button" class="btn block" data-act="askqCopy">この文をコピーする</button>`}
     <button type="button" class="btn ghost block" data-act="askqNo">閉じる</button></div>`;
 }
+/* はずした物を、数・期限・メモごと、元にもどす */
+function cutBack(kind, id, back){
+  if (kind === "koto"){ const q = (S.todo[id] = S.todo[id] || {}); if (back.on === undefined) delete q.on; else q.on = back.on; return; }
+  const [k, f] = id.split("|"); if (!f){ S.mono[k] = JSON.parse(back.st); return; }
+  const st = (S.mono[k] = S.mono[k] || {}); st.who = (st.who || []).filter(x => x !== f).concat(f); st.items = (st.items || []).concat(back.lots);
+}
 Object.assign(ACT, {
   vtab: t => { S.ui[t.dataset.k === "mono" ? "mdone" : "kdone"] = !!t.dataset.id; KPIN = {}; S.ui.cut = null; closePops(); save(); render(true);
     const w = document.querySelector(".vwrap"), y = w ? w.getBoundingClientRect().top - barBottom() : 0; if (y < 0) WIN_TO(0, window.scrollY + y); },   /* 下の方で切りかえた時は、一覧の頭から見せる */
   cutOpen: t => { S.ui.cut = {kind:t.dataset.id, key:t.dataset.key || "", off:{}}; closePops(); render(true); },
-  cutClose: () => { const n = Object.keys(S.ui.cut.off).length; S.ui.cut = null; save(); render(true); if (n) toast(n + "個、はずしました"); },
+  cutClose: () => { const n = Object.keys(S.ui.cut.off).length; const c = S.ui.cut; S.ui.cut = null; save(); render(true); if (n) toast(n + "個、はずしました", () => { Object.keys(c.off).forEach(id => cutBack(c.kind, id, c.off[id])); save(); render(true); }); },
+  cutNo: () => { S.ui.cut.ask = ""; render(true); },
   cutTog: t => { const id = t.dataset.id, c = S.ui.cut, back = c.off[id];
-    if (c.kind === "koto"){ const q = (S.todo[id] = S.todo[id] || {}); if (back){ if (back.on === undefined) delete q.on; else q.on = back.on; } else { c.off[id] = {on:q.on}; q.on = false; } }
-    else { const [k, f] = id.split("|"), st = (S.mono[k] = S.mono[k] || {});
-      if (back){ if (f) st.who = (st.who || []).filter(x => x !== f).concat(f); else { st.need = back.need; st.who = back.who; } }
-      else { c.off[id] = {need:st.need, who:(st.who || []).slice()}; if (f) st.who = (st.who || []).filter(x => x !== f); else { st.need = false; st.who = []; } } }
-    if (back) delete c.off[id]; save(); render(true); if (back) mayoiShow(); },
+    if (back){ cutBack(c.kind, id, back); delete c.off[id]; }
+    else if (c.kind === "koto"){ const q = (S.todo[id] = S.todo[id] || {}); c.off[id] = {on:q.on}; q.on = false; }
+    else { const [k, f] = id.split("|"), st = (S.mono[k] = S.mono[k] || {}), mine = x => !f || x.f === f, r = monoRowsAll().find(x => x.key === k);
+      if (r && rowDone(r, f || "") && !t.dataset.ok){ c.ask = id; render(true); const e = document.querySelector(".cutask"); if (e) e.scrollIntoView({block:"nearest"}); return; }
+      c.off[id] = f ? {lots:(st.items || []).filter(mine)} : {st:JSON.stringify(st)};
+      if (st.items) st.items = st.items.filter(x => !mine(x));
+      if (f) st.who = (st.who || []).filter(x => x !== f); else { st.need = false; st.who = []; } }
+    c.ask = ""; save(); render(true); if (back) mayoiShow(); },
   mayoiNo: () => { mayoi.seen = true; mayoiHide(); },
   askqOpen: () => { mayoi.seen = true; mayoiHide(); const id = sheetId(); S.ui.askq = {from:isAddId(id) ? id : "cut", on:[], done:false}; closePops(); render(true); },
   askqTog: t => { const q = S.ui.askq, id = t.dataset.id, p = document.querySelector(".askqs"), y = p ? p.scrollTop : 0; q.on = q.on.includes(id) ? q.on.filter(x => x !== id) : q.on.concat(id); q.done = false; render(true); const z = document.querySelector(".askqs"); if (z) z.scrollTop = y; },

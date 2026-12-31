@@ -3,7 +3,7 @@
 .addb{flex:none;position:relative;font:inherit;font-size:13.5px;font-weight:700;min-height:34px;padding:2px 12px;border:1.5px solid #2F8A45;border-radius:99px;background:#fff;color:#1D6B35;white-space:nowrap;cursor:pointer}.addb::after{content:"";position:absolute;inset:-6px -4px}
 .addb.cuth{border-color:#B4532A;color:#8F3D18}.addb.cuth.on{background:#2F8A45;border-color:#2F8A45;color:#fff}.vpanel .lsec:has(.addb)>h3{gap:6px}.addb+.addb::after{inset:-6px -4px -6px -2px}
 @media (max-width:374px){.addb{padding:2px 8px;font-size:12.5px}.vpanel .lsec:has(.addb)>h3{padding-left:8px;font-size:14px}}
-.lsec:has(.cutr) .addb:not(.cuth){visibility:hidden}.inpic .addb{visibility:visible!important}
+.lsec:has(.cutr) .addb:not(.cuth){display:none}.inpic .addb{display:inline-block!important}
 .addl{border:1.5px solid #CFDCC8;border-radius:14px;overflow:hidden}.addl:empty{display:none}
 .shbody .addl .lrow{border-bottom:1px solid #DCE8D4}.shbody .addl .lrow:last-child{border-bottom:0}.addl .lgrid{display:flex;align-items:center;gap:8px;min-height:52px!important;padding:4px 10px 4px 0!important}.addl .lname{flex:1;min-width:0;padding-left:14px}.addl .lnm{font-size:15.5px!important;line-height:1.45;font-weight:700}
 .addl .wantb,.obox .wantb{min-width:98px;min-height:42px;padding:2px 8px;font-size:14px;border-width:1.5px}.wantb.on{background:#E3F1DA;border-color:#9CC58B}
@@ -56,3 +56,9 @@
 .ktitle.dot{padding-left:15px;text-indent:-15px}.ktitle.dot *{text-indent:0}.ktitle.dot::before{content:"";display:inline-block;width:7px;height:7px;margin-right:8px;border-radius:50%;background:#2F8A45;vertical-align:2px}
 .askhint{margin:-4px 0 0}.askls{margin-top:4px}
 .askkb{align-self:stretch;width:100%}.askkd .row2{display:grid;grid-template-columns:1fr 1.4fr;gap:8px;margin-top:6px}.askkd .btn{width:100%;min-height:40px;padding:4px 8px}
+/* はずしている間：備えた数も見せる。下のボタンは、題の横の「終わる」が見えている時は出さない。「上へ」は隠して、重ならないようにする */
+.vpanel .lsec .lrow.nrow.got:has(.cutr) .lname small.lwho{visibility:visible;margin-right:6px}.cutb.on.hid{visibility:hidden;pointer-events:none;margin-top:-46px}body:has(.cutb.on) .totop{display:none!important}body:has(.cutb.on.hid) #mayoi{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+#mayoi{padding-left:14px;gap:6px}#mayoi button:not(.x){flex:none;padding:0 14px;font-size:14px;white-space:nowrap}#mayoi .x{flex:none;width:34px}
+.cutask{padding:8px 12px 10px;background:#FFF6EE;border-top:1px dashed #E0B79F}.cutask p{margin:0 0 8px;font-size:14px;font-weight:700;color:#8F3D18}.cutask>div{display:grid;grid-template-columns:1fr 1fr;gap:8px}.cutask .btn{width:100%;min-height:40px;padding:4px 8px}.cutask .btn.bad{background:#B4532A!important;border-color:#B4532A;color:#fff}
+[data-act=kindOpen]{margin-top:8px}.kinds{margin-top:10px;display:grid;grid-template-columns:1fr 1fr;gap:8px}.kinds button{font:inherit;font-size:14.5px;font-weight:700;line-height:1.3;min-height:44px;padding:4px 8px;border:1.5px solid #B9D7AE;border-radius:12px;background:#fff;color:#1B2A20;cursor:pointer}.kinds [aria-pressed=true]{border-color:#2F8A45;background:#E3F1DA;color:#1D6B35}
+@media (max-width:374px){#mayoi{font-size:12.5px;padding-left:10px;gap:4px}#mayoi button:not(.x){font-size:12.5px;padding:0 10px}#mayoi .x{width:28px}}

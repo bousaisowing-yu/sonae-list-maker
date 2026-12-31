@@ -30,6 +30,7 @@ function sheetPaint(){
 const sheetInert = on => document.querySelectorAll("#app > .wrap,#app > .tabbar,#app > .totop").forEach(e => { e.inert = on; });
 /* 閉じる時。一覧の中身が変わっていなければ、描き直さない（ちらつかせない） */
 function sheetClose(){
+  KIND_AT = "";
   const id = sheetId(), y = SH_Y, row = id && [...document.querySelectorAll(`#app > .wrap [data-act="toggle"]`)].find(e => e.dataset.id === id);
   if (id) S.ui.open[id] = false;
   if (id.startsWith(KCAL_ED)){ S.ui.open[KCAL_ID] = true; save(); render(true); const b = shBody(); if (b) b.scrollTop = KC_Y; return; }

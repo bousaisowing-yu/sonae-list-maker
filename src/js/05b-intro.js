@@ -18,7 +18,7 @@ function introPic(name){
       S.ui.tab = "mono"; S.ui.mtab = "b"; S.ui.cut = {kind:"mono", key:"hyg", off:{}}; S.ui.open = {}; tpl.innerHTML = screenMono();
       const sec = $(".vpanel > .lsec").find(e => e.matches(".cat-hyg")) || $(".vpanel > .lsec")[0];
       $(".vpanel > .lsec").forEach(e => e !== sec && e.remove()); [...sec.querySelectorAll(".lrow")].slice(0, -2).forEach(e => e.remove());
-      $(".cutb").forEach(e => e.remove()); $(".cuth").forEach(e => { e.textContent = "－ はずす"; e.classList.remove("on"); });
+      $(".cutb").forEach(e => e.remove()); $(".cuth").forEach(e => { e.textContent = "はずす"; e.classList.remove("on"); });
       box.querySelectorAll(".lsec h3 small").forEach(e => e.remove());
     } else {
       ["flash@s", "lighter2@s"].forEach(k => { S.mono[k] = {need:true, have:true}; }); stockFix(S.mono); S.ui.tab = "mono"; S.ui.mtab = "s"; S.ui.mdone = true; tpl.innerHTML = screenMono(); $(".lrow").slice(2).forEach(e => e.remove());
