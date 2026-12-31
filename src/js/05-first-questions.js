@@ -20,7 +20,6 @@ const ageRow = k => AGE_X[k] ? ex(AGE_SHORT[k], AGE_X[k]) : esc(AGES.find(x => x
 const EX_CARE = "例えば、こんな場合です。\n・歩く時に助けが必要\n・見えにくい、聞こえにくい\n・医療的なケアが必要\n・体調や病気への配慮が必要\n・状況の理解や判断に助けが必要\n・アレルギー、妊娠している など";
 const wzCount = (arr, key, v) => arr.filter(x => x[key] === v).length;
 const WZ_IC = {"ppl": "data:image/webp;base64,{{img:question/ppl.webp}}"};
-const WZ_FAM = "{{img:question/family.webp}}";
 /* 上の絵（最初のページ・質問・ホームで同じ） */
 const heroBand = () => `<div class="hero hband under"><img src="${IMG.hero}" alt="我が家の備えリストメーカー" width="1704" height="564"></div>`;
 /* 上の帯。入力があれば「自動で保存しています」と出す。over は、絵の上に重ねる時（"hero" か "data"）。
@@ -34,7 +33,6 @@ const saveBar = over => `<div class="savebar${over ? " over on-" + over : ""}">$
 const fileBox = () => `<div class="sub stack"><b>${ex("スマホを替える時", "入力した内容を、新しいスマホにうつせます。")}</b>
     <button class="btn block ghost" data-act="expJson">前のスマホで：ファイルに残す</button>
     <button class="btn block ghost" data-act="impFile">新しいスマホで：ファイルから戻す</button></div>`;
-const WZ_MK = `<div class="wzmk"><div><b>備えるモノ</b><span>水、食べ物、トイレ</span></div><div><b>備えるコト</b><span>家族の約束、家の安全</span></div></div>`;
 const WZ_LOCK = `<svg viewBox="0 0 16 18" aria-hidden="true"><path d="M4 8V5a4 4 0 018 0v3h1a1 1 0 011 1v8a1 1 0 01-1 1H3a1 1 0 01-1-1V9a1 1 0 011-1zm2 0h4V5a2 2 0 00-4 0z" fill="#1F4A33"/></svg>`;
 const WZ_TOWN = `<div class="wztown bot"><svg viewBox="0 0 360 90" preserveAspectRatio="none" aria-hidden="true"><g fill="#8DBF78"><path d="M20 70h26V52l-13-11-13 11z"/><path d="M62 70h40V48L82 32 62 48z"/><rect x="200" y="20" width="34" height="50" rx="2"/><path d="M250 70h28V50l-14-12-14 12z"/></g><g fill="#fff" opacity=".85"><rect x="76" y="54" width="12" height="10"/><rect x="206" y="28" width="8" height="8"/><rect x="220" y="28" width="8" height="8"/><rect x="206" y="42" width="8" height="8"/><rect x="220" y="42" width="8" height="8"/></g><g fill="#7AB463"><circle cx="128" cy="46" r="14"/><circle cx="178" cy="52" r="11"/><circle cx="300" cy="50" r="12"/><circle cx="335" cy="44" r="15"/></g><g fill="#6C9E57"><rect x="126" y="56" width="4" height="14"/><rect x="176" y="60" width="4" height="10"/><rect x="298" y="60" width="4" height="10"/><rect x="333" y="56" width="4" height="14"/></g><path d="M0 70c80-14 160-14 240-4s90 6 120 2v22H0z" fill="#B9DCA6"/><path d="M0 80c90-10 200-10 360 0v10H0z" fill="#9CCB86"/></svg></div>`;
 /* 入れた情報の一覧：[質問の番号, 名前, 中身（空なら「入れていません」）]。
@@ -52,21 +50,11 @@ function wzSum(){
   ].concat(wzMansion() ? [[4, "何階", S.housingFloor ? S.housingFloor + "階" : ""]] : [], [[6, "よく過ごす場所", (S.places || []).map(plTitle).join("、") || "なし"]]);
 }
 function wizShell(){
+  if (S.ui.wiz === 0) return firstPage();
   const st = S.ui.wiz, qs = wzQs(), qi = qs.indexOf(st);
   const dots = qi < 0 || S.ui.wzFix ? "" : `<div class="wzstep wzrow"><b>質問 ${qi + 1}／${qs.length}</b><div class="wzdots">${qs.map((_, j) => `<i class="${j <= qi ? "on" : ""}"></i>`).join("")}</div></div>`;
   let body = "", next = "次へ", nextOff = false, skip = "";
-  if (st === 0){
-    body = `<section class="card wzintro">
-      <svg class="wzspk" viewBox="0 0 40 40" aria-hidden="true"><g stroke="#FFD23A" stroke-width="6" stroke-linecap="round"><path d="M29 6l4 10"/><path d="M15 12l9 9"/><path d="M7 26l11 4"/></g></svg>
-      <h2 class="wzt"><span class="nw">わが家に合わせた</span><br><span class="hl">備えが作れます</span></h2>
-      ${WZ_MK}
-      <p class="wzlead">質問に答えるだけ。<span class="min"><b>約3分</b></span></p>
-      <img class="wzfam" src="data:image/webp;base64,${WZ_FAM}" alt="">
-      <button class="btn wzgo" data-act="wzNext"><span>始める</span><i aria-hidden="true">›</i></button>
-    </section>
-      <p class="wzsave">${WZ_LOCK}<span>入力した内容は、この端末の中だけに保存されます。</span></p>`;
-    next = "始める";
-  } else if (st === 1){
+  if (st === 1){
     const n = S.family.length;
     body = `<section class="card stack"><h2 class="wzq">一緒に住んでいる家族は、何人ですか？</h2>
       <p class="wzhint"><span class="one1">自分も入れて、＋を押してください。</span></p>
@@ -122,15 +110,13 @@ function wizShell(){
     next = S.sowDone ? "これでよい" : "リストを作る";
   }
   const fix = S.ui.wzFix && st !== 8; if (fix){ next = "一覧に戻る"; skip = ""; }
-  return `<div class="wz wzbg ${st === 0 ? "wz0" : "wq"}"><div class="wrap">
+  return `<div class="wz wzbg wq"><div class="wrap">
     ${saveBar("hero")}
     ${heroBand()}
     ${dots}<main class="stack">${body}</main>
-    ${st === 0 ? `<p class="wzskip"><button class="linkbtn" data-act="wzOff"><svg viewBox="0 0 20 18" aria-hidden="true"><path d="M10 1 1 9h3v8h5v-5h2v5h5V9h3z" fill="#1F4A33"/></svg>質問をとばして、ホームを見る<b aria-hidden="true">›</b></button></p>
-    <p class="wzskip wzback0"><button class="linkbtn" data-act="impFile">前に入力した内容を戻す</button>${FS_LK()}</p>` : ""}
   </div>
-  ${st === 0 ? WZ_TOWN : ""}${st === 0 ? "" : `<nav class="wznav" aria-label="進む・戻る"><div class="wznav-in">
-    <div class="row2 ${st === 0 || fix ? "one" : ""}">${st === 0 || fix ? "" : st === 8 ? `<button class="btn ghost wzbk" data-act="wzRedo">やり直す</button>` : `<button class="btn ghost wzbk" data-act="wzBack"><i aria-hidden="true">←</i>戻る</button>`}<button class="btn wznx" data-act="wzNext" ${nextOff ? "disabled" : ""}><span>${next}</span><i aria-hidden="true">›</i></button></div>
+  <nav class="wznav" aria-label="進む・戻る"><div class="wznav-in">
+    <div class="row2 ${fix ? "one" : ""}">${fix ? "" : st === 8 ? `<button class="btn ghost wzbk" data-act="wzRedo">やり直す</button>` : `<button class="btn ghost wzbk" data-act="wzBack"><i aria-hidden="true">←</i>戻る</button>`}<button class="btn wznx" data-act="wzNext" ${nextOff ? "disabled" : ""}><span>${next}</span><i aria-hidden="true">›</i></button></div>
     ${skip}
-  </div></nav>`}</div>`;
+  </div></nav></div>`;
 }

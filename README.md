@@ -59,7 +59,8 @@
 | 備えるコト・備えるモノを開くたびに出る案内（名前を押すと説明。一覧の名前に下線は付けない） | `src/js/16f-name-tip.js` |
 | 最初の質問 | `src/js/05-first-questions.js`（大きさは `src/css/10-questions-small.css`） |
 | 折り返し（言葉の途中で行を変えない） | `src/js/04c-line-break.js` |
-| 始める前の3画面の説明 | `src/js/05b-intro.js` |
+| 一番最初の画面 | `src/js/05c-first-page.js` と `src/css/16-first-page.css`（絵は `src/img/first/`） |
+| 「使い方」から見る3画面の説明 | `src/js/05b-intro.js` |
 | ホーム画面に追加する案内 | `src/js/04b-add-to-home.js` |
 | 自動保存の知らせと、ファイルに残す・ファイルから戻す | `src/js/05-first-questions.js` の `saveBar` と `fileBox`、`src/js/18-save-and-export.js` |
 | 家族に送る・家族からもらう（まだ「試すページ」`dist/tameshi/` だけに出る。`src/js/03-state-and-save.js` の `FS_ON`。リンクの「#」より後ろに中身を入れる。サーバーには届かない） | `src/js/18b-family-send.js`（確かめるのは `node test/family.cjs`） |
@@ -107,5 +108,6 @@
 - [BudouX](https://github.com/google/budoux) 0.11.0（Apache License 2.0）
 - [jsPDF](https://github.com/parallax/jsPDF) 2.5.1（MIT）
 - [BIZ UDPGothic](https://github.com/googlefonts/morisawa-biz-ud-gothic)（SIL Open Font License 1.1）
+- [M PLUS Rounded 1c](https://github.com/google/fonts/tree/main/ofl/mplusrounded1c)（SIL Open Font License 1.1）。一番最初の画面だけで使う。使う文字だけを抜き出して「Maru」という名前で入れてあるので、この画面の文字を変えた時は、`public/font/files/maru-700.woff2` と `maru-800.woff2` を作り直し、`public/font/font.css` の文字の一覧も直す
 
 絵とロゴは、防災Sowingのものです。
