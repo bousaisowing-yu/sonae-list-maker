@@ -140,7 +140,7 @@ function kcalPanel(){
       rest -= used; open = open.filter(w => w[ck] - w[hk] > 0.5); if (used < 0.5) break; }
     return rest > 0.5 ? rest : 0; };
   /* 食べる人が決まっている品物を先に、その他の食べ物を後に配る */
-  const frows = monoRows().filter(r => r.pl === "s" && r.cat === "food" && careOfRow(r) !== "pet" && r.m.id !== "milk").sort((a, b) => (eatersKeys(b.m.id) === EATERS[b.m.id] ? 1 : 0) - (eatersKeys(a.m.id) === EATERS[a.m.id] ? 1 : 0));
+  const frows = monoRows().filter(r => r.pl === "s" && r.cat === "food" && careOfRow(r) !== "pet" && !isMilk(r.m.id)).sort((a, b) => (eatersKeys(b.m.id) === EATERS[b.m.id] ? 1 : 0) - (eatersKeys(a.m.id) === EATERS[a.m.id] ? 1 : 0));
   frows.forEach(r => {
     const keys = eatersKeys(r.m.id), who = all.filter(x => x.e.some(e => keys.includes(e)));
     rowItems(r).forEach(it => { const t = (Number(it.kcal) || 0) * (Number(it.q) || 1); if (t <= 0) return; have += t;
@@ -148,7 +148,7 @@ function kcalPanel(){
       over += spread(who, t, "have", "cap"); });
   });
   /* ミルクは、mlで数える（1つで何ml分 × 数量） */
-  monoRows().filter(r => r.pl === "s" && r.m.id === "milk").forEach(r => {
+  monoRows().filter(r => r.pl === "s" && isMilk(r.m.id)).forEach(r => {
     const who = all.filter(x => x.milk);
     rowItems(r).forEach(it => { const t = (Number(it.ml) || 0) * (Number(it.q) || 1); if (t <= 0) return;
       if (!who.length){ if (!lostMilk.includes(r.name)) lostMilk.push(r.name); return; }

@@ -33,7 +33,7 @@ const MEMO_AT = {"stash-bag":"memob", "rv-b":"memob", "rv-s":"memos"};
 function itemEditInputs(r, x, i){
   const p = f => `data-p="mono.${r.key}.items.${i}.${f}" value="${esc(x[f] || "")}"`, food = stockKind(r) && r.cat === "food", box = (l, h, w) => `<div class="itf${w ? " wide" : ""}"><label>${l}</label>${h}</div>`, num = (f, eg) => `<input type="number" inputmode="decimal" min="0" ${p(f)} placeholder="${eg}">`;
   return `<div class="stform">${stockKind(r) ? box("品名", `<input type="text" ${p("n")}>`, 1) : ""}${box(`数（${unitOf(r)}）`, num("q", ""), !food)}
-    ${food ? r.m.id === "milk" ? box("1つで何ml分", num("ml", "例：200")) : box("1つのカロリー（kcal）", num("kcal", "例：300")) : ""}
+    ${food ? isMilk(r.m.id) ? box("1つで何ml分", num("ml", "例：200")) : box("1つのカロリー（kcal）", num("kcal", "例：300")) : ""}
     ${STOCK_NOEXP.has(r.m.id) ? "" : box("期限（年月）", `<span class="mph"><span class="mphl">例：2028年5月</span><input type="month" required ${p("exp")}></span>`, 1)}</div>`; }
 function monoParts(r){
   const k = r.key, st = rowSt(r), pri = rowPri(r), m = r.m, need = rowNeed(r);
@@ -49,7 +49,7 @@ function monoParts(r){
   const more = need ? `
     ${dsel ? "" : ""}
     ${perKey ? field("1日に使う枚数（わが家の合計）", tx(perKey, "例：8", "number", 'inputmode="numeric"')) : ""}
-    ${m.id === "milk" ? S.family.map((f, i) => eatsOf(f).includes("milk") ? field(famName(f, i) + "さんのミルクの量", milkForm(i)) : "").join("") : ""}
+    ${isMilk(m.id) ? S.family.map((f, i) => eatsOf(f).includes("milk") ? field(famName(f, i) + "さんのミルクの量", milkForm(i)) : "").join("") : ""}
     ${showQty || showExp ? `<div class="ictl two">
       ${showQty ? `<div><label>数量${m.unit ? "（" + m.unit + "）" : ""}</label>${tx(`mono.${k}.qty`, tgt ? "目安 " + tgt : "", "number", 'inputmode="decimal"')}</div>` : ""}
       ${showExp ? `<div><label>期限（年月）</label><input type="month" data-p="mono.${k}.exp" value="${esc(st.exp || "")}"></div>` : ""}</div>` : ""}

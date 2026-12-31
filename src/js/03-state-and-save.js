@@ -81,6 +81,16 @@ function oldMono(o){
   if ((m["walker@s"] || {}).need && !m["walker@s"].hide) (o.customMono = o.customMono || []).push({id:"walker", name:"シルバーカー・歩行器", cat:"med", pl:"s"});
   o.keepMono = true;
 }
+/* 2つが一緒だった物の入力を、分けた物の全部に写す。1回だけ行う（splitV） */
+function splitOld(o){
+  if (o.splitV) return; o.splitV = 1; const mono = o.mono || {}, copy = x => JSON.parse(JSON.stringify(x));
+  SPLIT.forEach(([a, was, ...more]) => ["d","b","s"].forEach(L => {
+    const st = mono[a + "@" + L]; if (!st) return; const ids = [a].concat(more), lots = st.items || [], src = copy(st);
+    ids.forEach((id, n) => { const k = id + "@" + L, m = MONO.find(x => x.id === id); if (!m || (n && mono[k])) return; const t = n ? (mono[k] = copy(src)) : st;
+      if (!lots.length) return;
+      t.items = src.items.filter(x => { const name = (x.n || "").trim(); if (name === was || !name) return true; const hit = ids.filter(i => SPLIT_KW[i] && new RegExp(SPLIT_KW[i]).test(name)); return hit.length === 1 ? hit[0] === id : id !== "petwater"; })
+        .map(x => { const y = copy(x); if ((x.n || "").trim() === was) y.n = shortName(m.name); if (n && ((x.n || "").trim() === was || !(SPLIT_KW[id] && new RegExp(SPLIT_KW[id]).test(x.n || "")))){ delete y.kcal; delete y.ml; } return y; }); }); }));
+}
 function migrate(o){
   if (o.meet){
     o.evac = o.evac || {}; o.evac.home = o.evac.home || {};
@@ -106,6 +116,7 @@ function migrate(o){
   oldMono(o);
   /* 2026-12-31に分けた物（紙とティッシュ、マスクと消毒液）。前の印を、両方に付ける */
   [["tp","tissue"],["mask","sanit"]].forEach(([a, b]) => ["b","s"].forEach(L => { const m = o.mono || {}, x = m[a + "@" + L]; if (x && !m[b + "@" + L]){ m[b + "@" + L] = Object.assign(JSON.parse(JSON.stringify(x)), {items:[], qty:"", exp:"", have:!!x.have || (x.items || []).some(i => i.have)}); } }));
+  splitOld(o);
   stockFix(o.mono);
   if (o.housing === "own") o.housing = "own-house";
   if (o.housing === "rent") o.housing = "rent-house";

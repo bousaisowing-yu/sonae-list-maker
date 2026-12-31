@@ -7,11 +7,13 @@
 /* 期限を聞かない物 */
 const STOCK_NOEXP = new Set(["lwater","tp","tissue","trash","mask","diaper","wipes","period","pad","pants","napkin"]);
 const STOCK_IDS = new Set([...LIST_IDS, "water", "toilet", "gascan", "batt", "warm", "wet", "sanit", "lwater", "medcom", "supp", "petdiet", "heatfuel", "petdrug", "mdsup", "suction", ...STOCK_NOEXP]);
+splitSet(STOCK_IDS); splitSet(STOCK_NOEXP);
 /* 数の単位（M の unit がない物）と、名前の例 */
-const STOCK_UNIT = {batt:"本", tp:"ロール", tissue:"箱", mask:"枚", sanit:"本", trash:"枚", pants:"枚", napkin:"枚"};
-const STOCK_EX = {pack:"白いご飯", alpha:"五目ご飯", can:"さば缶", retort:"カレー", nofire2:"クラッカー", cracker:"乾パン", usual:"ふりかけ", noodle:"カップ麺", milk:"液体ミルク", baby:"おかゆ", care:"やわらかいおかゆ", drug:"薬の名前", fdrug:"薬の名前"};
+const STOCK_UNIT = {batt:"本", tp:"ロール", tissue:"箱", mask:"枚", sanit:"本", trash:"枚", petbag:"枚", catlit:"袋", upad:"枚", pants:"枚", napkin:"枚"};
+const STOCK_EX = {pack:"白いご飯", alpha:"五目ご飯", can:"さば缶", retort:"カレー", nofire2:"クラッカー", cracker:"乾パン", usual:"ふりかけ", noodle:"うどん", instant:"カップ麺", milk:"缶の粉ミルク", milkliq:"紙パックの液体ミルク", baby:"おかゆ", okayu:"白がゆ", drug:"薬の名前", fdrug:"薬の名前"};
 /* 備蓄の中で、特に大切な水・トイレ・食べ物。名前に、黄色い印を付ける */
 const MARK_IDS = new Set(["water","toilet","pack","alpha","can","retort","nofire2","cracker","usual","noodle","milk","baby","afood","care","devfood"]);
+splitSet(MARK_IDS); MARK_IDS.delete("protbar");
 const isMark = r => r.pl === "s" && MARK_IDS.has(r.m.id);
 const isStock = r => r.pl !== "d" && !r.custom && STOCK_IDS.has(r.m.id);
 const stockKind = r => LIST_IDS.has(r.m.id);   /* 何を備えたか（品名）も聞く物 */
@@ -57,7 +59,7 @@ function stockSheet(r){
     + (STOCK_NOEXP.has(m.id) ? "" : box("期限はいつですか（年月）", `<span class="mph"><span class="mphl">例：2028年5月</span><input type="month" required ${at("exp", "exp")}></span>`));
   return {name:r.name, body:`<div class="stack stk">${goalHtml(r)}<div class="stform">${form}</div><p class="tiny muted">分からない所は、空けたままで大丈夫です。</p>
     ${lots.length ? `<div class="stlots"><span class="lbl">今ある分${s.sum ? `（合計 ${fmtN(s.sum)}${u}）` : ""}</span>${lots.map(([x, i]) => `<button type="button" class="stlot" data-act="toggle" data-id="mi${k}|${i}"><b>${kind || x.n.trim() !== shortName(r.name) ? esc(x.n) : x.q ? esc(fmtN(x.q)) + u : "備えた"}</b><span>${(kind && x.q ? `<span class="mp">${esc(x.q)}${u}</span>` : "") + expTxt(x.exp, true)}</span><em>直す</em></button>`).join("")}</div>` : ""}
-    ${per ? field("1日に使う枚数（わが家の合計）", tx(per, "例：8", "number", 'inputmode="numeric"')) : ""}${m.id === "milk" ? S.family.map((f, i) => eatsOf(f).includes("milk") ? field(famName(f, i) + "さんのミルクの量", milkForm(i)) : "").join("") : ""}</div>`, foot:`<button type="button" class="btn" data-act="stockOk" data-k="${k}">備えた</button>`};
+    ${per ? field("1日に使う枚数（わが家の合計）", tx(per, "例：8", "number", 'inputmode="numeric"')) : ""}${isMilk(m.id) ? S.family.map((f, i) => eatsOf(f).includes("milk") ? field(famName(f, i) + "さんのミルクの量", milkForm(i)) : "").join("") : ""}</div>`, foot:`<button type="button" class="btn" data-act="stockOk" data-k="${k}">備えた</button>`};
 }
 /* 欄に入れたまま「閉じる」を押した時も、入れた分を備えたことにする（前からの動きと同じ） */
 const stockDraft = r => { const st = rowSt(r); return stockKind(r) ? ITEM_DRAFT[r.key] || {} : {q:st.qty, exp:st.exp}; };

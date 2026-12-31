@@ -21,7 +21,7 @@ const FS_CARE = ["infant","toddler","senior","pet"];
 /* 「入れないで送る」：送ってよい物だけを選んで入れる（あとから増えた入力が、まちがって送られないように） */
 function fsLight(){
   const s = snapshot();
-  const o = Object.assign(fsPick(s, ["v","housing","housingTotal","housingFloor","days","land","merged1","sowDone"]), {
+  const o = Object.assign(fsPick(s, ["v","splitV","housing","housingTotal","housingFloor","days","land","merged1","sowDone"]), {
     family:(s.family || []).map(f => Object.assign(fsPick(f, ["id","name","age","ageSet","mlOnce","mlTimes"]), {cares:{}, conds:[]})),
     pets:(s.pets || []).map(p => fsPick(p, ["id","name","kind"])),
     places:(s.places || []).map(p => fsNoTel(fsPick(p, ["id","kind","label","whos","who"]))),
