@@ -2,7 +2,7 @@
 /* 備えるコトと備えるモノの画面は、同じ形にする：題 → 「まだ」「備えた」 → 一覧。説明の文は置かない。
    一覧は2つだけ。「まだ」の上がわが家の一覧、その下にたたんだ「追加する」が、まだ選んでいない候補。「＋ 追加」を押すと、上に入る */
 const KIND_W = {mono:"モノ", koto:"コト"}, OTHER = {mono:"otherm", koto:"otherk"};
-/* はずす：画面はそのままで、行の右の「⋯」が「はずす」に変わる。はずした行は、終わるまでその場に薄く残り、「もどす」でもどせる。S.ui.cut = {kind, off:{はずした物:前の状態}} */
+/* はずす：画面はそのままで、行の右のはしに「はずす」が出る。はずした行は、終わるまでその場に薄く残り、「もどす」でもどせる。S.ui.cut = {kind, off:{はずした物:前の状態}} */
 const cutting = kind => !!S.ui.cut && S.ui.cut.kind === kind && S.ui.tab === kind && !viewDone(kind);
 const cutOff = id => !!(S.ui.cut && S.ui.cut.off[id]);
 const cutN = () => cutRows().filter(x => cutOff(x.id)).length;   /* 今見えている一覧で、はずした数 */
@@ -28,7 +28,7 @@ function moveRow(t, on, msg, undo){
 }
 /* 一覧の下にたたんでおく、メモや目安 */
 const foldBox = (id, title, inner) => { const op = !!S.ui.open[id]; return `<section class="fold"><button type="button" class="foldb" data-act="toggle" data-id="${id}" aria-expanded="${op}"><span>${title}</span><span aria-hidden="true">${op ? "▲" : "▼"}</span></button>${op ? `<div class="stack foldin">${inner}</div>` : ""}</section>`; };
-const closePops = () => Object.keys(S.ui.open).forEach(k => { if (/^(m[ei].*@|k:)/.test(k)) S.ui.open[k] = false; });
+const closePops = () => Object.keys(S.ui.open).forEach(k => { if (/^(m[ein].*@|k:)/.test(k)) S.ui.open[k] = false; });
 const shortName = t => String(t).replace(/（.*?）/g, "");
 const firstLine = s => { const t = String(s || ""), i = t.indexOf("。"); return i < 0 ? t : t.slice(0, i + 1); };
 /* 今の画面で、はずせる物・コト。はずした物も、終わるまでは残して、もどせるようにする */

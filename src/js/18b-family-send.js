@@ -31,7 +31,9 @@ function fsLight(){
   try{
     S = migrate(merge(defaults(), JSON.parse(JSON.stringify(o)))); S.mono = {}; syncCare();
     const mk = new Set(monoRowsAll().filter(r => !r.custom && (r.m.all || !(r.m.care || []).some(c => !FS_CARE.includes(c))) && (!FIRST_IF[r.key] || S.family.some(FIRST_IF[r.key]))).map(r => r.key)); o.mono = {}; o.todo = {};
-    Object.keys(s.mono || {}).forEach(k => { if (mk.has(k)) o.mono[k] = fsPick(s.mono[k], ["need","have","who","autoWho","hw","exp","skip","hide"]); });
+    Object.keys(s.mono || {}).forEach(k => { if (!mk.has(k)) return; o.mono[k] = fsPick(s.mono[k], ["need","have","who","autoWho","hw","exp","skip","hide"]);
+      /* 買い足す物は、備えた印と期限だけを送る。入れた品名と数は送らない */
+      const m = MONO.find(x => x.id === k.split("@")[0]), l = (s.mono[k].items || []).filter(x => x.have); if (m && l.length && STOCK_IDS.has(m.id)) o.mono[k].items = [...new Set(l.map(x => x.exp || ""))].map(exp => ({n:shortName(m.name), q:"", exp, have:true})); });
     const tk = new Set(buildKoto().map(i => i.id));
     Object.keys(s.todo || {}).forEach(k => { if (tk.has(k)) o.todo[k] = fsPick(s.todo[k], ["st","on","hide","doneAt"]); });
     const n = fsNoTel(((s.todo || {}).evacplace || {}).n || ""); if (n) o.todo.evacplace = Object.assign(o.todo.evacplace || {}, {n});

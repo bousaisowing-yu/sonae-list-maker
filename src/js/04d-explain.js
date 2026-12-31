@@ -21,7 +21,7 @@ function exShow(w){
 }
 document.addEventListener("click", e => { const t = e.target; if (!t || !t.closest) return;
   const w = t.closest(".xw"); if (w){ e.preventDefault(); e.stopPropagation(); exOn === w ? exOff() : exShow(w); } else if (exOn){ if (t.closest("#xpop")){ e.preventDefault(); e.stopPropagation(); } exOff(); } }, true);
-document.addEventListener("keydown", e => { if (e.key === "Escape") return exOff(); if ((e.key === "Enter" || e.key === " ") && e.target.classList && e.target.classList.contains("xw")){ e.preventDefault(); e.stopPropagation(); e.target.click(); } }, true);
+document.addEventListener("keydown", e => { if (e.key === "Escape") return exOff(); if ((e.key === "Enter" || e.key === " ") && e.target.classList && /^(xw|lnm)( |$)/.test(e.target.className)){ e.preventDefault(); e.stopPropagation(); e.target.click(); } }, true);
 document.addEventListener("scroll", e => { if (exOn && e.target.id !== "xpop" && Math.abs(exOn.getBoundingClientRect().top - exTop) > 24) exOff(); }, true);   /* 言葉が動いたら閉じる */
 window.addEventListener("resize", exOff);
 

@@ -5,8 +5,8 @@
    ・1回分ずつ S.mono[key].items に持つ（n 名前・q 数・exp 期限・have）。だから、期限のちがう分を別々に持て、知らせも別々に出る
    ・数、種の育ち方、PDFの「できた」は、1回分ずつではなく、物ごとに1つと数える（rowHave） */
 /* 期限を聞かない物 */
-const STOCK_NOEXP = new Set(["tp","tissue","trash","mask","diaper","wipes","period","pad","pants","napkin"]);
-const STOCK_IDS = new Set([...LIST_IDS, "water", "toilet", "gascan", "batt", "warm", "wet", "sanit", "petdrug", "mdsup", "suction", ...STOCK_NOEXP]);
+const STOCK_NOEXP = new Set(["lwater","tp","tissue","trash","mask","diaper","wipes","period","pad","pants","napkin"]);
+const STOCK_IDS = new Set([...LIST_IDS, "water", "toilet", "gascan", "batt", "warm", "wet", "sanit", "lwater", "petdrug", "mdsup", "suction", ...STOCK_NOEXP]);
 /* 数の単位（M の unit がない物）と、名前の例 */
 const STOCK_UNIT = {batt:"本", tp:"ロール", tissue:"箱", mask:"枚", sanit:"本", trash:"枚", pants:"枚", napkin:"枚"};
 const STOCK_EX = {pack:"白いご飯", alpha:"五目ご飯", can:"さば缶", retort:"カレー", nofire2:"クラッカー", cracker:"乾パン", usual:"ふりかけ", noodle:"カップ麺", milk:"液体ミルク", baby:"おかゆ", care:"やわらかいおかゆ", drug:"薬の名前", fdrug:"薬の名前"};
@@ -46,7 +46,8 @@ function stockAdd(r, d){
   st.need = true; st.have = false; st.hide = false; st.qty = ""; st.exp = ""; delete ITEM_DRAFT[k];
   toast(n + (q ? " " + q + unitOf(r) : "") + "を、" + toView(true), () => { S.mono[k] = JSON.parse(bak); save(); render(true); });
 }
-/* 押した時の小さな画面。入れる欄を一番上に、今ある分をその下に、理由は一番下に出す */
+const goalHtml = r => { const g = stockGoal(r), m = r.m; return g ? `<p class="stgoal">目安 <b>${fmtN(g)}${unitOf(r)}</b>${r.pl === "s" && /^(water|toilet|gas)$/.test(m.q || "") ? `（${Number(S.days) || 3}日分・${m.q === "toilet" ? Math.max(0, nPeople() - S.family.filter(f => INF0.includes(f.age)).length) : nPeople()}人）` : r.pl === "b" ? "（持ち出し袋）" : ""}</p>` : ""; };
+/* 丸を押した時の小さな画面。入れる欄を一番上に、今ある分をその下に出す。説明は、名前を押した時だけに出す */
 function stockSheet(r){
   const k = r.key, m = r.m, st = rowSt(r), u = unitOf(r), kind = stockKind(r), d = ITEM_DRAFT[k] || {}, g = stockGoal(r), s = stockSum(r), lots = rowItems(r).map((x, i) => [x, i]).filter(([x]) => (x.n || "").trim() && itemHave(r, x));
   const at = (f, t) => kind ? `data-dk="${k}|${f}" value="${esc(d[f] || "")}"` : `data-p="mono.${k}.${t}" value="${esc(st[t] || "")}"`, box = (l, h) => `<div class="itf wide"><label>${l}</label>${h}</div>`;
@@ -54,11 +55,9 @@ function stockSheet(r){
   const form = (kind ? box("何を備えましたか", `<input type="text" ${at("n")} placeholder="例：${esc(STOCK_EX[m.id] || "商品の名前")}">`) : "")
     + box(u === "L" ? "何リットル備えましたか" : u === "回分" ? "何回分備えましたか" : `いくつ備えましたか（${u}）`, `<input type="number" inputmode="decimal" min="0" ${at("q", "qty")}${g ? ` placeholder="目安 ${fmtN(g)}"` : ""}>`)
     + (STOCK_NOEXP.has(m.id) ? "" : box("期限はいつですか（年月）", `<span class="mph"><span class="mphl">例：2028年5月</span><input type="month" required ${at("exp", "exp")}></span>`));
-  const goal = g ? `<p class="stgoal">目安 <b>${fmtN(g)}${u}</b>${r.pl === "s" && /^(water|toilet|gas)$/.test(m.q || "") ? `（${Number(S.days) || 3}日分・${m.q === "toilet" ? Math.max(0, nPeople() - S.family.filter(f => INF0.includes(f.age)).length) : nPeople()}人）` : r.pl === "b" ? "（持ち出し袋）" : ""}</p>` : "";
-  return {name:r.name, body:`<div class="stack stk">${goal}<div class="stform">${form}</div><p class="tiny muted">分からない所は、空けたままで大丈夫です。</p>
+  return {name:r.name, body:`<div class="stack stk">${goalHtml(r)}<div class="stform">${form}</div><p class="tiny muted">分からない所は、空けたままで大丈夫です。</p>
     ${lots.length ? `<div class="stlots"><span class="lbl">今ある分${s.sum ? `（合計 ${fmtN(s.sum)}${u}）` : ""}</span>${lots.map(([x, i]) => `<button type="button" class="stlot" data-act="toggle" data-id="mi${k}|${i}"><b>${kind || x.n.trim() !== shortName(r.name) ? esc(x.n) : x.q ? esc(fmtN(x.q)) + u : "備えた"}</b><span>${(kind && x.q ? `<span class="mp">${esc(x.q)}${u}</span>` : "") + expTxt(x.exp, true)}</span><em>直す</em></button>`).join("")}</div>` : ""}
-    ${per ? field("1日に使う枚数（わが家の合計）", tx(per, "例：8", "number", 'inputmode="numeric"')) : ""}${m.id === "milk" ? S.family.map((f, i) => eatsOf(f).includes("milk") ? field(famName(f, i) + "さんのミルクの量", milkForm(i)) : "").join("") : ""}
-    ${m.why ? `<p class="kwhy">${esc(m.why)}</p>` : ""}${monoParts(r).extra}</div>`, foot:`<button type="button" class="btn" data-act="stockOk" data-k="${k}">備えた</button>`};
+    ${per ? field("1日に使う枚数（わが家の合計）", tx(per, "例：8", "number", 'inputmode="numeric"')) : ""}${m.id === "milk" ? S.family.map((f, i) => eatsOf(f).includes("milk") ? field(famName(f, i) + "さんのミルクの量", milkForm(i)) : "").join("") : ""}</div>`, foot:`<button type="button" class="btn" data-act="stockOk" data-k="${k}">備えた</button>`};
 }
 /* 欄に入れたまま「閉じる」を押した時も、入れた分を備えたことにする（前からの動きと同じ） */
 const stockDraft = r => { const st = rowSt(r); return stockKind(r) ? ITEM_DRAFT[r.key] || {} : {q:st.qty, exp:st.exp}; };
@@ -68,5 +67,8 @@ Object.assign(ACT, {
   delItem: t => ACT.stockDel(t),
   stockDel: t => { const k = t.dataset.k, st = S.mono[k], r = monoRowsAll().find(x => x.key === k), x = st && (st.items || [])[+t.dataset.i]; if (!x) return; const bak = JSON.stringify(st);
     if (r) itemsHave(r); st.items.splice(+t.dataset.i, 1); closePops(); save(); render(true); SH_Y = null; toast(x.n + (x.q && r ? " " + x.q + unitOf(r) : "") + "を、消しました", () => { S.mono[k] = JSON.parse(bak); save(); render(true); }); },
+  /* 期限だけを聞く物と、まだ備えていない品物の「備えた」。もう備えた物なら、もどす */
+  regOk: t => { const k = t.dataset.k, i = t.dataset.i, r = monoRowsAll().find(x => x.key === k); if (!r) return; const st = (S.mono[k] = S.mono[k] || {}), bak = JSON.stringify(st), f = cutWho(), x = i ? rowItems(r)[+i] : null, on = !(x ? itemHave(r, x) : rowDone(r, f));
+    setHave(r, f, x, on); EXP0 = expOf((i ? "mi" + k + "|" + i : "me" + k)); sheetClose(); toast((x ? x.n : shortName(r.name)) + "を、" + toView(on), () => { S.mono[k] = JSON.parse(bak); save(); render(true); }); },
   stockOk: t => { const r = monoRowsAll().find(x => x.key === t.dataset.k); if (!r) return; stockAdd(r, stockDraft(r)); STOCK0 = "||"; sheetClose(); }
 });

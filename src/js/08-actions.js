@@ -228,14 +228,14 @@ const ACT = {
   wsHide: t => { const w = t.dataset.w, i = t.dataset.i, y = window.scrollY; setPath(`wstock.${w}.hide.${i}`, true); save(); render(false); window.scrollTo(0, y); },
   wsShow: t => { const w = t.dataset.w, i = t.dataset.i, y = window.scrollY; setPath(`wstock.${w}.hide.${i}`, false); save(); render(false); window.scrollTo(0, y); },
   wsAdd: t => { const w = t.dataset.w, el = document.getElementById("wsadd-" + w), n = el ? el.value.trim() : ""; if (!n) return; const y = window.scrollY; setPath(`wstock.${w}.extra`, ((S.wstock && S.wstock[w] && S.wstock[w].extra) || []).concat([{id:"x" + Date.now().toString(36), n}])); save(); render(false); window.scrollTo(0, y); },
-  toggle: t => { const id = t.dataset.id, pop = /^(m[ei].*@|k:)/.test(id), was = S.ui.open[id]; if (pop && was) return sheetClose();
+  toggle: t => { const id = t.dataset.id, pop = /^(m[ein].*@|k:)/.test(id), was = S.ui.open[id]; if (pop && was) return sheetClose();
     if (pop){ closePops(); if (id.startsWith("k:")){ const k = id.slice(2); if (t.closest && t.closest(".obox")) CPIN[k] = true; else KPIN[k] = viewDone("koto"); } else EXP0 = expOf(id); const q = popAt(id).r; STOCK0 = q && isStock(q) ? stockKey(q) : ""; }
     S.ui.open[id] = !was; save(); render(); },
   ownWhy: t => { S.ui.kwhy = t.dataset.id; save(); render(); const i = S.customKoto.findIndex(c => c.id === t.dataset.id), e = i >= 0 && document.querySelector(`[data-p="customKoto.${i}.why"]`); if (e) e.focus(); },
   readDone: () => { const q = readSt() === 3 ? 0 : 3, o = S.todo["s-read"] = S.todo["s-read"] || {}; o.on = true; o.st = q; if (q === 3) o.doneAt = todayStr(); save(); render(true); },
   goHelpAdd: t => { const f = S.family[Number(t.dataset.i)]; if (f && !goV(f, "goHelp")){ f.goHelp = goHelpOf(f).join("\n"); save(); render(true); } },
   kotoJump: t => { S.ui.open["k:" + t.dataset.id] = true; go("koto", "kc-" + t.dataset.id); },
-  monoJump: t => { S.ui.open["me" + t.dataset.k] = false; ACT.kotoJump(t); },
+  monoJump: t => { closePops(); ACT.kotoJump(t); },
   qfDone: t => { const id = t.dataset.id; S.todo[id] = S.todo[id] || {}; S.todo[id].st = S.todo[id].st === 3 ? 0 : 3; save(); render(true); },
   qfHave: t => { const k = t.dataset.key, st = (S.mono[k] = S.mono[k] || {}), on = !!st.need && !!st.have; if (on){ st.have = false; st.need = false; } else { st.need = true; st.have = true; } save(); render(true); },
   qfAdd: t => { const k = t.dataset.age; S.family.push({id:uid(), name:"", age:k, ageSet:true, tel:"", conds:[], birth:"", emWho:"", emName:"", emTel:"", noPdf:false, cares:{}, auto:true}); { const nm = S.family[S.family.length - 1]; S.ui.shut = S.ui.shut || {}; G_ORDER.forEach(g => { if (g !== "gb" && g !== "gp") S.ui.shut[g + nm.id] = true; }); } sortFamily(); syncCare(); save(); render(true); },
@@ -281,9 +281,8 @@ const ACT = {
     (S.mono[`${id}@${S.ui.mtab}`] = S.mono[`${id}@${S.ui.mtab}`] || {}).need = true;
     save(); render(true); toast(n.trim() + `を、「${W_TODO}」に入れました`);
   },
-  mper: t => { S.ui.mper = t.dataset.id; Object.keys(S.ui.open).forEach(k => { if (/^m[ei].*@/.test(k)) S.ui.open[k] = false; }); save(); render(true); },
-  monoDone: t => { const k = t.dataset.k, r = monoRowsAll().find(x => x.key === k); if (!r) return; if (isStock(r) && !t.dataset.i) return ACT.toggle({dataset:{id:"me" + k}});
-    if (isStock(r) && itemHave(r, rowItems(r)[+t.dataset.i] || {}) && rowItems(r)[+t.dataset.i].n === shortName(r.name)) return ACT.stockDel(t);
+  mper: t => { S.ui.mper = t.dataset.id; Object.keys(S.ui.open).forEach(k => { if (/^m[ein].*@/.test(k)) S.ui.open[k] = false; }); save(); render(true); },
+  monoDone: t => { const k = t.dataset.k, r = monoRowsAll().find(x => x.key === k); if (!r) return; if (isStock(r) || isReg(r)) return ACT.toggle({dataset:{id:t.dataset.i ? "mi" + k + "|" + t.dataset.i : "me" + k}});
     const st = (S.mono[k] = S.mono[k] || {}), bak = JSON.stringify(st), i = t.dataset.i, f = t.dataset.f || "", x = i ? rowItems(r)[+i] : null, inn = f && byWho(r) ? (st.who || []).includes(f) : !!st.need && !st.hide, on = !inn || !(x ? itemHave(r, x) : rowDone(r, f));
     if (!inn) monoPick(r, f);
     setHave(r, f, x, on); save(); moveRow(t, on, (x ? x.n : shortName(r.name)) + "を、" + toView(on), () => { S.mono[k] = JSON.parse(bak); save(); render(true); }); },
