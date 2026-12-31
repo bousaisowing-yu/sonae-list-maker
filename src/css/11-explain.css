@@ -18,3 +18,9 @@
 #xpop.ca q,.km .pop.ca q{display:block;quotes:none;margin-top:4px}
 #xpop.ca i,.km .pop.ca i{font-style:normal;color:#46524A}
 .lpop .csl{margin:2px 0 8px}
+/* 長い事例は、いつ・どこと出どころを残して、元の文だけを動かして読む */
+#xpop.ca{max-height:none}
+#xpop.ca,.km .pop.ca:not([hidden]){display:flex;flex-direction:column}
+#xpop.ca>*,.km .pop.ca>*{flex:0 0 auto}
+#xpop.ca q,.km .pop.ca q{flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#xpop.more q,.km .pop.more q{-webkit-mask-image:linear-gradient(#000 calc(100% - 44px),transparent);mask-image:linear-gradient(#000 calc(100% - 44px),transparent)}

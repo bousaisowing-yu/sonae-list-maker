@@ -7,6 +7,11 @@
 const ex = (word, text) => `<span role="button" tabindex="0" class="xw" data-x="${esc(text)}" aria-expanded="false">${esc(word)}</span>`;
 let exOn = null, exTop = 0;
 const exOff = () => { const p = document.getElementById("xpop"); if (p) p.remove(); if (exOn) exOn.setAttribute("aria-expanded", "false"); exOn = null; };
+/* 長い事例は、吹き出しの中で動かして読む。room は、出せる高さ。続きがある間は、下のほうをうすくする */
+function exFit(p, room){
+  const q = p.querySelector("q"); p.style.maxHeight = ""; p.classList.remove("more"); if (!q || p.offsetHeight <= room) return;
+  p.style.maxHeight = room + "px"; const f = () => p.classList.toggle("more", q.scrollTop + q.clientHeight < q.scrollHeight - 4); q.tabIndex = 0; q.onscroll = f; f();
+}
 function exShow(w){
   exOff(); exOn = w; w.setAttribute("aria-expanded", "true");
   const p = document.createElement("div"); p.id = "xpop"; p.setAttribute("role", "status"); if (w.dataset.cs){ p.className = "ca"; p.innerHTML = caseHtml(w.dataset.cs); } else p.textContent = w.dataset.x; document.body.appendChild(p); jwWrap(p);
@@ -14,15 +19,16 @@ function exShow(w){
   p.style.width = "max-content"; p.style.maxWidth = W + "px";
   { const r = document.createRange(); r.selectNodeContents(p); if (p.offsetHeight > 56) p.style.width = Math.min(W, Math.ceil(r.getBoundingClientRect().width) + 38) + "px"; }   /* 右だけが空かないように、文の幅に合わせる */
   const w0 = p.offsetWidth, l = Math.max(12, Math.min(mid - w0 / 2, vw - 12 - w0)); p.style.left = l + "px";
-  const h = p.offsetHeight, nav = document.querySelector(".ippop .wznav, .wznav, .tabbar"), end = nav ? Math.min(innerHeight, nav.getBoundingClientRect().top || innerHeight) : innerHeight;
-  const up = b.bottom + 10 + h > end - 4 && a.top - 10 - h > 4, z = up ? a : b;
+  const nav = document.querySelector(".ippop .wznav, .wznav, .tabbar"), end = nav ? Math.min(innerHeight, nav.getBoundingClientRect().top || innerHeight) : innerHeight;
+  if (w.dataset.cs) exFit(p, Math.max(end - 8 - b.bottom - 10, a.top - 18));
+  const h = p.offsetHeight, up = b.bottom + 10 + h > end - 4 && a.top - 10 - h > 4, z = up ? a : b;
   p.classList.toggle("up", up); p.style.top = (up ? a.top - 10 - h : Math.min(b.bottom + 10, Math.max(8, innerHeight - h - 8))) + "px";
   p.style.setProperty("--x", Math.max(14, Math.min((z.left + z.right) / 2 - l - 8, w0 - 32)) + "px");
 }
 document.addEventListener("click", e => { const t = e.target; if (!t || !t.closest) return;
   const w = t.closest(".xw"); if (w){ e.preventDefault(); e.stopPropagation(); exOn === w ? exOff() : exShow(w); } else if (exOn){ if (t.closest("#xpop")){ e.preventDefault(); e.stopPropagation(); } exOff(); } }, true);
 document.addEventListener("keydown", e => { if (e.key === "Escape") return exOff(); if ((e.key === "Enter" || e.key === " ") && e.target.classList && e.target.classList.contains("xw")){ e.preventDefault(); e.stopPropagation(); e.target.click(); } }, true);
-document.addEventListener("scroll", e => { if (exOn && e.target.id !== "xpop" && Math.abs(exOn.getBoundingClientRect().top - exTop) > 24) exOff(); }, true);   /* 言葉が動いたら閉じる */
+document.addEventListener("scroll", e => { if (exOn && !(e.target.closest && e.target.closest("#xpop")) && Math.abs(exOn.getBoundingClientRect().top - exTop) > 24) exOff(); }, true);   /* 言葉が動いたら閉じる */
 window.addEventListener("resize", exOff);
 
 /* 入力の吹き出し：題や欄の名前の下にある説明を、その題・名前の下線に移す。題と同じ欄の名前は、くり返さない */
