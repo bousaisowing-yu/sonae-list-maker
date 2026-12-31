@@ -42,7 +42,7 @@
 .kcp .kcin{display:block;width:100%;min-height:44px;margin:6px 0 4px;border:1.5px solid #2F8A45;border-radius:99px;background:#fff;color:#1D6B35;font-size:15px;font-weight:700;text-decoration:none}
 
 /* 「これから備える」のメモ。備えた数（緑の ✓）と見分けられるように、黄色いふせんの形にする。長い時は「…」で切る */
-.mp.memo{max-width:11em;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom;box-sizing:border-box;padding:0 6px;border-radius:5px;background:#FFF3C4;color:#4A3B00;font-weight:700}
+.vpanel .lsec .lrow.nrow .lname small.lwho .mp.memo{white-space:nowrap;max-width:11em;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom;box-sizing:border-box;padding:0 6px;border-radius:5px;background:#FFF3C4;color:#4A3B00;font-weight:700}
 .mp.memo i{font-style:normal;font-weight:500;font-size:11px;margin-right:4px}
 .memof{display:block}.memof input{width:100%;box-sizing:border-box;min-height:48px;font-size:18px}.memof small{display:block;margin-top:4px;font-size:13px;color:#3F4F45}
-.lrow .memof{margin-bottom:8px}@media (max-width:374px){.mp.memo{max-width:8em}}
+.lrow .memof{margin-bottom:8px}@media (max-width:374px){.vpanel .lsec .lrow.nrow .lname small.lwho .mp.memo{max-width:7em}}
