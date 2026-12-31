@@ -32,7 +32,7 @@ function expMoved(id){
 const MEMO_AT = {"stash-bag":"memob", "rv-b":"memob", "rv-s":"memos"};
 function itemEditInputs(r, x, i){
   const p = f => `data-p="mono.${r.key}.items.${i}.${f}" value="${esc(x[f] || "")}"`, food = isKcal(r) || isMl(r), box = (l, h, w) => `<div class="itf${w ? " wide" : ""}"><label>${l}</label>${h}</div>`, num = (f, eg) => `<input type="number" inputmode="decimal" min="0" ${p(f)} placeholder="${eg}">`;
-  return `<div class="stform">${stockKind(r) ? box("品名", `<input type="text" ${p("n")}>`, 1) : ""}${box(`数（${unitOf(r)}）`, num("q", ""), !food)}
+  return `<div class="stform">${stockKind(r) ? box("品名", `<input type="text" data-pn="${r.key}|${i}" value="${esc((x.n || "").trim() === shortName(r.name) ? "" : x.n || "")}" placeholder="${nameEg(r)}">`, 1) : ""}${box(`数（${unitOf(r)}）`, num("q", ""), !food)}
     ${food ? isMilk(r.m.id) ? box(ML_L, num("ml", "例：200")) : box(KCAL_L, num("kcal", "例：300")) : ""}
     ${STOCK_NOEXP.has(r.m.id) || (r.custom && !x.exp && !recOf(r).includes("exp")) ? "" : box("期限", expPick(`mono.${r.key}.items.${i}.exp`, x.exp), 1)}</div>`; }
 function monoParts(r){

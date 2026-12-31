@@ -3,7 +3,7 @@
    ・水とトイレは monoQty と同じ計算。1日に必要なカロリーは、「わが家のデータ」に入れた人はその数字、まだの人は、災害の時の参照量（1歳以上 1日1,800〜2,200kcal。厚生労働省「避難所における食事の提供に係る適切な栄養管理の実施について」）
    ・「今」は、「備え完了」に入れた物だけ。期限が切れた物は数えない。カロリーは、入れた数字だけを足す（かってに目安を入れない） */
 const KCAL_DIS = [1800, 2200];
-const isKcal = r => (stockKind(r) || (!!r.custom && isStock(r) && recOf(r).includes("kcal"))) && r.cat === "food" && !isMilk(r.m.id) && careOfRow(r) !== "pet";
+const isKcal = r => (r.custom ? isStock(r) && recOf(r).includes("kcal") : stockKind(r)) && r.cat === "food" && !isMilk(r.m.id) && careOfRow(r) !== "pet";
 const isMl = r => stockKind(r) && isMilk(r.m.id);
 const okLots = r => rowItems(r).filter(x => (x.n || "").trim() && itemHave(r, x) && expState(x.exp) !== 2);
 const sumLots = (rows, f) => Math.round(rows.reduce((a, r) => a + okLots(r).reduce((b, x) => b + (f ? (Number(x[f]) || 0) * (Number(x.q) || 1) : Number(x.q) || 0), 0), 0) * 10) / 10;

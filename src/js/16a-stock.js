@@ -11,13 +11,13 @@ splitSet(STOCK_IDS); splitSet(STOCK_NOEXP);
 /* 数の単位（M の unit がない物）と、名前の例 */
 const STOCK_UNIT = {batt:"本", tp:"ロール", tissue:"箱", mask:"枚", sanit:"本", trash:"枚", petbag:"枚", catlit:"袋", upad:"枚", pants:"枚", napkin:"枚"};
 const STOCK_EX = {pack:"白いご飯", alpha:"五目ご飯", can:"さば缶", retort:"カレー", nofire2:"クラッカー", cracker:"乾パン", usual:"ふりかけ", noodle:"うどん", instant:"カップ麺", milk:"缶の粉ミルク", milkliq:"紙パックの液体ミルク", baby:"おかゆ", okayu:"白がゆ", drug:"薬の名前", fdrug:"薬の名前"};
-/* 自分で書いて足した食べ物も、同じように、数・期限・カロリーを入れて、買い足していく */
-const isStock = r => r.pl !== "d" && (r.custom ? r.cat === "food" && (recOf(r).length > 0 || rowItems(r).length > 0) : STOCK_IDS.has(r.m.id));
-const stockKind = r => LIST_IDS.has(r.m.id);   /* 何を備えたか（品名）も聞く物 */
+/* 自分で書いて足した食べ物も、同じように、品名・数・期限・カロリーを入れて、買い足していく。食べ物ではない物も、「品名」を選べば同じ */
+const isStock = r => r.pl !== "d" && (r.custom ? recOf(r).includes("n") || rowItems(r).length > 0 || (r.cat === "food" && recOf(r).length > 0) : STOCK_IDS.has(r.m.id));
+const stockKind = r => r.custom ? recOf(r).includes("n") : LIST_IDS.has(r.m.id);   /* 何を備えたか（品名）も聞く物 */
 const unitOf = r => stockKind(r) && r.m.id !== "ors" ? "個" : r.m.unit || STOCK_UNIT[r.m.id] || "個";
 /* 前からのデータ（種類の方に、チェックと数と期限が1つだけある）を、1回分にする。チェックのない物は、そのまま */
 function stockFix(mono, custom){
-  Object.keys(mono || {}).forEach(k => { const [id, pl] = k.split("@"), st = mono[k]; if (!st || !st.have || pl === "d") return; const m = STOCK_IDS.has(id) ? MONO.find(x => x.id === id) : (custom || []).find(c => c.id === id && c.cat === "food" && (!c.rec || c.rec.length)); if (!m) return;
+  Object.keys(mono || {}).forEach(k => { const [id, pl] = k.split("@"), st = mono[k]; if (!st || !st.have || pl === "d") return; const m = STOCK_IDS.has(id) ? MONO.find(x => x.id === id) : (custom || []).find(c => c.id === id && (l => l.includes("n") || (c.cat === "food" && l.length))(recOf({m:c, cat:c.cat, pl}))); if (!m) return;
     const named = (st.items || []).filter(x => (x.n || "").trim());
     if (named.length){ if (!named.some(x => x.have)) named.forEach(x => { x.have = true; }); }
     else { st.items = (st.items || []).concat({n:shortName(m.name), q:st.qty || "", exp:st.exp || "", have:true}); st.qty = ""; st.exp = ""; }
