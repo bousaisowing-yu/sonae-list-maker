@@ -1,15 +1,11 @@
 /* ===== 保存・書き出し ===== */
+/* 印刷する画面：紙の名前だけを、一覧と同じ形で並べる。押すと、重なる小さな画面（19-pdf.js の prnAsk）で、中身の説明と「PDFを作る」が出る */
 function screenExport(){
-  return `<div class="pagehead"><h1>印刷する</h1><p>PDFができます。</p></div><section class="card stack" id="sec-export"><h2 class="band">家族全体</h2>
-    <button class="btn block" data-act="pdf" data-kind="summary">① 現状まとめを作る</button>
-    <button class="btn block" data-act="pdf" data-kind="book">② 防災手帳を作る</button>
-    <div class="note">② には、${ex("電話番号", "家族の電話番号が入ります。人に渡す前に、載せてよいか確認してください。")}が入ります。</div>
-    <button class="btn block" data-act="pdf" data-kind="mono">③ 備えるモノリストを作る</button></section>
-  <section class="card stack" id="sec-sheet"><h2 class="band">1人ずつ</h2>
-    ${S.family.length ? `${field("だれのシートを作りますか？", selv("ui.sheetWho", (S.family.find(f => f.id === S.ui.sheetWho) || S.family[0]).id, S.family.map((f, i) => [f.id, famName(f, i)])))}
-    <button class="btn block" data-act="pdf" data-kind="sheet">④ 本人情報シートを作る</button>
-    <div class="note">${ex("持病・薬", "「この人の持病と薬は、防災手帳のPDFに載せない」を選んでいても、このシートには入ります。人に渡す前に、載せてよいか確認してください。")}が必ず入ります。</div>` : `<p class="small">「わが家のデータ」で、家族を入れると、作れます。</p>`}</section>
-`;
+  const row = (kind, nm, use, who) => `<button type="button" class="prrow" data-act="pdf" data-kind="${kind}"${who ? ` data-who="${who}"` : ""} aria-haspopup="dialog"><b>${esc(nm)}</b>${use ? `<small>${use}</small>` : ""}<i aria-hidden="true">›</i></button>`;
+  const box = (id, h, sm, rows) => `<section class="prbox" id="${id}"><h2>${h}${sm ? `<small>${sm}</small>` : ""}</h2>${rows}</section>`;
+  return `<div class="pagehead"><h1>印刷する</h1></div>
+  ${box("sec-export", "家族みんなの紙", "", row("book", "防災手帳", "持ち出し袋に入れる") + row("mono", "備えるモノリスト", "そろえる時に見る") + row("summary", "現状まとめ", "相談する時に見せる"))}
+  ${box("sec-sheet", "本人情報シート", "1人1枚", S.family.length ? S.family.map((f, i) => row("sheet", famName(f, i), "", f.id)).join("") : `<button type="button" class="prrow" data-act="tab" data-tab="data"><b>家族を入れると、作れます</b><i aria-hidden="true">›</i></button>`)}`;
 }
 
 function rvField(pl){ const v = (S.stash && S.stash["rv" + pl]) || ((S.todo[pl === "s" ? "stock" : "bagcheck"] || {}).rvt) || ""; return field("見直す時期（日付や、見直すきっかけを書く）", `<input type="text" data-p="stash.rv${pl}" value="${esc(v)}" placeholder="例：防災の日（9月1日）、期限の1か月前">`); }

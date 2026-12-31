@@ -37,7 +37,7 @@ function sheetClose(){
 }
 /* 文字を打つ画面（キーボード）が出たら、残りの見えている所に合わせて、小さくする */
 function sheetFit(){
-  const w = document.querySelector("#sheet .shwrap"), v = window.visualViewport; if (!w) return;
+  const w = document.querySelector("#ov .shwrap") || document.querySelector("#sheet .shwrap"), v = window.visualViewport; if (!w) return;
   const kb = v && Math.abs(v.scale - 1) < .02 && innerHeight - v.height > 120;
   w.classList.toggle("kb", !!kb); w.style.top = kb ? v.offsetTop + "px" : ""; w.style.height = kb ? v.height + "px" : "";
   const a = document.activeElement, b = w.querySelector(".shbody");
@@ -48,7 +48,7 @@ if (window.visualViewport) ["resize", "scroll"].forEach(n => visualViewport.addE
 document.addEventListener("focusout", () => { if (SH_Y !== null) setTimeout(sheetFit, 120); });
 /* うしろを動かさない：中身の動く所の外と、動く所がない時は、指の動きを止める（2本の指で大きくするのは止めない） */
 ["touchmove", "wheel"].forEach(n => document.addEventListener(n, e => {
-  if (!document.querySelector("#sheet .shbox") || (e.touches && e.touches.length > 1) || e.ctrlKey || !e.cancelable) return;
+  if (!document.querySelector("#sheet .shbox,#ov .shbox") || (e.touches && e.touches.length > 1) || e.ctrlKey || !e.cancelable) return;
   let t = e.target; for (; t && t.nodeType === 1; t = t.parentElement){ if ((t.matches(".shbody,textarea,#xpop")) && t.scrollHeight > t.clientHeight + 1) return; if (t.matches("input[type=range]")) return; }
   e.preventDefault(); }, {passive:false}));
 document.addEventListener("keydown", e => { if (e.key === "Escape" && document.querySelector("#sheet .shbox")) sheetClose(); });

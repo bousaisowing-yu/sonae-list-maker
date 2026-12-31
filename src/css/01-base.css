@@ -221,7 +221,7 @@ ul.plain{margin:0;padding-left:1.25em;display:flex;flex-direction:column;gap:4px
 
 .pp-body{overflow:hidden}.pp-body>*{flex:none}
 .pp-sec{display:flex;flex-direction:column;gap:6px}
-.pdfstage{position:absolute;left:0;top:0;z-index:50;display:flex;flex-direction:column;gap:0}
+.pdfstage{position:absolute;left:-1280px;top:0;z-index:50;display:flex;flex-direction:column;gap:0}
 .pp-kv{display:grid;grid-template-columns:200px 1fr;gap:3px 12px}
 .pp-kv b{color:#46563D}
 .pp-pn{font-weight:700}

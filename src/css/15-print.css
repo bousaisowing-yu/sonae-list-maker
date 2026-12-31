@@ -1,0 +1,16 @@
+/* 印刷する画面（18-save-and-export.js）：備えるモノの一覧と同じ、題と行の箱 */
+.prbox{border:1.5px solid #6FA67A;border-radius:14px;overflow:hidden;background:#fff}
+.prbox>h2{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:0;padding:5px 14px;font-size:15px;line-height:1.5;font-weight:800;color:var(--ink);background:#E3F1DA;border-bottom:1.5px solid #6FA67A}.prbox>h2 small{font-size:13px;font-weight:700}
+.prrow{font:inherit;box-sizing:border-box;width:100%;min-height:50px;display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;padding:5px 30px 5px 14px;position:relative;border:0;border-top:1px solid #DCE8D4;background:#fff;color:var(--ink);text-align:left;cursor:pointer}
+.prbox>h2+.prrow{border-top:0}.prrow b{flex:1 0 auto;max-width:100%;font-size:16px;line-height:1.4;overflow-wrap:anywhere}.prrow small{font-size:13px;color:#3F4F45}.prrow i{position:absolute;right:12px;top:50%;transform:translateY(-52%);font-style:normal;font-size:20px;color:#1D6B35}.prrow:active{background:#EAF5E2}
+/* 押した時の、重なる小さな画面（19-pdf.js の prnBox） */
+.prnov .shbg{z-index:100;cursor:default}.prnov .shwrap{z-index:101}.prnov .shhd{text-align:center}.prnov .stack{gap:12px}
+.prab{margin:0;font-size:15px;line-height:1.6}#ov-p{text-align:center}.prn .note{margin:0;padding:8px 12px;font-size:14.5px}
+.prhow{display:grid;gap:6px}.prhow b{font-size:15px}.prhow .opts.yn{display:grid;grid-template-columns:1fr 1fr}.prhow .opts.yn .opt{min-width:0}.prhow .opts.yn .opt input+span,.prhow .opts.yn .opt input:checked+span{display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:4px;font-size:15px;line-height:1.3}
+.prn #prnform[hidden]{display:none}.prn .wzsafe{padding:8px 10px;line-height:1.5}
+.prnp{display:grid;gap:6px;border:1.5px solid #9CC58B;border-radius:12px;padding:8px 10px}.prnp p{margin:0;color:var(--bad)}.prnp p:empty{display:none}.prnn{font-size:16px;color:#1D6B35}
+.prnl{display:grid;grid-template-columns:66px minmax(0,1fr);align-items:center;gap:6px}.prnl>span{font-size:14.5px;font-weight:700}.prnl input{box-sizing:border-box;min-width:0;min-height:44px;font-size:16px;padding:6px 8px}.prnl>input{width:100%}
+.prnl .bdrow{display:flex;align-items:center;gap:3px;min-width:0}.prnl .bdrow span{flex:none;font-size:14px}.prnl .bdrow input{width:auto;flex:1 1 0;text-align:center;padding:6px 2px}.prnl .bdrow .bdy{flex-grow:1.7}
+.prhelp{margin:0;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 24px;font-size:14.5px}.prn #pdf-why{margin:0}.prn #pdf-why:empty{display:none}
+.prn .shft .btn{padding-left:8px;padding-right:8px;white-space:nowrap}.prn .thumbs{grid-template-columns:1fr 1fr}
+@media (max-width:374px){.prn .shft .btn{font-size:16px}}

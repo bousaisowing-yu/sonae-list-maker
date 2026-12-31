@@ -71,6 +71,7 @@
 | 期限が近い物の知らせ（ホームの一番上、備蓄の日数の下、開くたびのテロップ） | `src/js/16b-expiry.js` |
 | 設定（期限を知らせる時期、ファイルに残す・戻す、すべて消す）。設定を足す時は、ここにまとめる | `src/js/13-home-and-data.js` の `screenHome` |
 | 使い方の文 | `src/js/17-help.js` |
+| 印刷する画面（紙の名前の一覧）。押すと重なる小さな画面が出る。紙ごとの短い説明は `PRN_ABOUT` | `src/js/18-save-and-export.js` の `screenExport`、`src/js/19-pdf.js` の `prnAsk`、`src/css/15-print.css` |
 | PDF | `src/js/19-pdf.js` |
 
 `src/js` は、全部で1つのプログラムです。ファイルをまたいで同じ名前を使っているので、番号の順番は変えません。

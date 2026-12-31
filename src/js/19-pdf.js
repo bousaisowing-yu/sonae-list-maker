@@ -290,30 +290,42 @@ const prnJp = v => v.replace(/^(\d{4})-(\d{2})-(\d{2})$/, (_, y, m, d) => y + "�
 /* 書いていない所は、手で書けるように線を出す */
 const prnRows = f => { const p = PRN[f.id] || {}, b = PRN[f.id] ? p.birth : f.birth || ""; return `<div class="pp-hw">${[["本名", p.name], ["生年月日", b && prnJp(b)]].map(([k, v]) => `<div class="hw-r"><span>${k}</span>${v ? `<em>${esc(v)}</em>` : "<i></i>"}</div>`).join("")}</div>`; };
 const prnIn = (f, cell) => cell.replace("</b>", () => "</b>" + prnRows(f));
+/* 重なる小さな画面（見た目は 12-sheet.css と同じ部品）。うしろの画面は動かさない */
+function prnBox(name, body, foot){
+  const o = overlay(""); o.className = "prnov";
+  o.innerHTML = `<div class="shbg"></div><div class="shwrap"><div class="shbox prn" role="dialog" aria-modal="true" aria-label="${esc(name)}" tabindex="-1"><h2 class="shhd">${esc(name)}</h2><div class="shbody"><div class="stack">${body}</div></div>${foot ? `<div class="shft">${foot}</div>` : ""}</div></div>`;
+  jwWrap(o); o.querySelector(".shbox").focus({preventScroll:true}); return o;
+}
+const PRN_CLOSE = `<button type="button" class="btn ghost" data-act="closeOverlay">閉じる</button>`;
+/* 紙ごとの、短い説明と、のる個人の情報の注意（注意は、下線の中だけに入れず、画面に残す） */
+const PRN_ABOUT = {
+  book:["家族の連絡先、集合場所、避難場所などを、1冊にまとめます。切り取って持てるカードも付きます。", "電話番号や、持病・薬"],
+  mono:["わが家の備えるモノを、置き場所ごとにまとめます。", ""],
+  summary:["家族、災害のリスク、備えの進み具合をまとめます。", ""],
+  sheet:["その人の体のことや連絡先を、病院や避難所で伝えるための紙です。", "持病・薬"]
+};
 function prnAsk(kind){
   PRN = {};
-  if (!PRN_KINDS.includes(kind) || !prnPeople(kind).length){ makePDF(kind); return; }
-  overlay("").innerHTML = `<div class="card stack prn"><h2>本名や生年月日を、紙にのせますか？</h2>
-    <p class="small">災害の時は、保険証がなくても、名前・生年月日・連絡先などを伝えれば、病院にかかれることがあります。</p>
-    <button class="btn block" data-act="prnGo" data-kind="${kind}" data-hand="1">印刷して、手で書く</button>
-    <button class="btn ghost block" data-act="prnForm" data-kind="${kind}">ここで入れる</button>
-    <button class="linkbtn" data-act="closeOverlay">やめる</button></div>`;
+  const ab = PRN_ABOUT[kind]; if (!ab){ makePDF(kind); return; }
+  const ppl = PRN_KINDS.includes(kind) ? prnPeople(kind) : [], sf = kind === "sheet" ? ppl[0] : null; if (kind === "sheet" && !sf) return;
+  const how = (v, l, on) => `<label class="opt"><input type="radio" name="prnhow" value="${v}" ${on ? "checked" : ""}><span>${l}</span></label>`;
+  prnBox(sf ? famName(sf, S.family.indexOf(sf)) + "の本人情報シート" : pdfTitle(kind), `<p class="prab">${ab[0]}</p>
+    ${ab[1] ? `<div class="note">${ex(ab[1], "人に渡す前に、載せてよいか確認してください。" + (kind === "sheet" ? "「この人の持病と薬は、防災手帳のPDFに載せない」を選んでいても、このシートには入ります。" : ""))}が入ります。</div>` : ""}
+    ${ppl.length ? `<div class="prhow"><b>${ex("本名と生年月日", "災害の時は、保険証がなくても、名前・生年月日・連絡先などを伝えれば、病院にかかれることがあります。")}</b><div class="opts yn" role="radiogroup" aria-label="本名と生年月日">${how("hand", "紙に手で書く", 1)}${how("here", "ここで入れる")}</div></div>
+    <div class="stack" id="prnform" hidden>${prnForm(ppl)}</div>` : ""}`,
+    `<button type="button" class="btn" data-act="prnGo" data-kind="${kind}">PDFを作る</button>${PRN_CLOSE}`);
 }
-function prnForm(kind){
-  const o = overlay(""); o.style.alignItems = "flex-start"; o.style.overflow = "auto";
-  o.innerHTML = `<div class="card stack prn"><h2>紙にのせること</h2>
-    <p class="small">入れたい所だけで大丈夫です。空いた所は、紙に手で書けます。</p>
-    <p class="wzsafe"><svg viewBox="0 0 16 18" aria-hidden="true"><path d="M4 8V5a4 4 0 018 0v3h1a1 1 0 011 1v8a1 1 0 01-1 1H3a1 1 0 01-1-1V9a1 1 0 011-1zm2 0h4V5a2 2 0 00-4 0z" fill="#1F4A33"/></svg><span>ここに入れた内容は、アプリに保存されません。できたPDFにだけのります。</span></p>
-    ${prnPeople(kind).map(f => { const b = /^(\d{4})-(\d{2})-(\d{2})$/.exec(f.birth || "") || []; const n = (k, ph, l, len) => `<input type="text" inputmode="numeric" maxlength="${len}" class="${k === "y" ? "bdy" : k === "m" ? "bdm" : "bdd"}" data-prn="${f.id}:${k}" value="${{y:b[1], m:b[2] && +b[2], d:b[3] && +b[3]}[k] || ""}" placeholder="${ph}" aria-label="${l}" autocomplete="off">`;
-      return `<div class="prnp"><b class="prnn">${esc(wzLabel(f))}</b>
-        <label class="field"><span class="lbl">本名</span><input type="text" data-prn="${f.id}:name" placeholder="例：山田 ${exName(S.family.indexOf(f))}" autocomplete="off"></label>
-        <div class="field"><span class="lbl">生年月日（西暦）</span><div class="bdrow">${n("y", "1991", "生まれた年（西暦）", 4)}<span>年</span>${n("m", "10", "生まれた月", 2)}<span>月</span>${n("d", "29", "生まれた日", 2)}<span>日</span></div><p class="tiny" data-prnmsg="${f.id}" style="color:var(--bad);margin:0" aria-live="polite"></p></div></div>`; }).join("")}
-    <button class="btn block" data-act="prnGo" data-kind="${kind}">PDFを作る</button>
-    <button class="linkbtn" data-act="closeOverlay">やめる</button></div>`;
-}
+const prnForm = ppl => `<p class="wzsafe"><svg viewBox="0 0 16 18" aria-hidden="true"><path d="M4 8V5a4 4 0 018 0v3h1a1 1 0 011 1v8a1 1 0 01-1 1H3a1 1 0 01-1-1V9a1 1 0 011-1zm2 0h4V5a2 2 0 00-4 0z" fill="#1F4A33"/></svg><span>アプリには保存されません。空いた所は、紙に手で書けます。</span></p>
+    ${ppl.map(f => { const b = /^(\d{4})-(\d{2})-(\d{2})$/.exec(f.birth || "") || []; const n = (k, ph, l, len) => `<input type="text" inputmode="numeric" maxlength="${len}" class="${k === "y" ? "bdy" : k === "m" ? "bdm" : "bdd"}" data-prn="${f.id}:${k}" value="${{y:b[1], m:b[2] && +b[2], d:b[3] && +b[3]}[k] || ""}" placeholder="${ph}" aria-label="${esc(wzLabel(f))}の${l}" autocomplete="off">`;
+      return `<div class="prnp">${ppl.length > 1 ? `<b class="prnn">${esc(wzLabel(f))}</b>` : ""}
+        <label class="prnl"><span>本名</span><input type="text" data-prn="${f.id}:name" placeholder="例：山田 ${exName(S.family.indexOf(f))}" autocomplete="off"></label>
+        <div class="prnl"><span>生年月日</span><div class="bdrow">${n("y", "1991", "生まれた年（西暦）", 4)}<span>年</span>${n("m", "10", "生まれた月", 2)}<span>月</span>${n("d", "29", "生まれた日", 2)}<span>日</span></div></div><p class="tiny" data-prnmsg="${f.id}" aria-live="polite"></p></div>`; }).join("")}`;
+document.addEventListener("change", e => { if (e.target && e.target.name === "prnhow"){ const f = document.getElementById("prnform"); if (f) f.hidden = e.target.value !== "here"; } });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && document.querySelector("#ov.prnov [data-act=closeOverlay]")) ACT.closeOverlay(); });
 document.addEventListener("input", e => { const k = e.target && e.target.dataset && e.target.dataset.prn; if (!k) return; const m = document.querySelector(`[data-prnmsg="${k.split(":")[0]}"]`); if (m) m.textContent = ""; });
-async function prnGo(kind, hand){
+async function prnGo(kind){
   PRN = {};
+  const hand = !document.querySelector("[name=prnhow][value=here]:checked");
   if (!hand){
     let bad = null;
     for (const f of prnPeople(kind)){
@@ -327,14 +339,14 @@ async function prnGo(kind, hand){
   }
   try{ await makePDF(kind); } finally { PRN = {}; }
 }
+const pdfTitle = kind => ({book:"防災手帳", mono:"備えるモノリスト", sheet:"本人情報シート", med:"医療機器の近くに貼る紙"})[kind] || "現状まとめ";
 async function makePDF(kind){
-  const title = kind === "book" ? "防災手帳" : kind === "mono" ? "備えるモノリスト" : kind === "sheet" ? "本人情報シート" : kind === "med" ? "医療機器の近くに貼る紙" : "現状まとめ";
+  const title = pdfTitle(kind);
   const sf = kind === "sheet" ? (S.family.find(f => f.id === S.ui.sheetWho) || S.family[0]) : null; if (kind === "sheet" && !sf) return;
   const sfi = sf ? S.family.indexOf(sf) : 0;
-  const ov = overlay("PDFを作っています"); const setP = t => { const e = document.getElementById("ov-p"); if (e) e.textContent = t; };
+  const ov = prnBox("PDFを作っています", `<p class="prab" id="ov-p" role="status">しばらくお待ちください</p>`); const setP = t => { const e = document.getElementById("ov-p"); if (e) e.textContent = t; };
   let stage;
   try{
-    window.scrollTo(0, 0);
     await ensureLibs();
     if (document.fonts && document.fonts.ready) await document.fonts.ready;
     stage = document.createElement("div"); stage.className = "pdfstage"; document.body.appendChild(stage);
@@ -357,16 +369,14 @@ async function makePDF(kind){
     }
     const blob = doc.output("blob");
     stage.remove(); stage = null;
-    const dl = await getDownloads();
     window.PDF_LAST = {blob, name:`わが家の備えリストメーカー_${title}${sf ? "_" + famName(sf, sfi) : ""}_${ymd()}.pdf`};
-    const canSave = !!dl;
-    ov.innerHTML = `<div class="card stack"><h2>PDFができました</h2>
-      <button class="btn" data-act="savePdf">PDFをファイルに保存</button><p class="tiny" id="pdf-why"></p><p class="small">画像を長押しして、1枚ずつ保存することもできます。</p>
-      <div class="thumbs">${thumbs.map(u => `<img src="${u}" alt="">`).join("")}</div><button class="btn ghost" data-act="closeOverlay">閉じる</button></div>`;
-    ov.style.alignItems = "flex-start"; ov.style.overflow = "auto";
+    if (!ov.isConnected) return;
+    prnBox("PDFができました", `<button type="button" class="btn block" data-act="savePdf">PDFを保存する</button><p class="tiny" id="pdf-why"></p>
+      <p class="prhelp">${ex("印刷のしかた", IS_IOS ? "「PDFを保存する」を押して、出てきた画面で「プリント」を選びます。" : "保存したPDFを開いて、印刷します。")}${ex("保存できない時", "下の画像を長押しすると、1枚ずつ保存できます。")}</p>
+      <div class="thumbs">${thumbs.map((u, i) => `<img src="${u}" alt="${i + 1}ページ目">`).join("")}</div>`, PRN_CLOSE);
   }catch(e){
     if (stage) stage.remove();
-    ov.innerHTML = `<div class="card stack"><h2>PDFを作れませんでした</h2><p class="small">もう一度お試しください。うまくいかない時は、入力した内容は、消えずに残っています。</p><button class="btn" data-act="closeOverlay">閉じる</button></div>`;
+    prnBox("PDFを作れませんでした", `<p class="prab">もう一度お試しください。入力した内容は、消えずに残っています。</p>`, PRN_CLOSE);
     console.error(e);
   }
 }
