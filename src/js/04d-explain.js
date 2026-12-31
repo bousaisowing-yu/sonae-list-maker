@@ -41,6 +41,8 @@ window.addEventListener("resize", () => { if (exOn && innerWidth !== exVw) exOff
 /* 入力の吹き出し：題や欄の名前の下にある説明を、その題・名前の下線に移す。題と同じ欄の名前は、くり返さない */
 const EX_DROP = /^(タップして選ぶ|タップして、日付を選ぶ|当てはまるものを選ぶ|選ぶと、.*|数字を打つ|いくつでも選べます)$/, EX_KEEP = /kcal|ml|西暦|メモ|分かれば/;
 function exTidy(root){
+  /* カロリーの画面から開く「カロリーと食事」（16d-need.js）も、欄の名前の下線に説明を入れる */
+  root.querySelectorAll(".kced .field").forEach(f => { const l = f.querySelector(":scope > .lbl"), d = f.querySelectorAll("details.whyd"); if (!l || !d.length) return; const x = [...d].flatMap(e => [...e.querySelectorAll(".why")].map(w => w.textContent.trim())).join("\n"); d.forEach(e => e.remove()); l.innerHTML = ex(l.textContent.replace(/（当てはまるものを選ぶ）$/, ""), x); });
   root.querySelectorAll(".ippop main > .card").forEach(card => {
     const h = card.querySelector(":scope > .wzq"); if (!h) return;
     const T = new Map([[h, []]]), add = (t, x) => { x = x.trim(); if (!x) return; if (!T.has(t)) T.set(t, []); if (!T.get(t).includes(x)) T.get(t).push(x); };

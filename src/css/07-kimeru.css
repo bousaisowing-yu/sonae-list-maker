@@ -1,7 +1,7 @@
 /* ===== 家族で決めておくこと（15b-kimeru.js）の見た目 ===== */
 /* ここから下だけが、この質問のために足した見た目 */
 .km .wzq,.km .t{text-wrap-style:balance}
-.km .wzq:focus{outline:0}
+.km .wzq:focus,.km h2:focus{outline:0}
 .km .wzhint.ex{font-size:16.5px;color:var(--ink)}
 .km .ct .w,.km .alr{text-wrap-style:balance}
 .km .pop{text-wrap-style:pretty}

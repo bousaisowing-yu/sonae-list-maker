@@ -46,3 +46,5 @@
 .mp.memo i{font-style:normal;font-weight:500;font-size:11px;margin-right:4px}
 .memof{display:block}.memof input{width:100%;box-sizing:border-box;min-height:48px;font-size:18px}.memof small{display:block;margin-top:4px;font-size:13px;color:#3F4F45}
 .lrow .memof{margin-bottom:8px}@media (max-width:374px){.vpanel .lsec .lrow.nrow .lname small.lwho .mp.memo{max-width:7em}}
+/* いちばんせまいスマホ（幅320）で、名前が途中で折れないように、なくても分かる物を隠す */
+@media (max-width:374px){.vpanel .lsec.cat-own h3>small,.need .expln .xm,.exprow small{display:none}.ippop .opts .opt span{font-size:13px;letter-spacing:-.03em}.km main .btn{font-size:14px}}

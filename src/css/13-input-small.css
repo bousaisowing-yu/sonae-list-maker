@@ -9,26 +9,26 @@
 .ippop .wzq{font-size:20px;line-height:1.4;margin:0;text-align:center;text-wrap-style:balance}.ippop .wzhint{font-size:14.5px;line-height:1.55;margin:0;text-align:center}
 /* わが家のデータの中に、じかに置いた欄（医療機器）も同じにする */
 /* 欄 */
-:is(.ippop,.dtsec .membody) .field{gap:4px}:is(.ippop,.dtsec .membody) .lbl{font-size:14.5px;line-height:1.4}:is(.ippop,.dtsec .membody) .card > .lbl:not(.vh){margin-bottom:-6px}
-:is(.ippop,.dtsec .membody) input:is([type=text],[type=tel],[type=number],[type=month],[type=date]),:is(.ippop,.dtsec .membody) select,:is(.ippop,.dtsec .membody) textarea{min-height:46px;font-size:16px;font-weight:400;padding:6px 12px}
-:is(.ippop,.dtsec .membody) select{padding-right:36px}:is(.ippop,.dtsec .membody) textarea{height:64px;min-height:64px;line-height:1.5}:is(.ippop,.dtsec .membody) .agebox{min-height:44px;font-size:15px;padding:4px 12px;border-width:1.5px}
-:is(.ippop,.dtsec .membody) .field.inl{display:grid;grid-template-columns:104px minmax(0,1fr);align-items:center;gap:8px}
-:is(.ippop,.dtsec .membody) .grid2{grid-template-columns:1fr;gap:10px}:is(.ippop,.dtsec .membody) .field > .grid2{grid-template-columns:1.3fr 1fr;gap:6px}:is(.ippop,.dtsec .membody) .field > .grid2 input{padding:6px 8px}
+:is(.ippop,.dtsec .membody,.kced) .field{gap:4px}:is(.ippop,.dtsec .membody,.kced) .lbl{font-size:14.5px;line-height:1.4}:is(.ippop,.dtsec .membody,.kced) .card > .lbl:not(.vh){margin-bottom:-6px}
+:is(.ippop,.dtsec .membody,.kced) input:is([type=text],[type=tel],[type=number],[type=month],[type=date]),:is(.ippop,.dtsec .membody,.kced) select,:is(.ippop,.dtsec .membody,.kced) textarea{min-height:46px;font-size:16px;font-weight:400;padding:6px 12px}
+:is(.ippop,.dtsec .membody,.kced) select{padding-right:36px}:is(.ippop,.dtsec .membody,.kced) textarea{height:64px;min-height:64px;line-height:1.5}:is(.ippop,.dtsec .membody,.kced) .agebox{min-height:44px;font-size:15px;padding:4px 12px;border-width:1.5px}
+:is(.ippop,.dtsec .membody,.kced) .field.inl{display:grid;grid-template-columns:104px minmax(0,1fr);align-items:center;gap:8px}
+:is(.ippop,.dtsec .membody,.kced) .grid2{grid-template-columns:1fr;gap:10px}:is(.ippop,.dtsec .membody,.kced) .field > .grid2{grid-template-columns:1.3fr 1fr;gap:6px}:is(.ippop,.dtsec .membody,.kced) .field > .grid2 input{padding:6px 8px}
 /* 「なし」「分からない」は、欄の名前の右に。名前が題と同じで出ない時は、入れる所の右に */
-:is(.ippop,.dtsec .membody) .field:has(> .nonewrap:not([hidden])){display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 8px}
-:is(.ippop,.dtsec .membody) .field:has(> .nonewrap:not([hidden])) > *{grid-column:1/-1}:is(.ippop,.dtsec .membody) .field:has(> .nonewrap:not([hidden])) > .lbl:not(.vh){grid-column:1;grid-row:1}
-:is(.ippop,.dtsec .membody) .field > .nonewrap:not([hidden]){grid-column:2;grid-row:1;margin:0}:is(.ippop,.dtsec .membody) .field:has(> .nonewrap:not([hidden])) > .lbl.vh + *{grid-column:1;grid-row:1}
-:is(.ippop,.dtsec .membody) .nonewrap .opt span{padding:4px 10px;border-width:1.5px}
+:is(.ippop,.dtsec .membody,.kced) .field:has(> .nonewrap:not([hidden])){display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 8px}
+:is(.ippop,.dtsec .membody,.kced) .field:has(> .nonewrap:not([hidden])) > *{grid-column:1/-1}:is(.ippop,.dtsec .membody,.kced) .field:has(> .nonewrap:not([hidden])) > .lbl:not(.vh){grid-column:1;grid-row:1}
+:is(.ippop,.dtsec .membody,.kced) .field > .nonewrap:not([hidden]){grid-column:2;grid-row:1;margin:0}:is(.ippop,.dtsec .membody,.kced) .field:has(> .nonewrap:not([hidden])) > .lbl.vh + *{grid-column:1;grid-row:1}
+:is(.ippop,.dtsec .membody,.kced) .nonewrap .opt span{padding:4px 10px;border-width:1.5px}
 /* 選ぶ物：横いっぱいに2つずつ */
-:is(.ippop,.dtsec .membody) .opts{display:grid;grid-template-columns:1fr 1fr;gap:6px}:is(.ippop,.dtsec .membody) .opts .opt,:is(.ippop,.dtsec .membody) .opts .opt span{width:100%;box-sizing:border-box}:is(.ippop,.dtsec .membody) .opts .opt span{height:100%}
-:is(.ippop,.dtsec .membody) .opt span{min-height:44px;font-size:14.5px;line-height:1.3;padding:4px 7px 4px 8px;gap:5px;border-radius:12px}:is(.ippop,.dtsec .membody) .opt span::before{width:18px;height:18px}:is(.ippop,.dtsec .membody) .opt input:checked + span::before{font-size:12.5px;line-height:14px}
-:is(.ippop,.dtsec .membody) .opts:not(.yn) .opt:last-child:nth-child(odd):not(:only-child){grid-column:1/-1}:is(.ippop,.dtsec .membody) .opts:not(.yn) .opt:last-child:nth-child(odd):not(:only-child) span{justify-content:center}
-:is(.ippop,.dtsec .membody) .opts.yn{display:grid;gap:0;align-self:stretch}:is(.ippop,.dtsec .membody) .opts.yn:has(.opt:only-child){grid-template-columns:1fr}:is(.ippop,.dtsec .membody) .opts.yn .opt{min-width:0}:is(.ippop,.dtsec .membody) .opts.yn .opt span{justify-content:center}
-:is(.ippop,.dtsec .membody) .sub{padding:10px;gap:8px}:is(.ippop,.dtsec .membody) .sub-h{font-size:15.5px;border-left-width:4px;padding-left:8px}
-:is(.ippop,.dtsec .membody) .sub .opts:not(.yn):not(.col){display:flex}:is(.ippop,.dtsec .membody) .sub .opts:not(.yn):not(.col) .opt{width:auto;flex:1 1 auto}:is(.ippop,.dtsec .membody) .sub .opts:not(.yn):not(.col) .opt span{padding:4px 9px}
-:is(.ippop,.dtsec .membody) .sub:not(.cond) .field.inl{grid-template-columns:48px minmax(0,1fr)}
-:is(.ippop,.dtsec .membody) .pick{padding:9px 10px;gap:10px;border-width:1.5px;border-radius:12px;font-size:15px}:is(.ippop,.dtsec .membody) .pick input{width:22px;height:22px;margin:0}
-:is(.ippop,.dtsec .membody) .howlist{font-size:14.5px;line-height:1.5;gap:3px}:is(.ippop,.dtsec .membody) .stdbox{font-size:14.5px;line-height:1.5;padding:8px 10px;border-width:1.5px}:is(.ippop,.dtsec .membody) .stdbox b{font-size:15.5px}:is(.ippop,.dtsec .membody) .info,:is(.ippop,.dtsec .membody) .small{font-size:14px;line-height:1.5}
+:is(.ippop,.dtsec .membody,.kced) .opts{display:grid;grid-template-columns:1fr 1fr;gap:6px}:is(.ippop,.dtsec .membody,.kced) .opts .opt,:is(.ippop,.dtsec .membody,.kced) .opts .opt span{width:100%;box-sizing:border-box}:is(.ippop,.dtsec .membody,.kced) .opts .opt span{height:100%}
+:is(.ippop,.dtsec .membody,.kced) .opt span{min-height:44px;font-size:14.5px;line-height:1.3;padding:4px 7px 4px 8px;gap:5px;border-radius:12px}:is(.ippop,.dtsec .membody,.kced) .opt span::before{width:18px;height:18px}:is(.ippop,.dtsec .membody,.kced) .opt input:checked + span::before{font-size:12.5px;line-height:14px}
+:is(.ippop,.dtsec .membody,.kced) .opts:not(.yn) .opt:last-child:nth-child(odd):not(:only-child){grid-column:1/-1}:is(.ippop,.dtsec .membody,.kced) .opts:not(.yn) .opt:last-child:nth-child(odd):not(:only-child) span{justify-content:center}
+:is(.ippop,.dtsec .membody,.kced) .opts.yn{display:grid;gap:0;align-self:stretch}:is(.ippop,.dtsec .membody,.kced) .opts.yn:has(.opt:only-child){grid-template-columns:1fr}:is(.ippop,.dtsec .membody,.kced) .opts.yn .opt{min-width:0}:is(.ippop,.dtsec .membody,.kced) .opts.yn .opt span{justify-content:center}
+:is(.ippop,.dtsec .membody,.kced) .sub{padding:10px;gap:8px}:is(.ippop,.dtsec .membody,.kced) .sub-h{font-size:15.5px;border-left-width:4px;padding-left:8px}
+:is(.ippop,.dtsec .membody,.kced) .sub .opts:not(.yn):not(.col){display:flex}:is(.ippop,.dtsec .membody,.kced) .sub .opts:not(.yn):not(.col) .opt{width:auto;flex:1 1 auto}:is(.ippop,.dtsec .membody,.kced) .sub .opts:not(.yn):not(.col) .opt span{padding:4px 9px}
+:is(.ippop,.dtsec .membody,.kced) .sub:not(.cond) .field.inl{grid-template-columns:48px minmax(0,1fr)}
+:is(.ippop,.dtsec .membody,.kced) .pick{padding:9px 10px;gap:10px;border-width:1.5px;border-radius:12px;font-size:15px}:is(.ippop,.dtsec .membody,.kced) .pick input{width:22px;height:22px;margin:0}
+:is(.ippop,.dtsec .membody,.kced) .howlist{font-size:14.5px;line-height:1.5;gap:3px}:is(.ippop,.dtsec .membody,.kced) .stdbox{font-size:14.5px;line-height:1.5;padding:8px 10px;border-width:1.5px}:is(.ippop,.dtsec .membody,.kced) .stdbox b{font-size:15.5px}:is(.ippop,.dtsec .membody,.kced) .info,:is(.ippop,.dtsec .membody,.kced) .small{font-size:14px;line-height:1.5}
 /* 地図を見て入れる画面 */
 .ippop .rzlite{gap:8px}.ippop .rzhow{font-size:14.5px;line-height:1.5;padding:8px 10px 8px 28px}.ippop .rkcard{padding:0;border:0;gap:8px;background:none;box-shadow:none}
 .ippop .rkcard select,.ippop .rkcard input[type=text]{min-height:46px;font-size:16px;border-width:2px;border-radius:12px}.ippop .rknote{font-size:14px;line-height:1.5;margin:0;padding:8px 10px}
