@@ -198,23 +198,20 @@ function shell(){
   const inner = S.ui.dz ? dzShell() : S.ui.pz ? pzShell() : S.ui.hz ? hzShell() : S.ui.rz ? rzShell() : "";
   const t = S.ui.tab;
   tipHold(!!(inner || S.ui.askq || EXP_POP || (S.family.length && (S.ui.growPop || (S.ui.wzRes && t === "home")))));
-  const screen = t==="home" ? screenHome() : t==="data" ? screenData() : t==="risk" ? screenRisk() : t==="koto" ? screenKoto() : t==="mono" ? screenMono() : t==="help" ? screenHelp() : t==="send" ? screenSend() : screenExport();
+  const screen = t==="home" ? screenHome() : t==="data" ? screenData() : t==="risk" ? screenRisk() : t==="koto" ? screenKoto() : t==="mono" ? screenMono() : t==="help" ? screenHelp() : t==="send" ? screenSend() : t==="menu" ? screenMenu() : t==="pref" ? screenPref() : t==="about" ? screenAbout() : screenExport();
   return `
   <div class="wrap">
-    ${saveBar(t==="home" ? "hero" : t==="data" ? "data" : "")}${t==="home" && !expList().length ? saveTip() : ""}
-    ${t==="data" ? `<div class="dttop under" style="background-image:url(${DT_ART.top})"><img src="${DT_ART.logo}" alt="防災Sowing"><div class="dttx"><h1>わが家のデータ</h1><p><span>家族と住まいを入力すると、</span><span>備えるコトと備えるモノが</span><span>わが家に合わせて増えます。</span></p></div></div>` : t==="home" ? "" : `<div class="top">
-      <div class="logobox"><img src="${IMG.widet}" alt="特定非営利活動法人 防災Sowing"></div>
-      <div class="row" style="flex-wrap:nowrap">${(t==="export"||t==="help"||t==="send") ? `<button class="btn ghost small" data-act="tab" data-tab="home">もどる</button>` : ""}${t!=="help"&&t!=="send" ? `<button class="btn ghost small" data-act="tab" data-tab="help">使い方</button>` : ""}${t!=="export"&&t!=="send" ? `<button class="btn ghost small" data-act="tab" data-tab="export">印刷する</button>` : ""}</div>
-    </div>`}
-    ${t==="home" ? heroBand() : ""}
+    ${saveBar(t==="data" ? "data" : "hero")}${t==="home" && !expList().length ? saveTip() : ""}
+    ${t==="data" ? `<div class="dttop under" style="background-image:url(${DT_ART.top})"><img src="${DT_ART.logo}" alt="防災Sowing"><div class="dttx"><h1>わが家のデータ</h1><p><span>家族と住まいを入力すると、</span><span>備えるコトと備えるモノが</span><span>わが家に合わせて作られます。</span></p></div></div>` : heroBand()}
+    ${MENU_SUB.includes(t) || t==="send" ? `<div class="backrow"><button class="btn ghost small" data-act="tab" data-tab="${t==="send" ? "home" : "menu"}">‹ ${t==="send" ? "ホーム" : "メニュー"}にもどる</button></div>` : ""}
     ${storageOK ? "" : `<div class="note" style="margin-top:10px">この画面では、自動で保存できません。閉じる前に、ファイルに残してください。<button class="btn block" style="margin-top:8px" data-act="expJson">ファイルに残す</button></div>`}
     <main class="stack" style="margin-top:${t==="home" ? "2px" : "12px"}">${screen}</main>
     ${t==="data" ? `<img class="dtbot" src="${DT_ART.bot}" alt="">` : `<div class="footer">
       <div class="logobox"><img src="${IMG.widet}" alt=""></div>
     </div>`}
   </div>
-  <nav class="tabbar${t==="data" ? " dttab" : ""}" aria-label="メニュー"><div class="tabbar-in">
-    ${TABS.map(([k,l,ic]) => `<button class="tab" data-act="tab" data-tab="${k}" ${t===k?'aria-current="page"':""}>${ic}<span>${l}</span></button>`).join("")}
+  <nav class="tabbar${t==="data" ? " dttab" : ""}" aria-label="画面の切りかえ"><div class="tabbar-in">
+    ${TABS.map(([k,l,ic]) => `<button class="tab" data-act="tab" data-tab="${k}" ${t===k||(k==="menu"&&MENU_SUB.includes(t))?'aria-current="page"':""}>${ic}<span>${l}</span></button>`).join("")}
   </div></nav>
   <button class="totop" data-act="toTop" aria-label="一番上へ">▲<span>上へ</span></button>${inner ? `<div class="ipback"></div><div class="ippop" role="dialog" aria-label="入力">${inner}</div>` : S.ui.wzRes && S.family.length && t === "home" ? wzResPop() : S.ui.growPop && S.family.length ? growPop() : S.ui.askq ? askqPop() : EXP_POP ? expPop() : ""}<div id="sheet"></div>`;
 }
@@ -277,7 +274,7 @@ const AGE_ORDER = ["senior","adult","teen","child","toddler","wean","milk","nb"]
 const ageSame = (a, b) => a === b || (["milk","wean"].includes(a) && ["milk","wean"].includes(b));
 const sortFamily = () => { S.family.sort((a, b) => AGE_ORDER.indexOf(a.age) - AGE_ORDER.indexOf(b.age)); };
 function go(tab, anchor){
-  KM = null; closePops(); SH_Y = null;
+  KM = null; closePops(); SH_Y = null; S.ui.wipe = false;
   S.ui.cut = null; S.ui.open.otherm = S.ui.open.otherk = false; CPIN = {}; S.ui.askq = null; S.ui.mdone = S.ui.kdone = false; KPIN = {};
   if (MEMO_AT[anchor]) S.ui.open[MEMO_AT[anchor]] = true;
   if (tab === "koto" && anchor && anchor.startsWith("kc-")){ const it = buildKoto().find(x => x.id === anchor.slice(3)); if (it && !kIn(it)){ const q = (S.todo[it.id] = S.todo[it.id] || {}); q.on = true; delete q.hide; } }
