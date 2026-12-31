@@ -123,7 +123,7 @@ function monoListRow(e, fid){
   const hint = e.grp ? `<button class="lhint" data-act="toggle" data-id="${oid}">＋ 品物を足す</button>` : !x && !done && MONO_GO[m.id] ? `<button class="lhint" data-act="monoJump" data-k="${key}" data-id="${MONO_GO[m.id][0]}">${MONO_GO[m.id][2]}</button>` : "";
   const cid = key + (fid && byWho(r) ? "|" + fid : ""), cut = !x && !done && cutting("mono"), info = !cut && !!monoInfo(r), btn = info ? ' role="button" tabindex="0" aria-haspopup="dialog"' : "";
   return `<div class="lrow nrow${cut && cutOff(cid) ? " off" : ""}${e.grp ? " grp" : ""}${x ? " child" : ""}" id="${rid}"><div class="lgrid">${e.grp ? "" : (stk && done ? plusBtn : okBtn)(done, "monoDone", `data-k="${key}"${fid ? ` data-f="${fid}"` : ""}${x ? ` data-i="${e.idx}"` : ""}`, e.name)}
-    <span class="lname"${info ? ` data-act="toggle" data-id="mn${key}"` : ""}><span class="lnm${isMark(r) ? " mk" : ""}"${btn}>${esc(e.name)}</span>${sub ? `<small class="lwho">${sub}</small>` : ""}${e.grp ? "" : hint}</span>${e.grp ? hint : ""}
+    <span class="lname"${info ? ` data-act="toggle" data-id="mn${key}"` : ""}><span class="lnm"${btn}>${esc(e.name)}</span>${sub ? `<small class="lwho">${sub}</small>` : ""}${e.grp ? "" : hint}</span>${e.grp ? hint : ""}
     ${cut ? cutRowBtn(cid, e.name) : `<span class="lend" aria-hidden="true"${info ? ` data-act="toggle" data-id="mn${key}"` : ""}></span>`}</div></div>`;
 }
 /* まだ選んでいない候補。持ち歩く物は、見ている人の分だけ */

@@ -1,7 +1,5 @@
-/* 買い足していく物（16a-stock.js）と、題・大切な物の印 */
+/* 買い足していく物（16a-stock.js）と、題 */
 .pagehead:has(h1:only-child) h1{text-align:center}
-/* 備蓄の水・トイレ・食べ物：蛍光ペンの印 */
-.lnm.mk{background:linear-gradient(transparent 22%,#FFE46B 22%);-webkit-box-decoration-break:clone;box-decoration-break:clone;padding:0 3px;margin:0 -3px}
 .mp.got{color:#1D6B35;font-weight:700}.mp.lack{color:#8A5A00;font-weight:700}
 .okb.plus svg{border-color:#2F8A45;background:#E3F1DA}.okb.plus path{stroke:#1D6B35;stroke-width:3}
 .stform{display:grid;grid-template-columns:1fr 1fr;gap:12px}.stform .itf label{font-size:15px;color:var(--ink)}

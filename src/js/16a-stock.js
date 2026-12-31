@@ -11,10 +11,6 @@ splitSet(STOCK_IDS); splitSet(STOCK_NOEXP);
 /* 数の単位（M の unit がない物）と、名前の例 */
 const STOCK_UNIT = {batt:"本", tp:"ロール", tissue:"箱", mask:"枚", sanit:"本", trash:"枚", petbag:"枚", catlit:"袋", upad:"枚", pants:"枚", napkin:"枚"};
 const STOCK_EX = {pack:"白いご飯", alpha:"五目ご飯", can:"さば缶", retort:"カレー", nofire2:"クラッカー", cracker:"乾パン", usual:"ふりかけ", noodle:"うどん", instant:"カップ麺", milk:"缶の粉ミルク", milkliq:"紙パックの液体ミルク", baby:"おかゆ", okayu:"白がゆ", drug:"薬の名前", fdrug:"薬の名前"};
-/* 備蓄の中で、特に大切な水・トイレ・食べ物。名前に、黄色い印を付ける */
-const MARK_IDS = new Set(["water","toilet","pack","alpha","can","retort","nofire2","cracker","usual","noodle","milk","baby","afood","care","devfood"]);
-splitSet(MARK_IDS); MARK_IDS.delete("protbar");
-const isMark = r => r.pl === "s" && MARK_IDS.has(r.m.id);
 const isStock = r => r.pl !== "d" && !r.custom && STOCK_IDS.has(r.m.id);
 const stockKind = r => LIST_IDS.has(r.m.id);   /* 何を備えたか（品名）も聞く物 */
 const unitOf = r => stockKind(r) && r.m.id !== "ors" ? "個" : r.m.unit || STOCK_UNIT[r.m.id] || "個";

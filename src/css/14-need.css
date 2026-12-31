@@ -1,7 +1,8 @@
 /* 備蓄の一番上の、必要な量（16d-need.js） */
 .need{border:2px solid #9CC58B;border-radius:16px;background:#fff;padding:8px 10px 10px;margin:0 0 2px}
-.ndd{display:flex;align-items:center;gap:10px;margin-bottom:8px}.ndl{flex:none;font-size:16px;font-weight:700}
-.need select.nds{flex:1;min-width:0;min-height:44px;height:44px;margin:0;font-size:17px;font-weight:700}
+.ndd{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:8px}.ndl{flex:none;font-size:16px;font-weight:700}
+/* 高さは決めない（決めると、文字の下が切れる）。文字を大きくした時は、下の行に回る */
+.need select.nds{flex:1 1 7em;min-width:7em;min-height:48px;height:auto;margin:0;padding:6px 36px 6px 12px;font-size:17px;font-weight:700;line-height:1.6}
 .ndg{display:grid;grid-template-columns:1fr 1fr;gap:6px}.ndc{background:#F3F8EE;border-radius:10px;padding:5px 8px;min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;column-gap:6px}.ndc.ok{background:#DDF0D3}.ndc.wide{grid-column:1/-1}
 .ndk{font-size:14px;font-weight:700}.ndc b{font-size:19px;line-height:1.4;white-space:nowrap}.ndc b small{font-size:13px;margin-left:1px}.ndc b i{font-style:normal;font-size:14px}
 .ndh{font-size:13px;color:#3F4F45;white-space:nowrap;margin-left:auto}.ndc.ok .ndh{color:#1D6B35;font-weight:700}.ndc:not(.wide) .ndh{flex-basis:100%;text-align:right}

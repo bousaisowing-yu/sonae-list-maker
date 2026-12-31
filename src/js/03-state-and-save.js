@@ -119,7 +119,7 @@ function migrate(o){
   /* 2026-12-31に分けた物（紙とティッシュ、マスクと消毒液）。前の印を、両方に付ける */
   [["tp","tissue"],["mask","sanit"]].forEach(([a, b]) => ["b","s"].forEach(L => { const m = o.mono || {}, x = m[a + "@" + L]; if (x && !m[b + "@" + L]){ m[b + "@" + L] = Object.assign(JSON.parse(JSON.stringify(x)), {items:[], qty:"", exp:"", have:!!x.have || (x.items || []).some(i => i.have)}); } }));
   splitOld(o);
-  RENAMED.forEach(([id, was]) => ["b","s"].forEach(L => (((o.mono || {})[id + "@" + L] || {}).items || []).forEach(x => { if ((x.n || "").trim() === was) x.n = shortName(MONO.find(m => m.id === id).name); })));
+  RENAMED.forEach(([id, was]) => ["d","b","s"].forEach(L => (((o.mono || {})[id + "@" + L] || {}).items || []).forEach(x => { if ((x.n || "").trim() === was) x.n = shortName(MONO.find(m => m.id === id).name); })));
   stockFix(o.mono);
   if (o.housing === "own") o.housing = "own-house";
   if (o.housing === "rent") o.housing = "rent-house";
