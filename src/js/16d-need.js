@@ -32,7 +32,7 @@ function kcalSheet(){
     <div class="stlots"><span class="lbl">備えた食べ物</span>${li.join("") || '<p class="kc0">まだありません</p>'}</div>${late.length ? `<p class="tiny short">期限が切れたので、数えていません：${late.map(esc).join("、")}</p>` : ""}
     ${kcalPanel()}</div>`};
 }
-/* 1人ずつの「カロリーと食事を直す」：その2つだけを、1つの画面に出す。閉じると、カロリーの画面にもどる（2026-12-31に本人が決めた） */
+/* 1人ずつの「変更」：その2つだけを、1つの画面に出す。閉じると、カロリーの画面にもどる（2026-12-31に本人が決めた） */
 const KCAL_ED = "mnkced@"; let KC_Y = 0;
 function kcalEdit(id){
   const i = S.family.findIndex(x => x.id === id.slice(KCAL_ED.length)), m = S.family[i]; if (!m) return null;
