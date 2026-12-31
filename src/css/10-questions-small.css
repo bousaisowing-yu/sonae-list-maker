@@ -40,3 +40,10 @@
 @media (max-width:374px){.wq .rzform .opt span{padding:4px 8px;font-size:14px;gap:6px}}
 /* iPad など、横に広い画面では、少しだけ大きく。広げすぎると、右だけが空く */
 @media (min-width:700px){.wq .wzstep,.wq main,.wq .wznav-in{max-width:440px}}
+/* 普段よく過ごす場所：入れる欄を上に、登録した場所は、その下に1行ずつ、入れた順に並べる */
+.wq .rzform > .field:not(:has(.opts)){display:grid;grid-template-columns:44px 1fr;align-items:center;gap:8px}.wq .rzform > .field:not(:has(.opts)) .lbl{text-align:left}
+.wq .wzreg{gap:4px}.wq .wzreg .wzp{padding:0 4px 0 12px;gap:0;border-width:1.5px;border-radius:12px}.wq .wzreg .wzph{min-height:44px;gap:6px}.wq .wzreg .wzph b{font-size:15.5px;line-height:1.35}
+.wq .wzreg .zdelb{min-width:44px;min-height:44px;padding:0 6px;align-self:center}.wq .wzreg .zdel{margin:0 8px 8px 0}
+.wzreg .new{animation:plnew 1.6s ease-out}@keyframes plnew{0%,40%{background:#FFF1B8}}
+@media (prefers-reduced-motion:reduce){.wzreg .new{animation:none}}
+.wq main > .card > .lbl:has(+ .wzreg){margin:2px 0 -4px}

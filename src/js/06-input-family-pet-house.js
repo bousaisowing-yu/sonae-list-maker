@@ -106,11 +106,14 @@ function listShell(title, lead, items, addAct, addLabel){
     <div class="wzppl">${items}</div>${addAct ? `<button class="btn ghost block" data-act="${addAct}">${addLabel}</button>` : ""}</section></main></div>
     <nav class="wznav" aria-label="閉じる"><div class="wznav-in"><div class="row2 one"><button class="btn" data-act="dzClose">閉じる</button></div></div></nav></div>`;
 }
-const delRow = (id, act) => S.ui.zDel === id ? `<div class="zdel"><span>本当に消しますか？元には戻せません。</span><button class="btn small bad" data-act="${act}" data-id="${id}">消す</button><button class="btn small ghost" data-act="zDelNo">やめる</button></div>` : `<button class="linkbtn bad zdelb" data-act="zDelAsk" data-id="${id}">この${act === "pzDel" ? "ペット" : act === "rzDelPlace" ? "場所" : act === "rzDelRoom" ? "部屋" : "人"}を消す</button>`;
+/* 消す：一覧の行の中に、小さい「消す」（delBtn）だけを出し、押したら、その行の下で確かめる（delRow） */
+const DEL_W = {pzDel:"ペット", rzDelPlace:"場所", rzDelRoom:"部屋"};
+const delBtn = (id, act) => S.ui.zDel === id ? "" : `<button type="button" class="linkbtn bad zdelb" data-act="zDelAsk" data-id="${id}" aria-label="この${DEL_W[act] || "人"}を消す">消す</button>`;
+const delRow = (id, act) => S.ui.zDel === id ? `<div class="zdel"><span>本当に消しますか？元には戻せません。</span><button class="btn small bad" data-act="${act}" data-id="${id}">消す</button><button class="btn small ghost" data-act="zDelNo">やめる</button></div>` : "";
 function pzShell(){
   const z = S.ui.pz, p = S.pets.find(x => x.id === z.who);
   if (!p) return listShell("ペットの情報をくわしく入れる", "入れるペットを選んでください。1匹ずつ、質問に順番に答えていきます。",
-    S.pets.length ? S.pets.map((p, i) => { const g = petStat(p); return `<div class="wzp"><div class="wzph"><b>${esc(petName(p, i))}<small class="dzprog">入力済み ${g.n}／${g.t}</small></b><button type="button" class="wzb" data-act="pzWho" data-id="${p.id}">${g.n ? "続きを入れる" : "入れる"}</button></div>${delRow(p.id, "pzDel")}</div>`; }).join("") : `<p class="small">ペットは入っていません。</p>`, "pzAdd", "＋ ペットを追加する");
+    S.pets.length ? S.pets.map((p, i) => { const g = petStat(p); return `<div class="wzp"><div class="wzph"><b>${esc(petName(p, i))}<small class="dzprog">入力済み ${g.n}／${g.t}${delBtn(p.id, "pzDel")}</small></b><button type="button" class="wzb" data-act="pzWho" data-id="${p.id}">${g.n ? "続きを入れる" : "入れる"}</button></div>${delRow(p.id, "pzDel")}</div>`; }).join("") : `<p class="small">ペットは入っていません。</p>`, "pzAdd", "＋ ペットを追加する");
   const st = pzSteps(p); let j = st.indexOf(z.k); if (j < 0){ j = 0; z.k = st[0]; }
   return stepShell(petName(p, S.pets.indexOf(p)), PZ_T[z.k], pzBody(p, z.k) + askBox([p.id + ":" + z.k]), j, st.length);
 }
@@ -122,8 +125,7 @@ const plKindL = k => ({work:"職場", school:"学校など", nursery:"保育園�
 const plWho = pl => (Array.isArray(pl.whos) ? pl.whos : pl.who ? [pl.who] : []).map(id => S.family.find(x => x.id === id)).filter(Boolean).map(wzLabel).join("・");
 const plName = pl => (pl.label || "").trim() || ((plWho(pl) ? plWho(pl) + "の" : "") + ({work:"職場", school:"学校", nursery:"保育園・幼稚園"}[pl.kind] || "よく行く場所"));
 const plTitle = pl => (plWho(pl) ? plWho(pl) + "の" : "") + plKindL(pl.kind) + ((pl.label || "").trim() ? "：" + pl.label.trim() : "");
-const plForm = () => `<div class="rzform"><b class="sub-h">場所を登録する</b>
-      ${field("種類", `<select id="rzf-kind"><option value="work">職場</option><option value="school">学校など</option><option value="nursery">保育園・幼稚園</option><option value="other">その他の場所</option></select>`)}
+const plForm = () => `<div class="rzform">${field("種類", `<select id="rzf-kind"><option value="work">職場</option><option value="school">学校など</option><option value="nursery">保育園・幼稚園</option><option value="other">その他の場所</option></select>`)}
       ${fieldX("だれの場所ですか", "いくつでも選べます。選ばないと、「家族みんな」の場所になります。", `<div class="opts">${S.family.map(m => `<label class="opt"><input type="checkbox" class="rzf-who" value="${esc(m.id)}"><span>${esc(wzLabel(m))}</span></label>`).join("")}</div>`)}
       ${fieldX("名前", "書かなくても登録できます。", `<input type="text" id="rzf-name" placeholder="例：〇〇商事、△△小学校">`)}
-      <button class="btn block" data-act="rzReg">登録する</button></div>`;
+      <button class="btn block" data-act="rzReg">この場所を登録する</button></div>`;

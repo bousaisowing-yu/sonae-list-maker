@@ -95,9 +95,9 @@ function wizShell(){
     const pl = S.places || [];
     body = `<section class="card stack"><h2 class="wzq">自宅のほかに、${ex("普段よく過ごす場所", "職場・学校・保育園などです。そこでの災害のリスクも、あとで調べられます。")}はありますか？</h2>
       <p class="wzhint"><span class="one1">なければ、「リストを作る」へ。</span></p>
-      ${pl.length ? `<span class="lbl">登録した場所</span>
-      <div class="wzppl">${pl.map(x => `<div class="wzp on"><div class="wzph"><b>${esc(plTitle(x))}</b></div>${delRow(x.id, "rzDelPlace")}</div>`).join("")}</div>` : ""}
       ${plForm()}
+      ${pl.length ? `<span class="lbl">登録した場所</span>
+      <div class="wzppl wzreg" aria-live="polite">${pl.map(x => `<div class="wzp on" data-pl="${x.id}"><div class="wzph"><b>${esc(plTitle(x))}</b>${delBtn(x.id, "rzDelPlace")}</div>${delRow(x.id, "rzDelPlace")}</div>`).join("")}</div>` : ""}
     </section>`;
   }
   if (st === wzOrder()[wzOrder().length - 1]) next = "リストを作る";

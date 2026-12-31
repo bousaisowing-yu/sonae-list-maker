@@ -40,6 +40,8 @@ function exTidy(root){
     });
     const same = (a, b) => { a = a.replace(/[？?、。\s]/g, ""); b = b.replace(/[？?、。\s]/g, ""); return a === b || a.endsWith(b); };
     const l0 = labs[0] || card.querySelector(".rkqh"); [l0, card.querySelector(".rkqh b")].filter(Boolean).forEach(l => { const u = (l.textContent.match(/（(kcal|ml)）$/) || [])[0] || ""; if (!same(l.textContent.replace(u, ""), h.textContent)) return; h.textContent += u; (T.get(l) || []).forEach(x => add(h, x)); T.delete(l); (l.closest(".rkqh") || l).classList.add("vh"); });
+    /* 名前が短く、入れる所が1つだけの欄は、名前を左、入れる所を右に、1行で並べる（src/css/13-input-small.css） */
+    card.querySelectorAll(".field").forEach(f => { const c = [...f.children].filter(x => !x.hidden), l = c[0]; if (c.length === 2 && l.matches(".lbl:not(.vh)") && l.textContent.replace(/[\u200b\u2060]/g, "").length <= 7 && c[1].matches("select,input,.agebox")) f.classList.add("inl"); });
     T.forEach((xs, l) => { if (xs.length) l.innerHTML = ex(l.textContent, xs.join("\n")); });
   });
 }
