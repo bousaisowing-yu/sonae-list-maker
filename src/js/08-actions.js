@@ -129,6 +129,7 @@ async function copyText(tx){ let ok = false; try{ await navigator.clipboard.writ
   if (!ok){ const el = document.getElementById("asktext"), g = getSelection(), r = document.createRange(); if (el){ r.selectNodeContents(el); g.removeAllRanges(); g.addRange(r); try{ ok = document.execCommand("copy"); }catch(e){} } }
   toast(ok ? "コピーしました" : "文を長押しして、コピーしてください"); }
 const ACT = {
+  tell: () => tellApp(),
   askCopy: () => copyText(askText()),
   wzNext: t => { const st = S.ui.wiz, o = wzOrder(), j = o.indexOf(st); if (st === 1 && !S.family.length) return;
     if (st === 5) S.ui.wzLater = {5:!!(t && t.dataset.later)};
