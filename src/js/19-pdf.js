@@ -57,19 +57,22 @@ const riskCells = () => allPlaces().map(p => { const l = landOf(p.id), pn = (l.p
 const mlBox = on => `<i class="ml-ck">${on ? "✓" : ""}</i>`;
 function mlItem(e){
   const r = e.r, m = r.m || {}, st = rowSt(r), name = e.item && e.name !== shortName(r.name) ? r.name + "：" + e.name : e.name;
+  /* メモ。持ち歩く物は、人ごとに書ける */
+  const ml = t => t ? `<span class="ml-memo">メモ：${esc(t)}</span>` : "", me = e.item ? "" : memoOf(r, "");
+  if (e.grp) return `<div class="ml-it"><span class="ml-nm">${esc(name)}${ml(me)}</span></div>`;
   /* 持ち歩く物は、人ごとにチェックする */
-  if (byWho(r) && !e.item) return `<div class="ml-it"><span class="ml-nm">${esc(name)}<span class="ml-who">${whoIds(r).map(id => `<span>${mlBox(whoHave(st, id))}${esc((r.elig.find(x => x[0] === id) || [])[1] || "")}</span>`).join("")}</span></span></div>`;
+  if (byWho(r) && !e.item) return `<div class="ml-it"><span class="ml-nm">${esc(name)}<span class="ml-who">${whoIds(r).map(id => `<span>${mlBox(whoHave(st, id))}${esc((r.elig.find(x => x[0] === id) || [])[1] || "")}${memoOf(r, id) ? "（" + esc(memoOf(r, id)) + "）" : ""}</span>`).join("")}</span>${ml(me)}</span></div>`;
   const have = e.item ? !!(rowItems(r)[e.idx] || {}).have : rowHave(r);
   const tgt = !e.item && !e.qty && r.pl !== "d" && (m.q || QTY_IDS.has(m.id)) ? monoQty(m, r.pl) : "";
   const q = [e.qty || (tgt ? "目安 " + tgt + (m.unit || "") + (isMilk(m.id) ? "（粉ミルクと液体ミルクを合わせて）" : "") : ""), e.exp ? "期限 " + shortYm(e.exp) : ""].filter(Boolean).join("　");
-  return `<div class="ml-it">${mlBox(have)}<span class="ml-nm">${esc(name)}</span>${q ? `<span class="ml-q">${esc(q)}</span>` : ""}</div>`;
+  return `<div class="ml-it">${mlBox(have)}<span class="ml-nm">${esc(name)}${ml(me)}</span>${q ? `<span class="ml-q">${esc(q)}</span>` : ""}</div>`;
 }
 /* hidden data-ml の所は、ページの一番上に来た時だけ見せる（paginate で外す）。どこの続きか、分かるように */
 function blocksMono(){
   const B = [], known = CATS.map(c => c[0]);
   B.push(`<div class="ml-top">${stamp()} 作成　／　そろえたら、□にチェックを入れます。</div>`);
   PLACES.forEach(([pl, n]) => {
-    const ents = monoListEntries(activeRows().filter(r => r.pl === pl), "", true).filter(e => !e.grp);
+    const ents = monoListEntries(activeRows().filter(r => r.pl === pl), "", true).filter(e => !e.grp || memoOf(e.r, ""));
     const bl = CATS.concat([["", "その他"]]).flatMap(([ck, cn]) => {
       const es = ents.filter(e => ck ? e.r.cat === ck : !known.includes(e.r.cat));
       return es.length ? pChunks(es, 6).map((ch, i) => `<div class="pp-cat${i ? " ml-cont" : ""}"><div class="pp-catt"${i ? " hidden data-ml" : ""}><span hidden data-ml>${esc(n)}：</span>${esc(cn)}${i ? "（つづき）" : ""}</div><div class="ml-2c">${ch.map(mlItem).join("")}</div></div>`) : []; });

@@ -46,10 +46,11 @@ function stockSum(r, f){
 const stockGoal = r => stockKind(r) || r.pl === "d" ? 0 : monoQty(r.m, r.pl) || 0;
 const fmtN = n => Number(n).toLocaleString("ja-JP");
 /* 行の右に出す言葉 */
-function stockGot(r, f){
+/* memo：自分のメモがある時は、アプリの目安との差（あと）は出さない */
+function stockGot(r, f, memo){
   const s = stockSum(r, f), g = stockGoal(r), u = unitOf(r), mp = (c, t) => `<span class="mp ${c}">${t}</span>`; if (!s.n) return "";
   if (s.late) return mp("ex2", "期限切れ");
-  return mp("got", "✓ " + (s.sum ? fmtN(s.sum) + u : "備えた")) + (g && s.sum && s.sum < g ? mp("lack", "あと" + fmtN(Math.round((g - s.sum) * 10) / 10) + u) : "");
+  return mp("got", "✓ " + (s.sum ? fmtN(s.sum) + u : "備えた")) + (!memo && g && s.sum && s.sum < g ? mp("lack", "あと" + fmtN(Math.round((g - s.sum) * 10) / 10) + u) : "");
 }
 /* 1回分を足す。名前と期限とカロリーが同じ物が前にあれば、そこに数を足す */
 function stockAdd(r, d, quiet){

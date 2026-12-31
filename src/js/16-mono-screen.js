@@ -66,13 +66,18 @@ function monoCard(r){
 /* 押す所の役割（2026-12-31に本人が決めた）：名前＝どんな物かを見るだけ（"mn"＋key）。丸＝登録。何を・いくつ・期限を入れ、あとから直すのも、消すのも、丸から（"me"＋key、1回分は "mi"＋key|番号） */
 /* 名前を押した時の中身。説明を足す時は、ここに足す */
 const monoInfo = r => r.custom ? `<p class="kwhy">自分で追加した物。</p><button type="button" class="btn small ghost" data-act="toggle" data-id="mr${r.key}">記録することを変える</button>` : [r.m.why ? `<p class="kwhy">${esc(r.m.why)}</p>` : "", monoParts(r).extra, goalHtml(r), MONO_GO[r.m.id] ? `<button type="button" class="btn small ghost" data-act="monoJump" data-k="${r.key}" data-id="${MONO_GO[r.m.id][0]}">${MONO_GO[r.m.id][1]}</button>` : ""].join("");
+/* 自由に書けるメモ（「12個そろえる」など、これからの目当て。2026-12-31に本人が決めた）。備えた数とは別の物なので、合計や「あと」には使わない。
+   持ち歩く物は人ごとに S.mono[key].memos[人の id]、ほかは S.mono[key].memo。書いた分は「これから備える」の名前の横に出る */
+const memoFid = r => byWho(r) && S.family.length && S.ui.mper !== "all" ? (S.family.find(f => f.id === S.ui.mper) || S.family[0]).id : "";
+const memoOf = (r, f) => String((f && byWho(r) ? (rowSt(r).memos || {})[f] : rowSt(r).memo) || "").trim();
+const memoBox = r => { const f = memoFid(r); return `<label class="field memof"><span class="lbl">メモ</span>${tx("mono." + r.key + (f ? ".memos." + f : ".memo"), "例：12個", "text", 'maxlength="40" autocomplete="off" enterkeyhint="done"')}<small>書いたメモは、一覧の名前の横に出ます。</small></label>`; };
 function monoSheet(id){
   if (id === KCAL_ID) return kcalSheet();
   if (id.startsWith(KCAL_ED)) return kcalEdit(id);
   if (isAddId(id)) return monoAddSheet(id);
   const {k, r, x} = popAt(id), i = id.split("|")[1]; if (!r || (i !== undefined && !x)) return null;
   if (id.startsWith("mr")) return r.custom ? recSheet(r) : null;
-  if (id.startsWith("mn")){ const h = monoInfo(r); return h ? {name:r.name, body:`<div class="lrow stack">${h}</div>`} : null; }
+  if (id.startsWith("mn"))return {name:r.name, body:`<div class="lrow stack">${memoBox(r)}${monoInfo(r)}</div>`};
   if (!x || !itemHave(r, x)) return askSheet(r, x, id);
   if (x){ const on = itemHave(r, x); return {name:(x.n || "").trim() || r.name, body:`<div class="lrow stack">${itemEditInputs(r, x, +i)}<div class="lact">${on ? `<button class="linkbtn" data-act="toggle" data-id="me${k}">＋ 買い足した分を入れる</button>` : ""}<button class="linkbtn bad" data-act="stockDel" data-k="${k}" data-i="${i}">この分を消す</button></div></div>`, foot:on ? "" : `<button type="button" class="btn" data-act="regOk" data-k="${k}" data-i="${i}">備えた</button>`}; }
   return null;
@@ -138,9 +143,9 @@ function monoListRow(e, fid){
   const oid = "me" + key, rid = x ? "lc-" + kid + "-" + e.idx : "lr-" + kid, done = x ? itemHave(r, x) : rowDone(r, fid), stk = !x, got = stk ? stockGot(r, fid) : "";
   const slim = !e.grp;   /* 品物は、名前と、数・期限だけを、1行に出す */
   const mp = v => v ? `<span class="mp">${esc(v)}</span>` : "", tgt = done || e.grp || x || LIST_IDS.has(m.id) ? 0 : monoQty(m, r.pl);
-  const sub = got ? got : e.grp ? "" : [mp(fid ? "" : e.who), mp(e.qty), mp(slim ? "" : e.kcal), mp(slim ? "" : e.ml), !e.qty && tgt ? mp("目安 " + tgt.toLocaleString("ja-JP") + (m.unit || "")) : "", expTxt(e.exp, slim)].join("");
+  const me = stk ? memoOf(r, fid) : "", sub = me ? `<span class="mp memo"><i>メモ</i>${esc(me)}</span>` + stockGot(r, fid, true) + (e.grp || got ? "" : expTxt(e.exp, slim)) : got ? got : e.grp ? "" : [mp(fid ? "" : e.who), mp(e.qty), mp(slim ? "" : e.kcal), mp(slim ? "" : e.ml), !e.qty && tgt ? mp("目安 " + tgt.toLocaleString("ja-JP") + (m.unit || "")) : "", expTxt(e.exp, slim)].join("");
   const hint = e.grp ? `<button class="lhint" data-act="toggle" data-id="${oid}">＋ 品物を足す</button>` : !x && !done && MONO_GO[m.id] ? `<button class="lhint" data-act="monoJump" data-k="${key}" data-id="${MONO_GO[m.id][0]}">${MONO_GO[m.id][2]}</button>` : "";
-  const cid = key + (fid && byWho(r) ? "|" + fid : ""), cut = !x && !done && cutHere(r), info = !cut && !!monoInfo(r), btn = info ? ' role="button" tabindex="0" aria-haspopup="dialog"' : "";
+  const cid = key + (fid && byWho(r) ? "|" + fid : ""), cut = !x && !done && cutHere(r), info = !cut, btn = info ? ' role="button" tabindex="0" aria-haspopup="dialog"' : "";
   return `<div class="lrow nrow${cut && cutOff(cid) ? " off" : ""}${e.grp ? " grp" : ""}${x ? " child" : ""}" id="${rid}"><div class="lgrid">${e.grp ? "" : (stk && done ? plusBtn : okBtn)(done, "monoDone", `data-k="${key}"${fid ? ` data-f="${fid}"` : ""}${x ? ` data-i="${e.idx}"` : ""}`, e.name)}
     <span class="lname"${info ? ` data-act="toggle" data-id="mn${key}"` : ""}><span class="lnm"${btn}>${esc(e.name)}</span>${sub ? `<small class="lwho">${sub}</small>` : ""}${e.grp ? "" : hint}</span>${e.grp ? hint : ""}
     ${cut ? cutRowBtn(cid, e.name) : `<span class="lend" aria-hidden="true"${info ? ` data-act="toggle" data-id="mn${key}"` : ""}></span>`}</div></div>`;
