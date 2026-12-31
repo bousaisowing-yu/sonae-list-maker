@@ -567,5 +567,5 @@ function kIn(it){
 
 /* 「備えるコト」「備えるモノ」の題は、本人が作った木の看板の絵（2026-12-31）。題の文字は、読み上げのために残す */
 const TITLE_IMG = {koto:"data:image/webp;base64,{{img:title/koto.webp}}", mono:"data:image/webp;base64,{{img:title/mono.webp}}"};
-const pageSign = (k, t) => `<div class="pagesign"><h1><img src="${TITLE_IMG[k]}" width="820" height="202" alt=""><span class="vh">${t}</span></h1></div>`;
+const pageSign = (k, t) => `<div class="pagesign"><h1><img src="${TITLE_IMG[k]}" width="1240" height="306" alt=""><span class="vh">${t}</span></h1></div>`;
 const pageHead = (t, d) => `<div class="pagehead"><h1>${t}</h1>${d ? `<p>${d}</p>` : ""}</div>`;
