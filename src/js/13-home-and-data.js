@@ -87,7 +87,7 @@ function quickPanel(){
   const btn = (pl, nm) => { const ms = monoStats(pl); return `<button class="btn ghost block mjump" data-act="gotolist" data-tab="mono" data-mtab="${pl}"><span>${nm}</span><small>${ms.d} / ${ms.n}</small></button>`; };
   h += `<section class="card stack qf"><h2 class="band">まず備えるモノ</h2>
     <div class="sumbox"><b>量の目安（備蓄・${days}日分・${n}人分）</b><br>飲料水：${q("water")}L　携帯トイレ：${q("toilet")}回分</div>
-    <details class="qhelp"><summary>量の考え方</summary><p class="tiny muted">1人1日、水3L・携帯トイレ5回。乳児は、おむつなので、トイレの人数に入れていません。</p></details>
+    <details class="qhelp"><summary>量の考え方</summary><p class="tiny muted">1人1日、水3L・携帯トイレ5回。新生児と乳児は、おむつなので、トイレの人数に入れていません。</p></details>
     <div class="jumpgrid1">${btn("d", "普段持ち歩くもの")}${btn("b", "非常持ち出し袋")}${btn("s", "備蓄")}</div></section>`;
   return h;
 }

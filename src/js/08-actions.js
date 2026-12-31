@@ -28,6 +28,8 @@ function bdCheck(r){
   if (dt > new Date()) return {ok: false, msg: "未来の日付です"};
   return {ok: true, str: r.y + "-" + String(mo).padStart(2, "0") + "-" + String(d).padStart(2, "0")};
 }
+/* 1歳半になる前の子の年代。28日たつ前は新生児、1歳になる前は乳児、1歳からは幼児。1歳からでも、もう乳児で入れてある人は、中身が変わらないように、そのまま */
+const ageBaby = (f, y, m, d, mo) => { const n = new Date(), days = Math.round((new Date(n.getFullYear(), n.getMonth(), n.getDate()) - new Date(y, m - 1, d)) / 864e5); return days < 28 ? "nb" : ["milk", "wean"].includes(f.age) && f.ageSet !== false ? f.age : mo < 12 ? "wean" : "toddler"; };
 function birthApply(f, i, bs){
   f.birth = bs;
   document.querySelectorAll(`[data-ageof="${i}"]`).forEach(n => n.textContent = ageText(bs));
@@ -36,7 +38,7 @@ function birthApply(f, i, bs){
   if (b){
     const n = new Date(); let mo = (n.getFullYear() - +b[1]) * 12 + (n.getMonth() + 1 - +b[2]); if (n.getDate() < +b[3]) mo--;
     if (mo >= 0){
-      const y = Math.floor(mo / 12), a = mo < 18 ? (["milk", "wean"].includes(f.age) && f.ageSet !== false ? f.age : "") : y < 6 ? "toddler" : y < 12 ? "child" : y < 18 ? "teen" : y < 65 ? "adult" : "senior";
+      const y = Math.floor(mo / 12), a = mo < 18 ? ageBaby(f, +b[1], +b[2], +b[3], mo) : y < 6 ? "toddler" : y < 12 ? "child" : y < 18 ? "teen" : y < 65 ? "adult" : "senior";
       if (a && (f.age !== a || f.ageSet === false)){ f.age = a; applyAge(f); }
       const sel = document.querySelector(`select[data-agepick="${i}"]`); if (sel && f.ageSet) sel.value = f.age;
     }
@@ -353,15 +355,15 @@ document.addEventListener("change", e => { const t = e.target; if (!t || !t.matc
 
 /* 年代を、利用者が選んだ時だけ、「選んだ」ことにする（選ぶまでは、大人として数える） */
 function applyAge(f){ f.ageSet = true;
-  if (["milk", "wean", "toddler"].includes(f.age)){ f.cares = f.cares || {}; if (!f.cares.infant){ f.cares.infant = true; f.infantAuto = true; } }
+  if (INF.includes(f.age)){ f.cares = f.cares || {}; if (!f.cares.infant){ f.cares.infant = true; f.infantAuto = true; } }
   else if (f.infantAuto){ if (f.cares) f.cares.infant = false; f.infantAuto = false; }
   if (f.age === "senior"){ f.cares = f.cares || {}; if (!f.cares.senior){ f.cares.senior = true; f.seniorAuto = true; } }
   else if (f.seniorAuto){ if (f.cares) f.cares.senior = false; f.seniorAuto = false; } }
 document.addEventListener("change", e => { const t = e.target; if (!t || !t.matches || !t.matches("select[data-agepick]")) return; const f = S.family[+t.dataset.agepick]; if (!f || !t.value) return; f.age = t.value; applyAge(f); save(); render(); });
-/* 生年月日を入れたら、年代を自動で選ぶ（乳児の「母乳・ミルク」と「離乳食」は、自分で選ぶ） */
+/* 生年月日を入れたら、年代を自動で選ぶ */
 document.addEventListener("change", e => { const t = e.target; if (!t || !t.matches || !t.matches("input[type=date][data-p]")) return; const mb = t.dataset.p.match(/^family\.(\d+)\.birth$/); if (!mb) return; const f = S.family[+mb[1]], b = /^(\d{4})-(\d{2})-(\d{2})$/.exec(t.value || ""); if (!f || !b) return;
   const n = new Date(); let mo = (n.getFullYear() - +b[1]) * 12 + (n.getMonth() + 1 - +b[2]); if (n.getDate() < +b[3]) mo--; if (mo < 0) return;
-  const y = Math.floor(mo / 12), a = mo < 18 ? (["milk", "wean"].includes(f.age) && f.ageSet !== false ? f.age : "") : y < 6 ? "toddler" : y < 12 ? "child" : y < 18 ? "teen" : y < 65 ? "adult" : "senior";
+  const y = Math.floor(mo / 12), a = mo < 18 ? ageBaby(f, +b[1], +b[2], +b[3], mo) : y < 6 ? "toddler" : y < 12 ? "child" : y < 18 ? "teen" : y < 65 ? "adult" : "senior";
   if (a && (f.age !== a || f.ageSet === false)){ f.age = a; applyAge(f); }
   save();
   /* 日付を選んでいる途中で画面を描き直すと、カレンダーが消える。ここでは描き直さず、日付の欄から離れた時に描き直す */

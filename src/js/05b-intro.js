@@ -1,24 +1,49 @@
 /* ===== はじめの説明（始める前の3画面） ===== */
 /* 初めて開いた時に、「始める」のページの代わりに出す。1画面に、伝えることは1つ。最後の「始める」で、質問に進む。
    一度「始める」か「とばす」を押した人には出さない（S.ui.introSeen）。「使い方」から、もう一度見られる。
-   画面の見た目が変わっても直さなくていいように、アプリの画面の写しは入れない */
+   画面の絵は、アプリと同じ部品から作る（introPic） */
 let INTRO = 0, INTRO_BACK = false; /* 今の画面（0〜2）と、「使い方」から開いたか。保存しない */
 const introOn = () => INTRO_BACK || (S.ui.wiz === 0 && !S.ui.introSeen);
-const introPages = () => [
-  [`<span class="nw">わが家に合わせた</span><br><span class="hl">備えが作れます</span>`,
+/* 説明の中の絵：備えるモノ・備えるコトの画面を、例の家族で本当に描いて、要る所だけを切り出す。
+   アプリと同じ部品なので、一覧や「追加する」の見た目を変えると、ここも一緒に変わる。押しても動かない（inert）。
+   切り出す所の名前（.vtabs .lsec .lrow .kcard .other .obox）を変えたら、ここも直す（test/check.cjs でも確かめている） */
+let IN_PIC = {};
+function introPic(name){
+  if (IN_PIC[name]) return IN_PIC[name];
+  const bak = S, tpl = document.createElement("template"), box = tpl.content, $ = q => [...box.querySelectorAll(q)];
+  try {
+    S = migrate(merge(defaults(), {merged1:true, family:[{id:"in1", age:"adult", cares:{}, conds:[]}, {id:"in2", age:"adult", cares:{}, conds:[]}, {id:"in3", age:"child", cares:{}, conds:[]}]}));
+    syncCare(); autoStar(); S.ui.wiz = null;
+    if (name === "list"){
+      S.ui.tab = "mono"; S.ui.mtab = "b"; S.ui.cut = {kind:"mono", off:{}}; S.ui.open = {otherm:true}; tpl.innerHTML = screenMono();
+      const gid = $(".other .obtn")[0].dataset.id; S.ui.open[gid] = true; tpl.innerHTML = screenMono();
+      const sec = $(".vpanel > .lsec").find(e => e.matches(".cat-hyg")) || $(".vpanel > .lsec")[0], add = $(".other .obtn").find(b => b.dataset.id === gid).closest(".obox");
+      $(".vpanel > .lsec").forEach(e => e !== sec && e.remove()); [...sec.querySelectorAll(".lrow")].slice(0, -2).forEach(e => e.remove());
+      $(".cutb").forEach(e => e.remove()); [...add.parentNode.children].forEach(e => e !== add && e.remove()); [...add.querySelectorAll(".lrow")].slice(1).forEach(e => e.remove());
+      box.querySelectorAll(".lsec h3 small, .obtn").forEach(e => e.remove());
+    } else {
+      ["kimeru", "talk"].forEach(id => { S.todo[id] = {st:3}; }); S.ui.tab = "koto"; S.ui.kdone = true; tpl.innerHTML = screenKoto(); $(".kcard").slice(2).forEach(e => e.remove());
+    }
+    $("[id]").forEach(e => e.removeAttribute("id")); $("[data-act]").forEach(e => e.removeAttribute("data-act")); $("[tabindex]").forEach(e => e.removeAttribute("tabindex"));
+    IN_PIC[name] = `<div class="inpic" role="img" aria-label="${name === "list" ? "一覧の絵。いらないモノは「はずす」、足りないモノは「追加」を押します" : "備え完了の一覧の絵"}"><div inert aria-hidden="true">${box.querySelector(".vwrap").outerHTML}</div></div>`;
+  } finally { S = bak; }
+  return IN_PIC[name];
+}
+const introPages = [
+  () => [`<span class="nw">わが家に合わせた</span><br><span class="hl">備えが作れます</span>`,
     WZ_MK + `<p class="wzlead">質問に答えるだけ。<span class="min"><b>約3分</b></span></p><img class="wzfam" src="data:image/webp;base64,${WZ_FAM}" alt="">`],
-  [`<span class="nw">リストは、自分で</span><br><span class="hl">変えられます</span>`,
-    `<div class="inch"><div><i aria-hidden="true">－</i><p>いらない物は、<b>はずす</b></p></div><div class="add"><i aria-hidden="true">＋</i><p>足りない物は、<b>足す</b></p></div></div><p class="wzlead">迷った時は、<br>防災Sowingに相談できます。</p>`],
-  [`<span class="nw">備えるたびに、</span><br><span class="hl">防災の種が育ちます</span>`,
-    `<div class="inseed">${[0, 6, 14].map(n => `<img src="${SEED_ART[n]}" alt="${esc(SEED_ST[n].n)}の絵">`).join(`<i aria-hidden="true">›</i>`)}</div><p class="wzlead">備えができたら、印をつけます。<br>少しずつで、大丈夫です。</p>`]
+  () => [`<span class="nw">リストは、自分で</span><br><span class="hl">変えられます</span>`,
+    introPic("list")],
+  () => [`<span class="nw">備えるたびに、</span><br><span class="hl">防災の種が育ちます</span>`,
+    introPic("done") + `<p class="wzlead">できたら、チェック。</p><div class="inseed">${[0, 6, 14].map(n => `<img src="${SEED_ART[n]}" alt="${esc(SEED_ST[n].n)}の絵">`).join(`<i aria-hidden="true">›</i>`)}</div>`]
 ];
 function introShell(){
-  const P = introPages(), n = INTRO, last = n === P.length - 1;
+  const P = introPages, n = INTRO, pg = P[n](), last = n === P.length - 1;
   return `<div class="wz wzbg wz0 intro"><div class="wrap">
     ${saveBar("hero")}
     ${heroBand()}
     <main class="stack"><section class="card wzintro in${n}" aria-label="説明 ${n + 1}／${P.length}">
-      <h2 class="wzt">${P[n][0]}</h2>${P[n][1]}
+      <h2 class="wzt">${pg[0]}</h2>${pg[1]}
       <button class="btn wzgo" data-act="inNext"><span>${!last ? "次へ" : INTRO_BACK ? "使い方にもどる" : "始める"}</span><i aria-hidden="true">›</i></button>
     </section>
     <div class="indots" aria-hidden="true">${P.map((_, j) => `<i class="${j === n ? "on" : ""}"></i>`).join("")}</div>

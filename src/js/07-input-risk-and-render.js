@@ -271,9 +271,9 @@ function render(keep){
 }
 const SCR = {};
 /* 家族は、高齢者から、年が上の順に並べる（同じ年代は、いまの順のまま） */
-const AGE_ORDER = ["senior","adult","teen","child","toddler","wean","milk"], AGE_ASK = AGE_ORDER.filter(k => k !== "milk");
+const AGE_ORDER = ["senior","adult","teen","child","toddler","wean","milk","nb"], AGE_ASK = AGE_ORDER.filter(k => k !== "milk");
 /* 画面で同じ年代に見える人（乳児は、milk と wean を1つに数える） */
-const ageSame = (a, b) => a === b || (INF0.includes(a) && INF0.includes(b));
+const ageSame = (a, b) => a === b || (["milk","wean"].includes(a) && ["milk","wean"].includes(b));
 const sortFamily = () => { S.family.sort((a, b) => AGE_ORDER.indexOf(a.age) - AGE_ORDER.indexOf(b.age)); };
 function go(tab, anchor){
   KM = null; closePops(); SH_Y = null;

@@ -3,19 +3,21 @@ const APP_NAME = "わが家の備えリストメーカー";
 const ORG = "特定非営利活動法人 防災Sowing";
 const sl = q => "https://www.google.com/search?q=" + encodeURIComponent(q);
 
-const INF = ["milk","wean","toddler"];
-const INF0 = ["milk","wean"];
-/* 乳児は、画面では1つ。中では、母乳・ミルクだけの milk（351までに入れた人）と、離乳食も食べる wean に分かれている。新しく入れる人は wean（ミルクも離乳食も出る） */
-const AGES = [["milk","新生児・乳児"],["wean","新生児・乳児"],["toddler","幼児"],["child","小学生"],["teen","中学生・高校生"],["adult","大人"],["senior","高齢者"]];
+const INF = ["nb","milk","wean","toddler"];
+const INF0 = ["nb","milk","wean"];
+/* 年齢の区切りは、母子保健法 第6条に合わせる（新生児＝生まれて28日たつ前、乳児＝1歳になる前、幼児＝1歳から小学校に入る前）。
+   乳児は、画面では1つ。中では、母乳・ミルクだけの milk（351までに入れた人）と、離乳食も食べる wean に分かれている。新しく入れる乳児は wean。新生児は nb（ミルクだけ。離乳食は出さない）。
+   358までは「新生児・乳児」が1つで、中は wean か milk。だれが新生児かは分からないので、そのまま乳児として残す */
+const AGES = [["nb","新生児"],["milk","乳児"],["wean","乳児"],["toddler","幼児"],["child","小学生"],["teen","中学生・高校生"],["adult","大人"],["senior","高齢者"]];
 /* 年代の下線を押すと出る説明 */
-const AGE_X = {wean:"生まれてから、1歳半ごろまでの子です。", toddler:"1歳半ごろから、小学校に入る前までの子です。", adult:"大学生くらいの年から、64歳までの人です。", senior:"65歳以上の人です。"};
-const AGE_SHORT = {milk:"新生児・乳児",wean:"新生児・乳児",toddler:"幼児",child:"小学生",teen:"中高生",adult:"大人",senior:"高齢者"};
-const CARES = [["infant","新生児・乳児"],["toddler","幼児"],["pregnant","妊婦"],["senior","高齢者"],["mobility","歩くのに助けがいる（車いす・杖・足腰が弱い）"],["vision","目が見えにくい"],["hearing","耳が聞こえにくい"],["medical","医療ケアが必要"],["internal","内部障害・難病"],["injury","けがや病気で動けない・体調が不安定"],["allergy","アレルギー（食べ物・薬）"],["dev","発達障害"],["autism","自閉症"],["mental","精神障害"],["cogn","状況の理解や判断に助けがいる（認知症・知的障害など）"],["pet","ペット"]];
+const AGE_X = {nb:"生まれてから、28日たつ前までの赤ちゃんです。", wean:"生まれて28日たってから、1歳になる前までの子です。", toddler:"1歳から、小学校に入る前までの子です。離乳食やミルクがまだいる時は、わが家のデータの「食べるもの」で選べます。", adult:"大学生くらいの年から、64歳までの人です。", senior:"65歳以上の人です。"};
+const AGE_SHORT = {nb:"新生児",milk:"乳児",wean:"乳児",toddler:"幼児",child:"小学生",teen:"中高生",adult:"大人",senior:"高齢者"};
+const CARES = [["infant","赤ちゃん"],["toddler","幼児"],["pregnant","妊婦"],["senior","高齢者"],["mobility","歩くのに助けがいる（車いす・杖・足腰が弱い）"],["vision","目が見えにくい"],["hearing","耳が聞こえにくい"],["medical","医療ケアが必要"],["internal","内部障害・難病"],["injury","けがや病気で動けない・体調が不安定"],["allergy","アレルギー（食べ物・薬）"],["dev","発達障害"],["autism","自閉症"],["mental","精神障害"],["cogn","状況の理解や判断に助けがいる（認知症・知的障害など）"],["pet","ペット"]];
 const CARES_PICK = CARES.filter(c => c[0] !== "pet");
 /* 基本の答えや、アレルギーの「あり」から自動で決まるもの。「必要な配慮」の一覧には出さない */
 const CARES_AUTO = ["infant","toddler","pregnant","senior","allergy"];
 const CARES_SHOW = CARES_PICK.filter(c => !CARES_AUTO.includes(c[0]));
-const CARE_TAG = {injury:"けが・病気",cogn:"理解・判断",infant:"新生児・乳児",toddler:"幼児",senior:"高齢者",mobility:"移動",vision:"視覚",hearing:"聴覚",allergy:"アレルギー",medical:"医療ケア",pregnant:"妊婦",foreign:"外国人",pet:"ペット",dev:"発達障害",autism:"自閉症",mental:"精神障害",internal:"内部障害・難病"};
+const CARE_TAG = {injury:"けが・病気",cogn:"理解・判断",infant:"赤ちゃん",toddler:"幼児",senior:"高齢者",mobility:"移動",vision:"視覚",hearing:"聴覚",allergy:"アレルギー",medical:"医療ケア",pregnant:"妊婦",foreign:"外国人",pet:"ペット",dev:"発達障害",autism:"自閉症",mental:"精神障害",internal:"内部障害・難病"};
 /* 防災Sowingの公式LINEで相談できること。on は、今「分からない」を選んでいるか。at は、どの入力の画面のことか */
 const askRoom = r => ["寝室","リビング","居間","ダイニング","キッチン","台所","子ども部屋","和室","洋室","玄関","廊下","階段","トイレ","洗面所","浴室","書斎","納戸"].find(w => (r.name || "").includes(w)) || "部屋";
 const askText = () => "わが家の備えリストメーカーを使っています。\n下記について、相談です。\n\n" + [...new Set(askTopics().map(x => "・" + (x.c || x.t)))].join("\n") + "\n\nよろしくお願いします。";
@@ -74,7 +76,7 @@ const KCAL_REF = {
 };
 /* 食べるもの（家族ごと）。何も選ばなければ、年代から決める */
 const EATS = [["milk","母乳・ミルク"],["wean","離乳食"],["toddler","幼児食"],["allergy","アレルギー対応食"],["care","介護食・嚥下食"],["diet","治療食"],["usual","ふつうの食事"]];
-const EATS_DEF = {milk:["milk"], wean:["milk","wean"], toddler:["toddler"]};
+const EATS_DEF = {nb:["milk"], milk:["milk"], wean:["milk","wean"], toddler:["toddler"]};
 const eatsPicked = f => EATS.filter(([k]) => (f.eats || {})[k]).map(e => e[0]);
 const eatsOf = f => { const p = eatsPicked(f); return p.length ? p : (EATS_DEF[f.age] || ["usual"]).concat((f.cares || {}).allergy ? ["allergy"] : []); };
 const eatsName = k => (EATS.find(e => e[0] === k) || ["", k])[1];
@@ -214,7 +216,7 @@ M("can","缶詰","food","s","h","開けてすぐ食べられる。加熱がい�
 M("retort","レトルト食品・そのまま食べられる食品","food","s","h","温める場所や機械がなくても食べられる物が必要。カップ麺はお湯がないと使えない。");
 M("cracker","乾パン・ビスケット・チョコ","food","bs","h","火も水もいらない。持ち出し袋に入れやすい。");
 M("usual","普段食べ慣れた食品","food","s","m","普段の食事に近いと安心できる。ローリングストックで入れ替える。");
-M("milk","粉ミルク・液体ミルク","food","bs","h","乳児は母乳以外の栄養が必要になることがある。液体ミルクは、湯がなくてもそのまま飲める。",["infant"],{unit:"ml",q:"milk"});
+M("milk","粉ミルク・液体ミルク","food","bs","h","赤ちゃんは母乳以外の栄養が必要になることがある。液体ミルクは、湯がなくてもそのまま飲める。",["infant"],{unit:"ml",q:"milk"});
 M("bottle","使い捨て哺乳瓶","food","bs","h","水が使えず洗えなくても授乳できる。ない時は紙コップでも飲ませられる。",["infant"]);
 M("baby","離乳食","food","bs","h","乳幼児は食べ物を選べない。普段食べている物が手に入りにくい。",["infant"]);
 M("sling","抱っこひも","med","d","h","両手が空くので、段差や階段でも、子どもを安全に運べる。",["infant","toddler"],{da:INF});
@@ -224,7 +226,7 @@ M("afood","アレルギー対応食品（2週間分以上）","food","s","h","�
 M("care","介護食・レトルトのおかゆ","food","s","m","かむ力や食欲が落ちた時でも食べられる。",["senior"]);
 M("nurscape","授乳ケープ","food","d","h","普段の授乳方法に合わせて準備する。",["infant"],{da:INF0});
 M("cupmilk","ミルクを飲ませる用の紙コップ","food","bs","h","哺乳瓶が使えない、洗えない時に、紙コップで少しずつ飲ませられる。",["infant"]);
-M("gauze","赤ちゃん用のガーゼハンカチ","hyg","b","m","歯の汚れを落としたり、顔をふいたり、乳児のお世話に使える。",["infant"]);
+M("gauze","赤ちゃん用のガーゼハンカチ","hyg","b","m","歯の汚れを落としたり、顔をふいたり、赤ちゃんのお世話に使える。",["infant"]);
 M("kidshoes","歩ける子用の靴","med","b","m","抱っこで避難する時にも歩けるようになった子には、靴をはかせておく。",["toddler"],{da:["toddler"]});
 M("jelly","つわりの時も食べられる物","food","s","h","つわりの時は、いつもの備蓄が食べられないことがある。自分が食べられる物を選んで入れておく（例：ゼリー飲料、クラッカー、果物の缶詰）。",["pregnant"]);
 M("petfood","ペットのフードと水（5日分以上、できれば7日分以上）","food","s","h","ペットの支援は後回しになりやすい。",["pet"]);
