@@ -60,7 +60,7 @@ function seedCard(){
   const cur = SEED_ST[z.st];
   const marks = SEED_ST.map((x, i) => `<span class="sdmk ${i <= z.st ? "on" : ""}" style="left:${x.at}%"></span>`).join("");
   const next = z.full ? "すべて備えました。満開です！ 時々、期限や中身を見直しましょう。" : `あと <b>${z.need}個</b> 備えると、<span class="nb">「${z.nx.n}」に育ちます。</span>`;
-  return `<section class="card seedcard ${S.ui.seedUp ? "grow" : ""}" style="flex-direction:column;align-items:stretch;gap:6px"><div class="seedimg">${seedImg(z.st)}</div>
+  return `<section class="card seedcard ${S.ui.seedUp ? "grow" : ""}" style="flex-direction:column;align-items:stretch;gap:6px"><div class="seedimg"><div class="sdbox">${seedImg(z.st)}<div class="pals">${S.ui.tab === "home" ? palHtml() : ""}</div></div></div>
     <div class="seedtx"><div class="seedst">${esc(cur.n)}<small>${z.p}%</small></div>
     <div class="sdbar"><i style="width:${z.p}%"></i>${marks}</div>
     <p class="small seednx">${next}</p>

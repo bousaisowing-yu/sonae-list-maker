@@ -16,7 +16,7 @@ const fsDiff = (o, d) => { const r = {}; for (const k in o){ const a = o[k], b =
   if (JSON.stringify(a) === JSON.stringify(b)) continue;
   r[k] = a && b && typeof a === "object" && typeof b === "object" && !Array.isArray(a) && !Array.isArray(b) ? fsDiff(a, b) : a; } return r; };
 /* いつも、入れた内容を全部、そのまま送る（2026-12-31に本人が決めた：「家族やからそのまま送るで良い」）。画面の開き具合などだけは送らない */
-function fsFull(){ const o = snapshot(); delete o.ui; delete o.seedTop; return o; }
+function fsFull(){ const o = snapshot(); delete o.ui; delete o.seedTop; delete o.pals; return o; }
 async function fsMake(o){
   const b = new TextEncoder().encode(JSON.stringify(fsDiff(o, defaults())));
   const c = typeof CompressionStream === "function" ? "1" + fsB64(await fsPipe(b, new CompressionStream("deflate"))) : "0" + fsB64(b);

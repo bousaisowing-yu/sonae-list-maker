@@ -257,7 +257,7 @@ function render(keep){
   try{ bldgDerive(); }catch(e){}
   syncCare(); stockFix(S.mono, S.customMono);
   try { if (autoStar()) save(); } catch(e){}
-  seedCheck();
+  seedCheck(); palCheck(); if (S.ui.tab !== "home") PAL_HOME = false;
   const app = document.getElementById("app"), sid = sheetId();
   if (keep !== false && sid && APP_TAB === S.ui.tab && !app.querySelector(".ippop,.wrpop") && sheetPaint()){ LASTCH = null; mayoiWait(); ntipSee(); return; }
   const html = shell();

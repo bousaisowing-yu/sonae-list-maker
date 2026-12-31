@@ -200,6 +200,13 @@ let bad = 0; const ok = (n, v, x = "") => { console.log((v ? "○ " : "× ") + n
       S.ui.tab = "mono"; S.ui.mtab = "s"; S.ui.open.memos = true; render(false); r.push(!document.querySelector('[data-p="expFrom"]')); ACT.expPop(); document.querySelector(".expop [data-act=expPref]").click(); r.push(S.ui.tab === "pref", !document.querySelector(".expop"), document.querySelectorAll('#prefbox [data-p="expFrom"]').length === 3, !!document.querySelector("#prefbox [data-act=expJson]"), !!document.querySelector("#prefbox [data-act=wipe1]"));
       document.querySelector('#prefbox [data-p="expFrom"][value="15"]').click(); r.push(S.expFrom === "15"); S = migrate(merge(defaults(), JSON.parse(b))); render(false); return !r.includes(false); }));
     ok("期限：ファイルに残して戻しても、期限と時期が残る", await q.evaluate(() => { const o = JSON.stringify(snapshot()); S = defaults(); applyImport(o); return S.expFrom === "2" && S.mono["water@s"].exp === "2027-01"; })); await x.close(); }
+  // 防災の種のまわりに来る動物：コトを増やすと来る。はずしても残る。追加とはずすをくり返しても増えない
+  { const x = await b.newContext({viewport:{width:390, height:844}, serviceWorkers:"block"}), q = await x.newPage(); q.on("pageerror", e => errs.push(e.message)); await q.goto(URL0); await ready(q);
+    const r = await q.evaluate(() => { const e = document.getElementById("splash"); if (e) e.remove(); A2 = false; S = migrate(merge(defaults(), {merged1:true, family:[{id:"a", age:"adult", cares:{}, conds:[]}]})); S.ui.wiz = null; S.sowDone = true; syncCare(); autoStar();
+      const n = () => document.querySelectorAll(".pal").length, home = () => { S.ui.tab = "koto"; render(false); S.ui.growPop = null; S.ui.tab = "home"; render(false); S.ui.growPop = null; render(false); return n(); }, r = [home() === 0], id = buildKoto().find(i => i.id !== "ask-all" && !kIn(i)).id;
+      S.todo[id] = {on:true}; S.ui.tab = "koto"; render(false); r.push(n() === 0); S.ui.growPop = {a:0, b:1}; S.ui.tab = "home"; render(false); r.push(n() === 0); S.ui.growPop = null; render(false); r.push(n() === 1, !!document.querySelector(".pal.come"));
+      for (let i = 0; i < 5; i++){ S.todo[id].on = i % 2 > 0; r.push(home() === 1); } r.push(S.pals.got.join() === "k1", !("pals" in fsFull())); return r; });
+    ok("防災の種：コトを増やすと動物が来て、はずしても残り、くり返しても増えない", !r.includes(false), r.includes(false) ? r.join() : ""); await x.close(); }
   // 電波がない時（PDFは、電波がある時と同じ見た目になること）
   // 「まだ」と「備えた」：チェックすると移る・もどせる・数がホームと合う・重ねて開く画面で場所が動かない
   { const x = await b.newContext({viewport:{width:390, height:844}, isMobile:true, hasTouch:true, reducedMotion:"reduce", serviceWorkers:"block"}), q = await x.newPage(); q.on("pageerror", e => errs.push(e.message)); await q.goto(URL0); await ready(q);
