@@ -170,8 +170,8 @@ function kmWire(){
     if (w.dataset.c) p.innerHTML = caseBody(...s.cs); else p.textContent = s.p[+w.dataset.n];
     kmWrap(p); w.setAttribute("aria-expanded", "true");
     /* 下線のすぐ下に、重ねて出す。下のボタンにかくれる時は、下線の上に出す。下の行は動かさない */
-    const R = w.getClientRects(), z = R[0], r = R[R.length - 1], m = root.querySelector(".wznav").getBoundingClientRect().top; if (w.dataset.c) exFit(p, Math.max(m - 8 - r.bottom - 3, z.top - 11)); else p.style.maxHeight = "";
-    const q = p.getBoundingClientRect(), c = p.offsetParent.getBoundingClientRect(), up = r.bottom + 3 + q.height > m - 4 && z.top - 3 - q.height > 0;
+    const R = w.getClientRects(), z = R[0], r = R[R.length - 1], m = root.querySelector(".wznav").getBoundingClientRect().top, sb = document.querySelector(".savebar"), hb = sb ? Math.max(0, sb.getBoundingClientRect().bottom) : 0; if (w.dataset.c) exFit(p, Math.max(m - 8 - r.bottom - 3, z.top - 11 - hb)); else p.style.maxHeight = "";
+    const q = p.getBoundingClientRect(), c = p.offsetParent.getBoundingClientRect(), up = r.bottom + 3 + q.height > m - 4 && z.top - 3 - q.height > (w.dataset.c ? hb : 0);
     p.classList.toggle("up", up); p.style.top = (up ? z.top - 3 - q.height : r.bottom + 3) - c.top - p.offsetParent.clientTop + "px";
     p.style.setProperty("--x", Math.max(16, Math.min(q.width - 34, ((up ? z : r).left + (up ? z : r).right) / 2 - q.left - 10)) + "px"); };
   root.querySelectorAll(".w").forEach(w => { w.onclick = e => { e.stopPropagation(); on === w ? off() : show(w); }; if (w.tagName === "SPAN") w.onkeydown = e => { if (e.key === "Enter" || e.key === " "){ e.preventDefault(); w.click(); } }; });
