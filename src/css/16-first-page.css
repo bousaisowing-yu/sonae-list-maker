@@ -19,7 +19,7 @@ body.scd .fpp .savebar.over{background:#fff}
 .fpl b{background:#FFE562;border-radius:50%;padding:3px 20px 5px;font-size:20px;font-weight:800;margin-left:4px}.fpl i{font-style:normal;font-size:28px;line-height:1.1;margin:0 1px}
 .fpsc{display:block;width:calc(100% + 24px);max-width:none;height:48px;object-fit:cover;object-position:center bottom;margin:0 -12px 0;-webkit-mask:linear-gradient(transparent,#000 16px);mask:linear-gradient(transparent,#000 16px)}
 .fp .btn.wzgo{position:relative;width:100%;min-height:62px;margin:-20px 0 -22px;font-family:inherit;font-size:26px;font-weight:800;border:0;border-radius:40px;background:linear-gradient(#34B456,#0A8C33)!important;box-shadow:0 0 0 3px #fff,0 6px 14px rgba(40,100,40,.25)!important}
-.fpp .fp .jw,.fp .fpt .jw,.fp .fpl .jw,.fpk .jw{white-space:nowrap;text-wrap:nowrap}
+.fpp .fp .jw,.fp .fpt .jw,.fp .fpl .jw,.fpk .jw,.fpa.s .jw{white-space:nowrap;text-wrap:nowrap}
 .fpk{display:flex;gap:6px;align-items:center;justify-content:center;margin:calc(32px + var(--g)) 0 0;font-size:min(13.5px,3.5vw);font-weight:700;line-height:1.5;color:#17602F}.fpk svg{flex:none;width:15px;height:17px}
 .fpa{margin:var(--g) 0 0;text-align:center}.fpa .linkbtn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 8px;font-family:inherit;font-size:16px;font-weight:700;color:#17602F}.fpa svg{width:21px;height:19px}.fpa.s{margin-top:0}.fpa.s .linkbtn{font-size:14.5px}
 .fpleaf{position:absolute;bottom:0;width:min(25% + max(0px,(100dvh - 740px)*.12),170px);height:auto;pointer-events:none}.fpleaf.l{left:0}.fpleaf.r{right:0}
@@ -35,3 +35,6 @@ body.scd .fpp .savebar.over{background:#fff}
 /* 「使い方」から見る説明の1枚目：ほかの2枚と、ボタンの高さをそろえる */
 .wz0.intro .fp{display:flex;flex-direction:column;margin:10px 0 26px;border-width:2px;min-height:clamp(423px,51vh,520px)}.wz0.intro .fpsc{flex:none}.wz0.intro .fpmk,.wz0.intro .fpl{margin-top:auto}.wz0.intro .fpsc{margin-top:auto}.wz0.intro .fpmk img{height:56px}.wz0.intro .fp .btn.wzgo{flex:none;min-height:66px;margin-bottom:-26px}
 @media (max-width:374px){.wz0.intro .fp{min-height:357px}}
+/* 「前に入力した内容を戻す」と「家族からもらった内容を入れる」は、1行に並べる（入らない幅の時だけ、2行） */
+.fpa.s{display:flex;flex-wrap:wrap;justify-content:center;gap:0 8px}.fpa.s .linkbtn{padding:0;font-size:min(13px,3.45vw);white-space:nowrap}
+@media (min-width:400px){.fpa.s .linkbtn{font-size:14px}}

@@ -122,7 +122,6 @@ function screenHome(){
   let h = xb + (tip ? `<div class="tipflow">${tip}</div>` : "") + seedCard();
   if (!S.family.length) h += nextCard();
   h += lineCard();
-  if (FS_ON && S.family.length) h += `<button class="btn ghost block big printbtn" data-act="tab" data-tab="send">家族に送る</button>`;
   return h;
 }
 const GV_ALL = ["mobility","vision","hearing","medical","dev","autism","mental","internal","injury","cogn"];

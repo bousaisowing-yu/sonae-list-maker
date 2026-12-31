@@ -34,12 +34,8 @@ const MARK = "v-" + crypto.createHash("sha256").update(trial).digest("hex").slic
 fs.mkdirSync(P("dist/otameshi")); fs.writeFileSync(P("dist/otameshi/index.html"), trial.replace("{{mark}}", MARK)); fs.writeFileSync(P("dist/otameshi", MARK), "お試し版の、今の版の印\n");
 // ホーム画面のアイコンからも、本物のアプリではなく、お試し版が開くように、専用の設定を付ける
 { const m = JSON.parse(rd(P("public/manifest.webmanifest"))); m.name = "お試し版：" + m.name; m.short_name = "お試し版"; m.icons.forEach(i => { i.src = "../" + i.src; }); fs.writeFileSync(P("dist/otameshi/manifest.webmanifest"), JSON.stringify(m)); }
-// 試すページ：まだ公開していない「家族に送る」を、本物のスマホで試す所。入力は、今のアプリとは別の場所に保存する（src/js/03-state-and-save.js の TAMESHI）
-let tame = page.replace("<body>", () => "<body><script>window.TAMESHI = 1;</script>").replace("<title>", "<title>試すページ：").replace('web-app-title" content="備えリストメーカー"', 'web-app-title" content="試す 備えリスト"');
-for (const f of [APP, "font/font.css", "icon/icon-192.png", "icon/apple-touch-icon.png"]) { if (!tame.includes(`"${f}"`)) throw new Error("試すページで場所を直せません：" + f); tame = tame.replaceAll(`"${f}"`, `"../${f}"`); }
-if (!tame.includes("window.TAMESHI = 1") || !tame.includes('content="試す 備えリスト"')) throw new Error("試すページの印が入っていません");
-fs.mkdirSync(P("dist/tameshi")); fs.writeFileSync(P("dist/tameshi/index.html"), tame);
-{ const m = JSON.parse(rd(P("public/manifest.webmanifest"))); m.name = "試すページ：" + m.name; m.short_name = "試す 備えリスト"; m.icons.forEach(i => { i.src = "../" + i.src; }); fs.writeFileSync(P("dist/tameshi/manifest.webmanifest"), JSON.stringify(m)); }
+// 前の「試すページ」（tameshi/）：もう本物のアプリに入ったので、開いた人と、前に送ったリンクを、本物のアプリへ送る
+fs.mkdirSync(P("dist/tameshi")); fs.writeFileSync(P("dist/tameshi/index.html"), '<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="robots" content="noindex"><title>わが家の備えリストメーカー</title><script>location.replace("../" + location.search + location.hash)</script><p><a href="../">わが家の備えリストメーカーを開く</a></p></html>\n');
 // アイコンの絵が変わった時に、入れてあるスマホが気づけるように、絵ごとの番号を付ける
 fs.writeFileSync(P("dist/manifest.webmanifest"), rd(P("public/manifest.webmanifest")).replace(/icon\/[\w-]+\.png/g, f => f + "?v=" + crypto.createHash("sha256").update(fs.readFileSync(P("public", f))).digest("hex").slice(0, 8)));
 

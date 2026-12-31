@@ -406,7 +406,7 @@ nav.tabbar .tabbar-in{grid-template-columns:repeat(4,1fr)!important}
 .a2skip{margin:0;text-align:center}
 
 /* 家族に送る・家族からもらう */
-.fsbox .wzq{font-size:21px;line-height:1.5;margin:0;text-align:center}
+.fsbox{gap:14px}.fsbox p{margin:0 4px;font-size:16px;line-height:1.7}
 .fswho{margin:14px 0 0;padding:12px;border-radius:14px;background:#F1F9E8;font-size:18px;font-weight:700;color:#17472B}
 .a2card .note{margin-top:14px}
 .a2steps div .btn.small{margin-top:4px}.a2steps .fsin{padding:0;min-height:0;font-size:inherit}

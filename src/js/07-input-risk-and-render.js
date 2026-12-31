@@ -204,7 +204,7 @@ function shell(){
   <div class="wrap">
     ${saveBar(t==="data" ? "data" : "hero")}${t==="home" && !expList().length ? saveTip() : ""}
     ${t==="data" ? `<div class="dttop under" style="background-image:url(${DT_ART.top})"><img src="${DT_ART.logo}" alt="防災Sowing"><div class="dttx"><h1>わが家のデータ</h1><p><span>家族と住まいを入力すると、</span><span>備えるコトと備えるモノが</span><span>わが家に合わせて作られます。</span></p></div></div>` : heroBand()}
-    ${MENU_SUB.includes(t) || t==="send" ? `<div class="backrow"><button class="btn ghost small" data-act="tab" data-tab="${t==="send" ? "home" : "menu"}">‹ ${t==="send" ? "ホーム" : "メニュー"}にもどる</button></div>` : ""}
+    ${MENU_SUB.includes(t) ? `<div class="backrow"><button class="btn ghost small" data-act="tab" data-tab="menu">‹ メニューにもどる</button></div>` : ""}
     ${storageOK ? "" : `<div class="note" style="margin-top:10px">この画面では、自動で保存できません。閉じる前に、ファイルに残してください。<button class="btn block" style="margin-top:8px" data-act="expJson">ファイルに残す</button></div>`}
     <main class="stack" style="margin-top:${t==="home" ? "2px" : "12px"}">${screen}</main>
     ${t==="data" ? `<img class="dtbot" src="${DT_ART.bot}" alt="">` : `<div class="footer">

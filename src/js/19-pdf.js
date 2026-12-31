@@ -398,7 +398,7 @@ load(); closePops(); wizInit(); a2Init(); S.ui.expAll = false; getInit(); render
 /* 閉じずに裏に置いたまま、また開いた時も、期限を知らせる（16b-expiry.js） */
 addEventListener("visibilitychange", etipBack);
 /* 電波がない時も開けるようにする／保存した内容が消えにくいように、ブラウザに頼む */
-if (!TRY && !TAMESHI && "serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
+if (!TRY && "serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
   /* 開くたびに、新しい版がないかも見る（あれば裏で入れて、次に開いた時に出る） */
   const reg = () => navigator.serviceWorker.register("sw.js").then(r => r.update()).catch(() => {});
   if (document.readyState === "complete") reg(); else addEventListener("load", reg);

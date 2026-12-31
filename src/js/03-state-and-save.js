@@ -1,11 +1,8 @@
 /* ===== 状態・保存・入力の仕組み ===== */
 /* 保存は、使う人の端末の中（localStorage）だけ。外には送らない。KEY を変えると、入力が消えて見えるので、変えない */
-/* 試すページ（tameshi/）：まだ公開していない「家族に送る」を、本物のスマホで試す所。入力は、今のアプリとは別の場所に保存する。
-   公開する時は、FS_ON を true にして、tools/build.mjs の tameshi も消す */
-const TAMESHI = !!window.TAMESHI, FS_ON = TAMESHI;
-const KEY = "wagaya-bosai-karte-v1" + (TAMESHI ? "-tameshi" : "");
+const KEY = "wagaya-bosai-karte-v1";
 /* お試し版（otameshi/）：いつも、初めて開いた人の画面から始まる。端末の中の本物の入力は、読まないし、書きかえない */
-const TRY = !!window.OTAMESHI, TOP = TRY || TAMESHI ? "../" : "";
+const TRY = !!window.OTAMESHI, TOP = TRY ? "../" : "";
 const store = () => TRY ? window.OTAMESHI : localStorage;
 const uid = () => Math.random().toString(36).slice(2, 8);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
