@@ -11,12 +11,12 @@ const STOCK_NOEXP = new Set(["lwater","tp","tissue","trash","mask","diaper","wip
 const STOCK_IDS = new Set([...LIST_IDS, "water", "toilet", "gascan", "batt", "warm", "wet", "sanit", "lwater", "medcom", "supp", "petdiet", "heatfuel", "petdrug", "mdsup", "suction", ...STOCK_NOEXP]);
 splitSet(STOCK_IDS); splitSet(STOCK_NOEXP);
 /* 数の単位（M の unit がない物）と、名前の例 */
-const STOCK_UNIT = {batt:"本", tp:"ロール", tissue:"箱", mask:"枚", sanit:"本", trash:"枚", petbag:"枚", catlit:"袋", upad:"枚", pants:"枚", napkin:"枚"};
+const STOCK_UNIT = {ricebag:"枚", batt:"本", tp:"ロール", tissue:"箱", mask:"枚", sanit:"本", trash:"枚", petbag:"枚", catlit:"袋", upad:"枚", pants:"枚", napkin:"枚"};
 const STOCK_EX = {pack:"白いご飯", alpha:"五目ご飯", can:"さば缶", retort:"カレー", nofire2:"クラッカー", cracker:"乾パン", usual:"ふりかけ", noodle:"うどん", instant:"カップ麺", milk:"缶の粉ミルク", milkliq:"紙パックの液体ミルク", baby:"おかゆ", okayu:"白がゆ", drug:"薬の名前", fdrug:"薬の名前"};
 /* 買い足す物（STOCK_IDS）ではない物も、品名と数を聞く。PLAIN は、品名を聞かなくても分かる物。NOQ は、数を聞くとおかしい物（書類・現金など）。STUFF_EXP は、期限も聞く物 */
-const PLAIN = new Set(["toilet1","bandaid","maskd","trashd","wetd","alcd","wipesout","diaperout","hanky","toweld","tsup","coag","wastebag"]);
+const PLAIN = new Set(["toilet1","bandaid","maskd","trashd","wetd","alcd","wipesout","diaperout","tsup","coag","wastebag"]);
 const NOQ = new Set(["idc","note","card","kidcard","fcard","earmark","pass","zairyu","mmark","dtecho","tecyo","rx","acard","vacc","mch","mchd","vcash","vbank","seal","vid","petinfo","petphoto","copydoc","cash","idcard","dtechod","helpmark"]);
-const STUFF_EXP = new Set(["stove","drugd","first","teeth","dry","bodysheet","mouthwash","mouthwash2","gum","hearing","contact","sunscr","bug","sanisheet","watersoap","snack","drinkd","wetd","alcd","warmd","stoma","bandaid","purif","coag","tsup"]);
+const STUFF_EXP = new Set(["heatpack","stove","drugd","first","teeth","dry","bodysheet","mouthwash","mouthwash2","gum","hearing","contact","sunscr","bug","sanisheet","watersoap","snack","drinkd","wetd","alcd","warmd","stoma","bandaid","purif","coag","tsup"]);
 Object.assign(STOCK_EX, {flash:"ランタン", first:"包帯", vid:"運転免許証", idcard:"運転免許証", idc:"運転免許証", copydoc:"通帳のコピー", cash:"千円札と10円玉", vcash:"千円札と10円玉", cloth:"下着", snack:"チョコ", drinkd:"お茶", drugd:"薬の名前"});
 const hasExp = r => r.custom ? recOf(r).includes("exp") : STOCK_IDS.has(r.m.id) ? !STOCK_NOEXP.has(r.m.id) : STUFF_EXP.has(r.m.id);
 const hasQ = r => r.custom ? recOf(r).includes("q") : !NOQ.has(r.m.id);
@@ -63,7 +63,7 @@ function stockAdd(r, d, quiet){
   const msg = n + (q ? " " + q + unitOf(r) : "") + "を、" + toView(true); if (quiet) return msg;
   toast(msg, () => { S.mono[k] = JSON.parse(bak); save(); render(true); });
 }
-const KCAL_L = ex("1つ分のカロリー", "袋や箱の表示に書いてある数字です。「100gあたり」のように書いてある時は、1つ分に直して入れます。") + "（kcal）", ML_L = ex("1つで何ml分", "缶や箱の表示を見て、1つでできるミルクの量を入れます。");
+const KCAL_S = ex("1つ分のカロリー", "袋や箱の表示に書いてある数字です。「100gあたり」のように書いてある時は、1つ分に直して入れます。"), KCAL_L = KCAL_S + "（kcal）", ML_L = ex("1つで何ml分", "缶や箱の表示を見て、1つでできるミルクの量を入れます。");
 const goalHtml = r => { const g = stockGoal(r), m = r.m; return g ? `<p class="stgoal">目安 <b>${fmtN(g)}${unitOf(r)}</b>${r.pl === "s" && /^(water|toilet|gas)$/.test(m.q || "") ? `（${Number(S.days) || 3}日分・${m.q === "toilet" ? Math.max(0, nPeople() - S.family.filter(f => INF0.includes(f.age)).length) : nPeople()}人）` : r.pl === "b" ? "（持ち出し袋）" : ""}</p>` : ""; };
 /* 欄に入れたまま「閉じる」を押した時も、入れた分を備えたことにする（前からの動きと同じ） */
 const stockDraft = r => { const st = rowSt(r); return stockKind(r) ? ITEM_DRAFT[r.key] || {} : {q:st.qty, exp:st.exp, kcal:st.kcal}; };

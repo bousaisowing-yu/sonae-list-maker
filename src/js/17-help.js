@@ -63,6 +63,8 @@ const SOURCES = [
     ["首相官邸", "災害への備え 事前にできること", "", "https://www.kantei.go.jp/jp/headline/bousai/sonae.html"],
     ["消防庁", "非常用持出品チェックシート", "", "https://www.fdma.go.jp/relocation/bousai_manual/too/pdf/mocidashi.pdf"],
     ["農林水産省", "災害時に備えた食品ストックガイド", "", "https://www.maff.go.jp/j/zyukyu/foodstock/chapter07.html"],
+    ["農林水産省", "食品ストックガイド（袋のまま湯せんする調理）", "", "https://www.maff.go.jp/j/zyukyu/foodstock/chapter08.html"],
+    ["農林水産省", "今どき食品ストック", "", "https://www.maff.go.jp/j/zyukyu/foodstock/imadoki/imadoki01.html"],
     ["環境省", "熱中症環境保健マニュアル", "2014年", "https://www.wbgt.env.go.jp/pdf/envman/full.pdf"],
     ["富山県", "令和6年能登半島地震に係る県民アンケート調査 報告書", "2024年", "https://www.pref.toyama.jp/documents/42925/kenminankehoukokusyo.pdf"],
     ["ウェザーニュース", "非常用持ち出し袋のチェックリスト", "", "https://weathernews.jp/s/gensai/handbook/page1-5.html"]]],

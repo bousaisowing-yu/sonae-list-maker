@@ -49,7 +49,7 @@ function askSheet(r, x, id){
    rn は、「品名」ができてから選んだ印（385）。印のない食べ物は、前に選んだ物なので、品名も聞く。
    足した時に聞く。前に足してあって、まだ選んでいない物は、最初に丸を押した時に聞く。あとから変えるのは、名前を押した画面から。カロリーは、食べ物だけ */
 const REC_L = [["n","品名"],["q","数"],["exp","期限"],["kcal","カロリー"]];
-const recOf = r => (l => r.cat === "food" && l.length && !r.m.rn && !l.includes("n") ? ["n"].concat(l) : l)(r.m.rec || (r.cat === "food" ? ["q", "exp", "kcal"] : ["q"])).filter(k => k !== "kcal" || r.cat === "food");
+const recOf = r => (l => r.cat === "food" && l.length && !r.m.rn && !l.includes("n") ? ["n"].concat(l) : l)(r.m.rec || (r.cat === "food" ? ["q", "exp", "kcal"] : r.cat === "water" ? ["q", "exp"] : ["q"])).filter(k => k !== "kcal" || r.cat === "food");
 let REC_NEXT = false;   /* 丸を押して開いた時は、選んだあとに、そのまま登録へ進む */
 function recSheet(r){
   const l = recOf(r); return {name:r.name, ask:1, body:`<div class="askb"><h3 class="askt">何を記録しますか</h3><p class="tiny muted askh">いらない所は、押すと外れます。</p><div class="recs">${REC_L.filter(x => x[0] !== "kcal" || r.cat === "food").map(([k, n]) => `<button type="button" data-act="recTog" data-k="${r.key}" data-id="${k}" aria-pressed="${l.includes(k)}"><i aria-hidden="true">${l.includes(k) ? "✓" : ""}</i>${n}</button>`).join("")}</div></div>`, foot:`<button type="button" class="btn" data-act="recOk" data-k="${r.key}">${REC_NEXT ? "次へ" : "決める"}</button>`};

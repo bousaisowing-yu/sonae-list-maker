@@ -14,7 +14,7 @@ function needNums(){
     ml:S.family.filter(f => eatsOf(f).includes("milk")).reduce((a, f) => a + milkDay(f), 0) * days, mlHave:sumLots(rows.filter(isMl), "ml")};
 }
 function needBox(){
-  const n = needNums(), cell = (w, need, u, have, ok, wide, act) => `<div ${act || ""} class="ndc${wide ? " wide" : ""}${ok ? " ok" : ""}"><span class="ndk">${w}</span><b>${need}<small>${u}</small></b><span class="ndh">${ok ? "✓ " : ""}今 ${fmtN(have)}${u}</span></div>`;
+  const n = needNums(), cell = (w, need, u, have, ok, wide, act) => `<div ${act || ""} class="ndc${wide ? " wide" : ""}${ok ? " ok" : ""}"><span class="ndk">${w}</span><span class="ndv"><span><em>必要</em><b>${need}<small>${u}</small></b></span><span class="ndh"><em>今ある分</em><span>${ok ? "✓ " : ""}${fmtN(have)}${u}</span></span></span></div>`;
   return `<section class="need" aria-label="必要な量"><div class="ndd"><span class="ndl">${ex("備える日数", "まずは、3日分から。大規模な災害では、1週間分が望ましいとされています。")}</span><select class="nds" data-needdays aria-label="備える日数">${DAYS.map(d => `<option value="${d}"${d === n.days ? " selected" : ""}>${d}日分</option>`).join("")}</select></div>${expLine()}
     <div class="ndg">${cell(ex("水", `飲む分と、調理の分です。1人1日3リットル×${n.days}日×${nPeople()}人。`), fmtN(n.water[0]), "L", n.water[1], n.water[1] >= n.water[0])}
     ${cell(ex("トイレ", `1人1日5回分×${n.days}日。新生児と乳児は、おむつなので、人数に入れていません。`), fmtN(n.toilet[0]), "回分", n.toilet[1], n.toilet[0] > 0 && n.toilet[1] >= n.toilet[0])}
@@ -28,7 +28,7 @@ function kcalSheet(){
   rows.forEach(r => rowItems(r).forEach((x, i) => { const nm = (x.n || "").trim(); if (!nm || !itemHave(r, x)) return; if (expState(x.exp) === 2) return late.push(nm); const k = Number(x.kcal) || 0, q = Number(x.q) || 1;
     li.push(`<button type="button" class="stlot" data-act="toggle" data-id="mi${r.key}|${i}"><b>${esc(nm)}${nm !== shortName(r.name) ? `<small>${esc(shortName(r.name))}</small>` : ""}</b><span>${k ? (q > 1 ? `${fmtN(k)}×${fmtN(q)}個 ` : "") + `<strong>${fmtN(Math.round(k * q))}kcal</strong>` : ""}</span><em>${k ? "直す" : "カロリーを入れる"}</em></button>`); }));
   const lack = n.lo - n.kcal;
-  return {name:`カロリー（${n.days}日分）`, body:`<div class="stack stk"><div class="kct"><div><span>必要</span><b>${n.lo === n.hi ? fmtN(n.lo) : fmtN(n.lo) + "〜" + fmtN(n.hi)}<small>kcal</small></b></div><div><span>今</span><b>${fmtN(n.kcal)}<small>kcal</small></b></div><div class="${lack > 0 ? "lk" : "ok"}"><span>${lack > 0 ? "あと" : "✓"}</span><b>${lack > 0 ? fmtN(Math.round(lack)) + "<small>kcal</small>" : "足りています"}</b></div></div>
+  return {name:`カロリー（${n.days}日分）`, body:`<div class="stack stk"><div class="kct"><div><span>必要</span><b>${n.lo === n.hi ? fmtN(n.lo) : fmtN(n.lo) + "〜" + fmtN(n.hi)}<small>kcal</small></b></div><div><span>今ある分</span><b>${fmtN(n.kcal)}<small>kcal</small></b></div><div class="${lack > 0 ? "lk" : "ok"}"><span>${lack > 0 ? "あと" : "✓"}</span><b>${lack > 0 ? fmtN(Math.round(lack)) + "<small>kcal</small>" : "足りています"}</b></div></div>
     <div class="stlots"><span class="lbl">備えた食べ物</span>${li.join("") || '<p class="kc0">まだありません</p>'}</div>${late.length ? `<p class="tiny short">期限が切れたので、数えていません：${late.map(esc).join("、")}</p>` : ""}
     ${kcalPanel()}</div>`};
 }

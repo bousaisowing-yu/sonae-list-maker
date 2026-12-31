@@ -20,3 +20,13 @@
 @media (max-width:374px){.exd{gap:5px;font-size:16px}.shbody:has(.obox,.addl){padding-left:8px;padding-right:8px}.addl .wantb,.obox .wantb{min-width:86px;font-size:13px;padding:2px 4px}.shbody .obox .obtn{padding:6px 10px}.obox .kopen .pstar{width:22px}}
 .exn{margin:6px 0 0}.askb .exn{text-align:center}.askb:has(.exd) .askh{display:none}.exw{margin:6px 0 0;color:#B3261E;font-weight:700;text-align:center}
 .recs{display:grid;gap:8px}.recs button{font:inherit;font-size:17px;font-weight:700;min-height:52px;display:flex;align-items:center;gap:12px;padding:6px 16px;border:2px solid #C9D3C2;border-radius:16px;background:#fff;color:var(--ink);cursor:pointer}.recs i{flex:none;width:26px;height:26px;border:2px solid #6F8A64;border-radius:8px;font-style:normal;line-height:22px;text-align:center;color:#fff}.recs [aria-pressed=true]{border-color:#2F8A45;background:#EAF6E3}.recs [aria-pressed=true] i{background:#2F8A45;border-color:#2F8A45}
+/* 水と調理の色。「備え完了」の、閉じたり開いたりする題（16-mono-screen.js） */
+:root{--c-water:#CDE5F6;--c-cook:#FBE2C6}
+.icard.cat-water,.cat-h.cat-water,.lrow.cat-water,.lbox.cat-water,.pbox.cat-water,.lsec.cat-water>h3,.cat-water>.obtn{background:var(--c-water)}.icard.cat-cook,.cat-h.cat-cook,.lrow.cat-cook,.lbox.cat-cook,.pbox.cat-cook,.lsec.cat-cook>h3,.cat-cook>.obtn{background:var(--c-cook)}
+.vpanel .lsec>h3.fh{padding:0;display:block}.fh button{font:inherit;font-size:15px;color:inherit;display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:4px 14px 4px 12px;border:0;background:none;text-align:left;cursor:pointer}.fh span{flex:1;min-width:0}.fh i{font-style:normal;font-size:13px}
+/* 必要な量の、「必要」と「今ある分」（16d-need.js）。名前の下に2行 */
+.ndv{flex:1 0 auto;display:grid;gap:0}.ndc .ndv{flex-basis:100%}.ndv>span{display:flex;align-items:baseline;justify-content:space-between;gap:6px;white-space:nowrap}.ndv em{font-style:normal;font-size:13px;font-weight:500;color:#3F4F45}.ndc .ndv .ndh{margin:0;font-size:14px}
+@media (max-width:374px){.ndv em{font-size:12px}}
+/* となり合う欄は、見出しが2行になっても、欄の高さをそろえる */
+.stform .itf{justify-content:flex-end}
+.inpic .fh button{min-height:0;padding:3px 12px;font-size:14px}

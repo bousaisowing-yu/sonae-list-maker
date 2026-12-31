@@ -1,6 +1,6 @@
 /* ===== 「＋ 追加」を押した時の、重なる小さな画面 ===== */
 /* 決まり（2026-12-31に本人が決めた）：
-   ・備えるモノは、「水・食べ物」「トイレ・衛生」などのまとまりごとに、題の右に「＋ 追加」を置く。下に開く形にはせず、画面に重ねて出す
+   ・備えるモノは、「水」「食べ物」「トイレ・衛生」などのまとまりごとに、題の右に「＋ 追加」を置く。下に開く形にはせず、画面に重ねて出す
    ・押した物は、閉じるまで、その場に「✓ 追加した」で残る。もう一度押すと、取り消せる。うしろの一覧は動かない
    ・備えるコトは、一覧の下のボタンから、同じように重ねて出す
    開いている時の名前は、モノが "ma" + まとまり + "@" + 置き場所、コトが "k:+"。まとまりは CATS の名前か、"c:" + 配慮の名前 */
@@ -17,7 +17,7 @@ const addSort = rs => rs.sort((a, b) => PRI_ORDER[rowPri(a)] - PRI_ORDER[rowPri(
 const askLink = `<button type="button" class="linkbtn addask" data-act="askqOpen">迷ったら、防災Sowingに聞く</button>`;
 function monoAddSheet(id){
   const [key, pl] = id.slice(2).split("@"), fid = cutWho(), cand = new Set(monoCand(pl, fid).map(r => r.key)), rs = addSort(monoRowsAll().filter(r => r.pl === pl && inBlock(r, key, pl) && (cand.has(r.key) || addOn(r.key))));
-  return {name:blockName(key) + "を追加する", body:`<div class="addl cat-${key}">${rs.map(r => `<div class="lrow nrow orow"><div class="lgrid"><span class="lname"><span class="lnm">${r.m.why && !r.custom ? ex(r.name, r.m.why) : esc(r.name)}</span></span>${addBtn("monoWant", `data-k="${r.key}"${fid ? ` data-f="${fid}"` : ""}`, r.name, addOn(r.key))}</div></div>`).join("")}</div>${rs.length ? askLink : ""}`,
+  return {name:"「" + blockName(key) + "」に追加する", body:`<div class="addl cat-${key}">${rs.map(r => `<div class="lrow nrow orow"><div class="lgrid"><span class="lname"><span class="lnm">${r.m.why && !r.custom ? ex(r.name, r.m.why) : esc(r.name)}</span></span>${addBtn("monoWant", `data-k="${r.key}"${fid ? ` data-f="${fid}"` : ""}`, r.name, addOn(r.key))}</div></div>`).join("")}</div>${rs.length ? askLink : ""}`,
     foot:`<div class="addown"><label for="cm-n">ここにない物は、名前を書いて足せます</label><div><input type="text" id="cm-n" placeholder="品名"><button type="button" class="wantb" data-act="addCustomMono" data-key="${esc(key)}" data-pl="${pl}">＋ 追加</button></div></div>`};
 }
 /* 閉じる時に、いくつ足したかを知らせる */
