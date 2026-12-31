@@ -5,6 +5,10 @@
    ボタンや、選ぶ欄（label）の中に入れても、そのボタンは押されない。見た目は src/css/11-explain.css。
    命や個人の情報に関わる注意は、下線の中だけに入れず、短くして画面に残す */
 const ex = (word, text) => `<span role="button" tabindex="0" class="xw" data-x="${esc(text)}" aria-expanded="false">${esc(word)}</span>`;
+/* 題や、欄の名前の説明は、下線にせず、すぐ後ろに「説明」のボタンを付ける（2026-12-31に本人が決めた）。文の中の1つの言葉は、下線（ex）のまま。
+   使い方： exB("説明の文")。前にある題や名前（name）は、読み上げの時に「○○の説明」と伝えるために渡す */
+const exB = (text, name, word) => `<span role="button" tabindex="0" class="xw xb" data-x="${esc(text)}" aria-expanded="false"${name ? ` aria-label="${esc(name)}の説明"` : ""}>${word || "説明"}</span>`;
+const exT = (name, text) => `<span class="xt">${esc(name)}</span>${exB(text, name)}`;
 let exOn = null, exTop = 0, exAt = 0, exSig = "", exVw = 0;
 const exOff = () => { const p = document.getElementById("xpop"); if (p) p.remove(); if (exOn) exOn.setAttribute("aria-expanded", "false"); exOn = null; };
 function exShow(w){
@@ -38,11 +42,11 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") return exOff
 document.addEventListener("scroll", e => { if (!exOn || e.target.id === "xpop") return; const y = exOn.getBoundingClientRect().top; if (Date.now() - exAt < 1000) exTop = y; else if (Math.abs(y - exTop) > 24) exOff(); }, true);
 window.addEventListener("resize", () => { if (exOn && innerWidth !== exVw) exOff(); });
 
-/* 入力の吹き出し：題や欄の名前の下にある説明を、その題・名前の下線に移す。題と同じ欄の名前は、くり返さない */
+/* 入力の吹き出し：題や欄の名前の下にある説明を、その題・名前の「説明」ボタンに移す。題と同じ欄の名前は、くり返さない */
 const EX_DROP = /^(タップして選ぶ|タップして、日付を選ぶ|当てはまるものを選ぶ|選ぶと、.*|数字を打つ|いくつでも選べます)$/, EX_KEEP = /kcal|ml|西暦|メモ|分かれば/;
 function exTidy(root){
-  /* カロリーの画面から開く「カロリーと食事」（16d-need.js）も、欄の名前の下線に説明を入れる */
-  root.querySelectorAll(".kced .field").forEach(f => { const l = f.querySelector(":scope > .lbl"), d = f.querySelectorAll("details.whyd"); if (!l || !d.length) return; const x = [...d].flatMap(e => [...e.querySelectorAll(".why")].map(w => w.textContent.trim())).join("\n"); d.forEach(e => e.remove()); l.innerHTML = ex(l.textContent.replace(/（当てはまるものを選ぶ）$/, ""), x); });
+  /* カロリーの画面から開く「カロリーと食事」（16d-need.js）も、欄の名前の「説明」ボタンに入れる */
+  root.querySelectorAll(".kced .field").forEach(f => { const l = f.querySelector(":scope > .lbl"), d = f.querySelectorAll("details.whyd"); if (!l || !d.length) return; const x = [...d].flatMap(e => [...e.querySelectorAll(".why")].map(w => w.textContent.trim())).join("\n"); d.forEach(e => e.remove()); l.innerHTML = exT(l.textContent.replace(/（当てはまるものを選ぶ）$/, ""), x); });
   root.querySelectorAll(".ippop main > .card").forEach(card => {
     const h = card.querySelector(":scope > .wzq"); if (!h) return;
     const T = new Map([[h, []]]), add = (t, x) => { x = x.trim(); if (!x) return; if (!T.has(t)) T.set(t, []); if (!T.get(t).includes(x)) T.get(t).push(x); };
@@ -57,6 +61,6 @@ function exTidy(root){
     const l0 = labs[0] || card.querySelector(".rkqh"); [l0, card.querySelector(".rkqh b")].filter(Boolean).forEach(l => { const u = (l.textContent.match(/（(kcal|ml)）$/) || [])[0] || ""; if (!same(l.textContent.replace(u, ""), h.textContent)) return; h.textContent += u; (T.get(l) || []).forEach(x => add(h, x)); T.delete(l); (l.closest(".rkqh") || l).classList.add("vh"); });
     /* 名前が短く、入れる所が1つだけの欄は、名前を左、入れる所を右に、1行で並べる（src/css/13-input-small.css） */
     card.querySelectorAll(".field").forEach(f => { const c = [...f.children].filter(x => !x.hidden), l = c[0]; if (c.length === 2 && l.matches(".lbl:not(.vh)") && l.textContent.replace(/[\u200b\u2060]/g, "").length <= 7 && c[1].matches("select,input,.agebox")) f.classList.add("inl"); });
-    T.forEach((xs, l) => { if (xs.length) l.innerHTML = ex(l.textContent, xs.join("\n")); });
+    T.forEach((xs, l) => { if (xs.length) l.innerHTML = exT(l.textContent, xs.join("\n")); });
   });
 }

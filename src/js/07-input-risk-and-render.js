@@ -5,13 +5,13 @@ const roomsSorted = () => S.rooms.slice().sort((a, b) => roomSortKey(a) - roomSo
 const roomDone = r => r.kind === "path" ? !!r.pass : !!(r.red.length && r.safe && r.exit && (!SLEEP_ROOM(r) || r.sleep));
 const reds = r => r.red.filter(x => x !== "none");
 const rzRoomSteps = r => r.kind === "path" ? ["pass"] : ["red"].concat(reds(r).length ? ["things"] : []).concat(["exit", "safe"]).concat(SLEEP_ROOM(r) ? ["sleep"] : []);
-const RZR_T = {red:"レッドゾーンは、ありますか", things:"当てはまる物を選んでください", exit:"出入り口は、ふさがれそうですか", safe:"セーフティーゾーンは、多いですか", sleep:"寝ている場所は、レッドゾーンになっていませんか", pass:"地震の時に、通れそうですか"};
+const RZR_T = {red:"レッドゾーンは、ありますか", things:"当てはまる物を選んでください", exit:"出入り口は、地震で、ふさがれそうですか", safe:"セーフティーゾーンは、多いですか", sleep:"寝ている場所は、レッドゾーンになっていませんか", pass:"地震の時に、通れそうですか"};
 function rzRoomBody(r, k){
   const i = S.rooms.indexOf(r);
-  if (k === "red") return `<p class="wzhint">この部屋を見て、地震の時に、物が「落ちてくる・倒れてくる・移動してくる・飛んでくる」ところがあるか、当てはまるものを、すべて選んでください。</p><div class="redlist">${RED.map(([v, l]) => `<label class="opt blk"><input type="checkbox" data-set="rooms.${i}.red" data-val="${v}" ${r.red.includes(v) ? "checked" : ""}><span>${esc(l)}</span></label>`).join("")}</div>`;
+  if (k === "red") return `<p class="redlead">レッドゾーンは、地震の時に、物が落ちてきたり、倒れてきたりする、危ない場所です。この部屋に当てはまるものを、全部選んでください。</p><div class="redlist">${RED.map(([v, l]) => `<label class="opt blk"><input type="checkbox" data-set="rooms.${i}.red" data-val="${v}" ${r.red.includes(v) ? "checked" : ""}><span>${redOpt(v, l)}</span></label>`).join("")}</div>`;
   if (k === "things") return reds(r).map(v => `<div class="sub"><b class="sub-h">${RED_L[v]}物</b>${sets(`rooms.${i}.things.${v}`, THINGS[v])}${field("その他（書いてもよい）", tx(`rooms.${i}.other.${v}`, "例：大きな置き時計"))}</div>`).join("") + `<p class="tiny muted">選んだ物は、備えるコトに「${esc(roomTitle(r))}の本棚が倒れる危険に備える」のように入ります。</p>`;
   if (k === "exit") return field("出入り口は、地震で、ふさがれそうですか", radsel(`rooms.${i}.exit`, [["yes","ふさがれそう"],["no","ふさがれなさそう"],["unk","分からない"]])) + `<p class="small muted">倒れた家具や落ちた物で、ドアが開かなくなったり、通れなくなったりしないかを見ます。</p>`;
-  if (k === "safe") return field("この部屋に、セーフティーゾーン（何も落ちてこない・倒れてこない・移動してこない・飛んでこない場所）は", radsel(`rooms.${i}.safe`, [["many","多い"],["few","少ない"],["unk","分からない"]]));
+  if (k === "safe") return `<p class="redlead">セーフティーゾーンは、何も落ちてこない、倒れてこない、移動してこない、飛んでこない場所です。</p>` + field("セーフティーゾーンは、多いですか", radsel(`rooms.${i}.safe`, [["many","多い"],["few","少ない"],["unk","分からない"]]));
   if (k === "sleep") return field("普段寝ている場所は、レッドゾーンになっていませんか", radsel(`rooms.${i}.sleep`, [["yes","なっている"],["no","なっていない"],["unk","分からない"]])) + `<p class="small muted">寝ている時は、すぐに動けません。頭の近くに、落ちてくる・倒れてくる物がないかを見ます。</p>`;
   if (k === "pass") return field("地震の時に、通れそうですか", radsel(`rooms.${i}.pass`, [["yes","通れそう"],["no","通れなくなりそう"],["unk","分からない"]])) + `<p class="small muted">${esc(roomTitle(r))}は、地震の後に外へ逃げる通り道です。物が置いてあって、通りにくくならないかを見ます。</p>`;
   return "";

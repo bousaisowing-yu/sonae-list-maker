@@ -324,7 +324,7 @@ function prnAsk(kind){
   prnBox(sf ? famName(sf, S.family.indexOf(sf)) + "の本人情報シート" : pdfTitle(kind), `<p class="prab">${ab[0]}</p>
     ${ab[1] ? `<div class="note">${ex(ab[1], "人に渡す前に、載せてよいか確認してください。" + (kind === "sheet" ? "「この人の持病と薬は、防災手帳と切り取りカードに載せない」を選んでいても、このシートには入ります。" : ""))}が入ります。</div>` : ""}
     ${kind === "card" && ppl.length > 1 ? `<label class="prnl prwho"><span>だれの分</span><select id="cardwho"><option value="">家族みんな</option>${ppl.map(f => `<option value="${f.id}">${esc(famName(f, S.family.indexOf(f)))}</option>`).join("")}</select></label>` : ""}
-    ${ppl.length ? `<div class="prhow"><b>${ex("本名と生年月日", "災害の時は、保険証がなくても、名前・生年月日・連絡先などを伝えれば、病院にかかれることがあります。")}</b><div class="opts yn" role="radiogroup" aria-label="本名と生年月日">${how("hand", "紙に手で書く", 1)}${how("here", "ここで入れる")}</div></div>
+    ${ppl.length ? `<div class="prhow"><b>${exT("本名と生年月日", "災害の時は、保険証がなくても、名前・生年月日・連絡先などを伝えれば、病院にかかれることがあります。")}</b><div class="opts yn" role="radiogroup" aria-label="本名と生年月日">${how("hand", "紙に手で書く", 1)}${how("here", "ここで入れる")}</div></div>
     <div class="stack" id="prnform" hidden>${prnForm(ppl)}</div>` : ""}`,
     `<button type="button" class="btn" data-act="prnGo" data-kind="${kind}">PDFを作る</button>${PRN_CLOSE}`);
 }

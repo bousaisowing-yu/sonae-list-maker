@@ -30,7 +30,7 @@ document.documentElement.style.setProperty("--art-hero", `url("${IMG.hero}")`);
 const FS_LK = () => `<button class="linkbtn" data-act="fsPaste">家族からもらった内容を入れる</button>`;
 const saveBar = over => `<div class="savebar${over ? " over on-" + over : ""}">${TRY ? `<span class="autosv">お試し版（保存されません）</span>` : storageOK && a2Used() ? `<span class="autosv" id="autosv">✓ 自動で保存しています</span>` : ""}<input type="file" id="top-imp" accept=".json,application/json" hidden></div>`;
 /* ファイルに残す・ファイルから戻す（スマホを替える時）。ふだんは自動で保存されるので、メニューの「設定」だけに出す */
-const fileBox = () => `<div class="sub stack"><b>${ex("スマホを替える時", "入力した内容を、新しいスマホにうつせます。")}</b>
+const fileBox = () => `<div class="sub stack"><b>${exT("スマホを替える時", "入力した内容を、新しいスマホにうつせます。")}</b>
     <button class="btn block ghost" data-act="expJson">前のスマホで：ファイルに残す</button>
     <button class="btn block ghost" data-act="impFile">新しいスマホで：ファイルから戻す</button></div>`;
 const WZ_LOCK = `<svg viewBox="0 0 16 18" aria-hidden="true"><path d="M4 8V5a4 4 0 018 0v3h1a1 1 0 011 1v8a1 1 0 01-1 1H3a1 1 0 01-1-1V9a1 1 0 011-1zm2 0h4V5a2 2 0 00-4 0z" fill="#1F4A33"/></svg>`;
@@ -63,14 +63,14 @@ function wizShell(){
     </section>`;
     nextOff = !n;
   } else if (st === 7){
-    body = `<section class="card stack"><h2 class="wzq">家族の${ex("呼び名", "ニックネームで大丈夫です。")}を入れてください</h2>
+    body = `<section class="card stack"><h2 class="wzq">家族の呼び名を入れてください${exB("ニックネームで大丈夫です。", "呼び名")}</h2>
       <p class="wzhint">空のままでも、次へ進めます。</p>
       <div class="wzppl wznames">${S.family.map((m, i) => `<label class="wzp wzname"><span class="wzage">${(() => { const same = S.family.filter(x => ageSame(x.age, m.age)); return esc((AGE_SHORT[m.age] || "家族") + (same.length > 1 ? same.indexOf(m) + 1 : "")); })()}</span>${tx(`family.${i}.name`, "例：" + exName(i))}</label>`).join("")}</div>
       <p class="wzsafe"><svg viewBox="0 0 16 18" aria-hidden="true"><path d="M4 8V5a4 4 0 018 0v3h1a1 1 0 011 1v8a1 1 0 01-1 1H3a1 1 0 01-1-1V9a1 1 0 011-1zm2 0h4V5a2 2 0 00-4 0z" fill="#1F4A33"/></svg><span>${ex("この端末の中だけ", "入力した内容は、この端末の中だけに保存されます。防災Sowingにも届きません。")}に保存されます。</span></p>
     </section>`;
   } else if (st === 5){
     const pop = S.ui.wzPop, pm = typeof pop === "number" ? S.family[pop] : null;
-    body = `<section class="card wzhead"><div class="wzhi"><img src="${WZ_IC.ppl}" alt=""></div><h2 class="wzq"><span class="hl">${ex("助けや配慮", EX_CARE)}がいる人は、いますか？</span></h2>
+    body = `<section class="card wzhead"><div class="wzhi"><img src="${WZ_IC.ppl}" alt=""></div><h2 class="wzq"><span class="hl">助けや配慮がいる人は、いますか？</span>${exB(EX_CARE, "助けや配慮")}</h2>
       <p class="wzsub">いる人だけ、<mark>「必要」</mark>を押してください。</p></section>
       <div class="wzppl wzppl2">${S.family.map((m, i) => { const on = WZ_CARES().filter(([k]) => wzOn(m, k)).map(([, l]) => l.replace(/（.*）/, "")); return `<div class="wzp${on.length ? " on" : ""}"><div class="wzph"><b>${esc(wzLabel(m))}</b><button type="button" class="wzb${on.length ? " sel" : ""}" data-act="wzPop" data-i="${i}">${on.length ? "✓ 必要" : "必要"}</button></div>${on.length ? `<p class="wzsel">${esc(on.join("、"))}</p>` : ""}</div>`; }).join("")}</div>`;
     if (pm) body += `<div class="wzmask" data-act="wzPopClose"></div><div class="wzpop" role="dialog" aria-label="${esc(wzLabel(pm))}の助けや配慮"><div class="wzpoph"><b>${esc(wzLabel(pm))}</b><span class="tiny muted">当てはまるものをすべて選ぶ</span></div>
@@ -89,13 +89,13 @@ function wizShell(){
     </section>`;
     skip = `<button class="linkbtn" data-act="wzNext">分からないので、あとで入れる</button>`;
   } else if (st === 4){
-    body = `<section class="card stack wzfloor"><h2 class="wzq">${ex("何階", "高い階では、エレベーターが止まると、水や物を運ぶのが大変になります。その分の備えがリストに入ります。")}に住んでいますか？</h2>
+    body = `<section class="card stack wzfloor"><h2 class="wzq">何階に住んでいますか？${exB("高い階では、エレベーターが止まると、水や物を運ぶのが大変になります。その分の備えがリストに入ります。", "階")}</h2>
       ${selv("housingFloor", S.housingFloor, [["","選んでください"]].concat(Array.from({length:60}, (_, i) => [i+1, (i+1) + "階"])))}
     </section>`;
     skip = `<button class="linkbtn" data-act="wzNext">あとで入れる</button>`;
   } else if (st === 6){
     const pl = S.places || [];
-    body = `<section class="card stack"><h2 class="wzq">自宅のほかに、${ex("普段よく過ごす場所", "職場・学校・保育園などです。そこでの災害のリスクも、あとで調べられます。")}はありますか？</h2>
+    body = `<section class="card stack"><h2 class="wzq">自宅のほかに、普段よく過ごす場所はありますか？${exB("職場・学校・保育園などです。そこでの災害のリスクも、あとで調べられます。", "普段よく過ごす場所")}</h2>
       <p class="wzhint"><span class="one1">なければ、「${S.ui.wzFix ? "一覧に戻る" : "次へ"}」を押してください。</span></p>
       ${plForm()}
       ${pl.length ? `<span class="lbl">登録した場所</span>

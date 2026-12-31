@@ -15,11 +15,11 @@ function needNums(){
 }
 function needBox(){
   const n = needNums(), cell = (w, need, u, have, ok, wide, act) => `<div ${act || ""} class="ndc${wide ? " wide" : ""}${ok ? " ok" : ""}"><span class="ndk">${w}</span><span class="ndv"><span><em>必要</em><b>${need}<small>${u}</small></b></span><span class="ndh"><em>今ある分</em><span>${ok ? "✓ " : ""}${fmtN(have)}${u}</span></span></span></div>`;
-  return `<section class="need" aria-label="必要な量"><div class="ndd"><span class="ndl">${ex("備える日数", "まずは、3日分から。大規模な災害では、1週間分が望ましいとされています。")}</span><select class="nds" data-needdays aria-label="備える日数">${DAYS.map(d => `<option value="${d}"${d === n.days ? " selected" : ""}>${d}日分</option>`).join("")}</select></div>${expLine()}
-    <div class="ndg">${cell(ex("水", `飲む分と、調理の分です。1人1日3リットル×${n.days}日×${nPeople()}人。`), fmtN(n.water[0]), "L", n.water[1], n.water[1] >= n.water[0])}
-    ${cell(ex("トイレ", `1人1日5回分×${n.days}日。新生児と乳児は、おむつなので、人数に入れていません。`), fmtN(n.toilet[0]), "回分", n.toilet[1], n.toilet[0] > 0 && n.toilet[1] >= n.toilet[0])}
-    ${n.hi ? cell(`<span class="ul" role="button" tabindex="0" aria-haspopup="dialog" data-act="toggle" data-id="${KCAL_ID}">カロリー</span>`, n.lo === n.hi ? fmtN(n.lo) : fmtN(n.lo) + "<i>〜</i>" + fmtN(n.hi), "kcal", n.kcal, n.kcal >= n.lo, 1, `data-act="toggle" data-id="${KCAL_ID}"`) : ""}
-    ${n.ml ? cell(ex("ミルク", "「1回に飲む量×1日に飲む回数×日数」です。"), fmtN(n.ml), "ml", n.mlHave, n.mlHave >= n.ml, 1) : ""}</div></section>`;
+  return `<section class="need" aria-label="必要な量"><div class="ndd"><span class="ndl">${exT("備える日数", "まずは、3日分から。大規模な災害では、1週間分が望ましいとされています。")}</span><select class="nds" data-needdays aria-label="備える日数">${DAYS.map(d => `<option value="${d}"${d === n.days ? " selected" : ""}>${d}日分</option>`).join("")}</select></div>${expLine()}
+    <div class="ndg">${cell(exT("水", `飲む分と、調理の分です。1人1日3リットル×${n.days}日×${nPeople()}人。`), fmtN(n.water[0]), "L", n.water[1], n.water[1] >= n.water[0])}
+    ${cell(exT("トイレ", `1人1日5回分×${n.days}日。新生児と乳児は、おむつなので、人数に入れていません。`), fmtN(n.toilet[0]), "回分", n.toilet[1], n.toilet[0] > 0 && n.toilet[1] >= n.toilet[0])}
+    ${n.hi ? cell(`<span class="xt">カロリー</span><span class="ul xb" role="button" tabindex="0" aria-haspopup="dialog" aria-label="カロリーをくわしく見る" data-act="toggle" data-id="${KCAL_ID}">くわしく</span>`, n.lo === n.hi ? fmtN(n.lo) : fmtN(n.lo) + "<i>〜</i>" + fmtN(n.hi), "kcal", n.kcal, n.kcal >= n.lo, 1, `data-act="toggle" data-id="${KCAL_ID}"`) : ""}
+    ${n.ml ? cell(exT("ミルク", "「1回に飲む量×1日に飲む回数×日数」です。"), fmtN(n.ml), "ml", n.mlHave, n.mlHave >= n.ml, 1) : ""}</div></section>`;
 }
 /* 「カロリー」を押した時の小さな画面：食べ物ごとのカロリーと、家族ごとの必要な量（計算は 15 の kcalPanel） */
 const KCAL_ID = "mnkcal@";

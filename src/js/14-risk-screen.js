@@ -80,7 +80,7 @@ function screenRisk(){
       ${shR ? `<div class="sumplace"><dl>${roomRows(r).map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join("")}</dl></div>` : ""}
       <div class="stack membody" ${shR ? "hidden" : ""}>
       <div class="room-h">${tx(`rooms.${i}.name`, "部屋の名前")}</div>
-      ${field("レッドゾーン（当てはまるものを選ぶ）", `<div class="redlist">${RED.map(([k, l]) => { const on = r.red.includes(k); return `<label class="opt blk"><input type="checkbox" data-set="rooms.${i}.red" data-val="${k}" ${on ? "checked" : ""}><span>${esc(l)}</span></label>` + (on && k !== "none" ? `<div class="sub"><b class="sub-h">${RED_L[k]}物は何ですか</b>
+      ${field("レッドゾーン（当てはまるものを選ぶ）", `<div class="redlist">${RED.map(([k, l]) => { const on = r.red.includes(k); return `<label class="opt blk"><input type="checkbox" data-set="rooms.${i}.red" data-val="${k}" ${on ? "checked" : ""}><span>${redOpt(k, l)}</span></label>` + (on && k !== "none" ? `<div class="sub"><b class="sub-h">${RED_L[k]}物は何ですか</b>
              ${sets(`rooms.${i}.things.${k}`, THINGS[k])}
              ${field("その他（書いてもよい）", tx(`rooms.${i}.other.${k}`, "例：大きな置き時計"))}</div>` : ""); }).join("")}</div>`)}
            ${r.kind === "path"

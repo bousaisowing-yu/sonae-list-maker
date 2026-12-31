@@ -17,7 +17,7 @@ const chkb = (p, label) => `<label class="opt"><input type="checkbox" data-p="${
 const U = k => !!(S.unk || {})[k];
 /* 書く欄の下の「分からない」「なし」。書いてある時は隠す */
 const unkChk = (k, label, has) => `<div class="nonewrap" ${String(has || "").trim() ? "hidden" : ""}>${chkb("unk." + k, label)}</div>`;
-const fieldX = (label, x, inner) => `<div class="field"><span class="lbl">${ex(label, x)}</span>${inner}</div>`;
+const fieldX = (label, x, inner) => `<div class="field"><span class="lbl">${exT(label, x)}</span>${inner}</div>`;
 const field = (label, inner, id) => `<div class="field" ${id?`id="${id}"`:""}><span class="lbl">${esc(label)}</span>${inner}</div>`;
 const priChip = p => `<span class="chip ${PRI_CLS[p]}">優先度 ${PRI[p]}</span>`;
 const bar = (n, d) => `<div class="bar" role="img" aria-label="${n} / ${d}"><i style="width:${d ? Math.round(100*n/d) : 0}%"></i></div>`;

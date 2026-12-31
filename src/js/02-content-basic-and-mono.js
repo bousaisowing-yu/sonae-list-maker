@@ -119,6 +119,9 @@ const THINGS = {
 };
 const KIND_VERB = {fall:"固定する", drop:"落ちないようにする", move:"動かないよう固定する", fly:"飛び散らないようにする"};
 const RED_L = Object.fromEntries(RED);
+/* 選ぶ言葉だけでは何のことか分からないので、どんな物かを、最初から下に出す（2026-12-31、本人）。物の名前は、次の質問で選ぶ THINGS と同じ */
+const RED_EX = {drop:"照明、棚の上の物、壁掛け時計など", fall:"本棚、タンス、食器棚、冷蔵庫など", move:"冷蔵庫、キャスター付きの家具など", fly:"食器、割れた窓ガラスや鏡など"};
+const redOpt = (k, l) => RED_EX[k] ? `<b class="rxw">${esc(l)}<small>${RED_EX[k]}</small></b>` : esc(l);
 
 /* 備えるモノ：3つの置き場所と5つの分類 */
 const PLACES = [["d","普段持ち歩くもの"],["b","非常持ち出し袋"],["s","備蓄"]];

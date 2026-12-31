@@ -64,7 +64,7 @@ function stockAdd(r, d, quiet){
   const msg = n + (q ? " " + q + unitOf(r) : "") + "を、" + toView(true); if (quiet) return msg;
   toast(msg, () => { S.mono[k] = JSON.parse(bak); save(); render(true); });
 }
-const KCAL_S = ex("1つ分のカロリー", "袋や箱の表示に書いてある数字です。「100gあたり」のように書いてある時は、1つ分に直して入れます。"), KCAL_L = KCAL_S + "（kcal）", ML_L = ex("1つで何ml分", "缶や箱の表示を見て、1つでできるミルクの量を入れます。");
+const KCAL_X = "袋や箱の表示に書いてある数字です。「100gあたり」のように書いてある時は、1つ分に直して入れます。", KCAL_S = exT("1つ分のカロリー", KCAL_X), KCAL_L = exT("1つ分のカロリー（kcal）", KCAL_X), ML_L = exT("1つで何ml分", "缶や箱の表示を見て、1つでできるミルクの量を入れます。");
 const goalHtml = r => { const g = stockGoal(r), m = r.m; return g ? `<p class="stgoal">目安 <b>${fmtN(g)}${unitOf(r)}</b>${r.pl === "s" && /^(water|toilet|gas)$/.test(m.q || "") ? `（${Number(S.days) || 3}日分・${m.q === "toilet" ? Math.max(0, nPeople() - S.family.filter(f => INF0.includes(f.age)).length) : nPeople()}人）` : r.pl === "b" ? "（持ち出し袋）" : ""}</p>` : ""; };
 /* 欄に入れたまま「閉じる」を押した時も、入れた分を備えたことにする（前からの動きと同じ） */
 const stockDraft = r => { const st = rowSt(r); return stockKind(r) ? ITEM_DRAFT[r.key] || {} : {q:st.qty, exp:st.exp, kcal:st.kcal}; };

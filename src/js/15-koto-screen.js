@@ -17,7 +17,7 @@ function kotoSheet(id){
     if (fin){ const hz = id === "hazard" || id.startsWith("land-") ? HAZ.filter(([k]) => (S.land[id === "hazard" ? "home" : id.slice(5)] || {})[k] === "yes").map(x => x[1]) : null;
       body += `<div class="info"><b>✓ 入力できています</b>${hz ? `<br>${hz.length ? "危険のある災害：" + hz.join("、") : "色がついていた災害は、ありません"}` : ""}</div>`; }
     if (it.custom) body += ownWhy(it);
-    else if (it.why) body += `<p class="kwhy"><b>${ex("なぜ必要か", it.why)}</b></p>`;
+    else if (it.why) body += `<p class="kwhy">${exB(it.why, "", "なぜ必要か")}</p>`;
     const li = x => `<li>${nl(x)}</li>`, fl = it.know ? it.how : it.facts;
     if (fl && fl.length) body += `<div><b>知っておくこと</b><ul class="howlist">${fl.map(li).join("")}</ul></div>`;
     if (!it.know && it.how && it.how.length) body += `<div><b>何をするか</b><ol class="howlist">${it.how.map(li).join("")}</ol></div>`;
