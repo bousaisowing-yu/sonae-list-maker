@@ -15,12 +15,16 @@
 #xpop.ca,#xpop.ca::before{background:#FFF6D6;border-color:#E0B050}
 #xpop.ca small{display:block;margin-top:4px;font-size:12.5px;color:#46524A}
 #xpop.ca b,.km .pop.ca b{display:block;font-size:13.5px;line-height:1.5}
-#xpop.ca q,.km .pop.ca q{display:block;quotes:none;margin-top:4px}
+#xpop.ca q,.km .pop.ca q{display:block;quotes:none;margin:2px 0 8px;padding-left:10px;border-left:3px solid #E0B050}
 #xpop.ca i,.km .pop.ca i{font-style:normal;color:#46524A}
 .lpop .csl{margin:2px 0 8px}
 /* 長い事例は、いつ・どこと出どころを残して、元の文だけを動かして読む */
 #xpop.ca{max-height:none}
 #xpop.ca,.km .pop.ca:not([hidden]){display:flex;flex-direction:column}
 #xpop.ca>*,.km .pop.ca>*{flex:0 0 auto}
-#xpop.ca q,.km .pop.ca q{flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
-#xpop.more q,.km .pop.more q{-webkit-mask-image:linear-gradient(#000 calc(100% - 44px),transparent);mask-image:linear-gradient(#000 calc(100% - 44px),transparent)}
+#xpop.ca .csb,.km .pop.ca .csb{flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#xpop.more .csb,.km .pop.more .csb{-webkit-mask-image:linear-gradient(#000 calc(100% - 44px),transparent);mask-image:linear-gradient(#000 calc(100% - 44px),transparent)}
+/* 見出し（だれの言葉か）と、報告書の文に付けるアプリの説明。元の文とは、白い囲みと、左の線で分ける */
+#xpop.ca .csq,.km .pop.ca .csq{display:block;margin:0;font-style:normal;font-weight:700;font-size:13px;line-height:1.6;color:#2F6B1E}
+#xpop.ca .csi,.km .pop.ca .csi{margin:4px 0 8px;padding:8px 10px;background:#fff;border-radius:10px}
+#xpop.ca .csb:focus,.km .pop.ca .csb:focus{outline:none}

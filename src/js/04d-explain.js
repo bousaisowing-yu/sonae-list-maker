@@ -9,7 +9,7 @@ let exOn = null, exTop = 0;
 const exOff = () => { const p = document.getElementById("xpop"); if (p) p.remove(); if (exOn) exOn.setAttribute("aria-expanded", "false"); exOn = null; };
 /* 長い事例は、吹き出しの中で動かして読む。room は、出せる高さ。続きがある間は、下のほうをうすくする */
 function exFit(p, room){
-  const q = p.querySelector("q"); p.style.maxHeight = ""; p.classList.remove("more"); if (!q || p.offsetHeight <= room) return;
+  const q = p.querySelector(".csb"); p.style.maxHeight = ""; p.classList.remove("more"); if (!q || p.offsetHeight <= room) return;
   p.style.maxHeight = room + "px"; const f = () => p.classList.toggle("more", q.scrollTop + q.clientHeight < q.scrollHeight - 4); q.tabIndex = 0; q.onscroll = f; f();
 }
 function exShow(w){
