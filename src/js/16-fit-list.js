@@ -8,17 +8,17 @@ const cutOff = id => !!(S.ui.cut && S.ui.cut.off[id]);
 const cutN = () => cutRows().filter(x => cutOff(x.id)).length;   /* 今見えている一覧で、はずした数 */
 const cutBtn = kind => `<button type="button" class="btn small ${cutting(kind) ? "cutb on" : "ghost cutb"}" data-act="${cutting(kind) ? "cutClose" : "cutOpen"}" data-id="${kind}">${cutting(kind) ? "✓ はずすのを終わる" : `－ いらない${KIND_W[kind]}をはずす`}</button>`;
 const cutRowBtn = (id, name) => `<button type="button" class="cutr" data-act="cutTog" data-id="${esc(id)}" aria-label="${esc(name)}を${cutOff(id) ? "もどす" : "はずす"}">${cutOff(id) ? "もどす" : "はずす"}</button>`;
-/* 2つの一覧の名前。変える時は、ここだけ直す */
-const W_TODO = "これから備える", W_DONE = "備え完了";
+/* 2つの一覧の名前。画面ごとに「備えるコト」「備えたコト」、「備えるモノ」「備えたモノ」。変える時は、ここだけ直す */
+const wTodo = k => "備える" + KIND_W[k || S.ui.tab], wDone = k => "備えた" + KIND_W[k || S.ui.tab];
 const wantBtn = (act, attrs, name) => `<button type="button" class="wantb" data-act="${act}" ${attrs} aria-label="${esc(name)}を追加">＋ 追加</button>`;
 const otherBox = (kind, inner) => { const id = OTHER[kind], op = !!S.ui.open[id]; return `<div class="other${op ? " on" : ""}"><button type="button" class="foldb" data-act="toggle" data-id="${id}" aria-expanded="${op}"><span>＋ ${KIND_W[kind]}を追加する</span><span aria-hidden="true">${op ? "▲" : "▼"}</span></button>${op ? `<div class="stack">${inner()}</div>` : ""}</div>`; };
 /* 「まだ」と「備えた」の切りかえ。S.ui.mdone・S.ui.kdone が true の時は「備えた」 */
 const viewDone = kind => !!S.ui[kind === "mono" ? "mdone" : "kdone"];
 const viewTabs = (kind, n0, n1) => { const d = viewDone(kind), b = (v, t, n) => `<button type="button" class="vt${v ? " ok" : ""}" data-act="vtab" data-k="${kind}" data-id="${v ? 1 : ""}" aria-pressed="${d === v}">${t}<b>${n}</b></button>`;
-  return `<div class="vtabs">${b(false, W_TODO, n0)}${b(true, "✓ " + W_DONE, n1)}</div>`; };
+  return `<div class="vtabs">${b(false, wTodo(kind), n0)}${b(true, "✓ " + wDone(kind), n1)}</div>`; };
 const viewPanel = (kind, n0, n1, body, more) => `<section class="vwrap">${viewTabs(kind, n0, n1)}<div class="vpanel${viewDone(kind) ? " ok" : ""}">${body || `<p class="vnone">${viewDone(kind) ? "まだ、ありません。" : n1 ? "ぜんぶ、備えました！" : "まだ、ありません。"}</p>`}${more || ""}</div></section>`;
 const okBtn = (on, act, attrs, name) => `<button type="button" class="okb${on ? " on" : ""}" role="checkbox" aria-checked="${on}" aria-label="${esc(name)}を備えた" data-act="${act}" ${attrs}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></button>`;
-const toView = on => on ? `「${W_DONE}」に入れました` : `「${W_TODO}」にもどしました`;
+const toView = on => on ? `「${wDone()}」に入れました` : `「${wTodo()}」にもどしました`;
 /* チェックを入れた行を、少し見せてから、もう1つの一覧に移す */
 function moveRow(t, on, msg, undo){
   t.classList.toggle("on", on); t.setAttribute("aria-checked", on); const row = t.closest(".lrow,.kcard"); if (row) row.classList.add("going");

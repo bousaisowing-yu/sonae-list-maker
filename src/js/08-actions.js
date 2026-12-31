@@ -206,7 +206,7 @@ const ACT = {
   mtab: t => { S.ui.last = ""; S.ui.mtab = t.dataset.m; const mt = t.closest(".mtabs"), top0 = mt ? mt.getBoundingClientRect().top : 0; save(); render(false);
     const n = document.querySelector(".mtabs"); if (n && mt) window.scrollTo(0, window.scrollY + n.getBoundingClientRect().top - top0); else window.scrollTo(0, 0); },
   kotoWant: t => { const id = t.dataset.id, bak = JSON.stringify(S.todo[id] || {}), q = (S.todo[id] = S.todo[id] || {}); q.on = true; delete q.hide; save(); render(true);
-    toast(`「${W_TODO}」に入れました`, () => { S.todo[id] = JSON.parse(bak); save(); render(true); }); },
+    toast(`「${wTodo()}」に入れました`, () => { S.todo[id] = JSON.parse(bak); save(); render(true); }); },
   kotoDone: t => { const id = t.dataset.id, it = buildKoto().find(x => x.id === id); if (!it) return; const on = kSt(it) !== 3, bak = JSON.stringify(S.todo[id] || {}), km = (S.km || {}).auto, q = (S.todo[id] = S.todo[id] || {});
     q.on = true; q.st = on ? 3 : 0; if (on) q.doneAt = todayStr(); if (id === "kimeru" && km) S.km.auto = false; S.ui.open["k:" + id] = false; delete KPIN[id]; delete CPIN[id]; delete q.hide; save();
     moveRow(t, on, toView(on), () => { S.todo[id] = JSON.parse(bak); if (id === "kimeru" && km) S.km.auto = km; save(); render(true); }); },
@@ -273,7 +273,7 @@ const ACT = {
     if (!t.trim()) { toast("何をするかを書いてください"); return; }
     const wv = (document.getElementById("ck-ph")||{value:"p1"}).value || "p1";
     S.customKoto.push({id:"c"+uid(), t:t.trim(), ph:/^p\d$/.test(wv) ? +wv.slice(1) : 1, where:/^p\d$/.test(wv) ? "" : wv, why:((document.getElementById("ck-w")||{}).value||"").trim()});
-    save(); render(true); toast(t.trim() + `を、「${W_TODO}」に入れました`);
+    save(); render(true); toast(t.trim() + `を、「${wTodo()}」に入れました`);
   },
   delCustomKoto: t => { S.customKoto = S.customKoto.filter(c => c.id !== t.dataset.id); save(); render(); },
   addCustomMono: () => {
@@ -282,20 +282,20 @@ const ACT = {
     const id = "c"+uid();
     S.customMono.push({id, name:n.trim(), cat:(document.getElementById("cm-c")||{}).value||"info", pl:S.ui.mtab});
     (S.mono[`${id}@${S.ui.mtab}`] = S.mono[`${id}@${S.ui.mtab}`] || {}).need = true;
-    save(); render(true); toast(n.trim() + `を、「${W_TODO}」に入れました`);
+    save(); render(true); toast(n.trim() + `を、「${wTodo()}」に入れました`);
   },
   mper: t => { S.ui.mper = t.dataset.id; Object.keys(S.ui.open).forEach(k => { if (/^m[ei]/.test(k)) S.ui.open[k] = false; }); save(); render(true); },
   monoDone: t => { const k = t.dataset.k, r = monoRowsAll().find(x => x.key === k); if (!r) return; const st = (S.mono[k] = S.mono[k] || {}), bak = JSON.stringify(st), i = t.dataset.i, f = t.dataset.f || "", x = i ? rowItems(r)[+i] : null, inn = f && byWho(r) ? (st.who || []).includes(f) : !!st.need && !st.hide, on = !inn || !(x ? itemHave(r, x) : rowDone(r, f));
     if (!inn) monoPick(r, f);
     setHave(r, f, x, on); save(); moveRow(t, on, (x ? x.n : shortName(r.name)) + "を、" + toView(on), () => { S.mono[k] = JSON.parse(bak); save(); render(true); }); },
   monoWant: t => { const k = t.dataset.k, f = t.dataset.f || "", r = monoRowsAll().find(x => x.key === k); if (!r) return; const bak = JSON.stringify(rowSt(r)); monoPick(r, f); setHave(r, f, null, false); save(); render(true);
-    toast(shortName(r.name) + `を、「${W_TODO}」に入れました`, () => { S.mono[k] = JSON.parse(bak); save(); render(true); }); },
+    toast(shortName(r.name) + `を、「${wTodo()}」に入れました`, () => { S.mono[k] = JSON.parse(bak); save(); render(true); }); },
   delCustomMono: t => { S.customMono = S.customMono.filter(c => c.id !== t.dataset.id); save(); render(); },
   addItem: t => { const st = (S.mono[t.dataset.k] = S.mono[t.dataset.k] || {}); (st.items = st.items || []).push({n:"", exp:"", q:""}); save(); render(); },
   addItemDraft: t => { const k = t.dataset.k, d = ITEM_DRAFT[k] || {}; const nm = (d.n || "").trim();
     if (!nm){ toast("品名を入れてください"); const el = document.querySelector(`[data-dk="${k}|n"]`); if (el) el.focus(); return; }
     const st = (S.mono[k] = S.mono[k] || {}); r = monoRowsAll().find(x => x.key === k), on = viewDone("mono") || !!d.exp, nx = {n:nm, q:d.q || "", kcal:d.kcal || "", ml:d.ml || "", exp:d.exp || ""};
-    if (r) itemsHave(r); (st.items = st.items || []).push(nx); if (on) nx.have = true; if (r) syncHave(r); delete ITEM_DRAFT[k]; save(); render(); toast(nm + "を、" + `「${on ? W_DONE : W_TODO}」に入れました`); },
+    if (r) itemsHave(r); (st.items = st.items || []).push(nx); if (on) nx.have = true; if (r) syncHave(r); delete ITEM_DRAFT[k]; save(); render(); toast(nm + "を、" + `「${on ? wDone() : wTodo()}」に入れました`); },
   delItem: t => { const st = S.mono[t.dataset.k]; const r = monoRowsAll().find(x => x.key === t.dataset.k); if (st && st.items){ if (r) itemsHave(r); st.items.splice(+t.dataset.i, 1); S.ui.open["mi" + t.dataset.k + "|" + t.dataset.i] = false; } save(); render(); },
   removeNeed: t => { const k = t.dataset.k, st = (S.mono[k] = S.mono[k] || {}), rnR = monoRowsAll().find(r => r.key === k), rnName = rnR ? rnR.name : "品物", rnBak = JSON.stringify({need:st.need, who:st.who || []}); if (t.dataset.f){ st.who = (st.who || []).filter(x => x !== t.dataset.f); } else { st.need = false; st.who = []; } S.ui.last = ""; save(); render(); toast(rnName + "を、一覧からはずしました（「＋ モノを追加する」で、もどせます）", () => { const o = JSON.parse(rnBak), q = (S.mono[k] = S.mono[k] || {}); q.need = o.need; q.who = o.who; save(); render(true); }); },
   mview: t => { S.ui.last = ""; S.ui.mview = t.dataset.v; const mt = t.closest(".mtabs"), top0 = mt ? mt.getBoundingClientRect().top : 0; save(); render(false);
