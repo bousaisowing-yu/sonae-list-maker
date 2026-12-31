@@ -5,12 +5,13 @@
 const NTIP = {koto:"<b>名前</b>を押すと、説明が見られます", mono:"<b>名前</b>を押すと、説明が見られます<br><b>○</b>を押すと、登録できます"};
 const ntip = {page:"", wait:false, h:0};
 const ntipHide = () => { const e = document.getElementById("ntip"); if (e) e.remove(); };
-const ntipBusy = () => !!(sheetId() || document.querySelector("#splash,#ov,.ippop,.wrpop,.shbox"));
+const TIP_BUSY = "#splash,#ov,.ippop,.wrpop,.shbox";
+const ntipBusy = () => !!(sheetId() || etipDue() || document.querySelector(TIP_BUSY + ",#etip"));   /* 期限のテロップ（16b-expiry.js）を先に出し、消えてから出す */
 /* 画面を描くたびに呼ぶ（07 の render） */
 function ntipSee(){
   const page = !A2 && !GET && !KM && !introOn() && typeof S.ui.wiz !== "number" ? S.ui.tab : "";
   if (page !== ntip.page){ ntip.page = page; ntipHide(); clearTimeout(ntip.h); ntip.wait = !!NTIP[page]; }
-  if (ntip.wait) ntipTry();
+  etipTry(); if (ntip.wait) ntipTry();
 }
 function ntipTry(){
   clearTimeout(ntip.h); if (!ntip.wait || !NTIP[ntip.page]) return;
@@ -18,8 +19,16 @@ function ntipTry(){
   ntip.wait = false; ntipHide();
   const e = document.createElement("div"); e.id = "ntip"; e.className = "telop ntip"; e.setAttribute("role", "status");
   e.innerHTML = `<span>${NTIP[ntip.page]}</span><button type="button" class="x" aria-label="閉じる">×</button>`;
-  e.querySelector("button").onclick = ntipHide;
+  e.onclick = ntipHide;
   document.body.appendChild(e);
 }
-/* ほかの所に触れたら消す（押した時も、画面を動かした時も。上の題や余白、下のメニューも同じ）。触れた時に消すので、押したことは、そのまま効く */
-["pointerdown", "wheel", "click"].forEach(k => document.addEventListener(k, e => { if (!(e.target.closest && e.target.closest("#ntip"))) ntipHide(); }, {capture:true, passive:true}));
+/* テロップや吹き出しは、ほかの所に触れたら消す（押した時も、画面を動かした時も。上の題や余白、下のメニューも同じ）。触れた時に消すので、押したことは、そのまま効く */
+function tipTouch(e){
+  const at = q => !!(e.target.closest && e.target.closest(q));
+  if (!at("#ntip")) ntipHide();
+  if (!at("#etip")) etipHide();
+  if (!at("#mayoi") && document.getElementById("mayoi")){ mayoi.seen = true; mayoiHide(); }
+  /* Safari の吹き出し：期限の知らせの下に並んでいる時は、消すと下がずれるので、次に画面を描く時に消す */
+  const v = document.querySelector(".svtip"); if (v && !at(".svtip") && getComputedStyle(v).visibility === "visible"){ TIP_SEEN = true; if (!v.closest(".tipflow")) v.closest(".svtipbox").remove(); }
+}
+["pointerdown", "wheel", "click"].forEach(k => document.addEventListener(k, tipTouch, {capture:true, passive:true}));

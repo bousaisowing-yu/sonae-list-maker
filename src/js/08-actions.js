@@ -185,7 +185,7 @@ const ACT = {
     else if (k === "pregnant"){ m.preg = m.preg || {}; if (on){ m.sex = "f"; m.preg.state = "pregnant"; m.cares.pregnant = true; } else { m.preg.state = ""; m.cares.pregnant = false; } }
     else { m.cares[k] = on; if (on) m.noCare = false; }
     const pe = document.querySelector(".wzpop"), py = pe ? pe.scrollTop : 0; syncCare(); save(); render(true); const pn = document.querySelector(".wzpop"); if (pn) pn.scrollTop = py; },
-  a2Skip: () => { A2 = false; expOpen(); render(false); window.scrollTo(0, 0); },
+  a2Skip: () => { A2 = false; render(false); window.scrollTo(0, 0); },
   a2Install: async () => { const q = window.A2_PROMPT; if (!q) return; window.A2_PROMPT = null; try{ q.prompt(); await q.userChoice; }catch(e){} if (A2) render(false); },
   inNext: () => INTRO < 2 ? introGo(INTRO + 1) : introEnd(),
   inBack: () => introGo(Math.max(0, INTRO - 1)),

@@ -15,7 +15,7 @@ function needNums(){
 }
 function needBox(){
   const n = needNums(), cell = (w, need, u, have, ok, wide, act) => `<div ${act || ""} class="ndc${wide ? " wide" : ""}${ok ? " ok" : ""}"><span class="ndk">${w}</span><b>${need}<small>${u}</small></b><span class="ndh">${ok ? "✓ " : ""}今 ${fmtN(have)}${u}</span></div>`;
-  return `<section class="need" aria-label="必要な量"><div class="ndd"><span class="ndl">${ex("備える日数", "まずは、3日分から。大規模な災害では、1週間分が望ましいとされています。")}</span><select class="nds" data-needdays aria-label="備える日数">${DAYS.map(d => `<option value="${d}"${d === n.days ? " selected" : ""}>${d}日分</option>`).join("")}</select></div>
+  return `<section class="need" aria-label="必要な量"><div class="ndd"><span class="ndl">${ex("備える日数", "まずは、3日分から。大規模な災害では、1週間分が望ましいとされています。")}</span><select class="nds" data-needdays aria-label="備える日数">${DAYS.map(d => `<option value="${d}"${d === n.days ? " selected" : ""}>${d}日分</option>`).join("")}</select></div>${expLine()}
     <div class="ndg">${cell(ex("水", `飲む分と、調理の分です。1人1日3リットル×${n.days}日×${nPeople()}人。`), fmtN(n.water[0]), "L", n.water[1], n.water[1] >= n.water[0])}
     ${cell(ex("トイレ", `1人1日5回分×${n.days}日。新生児と乳児は、おむつなので、人数に入れていません。`), fmtN(n.toilet[0]), "回分", n.toilet[1], n.toilet[0] > 0 && n.toilet[1] >= n.toilet[0])}
     ${n.hi ? cell(`<span class="ul" role="button" tabindex="0" aria-haspopup="dialog" data-act="toggle" data-id="${KCAL_ID}">カロリー</span>`, n.lo === n.hi ? fmtN(n.lo) : fmtN(n.lo) + "<i>〜</i>" + fmtN(n.hi), "kcal", n.kcal, n.kcal >= n.lo, 1, `data-act="toggle" data-id="${KCAL_ID}"`) : ""}

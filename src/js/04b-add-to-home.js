@@ -12,9 +12,9 @@ const a2Used = () => !!((S.family || []).length || (S.pets || []).length || S.ho
 function a2Init(){ const e = a2Env(); A2 = !e.icon && (e.ios || e.and); }
 /* 吹き出し：iPhone・iPad で、アイコン以外（Safari など）から開いて、入力がある時に、ホームに出す。Safari は、7日使う間に一度も開かないと、入れた内容を消すため。×を押すと、7日間は出ない */
 /* 種まきや、種が育つ画面などが重なっている間は出さない。閉じて1秒たってから出す（tipHold は、画面を作る時に毎回よぶ） */
-let TIP_AT = 0;
+let TIP_AT = 0, TIP_SEEN = false;   /* TIP_SEEN：×でなく、ほかの所に触れて消した時。次に開いた時は、また出す */
 const tipHold = over => { if (over) TIP_AT = Infinity; else if (TIP_AT === Infinity) TIP_AT = Date.now() + 1000; };
-const saveTip = () => { const e = a2Env(); if (TIP_AT === Infinity || !e.ios || e.icon || !storageOK || !a2Used() || Date.now() - (S.ui.tipOff || 0) < 7 * 864e5) return "";
+const saveTip = () => { const e = a2Env(); if (TIP_SEEN || TIP_AT === Infinity || !e.ios || e.icon || !storageOK || !a2Used() || Date.now() - (S.ui.tipOff || 0) < 7 * 864e5) return "";
   return `<div class="svtipbox"><div class="svtip${Date.now() < TIP_AT ? " late" : ""}" role="note"><p>しばらく開かないと、入力が消えることがあります。<b>ホーム画面に追加すると、消えにくくなります。</b></p><button class="linkbtn" data-act="tipHow">追加のしかたを見る</button><button class="svx" data-act="tipOff" aria-label="閉じる">×</button></div></div>`; };
 const A2_SHARE = `<svg class="a2ic" viewBox="0 0 24 24" role="img" aria-label="共有のマーク"><path d="M8 9H5.5v12h13V9H16M12 15V2.5M7.8 6.5 12 2.4l4.2 4.1" fill="none" stroke="#1B6FD0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const a2Dots = up => `<svg class="a2ic" viewBox="0 0 24 24" role="img" aria-label="点が3つのマーク"><g fill="#2A3A2E">${[5, 12, 19].map(n => up ? `<circle cx="12" cy="${n}" r="2.2"/>` : `<circle cx="${n}" cy="12" r="2.2"/>`).join("")}</g></svg>`;
