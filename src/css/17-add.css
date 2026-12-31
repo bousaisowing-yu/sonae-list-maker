@@ -69,10 +69,4 @@
 .shbody :is(.obox,.addl) .wantb{min-width:0;width:88px;padding:2px 4px;font-size:13px}
 .ktitle.dot .chip{margin-left:0;margin-right:4px}
 /* 木の看板の題。帯の絵の草に少し重ねて、前の緑の題と同じくらいの高さに収める */
-.pagesign{margin:-27px -4px -9px;position:relative;z-index:1}.pagesign h1{text-align:center;line-height:0;margin:0}.pagesign img{display:block;width:100%;max-width:420px;height:auto;margin:0 auto}
-/* 下のタブと枠を、題の看板に合わせて木の色にする（本人が選んだ形、2026-12-31） */
-.mtabs button,.mtabs button[aria-pressed=false]{border:2.5px solid #A9692C;background:#FFFAEE;color:#3A2410}.mtabs button[aria-pressed=true]{background:#1F7A38;border-color:#0F5A26;color:#fff}
-.need{border:2.5px solid #A9692C}
-.vt{border:2.5px solid #CDB592;border-bottom:0;background:#F3E7D2;color:#5A3E1E}.vt[aria-pressed=true]{background:#fff;color:#17231C;border-color:#A9692C;margin-bottom:-2.5px}.vt[aria-pressed=true] b{background:#FFCF3F}
-.vpanel{border:2.5px solid #A9692C}.other{border-top-color:#CDB592}
-.vt.ok[aria-pressed=true]{background:#EAF6E3;color:#1D6B35;border-color:#A9692C}.vpanel.ok{border-color:#A9692C}
+.pagesign{margin:-20px 0 -6px;position:relative;z-index:1}.pagesign h1{text-align:center;line-height:0;margin:0}.pagesign img{display:block;width:80%;max-width:336px;height:auto;margin:0 auto}
