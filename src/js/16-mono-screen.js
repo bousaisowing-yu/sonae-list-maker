@@ -31,9 +31,9 @@ function expMoved(id){
 }
 const MEMO_AT = {"stash-bag":"memob", "rv-b":"memob", "rv-s":"memos"};
 function itemEditInputs(r, x, i){
-  const p = f => `data-p="mono.${r.key}.items.${i}.${f}" value="${esc(x[f] || "")}"`, food = stockKind(r) && r.cat === "food", box = (l, h, w) => `<div class="itf${w ? " wide" : ""}"><label>${l}</label>${h}</div>`, num = (f, eg) => `<input type="number" inputmode="decimal" min="0" ${p(f)} placeholder="${eg}">`;
+  const p = f => `data-p="mono.${r.key}.items.${i}.${f}" value="${esc(x[f] || "")}"`, food = isKcal(r) || isMl(r), box = (l, h, w) => `<div class="itf${w ? " wide" : ""}"><label>${l}</label>${h}</div>`, num = (f, eg) => `<input type="number" inputmode="decimal" min="0" ${p(f)} placeholder="${eg}">`;
   return `<div class="stform">${stockKind(r) ? box("品名", `<input type="text" ${p("n")}>`, 1) : ""}${box(`数（${unitOf(r)}）`, num("q", ""), !food)}
-    ${food ? isMilk(r.m.id) ? box("1つで何ml分", num("ml", "例：200")) : box("1つのカロリー（kcal）", num("kcal", "例：300")) : ""}
+    ${food ? isMilk(r.m.id) ? box(ML_L, num("ml", "例：200")) : box(KCAL_L, num("kcal", "例：300")) : ""}
     ${STOCK_NOEXP.has(r.m.id) ? "" : box("期限（年月）", `<span class="mph"><span class="mphl">例：2028年5月</span><input type="month" required ${p("exp")}></span>`, 1)}</div>`; }
 function monoParts(r){
   const k = r.key, st = rowSt(r), pri = rowPri(r), m = r.m, need = rowNeed(r);
@@ -70,6 +70,7 @@ const isReg = r => !r.custom && REG_IDS.has(r.m.id);
 /* 名前を押した時の中身。説明を足す時は、ここに足す */
 const monoInfo = r => [r.m.why ? `<p class="kwhy">${esc(r.m.why)}</p>` : "", monoParts(r).extra, isStock(r) ? goalHtml(r) : "", MONO_GO[r.m.id] ? `<button type="button" class="btn small ghost" data-act="monoJump" data-k="${r.key}" data-id="${MONO_GO[r.m.id][0]}">${MONO_GO[r.m.id][1]}</button>` : ""].join("");
 function monoSheet(id){
+  if (id === KCAL_ID) return kcalSheet();
   const {k, r, x} = popAt(id), i = id.split("|")[1]; if (!r || (i !== undefined && !x)) return null;
   if (id.startsWith("mn")){ const h = monoInfo(r); return h ? {name:r.name, body:`<div class="lrow stack">${h}</div>`} : null; }
   if (x){ const on = itemHave(r, x); return {name:(x.n || "").trim() || r.name, body:`<div class="lrow stack">${itemEditInputs(r, x, +i)}<div class="lact">${on ? `<button class="linkbtn" data-act="toggle" data-id="me${k}">＋ 買い足した分を入れる</button>` : ""}<button class="linkbtn bad" data-act="stockDel" data-k="${k}" data-i="${i}">この分を消す</button></div></div>`, foot:on ? "" : `<button type="button" class="btn" data-act="regOk" data-k="${k}" data-i="${i}">備えた</button>`}; }
@@ -158,8 +159,8 @@ function screenMono(){
   const body = w.fid || pl === "d" ? list(w.rows) : list(w.rows.filter(r => !isPetRow(r))) + CARES.map(([ck, cn]) => list(w.rows.filter(r => careOfRow(r) === ck), cn)).join("");
   const left = monoCount(w.rows, w.fid, false), n0 = left - (cut ? cutN() : 0);
   let h = pageHead("備えるモノ") + `<div class="mtabs">${PLACES.map(([k, n]) => `<button data-act="mtab" data-m="${k}" aria-pressed="${pl === k}">${n.replace(/^(普段|非常)/, "$1<br>")}</button>`).join("")}</div>${w.html}`
-    + viewPanel("mono", n0, monoCount(w.rows, w.fid, true), body, done ? "" : (left ? cutBtn("mono") : "") + otherBox("mono", () => monoOther(pl, w.fid)));
+    + (pl === "s" ? needBox() : "") + viewPanel("mono", n0, monoCount(w.rows, w.fid, true), body, done ? "" : (left ? cutBtn("mono") : "") + otherBox("mono", () => monoOther(pl, w.fid)));
   if (pl === "b") h += foldBox("memob", "持ち出し袋のメモ", `<div id="stash-bag">${field("非常持ち出し袋の置き場所", tx("stash.bag", "例：玄関の靴箱の上"))}</div><div class="stack reviewbox" id="rv-b">${bagNearest("b")}${field("期限が近い物を、いつからホームで知らせますか", expWhen())}${rvField("b")}</div>`);
-  if (pl === "s") h += foldBox("memos", "何日分を備えるか・備蓄のメモ", fieldX("何日分を備えますか", `大規模な災害では、1週間分が望ましいとされています。数量の目安は、この日数・${nPeople()}人で計算します。`, radios("days", DAYS.map(d => [d, d + "日分"]))) + `<div class="stack reviewbox" id="rv-s">${bagNearest("s")}${field("期限が近い物を、いつからホームで知らせますか", expWhen())}${rvField("s")}</div>${kcalPanel()}`);
+  if (pl === "s") h += foldBox("memos", "備蓄のメモ", `<div class="stack reviewbox" id="rv-s">${bagNearest("s")}${field("期限が近い物を、いつからホームで知らせますか", expWhen())}${rvField("s")}</div>`);
   return h;
 }

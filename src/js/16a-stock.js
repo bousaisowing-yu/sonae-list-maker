@@ -39,15 +39,16 @@ function stockGot(r){
   if (s.late) return mp("ex2", "期限切れ");
   return mp("got", "✓ " + (s.sum ? fmtN(s.sum) + u : "備えた")) + (g && s.sum && s.sum < g ? mp("lack", "あと" + fmtN(Math.round((g - s.sum) * 10) / 10) + u) : "");
 }
-/* 1回分を足す。名前と期限が同じ物が前にあれば、そこに数を足す */
+/* 1回分を足す。名前と期限とカロリーが同じ物が前にあれば、そこに数を足す */
 function stockAdd(r, d){
-  const k = r.key, st = (S.mono[k] = S.mono[k] || {}), bak = JSON.stringify(st), n = (d.n || "").trim() || shortName(r.name), q = String(d.q || "").trim();
+  const k = r.key, st = (S.mono[k] = S.mono[k] || {}), bak = JSON.stringify(st), n = (d.n || "").trim() || shortName(r.name), q = String(d.q || "").trim(), same = f => String(x0[f] || "") === String(d[f] || ""); let x0 = {};
   itemsHave(r); st.items = st.items || [];
-  const x = st.items.find(x => x.have && (x.n || "").trim() === n && (x.exp || "") === (d.exp || "") && (!q || !x.q || (Number(x.q) > 0 && Number(q) > 0)));
-  if (x){ if (q) x.q = x.q ? String(Math.round((Number(x.q) + Number(q)) * 10) / 10) : q; } else st.items.push({n, q, exp:d.exp || "", have:true});
+  const x = st.items.find(x => (x0 = x).have && same("kcal") && same("ml") && (x.n || "").trim() === n && (x.exp || "") === (d.exp || "") && (!q || !x.q || (Number(x.q) > 0 && Number(q) > 0)));
+  if (x){ if (q) x.q = x.q ? String(Math.round((Number(x.q) + Number(q)) * 10) / 10) : q; } else st.items.push(Object.assign({n, q, exp:d.exp || "", have:true}, d.kcal ? {kcal:d.kcal} : {}, d.ml ? {ml:d.ml} : {}));
   st.need = true; st.have = false; st.hide = false; st.qty = ""; st.exp = ""; delete ITEM_DRAFT[k];
   toast(n + (q ? " " + q + unitOf(r) : "") + "を、" + toView(true), () => { S.mono[k] = JSON.parse(bak); save(); render(true); });
 }
+const KCAL_L = ex("1つ分のカロリー", "袋や箱の表示に書いてある数字です。「100gあたり」のように書いてある時は、1つ分に直して入れます。") + "（kcal）", ML_L = ex("1つで何ml分", "缶や箱の表示を見て、1つでできるミルクの量を入れます。");
 const goalHtml = r => { const g = stockGoal(r), m = r.m; return g ? `<p class="stgoal">目安 <b>${fmtN(g)}${unitOf(r)}</b>${r.pl === "s" && /^(water|toilet|gas)$/.test(m.q || "") ? `（${Number(S.days) || 3}日分・${m.q === "toilet" ? Math.max(0, nPeople() - S.family.filter(f => INF0.includes(f.age)).length) : nPeople()}人）` : r.pl === "b" ? "（持ち出し袋）" : ""}</p>` : ""; };
 /* 丸を押した時の小さな画面。入れる欄を一番上に、今ある分をその下に出す。説明は、名前を押した時だけに出す */
 function stockSheet(r){
@@ -56,14 +57,15 @@ function stockSheet(r){
   const per = m.q === "diaper" ? "per.diaper" : m.q === "period" ? "per.period" : "";
   const form = (kind ? box("何を備えましたか", `<input type="text" ${at("n")} placeholder="例：${esc(STOCK_EX[m.id] || "商品の名前")}">`) : "")
     + box(u === "L" ? "何リットル備えましたか" : u === "回分" ? "何回分備えましたか" : `いくつ備えましたか（${u}）`, `<input type="number" inputmode="decimal" min="0" ${at("q", "qty")}${g ? ` placeholder="目安 ${fmtN(g)}"` : ""}>`)
+    + (isKcal(r) ? box(KCAL_L, `<input type="number" inputmode="decimal" min="0" ${at("kcal")} placeholder="例：300">`) : isMl(r) ? box(ML_L, `<input type="number" inputmode="decimal" min="0" ${at("ml")} placeholder="例：200">`) : "")
     + (STOCK_NOEXP.has(m.id) ? "" : box("期限はいつですか（年月）", `<span class="mph"><span class="mphl">例：2028年5月</span><input type="month" required ${at("exp", "exp")}></span>`));
   return {name:r.name, body:`<div class="stack stk">${goalHtml(r)}<div class="stform">${form}</div><p class="tiny muted">分からない所は、空けたままで大丈夫です。</p>
-    ${lots.length ? `<div class="stlots"><span class="lbl">今ある分${s.sum ? `（合計 ${fmtN(s.sum)}${u}）` : ""}</span>${lots.map(([x, i]) => `<button type="button" class="stlot" data-act="toggle" data-id="mi${k}|${i}"><b>${kind || x.n.trim() !== shortName(r.name) ? esc(x.n) : x.q ? esc(fmtN(x.q)) + u : "備えた"}</b><span>${(kind && x.q ? `<span class="mp">${esc(x.q)}${u}</span>` : "") + expTxt(x.exp, true)}</span><em>直す</em></button>`).join("")}</div>` : ""}
+    ${lots.length ? `<div class="stlots"><span class="lbl">今ある分${s.sum ? `（合計 ${fmtN(s.sum)}${u}${(k => k ? "・" + fmtN(k) + "kcal" : "")(isKcal(r) ? sumLots([r], "kcal") : 0)}）` : ""}</span>${lots.map(([x, i]) => `<button type="button" class="stlot" data-act="toggle" data-id="mi${k}|${i}"><b>${kind || x.n.trim() !== shortName(r.name) ? esc(x.n) : x.q ? esc(fmtN(x.q)) + u : "備えた"}</b><span>${(kind && x.q ? `<span class="mp">${esc(x.q)}${u}</span>` : "") + expTxt(x.exp, true)}</span><em>直す</em></button>`).join("")}</div>` : ""}
     ${per ? field("1日に使う枚数（わが家の合計）", tx(per, "例：8", "number", 'inputmode="numeric"')) : ""}${isMilk(m.id) ? S.family.map((f, i) => eatsOf(f).includes("milk") ? field(famName(f, i) + "さんのミルクの量", milkForm(i)) : "").join("") : ""}</div>`, foot:`<button type="button" class="btn" data-act="stockOk" data-k="${k}">備えた</button>`};
 }
 /* 欄に入れたまま「閉じる」を押した時も、入れた分を備えたことにする（前からの動きと同じ） */
 const stockDraft = r => { const st = rowSt(r); return stockKind(r) ? ITEM_DRAFT[r.key] || {} : {q:st.qty, exp:st.exp}; };
-const stockKey = r => { const d = stockDraft(r); return [d.n || "", d.q || "", d.exp || ""].join("|"); };
+const stockKey = r => { const d = stockDraft(r); return [d.n || "", d.q || "", d.exp || "", d.kcal || "", d.ml || ""].join("|"); };
 let STOCK0 = "";
 Object.assign(ACT, {
   delItem: t => ACT.stockDel(t),
@@ -72,5 +74,5 @@ Object.assign(ACT, {
   /* 期限だけを聞く物と、まだ備えていない品物の「備えた」。もう備えた物なら、もどす */
   regOk: t => { const k = t.dataset.k, i = t.dataset.i, r = monoRowsAll().find(x => x.key === k); if (!r) return; const st = (S.mono[k] = S.mono[k] || {}), bak = JSON.stringify(st), f = cutWho(), x = i ? rowItems(r)[+i] : null, on = !(x ? itemHave(r, x) : rowDone(r, f));
     setHave(r, f, x, on); EXP0 = expOf((i ? "mi" + k + "|" + i : "me" + k)); sheetClose(); toast((x ? x.n : shortName(r.name)) + "を、" + toView(on), () => { S.mono[k] = JSON.parse(bak); save(); render(true); }); },
-  stockOk: t => { const r = monoRowsAll().find(x => x.key === t.dataset.k); if (!r) return; stockAdd(r, stockDraft(r)); STOCK0 = "||"; sheetClose(); }
+  stockOk: t => { const r = monoRowsAll().find(x => x.key === t.dataset.k); if (!r) return; stockAdd(r, stockDraft(r)); STOCK0 = "||||"; sheetClose(); }
 });

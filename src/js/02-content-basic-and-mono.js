@@ -343,11 +343,11 @@ M("protbar","プロテインバー","food","s","l","火も水もいらず、た�
 M("noodle","乾麺","food","s","l","ゆでる水と熱源があれば食べられる。乾物や乾麺は、不足しがちなミネラルを補える。");
 M("instant","即席麺","food","s","l","ゆでる水と熱源があれば食べられる。乾物や乾麺は、不足しがちなミネラルを補える。");
 M("foil","アルミホイル","food","s","l","食器を包めば、洗い物と水を減らせる。");
-const LIST_IDS = new Set(["vjuice","cheese","noodle","pack","alpha","can","retort","jelly","cracker","nofire2","drug","fdrug","usual","milk","baby","afood","care","petfood","saltcandy","ors"]);
+const LIST_IDS = new Set(["devfood","vjuice","cheese","noodle","pack","alpha","can","retort","jelly","cracker","nofire2","drug","fdrug","usual","milk","baby","afood","care","petfood","saltcandy","ors"]);
 const AGES_ONLY = {milk:["milk"], milkliq:["milk"], bottle:["milk"], cupmilk:["milk"], baby:["wean"]};
 /* 数量を出す品物（人数・日数・ペットの数で量が変わる物）／期限を出す品物（切れる物） */
-const QTY_IDS = new Set(["vjuice","cheese","noodle","gascan","ors","water","lwater","toilet","toilet1","diaper","period","milk","baby","pack","alpha","can","retort","cracker","usual","jelly","care","afood","drug","fdrug","petfood","pad","petdrug","mdsup","suction","wipes"]);
-const EXP_IDS = new Set(["vjuice","cheese","noodle","gascan","ors","saltcandy","water","pack","alpha","can","retort","cracker","usual","jelly","care","afood","milk","baby","drug","fdrug","batt","warm","stove","petfood","petdrug","mdsup","suction","drugd"]);
+const QTY_IDS = new Set(["devfood","vjuice","cheese","noodle","gascan","ors","water","lwater","toilet","toilet1","diaper","period","milk","baby","pack","alpha","can","retort","cracker","usual","jelly","care","afood","drug","fdrug","petfood","pad","petdrug","mdsup","suction","wipes"]);
+const EXP_IDS = new Set(["devfood","vjuice","cheese","noodle","gascan","ors","saltcandy","water","pack","alpha","can","retort","cracker","usual","jelly","care","afood","milk","baby","drug","fdrug","batt","warm","stove","petfood","petdrug","mdsup","suction","drugd"]);
 /* 物から、備えるコトの項目を開くボタン。［コトの id, ボタンの文, 一覧の行に出す短い文］ */
 const MONO_GO = {acard:["a-card","カードの作り方を見る","カードの作り方"]};
 /* 普段持ち歩く物（追加分。理由は下書き） */

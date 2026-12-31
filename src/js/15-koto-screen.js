@@ -128,7 +128,8 @@ function screenKoto(){
 function kcalPanel(){
   const days = Number(S.days) || 3;
   const all = S.family.map((f, i) => { const e = eatsOf(f), mo = e.length > 0 && e.every(k => k === "milk"), ml1 = Number(f.mlOnce) || 0, mlN = Number(f.mlTimes) || 0;
-    return {n:famName(f, i), k:mo ? 0 : (Number(f.kcal) || 0), e, have:0, mo, milk:e.includes("milk"), mlNeed:ml1 * mlN * days, mlHave:0}; });
+    const k0 = Number(f.kcal) || 0, est = !mo && !k0 && !INF0.includes(f.age);   /* まだ入れていない人は、災害の時の参照量（16d-need.js の KCAL_DIS） */
+    return {n:famName(f, i), k:mo ? 0 : k0 || (est ? KCAL_DIS[0] : 0), k2:mo ? 0 : k0 || (est ? KCAL_DIS[1] : 0), e, have:0, mo, milk:e.includes("milk"), mlNeed:ml1 * mlN * days, mlHave:0}; });
   const mem = all.filter(x => x.k > 0), anyMilk = all.some(x => x.milk);
   const need = mem.reduce((a, x) => a + x.k, 0) * days;
   let have = 0, lost = 0, over = 0, overMl = 0; const lostNames = [], lostMilk = [];
@@ -143,14 +144,14 @@ function kcalPanel(){
   const frows = monoRows().filter(r => r.pl === "s" && r.cat === "food" && careOfRow(r) !== "pet" && !isMilk(r.m.id)).sort((a, b) => (eatersKeys(b.m.id) === EATERS[b.m.id] ? 1 : 0) - (eatersKeys(a.m.id) === EATERS[a.m.id] ? 1 : 0));
   frows.forEach(r => {
     const keys = eatersKeys(r.m.id), who = all.filter(x => x.e.some(e => keys.includes(e)));
-    rowItems(r).forEach(it => { const t = (Number(it.kcal) || 0) * (Number(it.q) || 1); if (t <= 0) return; have += t;
+    okLots(r).forEach(it => { const t = (Number(it.kcal) || 0) * (Number(it.q) || 1); if (t <= 0) return; have += t;
       if (!who.length){ lost += t; if (!lostNames.includes(r.name)) lostNames.push(r.name); return; }
       over += spread(who, t, "have", "cap"); });
   });
   /* ミルクは、mlで数える（1つで何ml分 × 数量） */
   monoRows().filter(r => r.pl === "s" && isMilk(r.m.id)).forEach(r => {
     const who = all.filter(x => x.milk);
-    rowItems(r).forEach(it => { const t = (Number(it.ml) || 0) * (Number(it.q) || 1); if (t <= 0) return;
+    okLots(r).forEach(it => { const t = (Number(it.ml) || 0) * (Number(it.q) || 1); if (t <= 0) return;
       if (!who.length){ if (!lostMilk.includes(r.name)) lostMilk.push(r.name); return; }
       overMl += spread(who, t, "mlHave", "mcap"); });
   });
@@ -160,10 +161,10 @@ function kcalPanel(){
     if (x.milk){ const ok = x.mlHave >= x.mlNeed; if (x.mlNeed && !ok) lack = true;
       parts.push(x.mlNeed ? `<div class="kcn"><span>ミルク 必要 ${f(x.mlNeed)}ml</span><span>備え ${f(x.mlHave)}ml</span><span class="kcr ${ok ? "" : "lk"}">${ok ? "足りています" : "あと " + f(x.mlNeed - x.mlHave) + "ml"}</span></div>` : `<div class="kcn"><span class="kcr">ミルクの1回の量と回数を入れてください</span></div>`); }
     if (!x.mo){ const nd = x.k * days, ok = x.have >= nd; if (x.k && !ok) lack = true;
-      parts.push(`<div class="kcn"><span>${x.milk ? "ミルク以外 " : ""}必要 ${x.k ? f(nd) : "—"}</span><span>備え ${f(x.have)}</span><span class="kcr ${x.k && !ok ? "lk" : ""}">${!x.k ? "必要なカロリーを入れてください" : ok ? "足りています" : "あと " + f(nd - x.have)}</span></div>`); }
+      parts.push(`<div class="kcn"><span>${x.milk ? "ミルク以外 " : ""}必要 ${x.k ? f(nd) + (x.k2 > x.k ? "〜" + f(x.k2 * days) : "") : "—"}</span><span>備え ${f(x.have)}</span><span class="kcr ${x.k && !ok ? "lk" : ""}">${!x.k ? "必要なカロリーを入れてください" : ok ? "足りています" : "あと " + f(nd - x.have)}</span></div>`); }
     return `<div class="kcp ${lack ? "lack" : ""}"><div><b>${esc(x.n)}</b> <span class="tiny muted">${esc(x.e.map(eatsName).join("・"))}</span></div>${parts.join("")}</div>`; };
-  return `<div class="info stack kcalbox"><b>食料のカロリー（${days}日分。単位 kcal）${anyMilk ? "とミルク（ml）" : ""}</b>
-    <div class="kcpl">${all.map(line).join("")}${mem.length ? `<div class="kcp all"><div><b>家族全員（カロリー）</b></div><div class="kcn"><span>必要 ${f(need)}</span><span>備え ${f(have)}</span><span class="kcr">${have >= need ? "足りています" : "あと " + f(need - have)}</span></div></div>` : ""}</div>
+  return `<div class="info stack kcalbox"><b>1人ずつ（${days}日分。単位 kcal${anyMilk ? "、ミルクは ml" : ""}）</b>
+    <div class="kcpl">${all.map(line).join("")}</div>
     ${over ? `<p class="tiny muted">食べる人の必要量をこえた分が${f(over)}kcalあります（人ごとの「備え」には、数えていません）。</p>` : ""}${overMl ? `<p class="tiny muted">ミルクの必要量をこえた分が${f(overMl)}mlあります（「備え」には、数えていません）。</p>` : ""}${lost ? `<p class="tiny short">食べる人がいない品物があります（${f(lost)}kcal）：${lostNames.map(esc).join("、")}。「わが家のデータ」で食べるものを選んでください。</p>` : ""}${lostMilk.length ? `<p class="tiny short">ミルクを飲む人がいません。「わが家のデータ」の「食べるもの」で、「母乳・ミルク」を選んでください。</p>` : ""}
-    <p class="small">${ex("計算のしかた", "品物のカロリーは、食べる人で等分して配ります。\n1人の必要量までで止めて、余りは、ほかの人に回します。\n品物のカロリーは、「1つのカロリー」×数量です（食品の袋の裏の表示を見て入れます）。\nミルクは、「1回の量×1日の回数×日数」で必要なmlを出します。\n備えは、品物の「1つで何ml分」×数量です（缶や箱の表示を見て入れます）。\nミルクは、カロリーには数えません。")}</p></div>`;
+    <p class="small">${ex("計算のしかた", "1日の量は、「わが家のデータ」に入れた人は、その数字です。\nまだの人は、1日1,800〜2,200kcalで計算します（厚生労働省の、避難所での目安。1歳以上）。\n離乳食の赤ちゃんは、入れるまで数えません。\n品物のカロリーは、食べる人で等分して配ります。\n1人の必要量までで止めて、余りは、ほかの人に回します。\n品物のカロリーは、「1つのカロリー」×数量です（食品の袋の裏の表示を見て入れます）。\nミルクは、「1回の量×1日の回数×日数」で必要なmlを出します。\n備えは、品物の「1つで何ml分」×数量です（缶や箱の表示を見て入れます）。\nミルクは、カロリーには数えません。")}</p></div>`;
 }

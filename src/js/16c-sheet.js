@@ -32,7 +32,7 @@ const sheetInert = on => document.querySelectorAll("#app > .wrap,#app > .tabbar,
 function sheetClose(){
   const id = sheetId(), y = SH_Y, row = id && [...document.querySelectorAll(`#app > .wrap [data-act="toggle"]`)].find(e => e.dataset.id === id);
   if (id) S.ui.open[id] = false;
-  if (/^m[ein].*@/.test(id)){ const {r, x} = popAt(id); if (r && !x && isStock(r)){ if (stockKey(r) !== STOCK0 && stockKey(r) !== "||") stockAdd(r, stockDraft(r)); STOCK0 = ""; } else expMoved(id); } else if (id) kMoved(id.slice(2));
+  if (/^m[ein].*@/.test(id)){ const {r, x} = popAt(id); if (r && !x && isStock(r)){ if (stockKey(r) !== STOCK0 && stockKey(r) !== "||||") stockAdd(r, stockDraft(r)); STOCK0 = ""; } else expMoved(id); } else if (id) kMoved(id.slice(2));
   save(); render(true); SH_Y = null; if (y !== null) WIN_TO(0, y); if (row && row.isConnected) row.focus({preventScroll:true});
 }
 /* 文字を打つ画面（キーボード）が出たら、残りの見えている所に合わせて、小さくする */
