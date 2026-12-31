@@ -128,7 +128,12 @@ async function copyText(tx){ let ok = false; try{ await navigator.clipboard.writ
   toast(ok ? "コピーしました" : "文を長押しして、コピーしてください"); }
 const ACT = {
   askCopy: () => copyText(askText()),
-  wzNext: () => { const st = S.ui.wiz, o = wzOrder(), j = o.indexOf(st); if (st === 1 && !S.family.length) return; if (j < 0 || j >= o.length - 1) return wzFinish(); wzGo(o[j + 1]); },
+  wzNext: t => { const st = S.ui.wiz, o = wzOrder(), j = o.indexOf(st); if (st === 1 && !S.family.length) return;
+    if (st === 5) S.ui.wzLater = {5:!!(t && t.dataset.later)};
+    if (st === 8) return wzFinish();
+    if (S.ui.wzFix || j < 0 || j >= o.length - 1){ S.ui.wzFix = false; return wzGo(8); }   /* 全部答えたら、入れた情報の一覧へ */
+    wzGo(o[j + 1]); },
+  wzFixGo: t => { S.ui.wzFix = true; wzGo(+t.dataset.k); },
   wzBack: () => { const o = wzOrder(), j = o.indexOf(S.ui.wiz); wzGo(o[Math.max(0, j - 1)]); },
   fvToggle: t => { S.ui.fvOpen = S.ui.fvOpen || {}; S.ui.fvOpen[t.dataset.id] = !S.ui.fvOpen[t.dataset.id]; save(); render(true); },
   zDelAsk: t => { S.ui.zDel = t.dataset.id; render(true); },
@@ -172,7 +177,7 @@ const ACT = {
   dzNext: t => { const z = S.ui.dz, m = S.family.find(x => x.id === z.who); if (!m) return; const st = dzSteps(m), j = st.indexOf(z.k); if (j >= st.length - 1){ S.ui.dz = {who:""}; { const g = gStat(m); endToast(wzLabel(m) + "さん", g.n === g.t, t); } } else z.k = st[j + 1]; save(); render(false); window.scrollTo(0, 0); },
   dzBack: () => { const z = S.ui.dz, m = S.family.find(x => x.id === z.who); const st = m ? dzSteps(m) : [], j = st.indexOf(z.k); if (j <= 0) S.ui.dz = {who:""}; else z.k = st[j - 1]; save(); render(false); window.scrollTo(0, 0); },
   dzList: () => { S.ui.dz = {who:""}; save(); render(false); window.scrollTo(0, 0); },
-  dzClose: () => { S.ui.dz = null; S.ui.pz = null; S.ui.rz = null; S.ui.hz = null; S.ui.zFrom = false; S.ui.zDel = ""; if (S.ui.tab !== "data" && S.ui.tab !== "risk") S.ui.tab = "home"; save(); render(false); window.scrollTo(0, 0); },
+  dzClose: () => { const mono = S.ui.zFrom && S.ui.zTab === "mono" && S.ui.tab === "mono"; S.ui.dz = null; S.ui.pz = null; S.ui.rz = null; S.ui.hz = null; S.ui.zFrom = false; S.ui.zDel = ""; if (mono){ save(); render(true); return; } if (S.ui.tab !== "data" && S.ui.tab !== "risk") S.ui.tab = "home"; save(); render(false); window.scrollTo(0, 0); },
   wzPop: t => { S.ui.wzPop = +t.dataset.i; render(true); },
   wzPopClose: () => { S.ui.wzPop = null; save(); render(true); },
   wzCare: t => { const m = S.family[+t.dataset.i], k = t.dataset.k, on = !wzOn(m, k); m.cares = m.cares || {};
@@ -187,7 +192,7 @@ const ACT = {
   inSkip: () => introEnd(),
   inOpen: () => { INTRO_BACK = true; introGo(0); },
   wzOff: () => { S.ui.introSeen = true; S.ui.wiz = null; S.ui.wizDone = true; S.ui.tab = "home"; save(); render(false); window.scrollTo(0, 0); },
-  wzRedo: () => wzGo(1),
+  wzRedo: () => { S.ui.wzFix = false; wzGo(1); },
   wzJustOff: () => { S.ui.wizJust = false; save(); render(true); },
   wzPetAdd: t => { S.pets.push({id:uid(), name:"", kind:t.dataset.kind, sex:"", neuter:"", birth:"", weight:"", chip:"", chipNo:"", vac:"", vacDate:"", tag:"", illness:"", meds:"", allergy:"", hosp:"", htel:"", note:""}); save(); render(true); },
   wzPetSub: t => { const k = t.dataset.kind; for (let i = S.pets.length - 1; i >= 0; i--){ const p = S.pets[i]; if (p.kind !== k) continue;

@@ -11,3 +11,6 @@
 .kc0{margin:0;padding:10px 12px;border-top:1px solid #DCE8D4;font-size:14px}.stlot b small{display:block;font-size:12px;font-weight:500;color:#46563D}.stlot span strong{font-size:14px;color:var(--ink)}.stlot em{flex:none}
 .kct span{white-space:nowrap}
 @media (max-width:374px){.kct>div{padding:3px 8px}.kct b{font-size:17px}.stlot{flex-wrap:wrap;column-gap:8px;row-gap:0}.stlot b{flex:1 0 45%}}
+
+.kcp>div:first-child{display:flex;align-items:center;gap:8px}
+.kcin{margin-left:auto;min-height:36px;padding:4px 10px;border:0;background:none;color:inherit;font:inherit;text-decoration:underline;cursor:pointer}

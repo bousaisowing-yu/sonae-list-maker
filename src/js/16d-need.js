@@ -30,7 +30,8 @@ function kcalSheet(){
   const lack = n.lo - n.kcal;
   return {name:`カロリー（${n.days}日分）`, body:`<div class="stack stk"><div class="kct"><div><span>必要</span><b>${n.lo === n.hi ? fmtN(n.lo) : fmtN(n.lo) + "〜" + fmtN(n.hi)}<small>kcal</small></b></div><div><span>今</span><b>${fmtN(n.kcal)}<small>kcal</small></b></div><div class="${lack > 0 ? "lk" : "ok"}"><span>${lack > 0 ? "あと" : "✓"}</span><b>${lack > 0 ? fmtN(Math.round(lack)) + "<small>kcal</small>" : "足りています"}</b></div></div>
     <div class="stlots"><span class="lbl">備えた食べ物</span>${li.join("") || '<p class="kc0">まだありません</p>'}</div>${late.length ? `<p class="tiny short">期限が切れたので、数えていません：${late.map(esc).join("、")}</p>` : ""}
-    ${kcalPanel()}<button type="button" class="linkbtn" data-act="kcalData">1人ずつのカロリーを入れる</button></div>`};
+    ${kcalPanel()}</div>`};
 }
-Object.assign(ACT, {kcalData: () => { closePops(); SH_Y = null; save(); ACT.goto({dataset:{tab:"data", anchor:"sec-family"}}); }});
+/* 1人ずつの「入れる」：その人の、カロリーを入れる画面を直接開く。閉じたら「備えるモノ」に戻る */
+Object.assign(ACT, {kcalData: t => { const m = S.family.find(x => x.id === t.dataset.id); if (!m) return; const st = dzSteps(m); closePops(); SH_Y = null; S.ui.zFrom = true; S.ui.zTab = "mono"; S.ui.dz = {who:m.id, k:st.includes("gf:kcal") ? "gf:kcal" : st.find(k => k.startsWith("gf")) || st[0]}; save(); render(true); }});
 document.addEventListener("change", e => { const t = e.target; if (t.dataset && t.dataset.needdays !== undefined){ S.days = Number(t.value); save(); render(true); const x = document.querySelector("[data-needdays]"); if (x) x.focus({preventScroll:true}); } });
