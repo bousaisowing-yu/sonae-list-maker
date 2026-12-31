@@ -197,6 +197,7 @@ function shell(){
   if (S.ui.zFrom && ((S.ui.dz && !S.ui.dz.who) || (S.ui.pz && !S.ui.pz.who) || (S.ui.rz && !S.ui.rz.who))){ S.ui.dz = null; S.ui.pz = null; S.ui.rz = null; S.ui.zFrom = false; S.ui.tab = S.ui.zTab || "data"; }
   const inner = S.ui.dz ? dzShell() : S.ui.pz ? pzShell() : S.ui.hz ? hzShell() : S.ui.rz ? rzShell() : "";
   const t = S.ui.tab;
+  tipHold(!!(inner || S.ui.askq || (S.family.length && (S.ui.growPop || (S.ui.wzRes && t === "home")))));
   const screen = t==="home" ? screenHome() : t==="data" ? screenData() : t==="risk" ? screenRisk() : t==="koto" ? screenKoto() : t==="mono" ? screenMono() : t==="help" ? screenHelp() : t==="send" ? screenSend() : screenExport();
   return `
   <div class="wrap">
