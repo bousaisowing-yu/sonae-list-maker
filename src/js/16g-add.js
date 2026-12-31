@@ -28,7 +28,7 @@ Object.assign(ACT, {
     if (id) S.todo[id] = JSON.parse(b); else if (b === "new"){ delete S.mono[k]; S.customMono = S.customMono.filter(c => c.id !== k.split("@")[0]); } else S.mono[k] = JSON.parse(b); save(); render(true); },
   kotoWant: t => { const id = t.dataset.id, q = (S.todo[id] = S.todo[id] || {}); ADD.bak[id] = JSON.stringify(q); q.on = true; delete q.hide; delete CPIN[id]; save(); if (S.ui.open["k:" + id]) sheetClose(); else render(true); },
   addCustomMono: t => { const e = document.getElementById("cm-n"), n = ((e || {}).value || "").trim(), key = t.dataset.key, pl = t.dataset.pl; if (!n){ if (e) e.focus(); return; }
-    const id = "c" + uid(), care = key.startsWith("c:") ? key.slice(2) : "", k = id + "@" + pl; S.customMono.push(Object.assign({id, name:n, cat:care ? "med" : key, pl}, care ? {care} : {}));
-    monoPick(monoRowsAll().find(r => r.key === k), cutWho()); ADD.bak[k] = "new"; e.value = ""; e.blur(); save(); render(true); const b = shBody(), l = [...document.querySelectorAll("#sheet .orow .on")].find(x => x.dataset.k === k); if (b && l) l.scrollIntoView({block:"center"}); }
+    const id = "c" + uid(), care = key.startsWith("c:") ? key.slice(2) : "", k = id + "@" + pl; S.customMono.push(Object.assign({id, rec:recOf({m:{}, cat:care ? "med" : key}), name:n, cat:care ? "med" : key, pl}, care ? {care} : {}));
+    monoPick(monoRowsAll().find(r => r.key === k), cutWho()); ADD.bak[k] = "new"; e.value = ""; e.blur(); save(); render(true); ACT.toggle({dataset:{id:"mr" + k}}); }
 });
 document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.id === "cm-n"){ e.preventDefault(); const b = document.querySelector("#sheet [data-act=addCustomMono]"); if (b) b.click(); } });

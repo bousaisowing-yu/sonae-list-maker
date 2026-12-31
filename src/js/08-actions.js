@@ -281,8 +281,9 @@ const ACT = {
     save(); render(true); toast(t.trim() + `を、「${W_TODO}」に入れました`);
   },
   delCustomKoto: t => { S.customKoto = S.customKoto.filter(c => c.id !== t.dataset.id); S.ui.open["k:" + t.dataset.id] = false; save(); render(); SH_Y = null; },
-  mper: t => { S.ui.mper = t.dataset.id; Object.keys(S.ui.open).forEach(k => { if (/^m[aein].*@/.test(k)) S.ui.open[k] = false; }); save(); render(true); },
-  monoDone: t => { const k = t.dataset.k, r = monoRowsAll().find(x => x.key === k); if (!r) return; if (isStock(r) || isReg(r)) return ACT.toggle({dataset:{id:t.dataset.i ? "mi" + k + "|" + t.dataset.i : "me" + k}});
+  mper: t => { S.ui.mper = t.dataset.id; Object.keys(S.ui.open).forEach(k => { if (/^m[aeinr].*@/.test(k)) S.ui.open[k] = false; }); save(); render(true); },
+  monoDone: t => { const k = t.dataset.k, r = monoRowsAll().find(x => x.key === k); if (!r) return; if (r.custom && !r.m.rec && !t.dataset.i && !rowDone(r, t.dataset.f || "")){ ACT.toggle({dataset:{id:"mr" + k}}); REC_NEXT = true; return render(true); }
+    if (isStock(r) || isReg(r)) return ACT.toggle({dataset:{id:t.dataset.i ? "mi" + k + "|" + t.dataset.i : "me" + k}});
     const st = (S.mono[k] = S.mono[k] || {}), bak = JSON.stringify(st), i = t.dataset.i, f = t.dataset.f || "", x = i ? rowItems(r)[+i] : null, inn = f && byWho(r) ? (st.who || []).includes(f) : !!st.need && !st.hide, on = !inn || !(x ? itemHave(r, x) : rowDone(r, f));
     if (!inn) monoPick(r, f);
     setHave(r, f, x, on); save(); moveRow(t, on, (x ? x.n : shortName(r.name)) + "を、" + toView(on), () => { S.mono[k] = JSON.parse(bak); save(); render(true); }); },

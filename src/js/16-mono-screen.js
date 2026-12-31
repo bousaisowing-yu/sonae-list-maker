@@ -34,7 +34,7 @@ function itemEditInputs(r, x, i){
   const p = f => `data-p="mono.${r.key}.items.${i}.${f}" value="${esc(x[f] || "")}"`, food = isKcal(r) || isMl(r), box = (l, h, w) => `<div class="itf${w ? " wide" : ""}"><label>${l}</label>${h}</div>`, num = (f, eg) => `<input type="number" inputmode="decimal" min="0" ${p(f)} placeholder="${eg}">`;
   return `<div class="stform">${stockKind(r) ? box("品名", `<input type="text" ${p("n")}>`, 1) : ""}${box(`数（${unitOf(r)}）`, num("q", ""), !food)}
     ${food ? isMilk(r.m.id) ? box(ML_L, num("ml", "例：200")) : box(KCAL_L, num("kcal", "例：300")) : ""}
-    ${STOCK_NOEXP.has(r.m.id) ? "" : box("期限", expPick(`mono.${r.key}.items.${i}.exp`, x.exp), 1)}</div>`; }
+    ${STOCK_NOEXP.has(r.m.id) || (r.custom && !x.exp && !recOf(r).includes("exp")) ? "" : box("期限", expPick(`mono.${r.key}.items.${i}.exp`, x.exp), 1)}</div>`; }
 function monoParts(r){
   const k = r.key, st = rowSt(r), pri = rowPri(r), m = r.m, need = rowNeed(r);
   const tgt = monoQty(m, r.pl), perKey = m.q === "diaper" ? "per.diaper" : m.q === "period" ? "per.period" : "";
@@ -66,19 +66,20 @@ function monoCard(r){
 /* 押す所の役割（2026-12-31に本人が決めた）：名前＝どんな物かを見るだけ（"mn"＋key）。丸＝登録。何を・いくつ・期限を入れ、あとから直すのも、消すのも、丸から（"me"＋key、1回分は "mi"＋key|番号） */
 /* 買い足さないけれど、期限を入れる物。丸を押すと、期限を聞く */
 const REG_IDS = new Set(["stove", "drugd"]);
-const isReg = r => r.custom ? !isStock(r) : REG_IDS.has(r.m.id);   /* 自分で書いて足した物は、数も聞く */
+const isReg = r => r.custom ? !isStock(r) && recOf(r).length > 0 : REG_IDS.has(r.m.id);   /* 自分で書いて足した物は、数も聞く */
 /* 名前を押した時の中身。説明を足す時は、ここに足す */
-const monoInfo = r => [r.m.why ? `<p class="kwhy">${esc(r.m.why)}</p>` : "", monoParts(r).extra, isStock(r) ? goalHtml(r) : "", MONO_GO[r.m.id] ? `<button type="button" class="btn small ghost" data-act="monoJump" data-k="${r.key}" data-id="${MONO_GO[r.m.id][0]}">${MONO_GO[r.m.id][1]}</button>` : ""].join("");
+const monoInfo = r => r.custom ? `<p class="kwhy">自分で追加した物。</p><button type="button" class="btn small ghost" data-act="toggle" data-id="mr${r.key}">記録することを変える</button>` : [r.m.why ? `<p class="kwhy">${esc(r.m.why)}</p>` : "", monoParts(r).extra, isStock(r) ? goalHtml(r) : "", MONO_GO[r.m.id] ? `<button type="button" class="btn small ghost" data-act="monoJump" data-k="${r.key}" data-id="${MONO_GO[r.m.id][0]}">${MONO_GO[r.m.id][1]}</button>` : ""].join("");
 function monoSheet(id){
   if (id === KCAL_ID) return kcalSheet();
   if (isAddId(id)) return monoAddSheet(id);
   const {k, r, x} = popAt(id), i = id.split("|")[1]; if (!r || (i !== undefined && !x)) return null;
+  if (id.startsWith("mr")) return r.custom ? recSheet(r) : null;
   if (id.startsWith("mn")){ const h = monoInfo(r); return h ? {name:r.name, body:`<div class="lrow stack">${h}</div>`} : null; }
   if (isStock(r) ? !x || !itemHave(r, x) : isReg(r) && !x && !rowDone(r, cutWho())) return askSheet(r, x, id);
   if (x){ const on = itemHave(r, x); return {name:(x.n || "").trim() || r.name, body:`<div class="lrow stack">${itemEditInputs(r, x, +i)}<div class="lact">${on ? `<button class="linkbtn" data-act="toggle" data-id="me${k}">＋ 買い足した分を入れる</button>` : ""}<button class="linkbtn bad" data-act="stockDel" data-k="${k}" data-i="${i}">この分を消す</button></div></div>`, foot:on ? "" : `<button type="button" class="btn" data-act="regOk" data-k="${k}" data-i="${i}">備えた</button>`}; }
   if (!isReg(r)) return null;
   const f = cutWho(), on = rowDone(r, f);
-  return {name:r.name, body:`<div class="lrow stack"><div class="stform">${r.custom ? `<div class="itf wide"><label>数（個）</label>${tx(`mono.${k}.qty`, "", "number", 'inputmode="decimal" min="0"')}</div>` : ""}<div class="itf wide"><label>期限</label>${expPick(`mono.${k}.exp`, rowSt(r).exp)}</div></div>${on ? `<div class="lact"><button class="linkbtn" data-act="regOk" data-k="${k}">「${W_TODO}」にもどす</button></div>` : '<p class="tiny muted">分からない時は、空けたままで大丈夫です。</p>'}</div>`, foot:on ? "" : `<button type="button" class="btn" data-act="regOk" data-k="${k}">備えた</button>`};
+  return {name:r.name, body:`<div class="lrow stack"><div class="stform">${r.custom && recOf(r).includes("q") ? `<div class="itf wide"><label>数（個）</label>${tx(`mono.${k}.qty`, "", "number", 'inputmode="decimal" min="0"')}</div>` : ""}${r.custom && !recOf(r).includes("exp") ? "" : `<div class="itf wide"><label>期限</label>${expPick(`mono.${k}.exp`, rowSt(r).exp)}</div>`}</div>${on ? `<div class="lact"><button class="linkbtn" data-act="regOk" data-k="${k}">「${W_TODO}」にもどす</button></div>` : '<p class="tiny muted">分からない時は、空けたままで大丈夫です。</p>'}</div>`, foot:on ? "" : `<button type="button" class="btn" data-act="regOk" data-k="${k}">備えた</button>`};
 }
 /* 選んだ物の一覧（1行1品。1画面にたくさん見える） */
 function monoListEntries(rows){

@@ -3,7 +3,7 @@
    空けたまま「次へ」で進める。備えたあとは、同じ種類を続けて入れられる。もう備えた分を直す時は、1つずつではなく、欄を並べて出す（16-mono-screen.js の itemEditInputs） */
 const REG1 = {id:"", i:0, done:"", h:0};
 const askStart = (id, i) => { REG1.id = id; REG1.i = i || 0; REG1.done = ""; REG1.h = 0; };
-const askSteps = (r, x) => isReg(r) ? r.custom ? ["q", "exp"] : ["exp"] : [stockKind(r) && !x ? "n" : "", "q", STOCK_NOEXP.has(r.m.id) ? "" : "exp", isKcal(r) ? "kcal" : isMl(r) ? "ml" : ""].filter(Boolean);
+const askSteps = (r, x) => r.custom ? (l => l.length ? l : ["q"])(recOf(r).filter(k => k !== "kcal" || isStock(r))) : isReg(r) ? ["exp"] : [stockKind(r) && !x ? "n" : "", "q", STOCK_NOEXP.has(r.m.id) ? "" : "exp", isKcal(r) ? "kcal" : isMl(r) ? "ml" : ""].filter(Boolean);
 /* 前に登録した品名。名前を書く欄の下に出し、押すと入る（2026-12-31に本人が決めた）。1つ分のカロリーなども一緒に入れる。数と期限は毎回ちがうので、入れない。
    S.names に、新しい順に残す（消した物・使い切った物の名前も、次に買った時に使える）。同じ種類（缶詰なら缶詰）の名前だけを出し、置き場所は分けない */
 function nameKeep(r, x){
@@ -42,6 +42,20 @@ function askSheet(r, x, id){
   return {name, ask:1, back:i > 0, body:`<div class="askb"><p class="askn">${i + 1}／${L.length}</p><h3 class="askt">${Q[0]}</h3><div class="stack askf">${Q[1]}</div><p class="tiny muted askh">分からない時は、空けたままで大丈夫です。</p>${i || x ? "" : askLots(r)}</div>`,
     foot:last ? `<button type="button" class="btn" data-act="${x || isReg(r) ? "regOk" : "stockOk"}" data-k="${k}"${x ? ` data-i="${n}"` : ""}>備えた</button>` : `<button type="button" class="btn" data-act="askNext">次へ</button>`};
 }
+/* 自分で書いて足した物は、何を記録するか（数・期限・カロリー）を選べる（2026-12-31に本人が決めた）。customMono の rec に持つ。
+   足した時に聞く。前に足してあって、まだ選んでいない物は、最初に丸を押した時に聞く。あとから変えるのは、名前を押した画面から。カロリーは、食べ物だけ */
+const REC_L = [["q","数"],["exp","期限"],["kcal","カロリー"]];
+const recOf = r => (r.m.rec || (r.cat === "food" ? ["q", "exp", "kcal"] : ["q"])).filter(k => k !== "kcal" || r.cat === "food");
+let REC_NEXT = false;   /* 丸を押して開いた時は、選んだあとに、そのまま登録へ進む */
+function recSheet(r){
+  const l = recOf(r); return {name:r.name, ask:1, body:`<div class="askb"><h3 class="askt">何を記録しますか</h3><p class="tiny muted askh">いらない所は、押すと外れます。</p><div class="recs">${REC_L.filter(x => x[0] !== "kcal" || r.cat === "food").map(([k, n]) => `<button type="button" data-act="recTog" data-k="${r.key}" data-id="${k}" aria-pressed="${l.includes(k)}"><i aria-hidden="true">${l.includes(k) ? "✓" : ""}</i>${n}</button>`).join("")}</div></div>`, foot:`<button type="button" class="btn" data-act="recOk" data-k="${r.key}">${REC_NEXT ? "次へ" : "決める"}</button>`};
+}
+const recSet = (k, l) => { const c = S.customMono.find(x => x.id === k.split("@")[0]); if (c) c.rec = l; };
+Object.assign(ACT, {
+  recTog: t => { const r = monoRowsAll().find(x => x.key === t.dataset.k); if (!r) return; const l = recOf(r), id = t.dataset.id; recSet(r.key, REC_L.map(x => x[0]).filter(k => k === id ? !l.includes(k) : l.includes(k))); save(); render(true); },
+  recOk: t => { const k = t.dataset.k, r = monoRowsAll().find(x => x.key === k); if (!r) return; const nx = REC_NEXT, l = recOf(r); recSet(k, l); save(); sheetClose(); if (!nx) return;
+    if (l.length) ACT.toggle({dataset:{id:"me" + k}}); else { const b = [...document.querySelectorAll("#app .okb")].find(e => e.dataset.k === k); if (b) b.click(); } }
+});
 /* 次の質問に変わっても、小さな画面の高さが変わらないようにする（一番高かった時に合わせる） */
 function askFit(box){
   const b = box.querySelector(".shbody"); if (!box.querySelector(".askb") || box.querySelector(".shwrap.kb")) return;

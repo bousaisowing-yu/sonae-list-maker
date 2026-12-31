@@ -3,7 +3,7 @@
    一覧は2つだけ。「まだ」の上がわが家の一覧、「＋ 追加」を押すと、まだ選んでいない候補が、重なる小さな画面で出る（16g-add.js） */
 const KIND_W = {mono:"モノ", koto:"コト"};
 /* 重なる小さな画面で開く物の名前（16c-sheet.js） */
-const POP_RE = /^(m[aein].*@|k:)/;
+const POP_RE = /^(m[aeinr].*@|k:)/;
 /* はずす：画面はそのままで、行の右のはしに「はずす」が出る。はずした行は、終わるまでその場に薄く残り、「もどす」でもどせる。S.ui.cut = {kind, off:{はずした物:前の状態}} */
 const cutting = kind => !!S.ui.cut && S.ui.cut.kind === kind && S.ui.tab === kind && !viewDone(kind);
 const cutOff = id => !!(S.ui.cut && S.ui.cut.off[id]);
