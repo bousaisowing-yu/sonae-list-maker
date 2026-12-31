@@ -253,7 +253,7 @@ function render(keep){
   try { if (autoStar()) save(); } catch(e){}
   seedCheck();
   const app = document.getElementById("app"), sid = sheetId();
-  if (keep !== false && sid && APP_TAB === S.ui.tab && !app.querySelector(".ippop,.wrpop") && sheetPaint()){ LASTCH = null; mayoiWait(); return; }
+  if (keep !== false && sid && APP_TAB === S.ui.tab && !app.querySelector(".ippop,.wrpop") && sheetPaint()){ LASTCH = null; mayoiWait(); ntipSee(); return; }
   const html = shell();
   if (keep !== false && !sid && shBody() && html === APP_HTML){ LASTCH = null; sheetPaint(); mayoiWait(); return; }
   const y = SH_Y !== null && (sid || shBody()) ? SH_Y : window.scrollY;
@@ -268,7 +268,7 @@ function render(keep){
   if (keep !== false){ window.scrollTo(0, y); if (anc){ const g = document.querySelectorAll('#app ' + anc.sel)[anc.n]; if (g) window.scrollBy(0, g.getBoundingClientRect().top - ancTop); } }
   if (sid && !app.querySelector(".ippop,.wrpop")){ WIN_TO(0, y); sheetPaint(); }
   if (KM) kmWire();
-  mayoiWait(); sowStart();
+  mayoiWait(); sowStart(); ntipSee();
 }
 const SCR = {};
 /* 家族は、高齢者から、年が上の順に並べる（同じ年代は、いまの順のまま） */

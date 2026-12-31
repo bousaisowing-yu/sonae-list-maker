@@ -10,7 +10,7 @@
 .stlots{border:1.5px solid #6FA67A;border-radius:12px;overflow:hidden}.stlots .lbl{display:block;padding:4px 12px;background:#E3F1DA;font-size:14px;font-weight:700}
 .stlot{font:inherit;width:100%;min-height:44px;display:flex;align-items:center;gap:8px;padding:4px 12px;border:0;border-top:1px solid #DCE8D4;background:#fff;color:var(--ink);text-align:left;cursor:pointer}.stlot b{flex:1;min-width:0;font-size:15px}.stlot>span{font-size:13px;color:#3F4F45}.stlot em{font-style:normal;font-size:14px;color:#1D6B35;text-decoration:underline}
 
-/* 名前を押すと、説明が開く。押せることは下線で伝える（11-explain.css の下線と同じ緑）。丸は、少し広めに押せるようにして、まちがって開かないようにする */
+/* 名前を押すと、説明が開く。押せることは、開くたびに出る案内で伝える（16f-name-tip.js）。一覧の名前に下線は付けない。丸は、少し広めに押せるようにして、まちがって開かないようにする */
 .ul{text-decoration:underline;text-decoration-color:#2F8A45;text-decoration-thickness:2px;text-underline-offset:4px;text-decoration-skip-ink:none}
 .vpanel .lend{flex:none;width:48px;align-self:stretch;cursor:pointer}.vpanel .lsec .cutr{width:45px;margin-left:3px}
 /* 数や期限は、「はずす」が出る場所まで広げて出す。「はずす」が出ている間は隠す（行の高さは変わらない） */

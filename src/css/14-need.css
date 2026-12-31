@@ -14,3 +14,9 @@
 
 .kcp>div:first-child{display:flex;align-items:center;gap:8px}
 .kcin{margin-left:auto;min-height:36px;padding:4px 10px;border:0;background:none;color:inherit;font:inherit;text-decoration:underline;cursor:pointer}
+
+/* 開くたびに出す案内（16f-name-tip.js） */
+.telop.ntip{border-radius:20px;width:max-content;max-width:94vw;padding:8px 4px 8px 18px;font-weight:500;font-size:15.5px}.ntip span{line-height:1.6}.ntip b{font-weight:900}
+@media (max-width:359px){.telop.ntip{font-size:14px;padding-left:12px}}
+/* 「追加する」の中の名前も、一覧とそろえて下線なし */
+.orow .xw{text-decoration:none}
