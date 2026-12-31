@@ -21,5 +21,5 @@ function ntipTry(){
   e.querySelector("button").onclick = ntipHide;
   document.body.appendChild(e);
 }
-/* ほかの所を押したら消す。画面を動かしただけ（スクロール）では、pointerup が来ないので消えない */
-["pointerup", "click"].forEach(k => document.addEventListener(k, e => { if (!(e.target.closest && e.target.closest("#ntip"))) ntipHide(); }, true));
+/* ほかの所に触れたら消す（押した時も、画面を動かした時も。上の題や余白、下のメニューも同じ）。触れた時に消すので、押したことは、そのまま効く */
+["pointerdown", "wheel", "click"].forEach(k => document.addEventListener(k, e => { if (!(e.target.closest && e.target.closest("#ntip"))) ntipHide(); }, {capture:true, passive:true}));
