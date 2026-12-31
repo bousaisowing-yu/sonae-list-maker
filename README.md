@@ -77,7 +77,7 @@
 1. `src/` を直す。
 2. `src/js/01-images.js` の `APP_VER` を1つ増やす。
 3. `node tools/build.mjs` で、`dist/` に配る形ができる。
-4. `node test/check.cjs` と `node test/update.cjs`（新しい版への入れかわり）で確かめる（Playwright が必要）。
+4. `node test/check.cjs` と `node test/update.cjs`（新しい版への入れかわり）と `node test/otameshi.cjs`（お試し版が、いつも最新になるか）で確かめる（Playwright が必要）。
 5. 見本を見せて、確認をもらう。
 
 `dist/` は自動でできるので、直接直しません。
