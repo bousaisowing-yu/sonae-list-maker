@@ -4,7 +4,7 @@
 let A2 = false, A2_DONE = false; /* A2 は、案内を出しているか。保存しない */
 function a2Env(){
   const ua = navigator.userAgent, ios = IS_IOS, and = /Android/.test(ua);
-  const icon = navigator.standalone === true || ["standalone","fullscreen","minimal-ui"].some(m => matchMedia(`(display-mode:${m})`).matches);
+  const icon = !TRY && (navigator.standalone === true || ["standalone","fullscreen","minimal-ui"].some(m => matchMedia(`(display-mode:${m})`).matches)); /* お試し版は、アイコンから開いても、初めての人と同じに案内から出す */
   const v = /iPhone/.test(ua) && !/CriOS|FxiOS|EdgiOS/.test(ua) ? +(/Version\/(\d+)/.exec(ua) || [])[1] || 0 : 0;
   return {ios, and, icon, line: /\bLine\//i.test(ua), app: /Instagram|FBAN|FBAV|FB_IAB|Barcelona|TikTok|musical_ly/i.test(ua), dots: v >= 26};
 }

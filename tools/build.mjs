@@ -20,10 +20,15 @@ fs.rmSync(P("dist"), {recursive: true, force: true});
 fs.cpSync(P("public"), P("dist"), {recursive: true});
 fs.writeFileSync(P("dist/index.html"), page); fs.writeFileSync(P("dist/app.js"), js);
 // お試し版：同じアプリを、いつも初めて開いた人の画面から始める。入力は画面を閉じるまでの間だけ覚えて、端末には残さない
-let trial = page.replace("<body>", () => `<body><script>window.OTAMESHI = (m => ({getItem: k => k in m ? m[k] : null, setItem: (k, v) => { m[k] = String(v); }, removeItem: k => { delete m[k]; }}))({});</script>`).replace("<title>", "<title>お試し版：");
-for (const f of [APP, "manifest.webmanifest", "font/font.css", "icon/icon-192.png", "icon/apple-touch-icon.png"]) { if (!trial.includes(`"${f}"`)) throw new Error("お試し版で場所を直せません：" + f); trial = trial.replaceAll(`"${f}"`, `"../${f}"`); }
-if (!trial.includes("window.OTAMESHI = ")) throw new Error("お試し版の印が入っていません");
+let trial = page.replace("<body>", () => `<body><script>window.OTAMESHI = (m => ({getItem: k => k in m ? m[k] : null, setItem: (k, v) => { m[k] = String(v); }, removeItem: k => { delete m[k]; }}))({});
+/* アイコンから開いた時は、いったん閉じて開き直すと、最初の画面に戻す（スマホが前の画面を覚えていることがあるため）。リンクやファイルを開いて戻った時は、続きのまま */
+(() => { let tap = 0, back = false; addEventListener("click", () => { tap = Date.now(); }, true);
+  document.addEventListener("visibilitychange", () => { if (document.hidden) back = Date.now() - tap > 1500 && (navigator.standalone === true || matchMedia("(display-mode:standalone)").matches); else if (back) { back = false; location.reload(); } }); })();</script>`).replace("<title>", "<title>お試し版：").replace('web-app-title" content="備えリストメーカー"', 'web-app-title" content="お試し版"');
+for (const f of [APP, "font/font.css", "icon/icon-192.png", "icon/apple-touch-icon.png"]) { if (!trial.includes(`"${f}"`)) throw new Error("お試し版で場所を直せません：" + f); trial = trial.replaceAll(`"${f}"`, `"../${f}"`); }
+if (!trial.includes("window.OTAMESHI = ") || !trial.includes('content="お試し版"')) throw new Error("お試し版の印が入っていません");
 fs.mkdirSync(P("dist/otameshi")); fs.writeFileSync(P("dist/otameshi/index.html"), trial);
+// ホーム画面のアイコンからも、本物のアプリではなく、お試し版が開くように、専用の設定を付ける
+{ const m = JSON.parse(rd(P("public/manifest.webmanifest"))); m.name = "お試し版：" + m.name; m.short_name = "お試し版"; m.icons.forEach(i => { i.src = "../" + i.src; }); fs.writeFileSync(P("dist/otameshi/manifest.webmanifest"), JSON.stringify(m)); }
 // 試すページ：まだ公開していない「家族に送る」を、本物のスマホで試す所。入力は、今のアプリとは別の場所に保存する（src/js/03-state-and-save.js の TAMESHI）
 let tame = page.replace("<body>", () => "<body><script>window.TAMESHI = 1;</script>").replace("<title>", "<title>試すページ：").replace('web-app-title" content="備えリストメーカー"', 'web-app-title" content="試す 備えリスト"');
 for (const f of [APP, "font/font.css", "icon/icon-192.png", "icon/apple-touch-icon.png"]) { if (!tame.includes(`"${f}"`)) throw new Error("試すページで場所を直せません：" + f); tame = tame.replaceAll(`"${f}"`, `"../${f}"`); }
