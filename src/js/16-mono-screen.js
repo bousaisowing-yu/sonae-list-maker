@@ -116,7 +116,7 @@ let MOPEN = {};
 const lotSort = l => l.slice().sort((a, b) => (a.exp ? expKey(a.exp) : "9").localeCompare(b.exp ? expKey(b.exp) : "9"));
 function sumRow(id, name, l, u, inn){
   const q = a => a.length && a.every(x => Number(x.q) > 0) ? fmtN(Math.round(a.reduce((n, x) => n + Number(x.q), 0) * 10) / 10) + u : "", on = !!MOPEN[id], st = n => l.filter(x => expState(x.exp) === n), late = st(2), near = st(1), mp = (c, t) => `<span class="mp ${c}">${t}</span>`;
-  return `<button type="button" class="kr${inn ? " in" : ""}" data-act="mopen" data-id="${esc(id)}" aria-expanded="${on}"><span class="krw"><span class="krn">${esc(name)}</span><small>${q(l) ? mp("", q(l)) : ""}${late.length ? mp("ex2", "期限切れ" + (q(late) ? " " + q(late) : "")) : near.length ? mp("ex1", "期限が近い" + (q(near) ? " " + q(near) : "")) : ""}</small></span><i aria-hidden="true">${on ? "▲" : "▼"}</i></button>`;
+  return `<button type="button" class="sumr${inn ? " in" : ""}" data-act="mopen" data-id="${esc(id)}" aria-expanded="${on}"><span class="krw"><span class="krn">${esc(name)}</span><small>${q(l) ? mp("", q(l)) : ""}${late.length ? mp("ex2", "期限切れ" + (q(late) ? " " + q(late) : "")) : near.length ? mp("ex1", "期限が近い" + (q(near) ? " " + q(near) : "")) : ""}</small></span><i aria-hidden="true">${on ? "▲" : "▼"}</i></button>`;
 }
 function doneRows(entries, fid){
   const by = new Map(); entries.forEach(e => by.set(e.r.key, (by.get(e.r.key) || []).concat(e)));
