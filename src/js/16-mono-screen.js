@@ -160,7 +160,7 @@ function screenMono(){
   const left = monoCount(w.rows, w.fid, false), n0 = left - (cut ? cutN() : 0);
   let h = pageHead("備えるモノ") + `<div class="mtabs">${PLACES.map(([k, n]) => `<button data-act="mtab" data-m="${k}" aria-pressed="${pl === k}">${n.replace(/^(普段|非常)/, "$1<br>")}</button>`).join("")}</div>${w.html}`
     + (pl === "s" ? needBox() : "") + viewPanel("mono", n0, monoCount(w.rows, w.fid, true), body, done ? "" : (left ? cutBtn("mono") : "") + otherBox("mono", () => monoOther(pl, w.fid)));
-  if (pl === "b") h += foldBox("memob", "持ち出し袋のメモ", `<div id="stash-bag">${field("非常持ち出し袋の置き場所", tx("stash.bag", "例：玄関の靴箱の上"))}</div><div class="stack reviewbox" id="rv-b">${bagNearest("b")}${field("期限が近い物を、いつから知らせますか", expWhen())}${rvField("b")}</div>`);
-  if (pl === "s") h += foldBox("memos", "備蓄のメモ", `<div class="stack reviewbox" id="rv-s">${bagNearest("s")}${field("期限が近い物を、いつから知らせますか", expWhen())}${rvField("s")}</div>`);
+  if (pl === "b") h += foldBox("memob", "持ち出し袋のメモ", `<div id="stash-bag">${field("非常持ち出し袋の置き場所", tx("stash.bag", "例：玄関の靴箱の上"))}</div><div class="stack reviewbox" id="rv-b">${bagNearest("b")}${rvField("b")}</div>`);
+  if (pl === "s") h += foldBox("memos", "備蓄のメモ", `<div class="stack reviewbox" id="rv-s">${bagNearest("s")}${rvField("s")}</div>`);
   return h;
 }

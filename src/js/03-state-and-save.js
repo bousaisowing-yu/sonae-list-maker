@@ -27,7 +27,7 @@ function defaults(){
     todo: {}, choice: {},
     docs: {ll:{}, ins:[{},{},{}], other:[{},{},{}], chk:[]},
     pets: [],
-    stash: {bag:"", stock:"", docs:""}, expWhen: "1", /* expWhen：期限を知らせる時期（16b-expiry.js） */
+    stash: {bag:"", stock:"", docs:""}, expFrom: "2", /* expFrom：期限を知らせ始める時期。最初は2か月前（16b-expiry.js） */
     medical: {dev:[], devOther:"", battery:"", vendor:"", vtel:"", nurse:"", ntel:"", helper:"", htel:"", think:""},
     terrainNote: "",
     per: {diaper:"", period:""},
@@ -92,6 +92,8 @@ function splitOld(o){
         .map(x => { const y = copy(x); if ((x.n || "").trim() === was) y.n = shortName(m.name); if (n && ((x.n || "").trim() === was || !(SPLIT_KW[id] && new RegExp(SPLIT_KW[id]).test(x.n || "")))){ delete y.kcal; delete y.ml; } return y; }); }); }));
 }
 function migrate(o){
+  /* 前の版の expWhen。最初の「1か月前」のままの人は、新しい最初の「2か月前」にする。ほかを選んでいた人は、そのまま残す */
+  if (o.expWhen !== undefined){ if (["15","2"].includes(String(o.expWhen))) o.expFrom = String(o.expWhen); delete o.expWhen; }
   if (o.meet){
     o.evac = o.evac || {}; o.evac.home = o.evac.home || {};
     ["tsunami","flood","landslide"].forEach(k => { const m = o.meet[k]; if (m && (m.a || m.b) && !o.evac.home[k]){ o.evac.home[k] = {a:m.a || "", b:m.b || ""}; } });

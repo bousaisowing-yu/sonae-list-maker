@@ -373,7 +373,7 @@ async function makePDF(kind){
 
 
 try{ document.documentElement.style.setProperty("--town", "url(" + IMG.town + ")"); }catch(e){}
-load(); closePops(); wizInit(); a2Init(); S.ui.expAll = S.ui.expSet = false; getInit(); render(false);
+load(); closePops(); wizInit(); a2Init(); S.ui.expAll = false; getInit(); render(false);
 /* 閉じずに裏に置いたまま、また開いた時も、期限を知らせる（16b-expiry.js） */
 addEventListener("visibilitychange", etipBack);
 /* 電波がない時も開けるようにする／保存した内容が消えにくいように、ブラウザに頼む */

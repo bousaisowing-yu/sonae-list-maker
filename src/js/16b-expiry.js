@@ -1,5 +1,5 @@
 /* ===== 期限が近い物を知らせる（ホームの一番上・備蓄の日数の下・開くたびのテロップ） ===== */
-/* 期限は「年月」で入れるので、その月の終わりまでと数える。S.expWhen（いつから知らせるか）は、15＝15日前、1＝1か月前、2＝2か月前。
+/* 期限は「年月」で入れるので、その月の終わりまでと数える。S.expFrom（いつから知らせるか）は、15＝15日前、1＝1か月前、2＝2か月前。
    アプリの中だけで知らせる（スマホの通知は出さない）。近い物がない時は、何も出さない */
 const EXP_WHEN = [["15","15日前"],["1","1か月前"],["2","2か月前"]];
 /* ホームは人に見られることがあるので、病気や配慮が分かる名前は出さない。押すと、その物が開く */
@@ -8,7 +8,7 @@ const today0 = () => { const d = new Date(); return new Date(d.getFullYear(), d.
 /* 0＝まだ先、1＝近い、2＝切れた */
 function expState(e){
   const m = /^(\d{4})-(\d{2})$/.exec(e || ""); if (!m) return 0;
-  const y = +m[1], n = +m[2], t = today0(), w = String(S.expWhen);
+  const y = +m[1], n = +m[2], t = today0(), w = String(S.expFrom);
   if (t > new Date(y, n, 0)) return 2;
   return t >= (w === "15" ? new Date(y, n, -15) : new Date(y, n - (w === "2" ? 2 : 1), 0)) ? 1 : 0;
 }
@@ -19,10 +19,10 @@ function expList(){
   const fx = S.fext || {}, s = fx.has === "no" ? 0 : expState(fx.exp); if (s) o.push({s, exp:fx.exp, name:"消火器具", pl:"", go:"fext"});
   return o.sort((a, b) => a.exp.localeCompare(b.exp));
 }
-const expWhen = () => segRadios("expWhen", String(S.expWhen), EXP_WHEN);
+const expWhen = () => segRadios("expFrom", String(S.expFrom), EXP_WHEN);
 const expLeft = e => { const t = today0(), n = (+e.slice(0, 4) - t.getFullYear()) * 12 + (+e.slice(5) - 1 - t.getMonth()); return n === 0 ? "今月まで" : n === 1 ? "来月まで" : Number(e.slice(5)) + "月まで"; };
 const expRow = x => `<button type="button" class="exprow${x.s === 2 ? " late" : ""}" data-act="expGo" data-id="${esc(x.go)}"><span><b>${esc(x.name)}</b><small>${[x.pl, fmtYm(x.exp)].filter(Boolean).map(v => `<span>${esc(v)}</span>`).join("")}</small></span><em>${x.s === 2 ? "切れています" : expLeft(x.exp)}</em><i aria-hidden="true">›</i></button>`;
-const expSetter = () => S.ui.expSet ? `<div class="expset"><span class="lbl">いつから知らせますか？</span>${expWhen()}</div>` : `<button type="button" class="linkbtn expwh" data-act="expSet">知らせる時期を変える</button>`;
+const expSetter = () => `<button type="button" class="linkbtn expwh" data-act="expPref">知らせる時期を変える</button>`;   /* 選ぶ所は、ホームの「設定」だけに置く */
 const expHead = l => l.every(x => x.s === 2) ? "期限が切れた物があります" : "期限が近い物があります";
 function expBox(){
   const l = expList(); if (!l.length) return "";
@@ -70,9 +70,9 @@ function etipBack(){
 }
 Object.assign(ACT, {
   expAll: () => { S.ui.expAll = true; render(true); },
-  expSet: () => { S.ui.expSet = true; render(true); },
-  expPop: () => { etipHide(); EXP_POP = true; S.ui.expSet = false; render(true); },
-  expNo: () => { EXP_POP = false; S.ui.expSet = false; render(true); },
+  expPref: () => { EXP_POP = false; S.ui.prefOpen = true; go("home", "prefbox"); },
+  expPop: () => { etipHide(); closePops(); SH_Y = null; EXP_POP = true; render(true); },
+  expNo: () => { EXP_POP = false; render(true); },
   expGo: t => {
     EXP_POP = false;
     const [k, a, i] = t.dataset.id.split("|");

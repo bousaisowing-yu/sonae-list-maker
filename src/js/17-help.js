@@ -111,8 +111,8 @@ function screenHelp(){
   <button class="linkbtn" data-act="inOpen">はじめの説明を、もう一度見る</button>
   <section class="card stack"><h2 class="band">入力した内容</h2><ul class="hplist">
     <li>${ex("自動で保存されます", "この端末の中だけに残り、" + (FS_ON ? "自分で「家族に送る」を押した時のほかは、外に送られません。" : "外には送られません。"))}</li>
-    <li>${ex("ブラウザのデータを消すと、入力も消えます", "心配な時は、ホームの一番下の「使い方・このアプリについて」を開いて、「ファイルに残す」を押してください。")}</li>
-    <li>${ex("スマホを替えた時", "ホームの一番下の「使い方・このアプリについて」を開いて、「ファイルから戻す」を押します。前のスマホで残したファイルを選ぶと、元に戻ります。")}</li></ul><button class="linkbtn" data-act="pickImp">メモに残した文字から戻す</button></section>
+    <li>${ex("ブラウザのデータを消すと、入力も消えます", "心配な時は、ホームの下の方にある「設定」を開いて、「ファイルに残す」を押してください。")}</li>
+    <li>${ex("スマホを替えた時", "ホームの下の方にある「設定」を開いて、「ファイルから戻す」を押します。前のスマホで残したファイルを選ぶと、元に戻ります。")}</li></ul><button class="linkbtn" data-act="pickImp">メモに残した文字から戻す</button></section>
   <section class="card stack"><h2 class="band">困った時</h2>${consultBox()}</section>
   ${sourcesBox()}`;
 }

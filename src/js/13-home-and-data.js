@@ -113,15 +113,21 @@ function screenHome(){
   h += lineCard();
   h += `<button class="btn ghost block big printbtn" data-act="tab" data-tab="export">印刷する（PDF）</button>`;
   if (FS_ON && S.family.length) h += `<button class="btn ghost block big printbtn" data-act="tab" data-tab="send">家族に送る</button>`;
-  const op = !!(S.ui.setOpen || S.ui.wipe);
-  h += `<section class="card stack setbox"><button class="sethead" data-act="setTog" aria-expanded="${op}"><span>使い方・このアプリについて</span><span class="arw">${op ? "▲" : "▼"}</span></button>
-    ${op ? `<div class="stack setbody">
-    <button class="btn ghost block" data-act="tab" data-tab="help">使い方</button>
+  /* 設定は、全部ここにまとめる（2026-12-31に本人が決めた）。ほかの画面には置かず、ここへの短いリンクだけにする */
+  const head = (act, nm, on) => `<button class="sethead" data-act="${act}" aria-expanded="${on}"><span>${nm}</span><span class="arw">${on ? "▲" : "▼"}</span></button>`;
+  const pf = !!(S.ui.prefOpen || S.ui.wipe), op = !!S.ui.setOpen;
+  h += `<section class="card stack setbox" id="prefbox">${head("prefTog", "設定", pf)}
+    ${pf ? `<div class="stack setbody">
+    <div class="sub stack"><b>期限が近い物を、いつから知らせますか</b>${expWhen()}</div>
     ${fileBox()}
     <div class="sub stack"><b>入力した内容をすべて消す</b>
     ${S.ui.wipe ? `<div class="note">入力した内容がすべて消えます。元には戻せません。先に、上の「ファイルに残す」を押しておくと安心です。本当に消しますか？</div>
     <button class="btn block bad" data-act="wipe2">はい、すべて消す</button>
     <button class="btn block ghost" data-act="wipeNo">やめる</button>` : `<button class="btn block ghost bad" data-act="wipe1">入力した内容をすべて消す</button>`}</div>
+    </div>` : ""}</section>`;
+  h += `<section class="card stack setbox">${head("setTog", "使い方・このアプリについて", op)}
+    ${op ? `<div class="stack setbody">
+    <button class="btn ghost block" data-act="tab" data-tab="help">使い方</button>
     <div class="sub stack"><b>バージョン</b><div class="appver" aria-label="バージョン ${APP_VER}"><span class="vk">Version</span><span class="vn">${APP_VER}</span></div><p class="appstart">制作開始　2026年11月3日</p><p class="tiny muted">入力した内容は、${FS_ON ? "自分で「家族に送る」を押した時のほかは、" : ""}外に送られません。命に関わる内容は、防災Sowingと専門家の確認を受けて整えていきます。</p></div>
     </div>` : ""}</section>`;
   return h;
