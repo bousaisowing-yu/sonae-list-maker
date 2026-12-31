@@ -206,7 +206,7 @@ const ACT = {
   rzGo: t => { S.ui.rz = {mode:t.dataset.mode, who:""}; ACT.rzWho(t); },
   goSec: t => { S.ui.shut = S.ui.shut || {}; if (!S.ui.dShut1){ S.ui.dShut1 = true; ["sec-family","sec-pets","sec-bldg","sec-drooms","sec-dplaces"].forEach(id => S.ui.shut["s" + id] = true); } go(t.dataset.tab, t.dataset.anchor); },
   inGo: t => { S.ui.zFrom = true; S.ui.zTab = S.ui.tab; ACT[t.dataset.go](t); },
-  goSheet: t => { S.ui.sheetWho = t.dataset.id; go("home", "sec-sheet"); },
+  goSheet: t => { S.ui.sheetWho = t.dataset.id; go("export", "sec-sheet"); },
   qtoggle: t => { const n = S.family.length; S.ui.qopen = !(S.ui.qopen === undefined ? n > 0 : S.ui.qopen); save(); render(false);
     if (S.ui.qopen) setTimeout(() => { const e = document.getElementById("qf-input"); if (e) window.scrollTo({ top: e.getBoundingClientRect().top + window.scrollY - 70, behavior: "smooth" }); }, 50); },
   gotolist: t => { S.ui.mtab = t.dataset.mtab; S.ui.mview = "list"; S.ui.last = ""; go(t.dataset.tab); },
