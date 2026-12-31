@@ -20,7 +20,9 @@ const CARES_SHOW = CARES_PICK.filter(c => !CARES_AUTO.includes(c[0]));
 const CARE_TAG = {injury:"けが・病気",cogn:"理解・判断",infant:"赤ちゃん",toddler:"幼児",senior:"高齢者",mobility:"移動",vision:"視覚",hearing:"聴覚",allergy:"アレルギー",medical:"医療ケア",pregnant:"妊婦",foreign:"外国人",pet:"ペット",dev:"発達障害",autism:"自閉症",mental:"精神障害",internal:"内部障害・難病"};
 /* 防災Sowingの公式LINEで相談できること。on は、今「分からない」を選んでいるか。at は、どの入力の画面のことか */
 const askRoom = r => ["寝室","リビング","居間","ダイニング","キッチン","台所","子ども部屋","和室","洋室","玄関","廊下","階段","トイレ","洗面所","浴室","書斎","納戸"].find(w => (r.name || "").includes(w)) || "部屋";
-const askText = () => "わが家の備えリストメーカーを使っています。\n下記について、相談です。\n\n" + [...new Set(askTopics().map(x => "・" + (x.c || x.t)))].join("\n") + "\n\nよろしくお願いします。";
+/* 名前は出さないので、同じ文になる物（ペット2匹のワクチンなど）は、1行にまとめて「（2件）」とつける。件数の合計は、一覧の「分からない ○件」と同じになる */
+const askLines = () => { const n = {}; askEvery().forEach(x => { const t = x.c || x.t; n[t] = (n[t] || 0) + 1; }); return Object.keys(n).map(t => "・" + t + (n[t] > 1 ? `（${n[t]}件）` : "")); };
+const askText = () => "わが家の備えリストメーカーを使っています。\n下記について、相談です。\n\n" + askLines().join("\n") + "\n\nよろしくお願いします。";
 function askAll(){
   const o = [], b = S.bldg, st = hzSteps(), B = (k, at, t, on) => o.push({id:"ask-b_" + k, t, at, on:!!on, tab:"data", anchor:"sec-bldg", hz:at});
   B("structure", "h2", "家の構造", b.structure === "unknown");
@@ -29,13 +31,15 @@ function askAll(){
   roomsSorted().forEach(r => rzRoomSteps(r).forEach(k => { const t = {exit:"の出入り口が、ふさがれないか", safe:"のセーフティーゾーン", sleep:"で寝ている場所の安全", pass:"を地震の時に通れるか"}[k]; if (t) o.push({id:"ask-" + r.id + "_" + k, t:roomTitle(r) + t, c:askRoom(r) + t, on:r[k] === "unk", at:r.id + ":" + k, tab:"risk", anchor:"m-" + r.id, rk:k}); }));
   allPlaces().forEach(p => { const l = landOf(p.id), u = HAZ.filter(([k]) => l[k] === "unk"); o.push({id:"ask-" + p.id + "_hz", t:p.label + "の災害のリスク", c:({home:"自宅", work:"職場", school:"学校", nursery:"保育園・幼稚園"}[p.kind] || "よく行く場所") + "の災害のリスク", on:u.length > 0, at:p.id + ":hz", tab:"risk", anchor:"m-pl-" + p.id}); });
   MAPS.forEach(m => o.push({id:"ask-map_" + m.k, t:m.n + "の見方", on:!!S.consultMap[m.k] && !S.todo["cm-" + m.k], at:"map:" + m.k, tab:"risk", anchor:"m-pl-home"}));
-  S.pets.forEach((p, i) => [["chip","のマイクロチップ", p.chip === "unk"],["tag","の鑑札の番号", p.kind === "dog" && !(p.tag || "").trim() && U("pet_" + p.id + "_tag")],["vac","のワクチン", !p.vac && !p.vacDate && U("pet_" + p.id + "_vac")]].forEach(([k, t, on]) => o.push({id:"ask-" + p.id + "_" + k, t:petName(p, i) + t, c:"ペット" + t, on:!!on, at:p.id + ":" + k, tab:"data", anchor:"m-" + p.id, pk:k})));
+  S.pets.forEach((p, i) => [["sex","の性別", p.sex === "unk"],["neuter","の不妊・去勢", p.neuter === "unk"],["birth","の生年月日", !p.birth && U("pet_" + p.id + "_birth")],["weight","の体重", !(p.weight || "").trim() && U("pet_" + p.id + "_weight")],["chip","のマイクロチップ", p.chip === "unk"],["tag","の鑑札の番号", p.kind === "dog" && !(p.tag || "").trim() && U("pet_" + p.id + "_tag")],["vac","のワクチン", !p.vac && !p.vacDate && U("pet_" + p.id + "_vac")]].forEach(([k, t, on]) => o.push({id:"ask-" + p.id + "_" + k, t:petName(p, i) + t, c:"ペット" + t, on:!!on, at:p.id + ":" + k, tab:"data", anchor:"m-" + p.id, pk:k})));
   return o;
 }
 const askTopics = () => askAll().filter(x => x.on);
 const askT = x => x.t + "を、防災Sowingの公式LINEで相談する";
+/* 「相談する」から、1つの質問だけを開いている時（16j-ask-line.js） */
+const askOne = () => !!(S.ui.hz || S.ui.pz || S.ui.rz || {}).one;
 /* 「分からない」を選んだ画面にだけ出す。勝手には足さない */
-const askBox = ats => !askTopics().some(x => ats.includes(x.at)) ? "" : `<div class="askbox"><p class="askin">✓ 備えるコトの「相談する」に入りました</p></div>`;
+const askBox = ats => askOne() || !askTopics().some(x => ats.includes(x.at)) ? "" : `<div class="askbox"><p class="askin">✓ 備えるコトの「相談する」に入りました</p></div>`;
 const PHASES = [
   {id:0,n:"地震直後",s:"身を守る",d:"地震直後の命を守るために備えること。揺れが起きた時に、自分と家族の命を守る時期です。家の中の危険を減らしておく、家族で話し合っておく、といった備えが入ります。"},
   {id:1,n:"連絡・集合・避難",s:"連絡・集合・避難",d:"揺れがおさまったあと、家族と連絡を取り合い、集まり、必要なら避難する時期です。"},

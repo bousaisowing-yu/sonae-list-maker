@@ -51,3 +51,8 @@
 .lrow .memof{margin-bottom:8px}@media (max-width:374px){.vpanel .lsec .lrow.nrow .lname small.lwho .mp.memo{max-width:7em}}
 /* いちばんせまいスマホ（幅320）で、名前が途中で折れないように、なくても分かる物を隠す */
 @media (max-width:374px){.vpanel .lsec.cat-own h3>small,.need .expln .xm,.exprow small{display:none}.ippop .opts .opt span{font-size:13px;letter-spacing:-.03em}.km main .btn{font-size:14px}}
+
+/* 備えるコトの一覧の、項目の前の点。押しても何も起きない印（備えるモノの丸と、見まちがえない大きさ） */
+.ktitle.dot{padding-left:15px;text-indent:-15px}.ktitle.dot *{text-indent:0}.ktitle.dot::before{content:"";display:inline-block;width:7px;height:7px;margin-right:8px;border-radius:50%;background:#2F8A45;vertical-align:2px}
+.askhint{margin:-4px 0 0}.askls{margin-top:4px}
+.askkb{align-self:stretch;width:100%}.askkd .row2{display:grid;grid-template-columns:1fr 1.4fr;gap:8px;margin-top:6px}.askkd .btn{width:100%;min-height:40px;padding:4px 8px}

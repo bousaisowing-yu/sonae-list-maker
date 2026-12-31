@@ -185,7 +185,7 @@ function buildKoto(){
       A({id:"land-" + p.id, ph:1, pri:"m", src:"input", t:`「${plName(p)}」の土地のリスクを確認する`,
         why:"家族が職場や学校にいる時に、災害が起きるかもしれない。その場所にどんな危険があるかを、先に知っておく。", how:["市区町村のハザードマップで、その場所を見る","見た結果を「災害のリスク」に入力する"],
         go:{tab:"risk", anchor:"m-pl-" + p.id, label:"この場所の入力を見る"}}); });
-  if (askTopics().length) A({id:"ask-all", ph:1, pri:"m", t:"分からないことを、防災Sowingの公式LINEで相談する", why:"", how:[], ui:"ask"});
+  const ASKI = L.length; const askAdd = () => ({id:"ask-all", ph:1, pri:"m", src:"common", links:[], cares:[], t:"分からないことを、防災Sowingの公式LINEで相談する", why:"", how:[], ui:"ask"});
   MAPS.forEach(m => { if (S.consultMap[m.k] && S.todo["cm-" + m.k])
     A({id:"cm-" + m.k, ph:1, pri:"m", t:`${m.n}の見方を、防災Sowingの公式LINEで相談する`,
       why:"地図の見方が分からないと、リスクを入力できない。", how:["見方が分からない点（どの色が何を表すか、など）を、メモしておく","防災Sowingの公式LINEで、そのメモの内容を相談する"], consult:true,
@@ -499,6 +499,7 @@ function buildKoto(){
     if (w === "d") base.grp = "decide";
     if (w.startsWith("c:")){ base.src = "care"; base.cares = [w.slice(2)]; base.ph = 1; }
     A(base); });
+  if (askTopics().length || L.some(askKon)) L.splice(ASKI, 0, askAdd());
   return L;
 }
 const kPri = it => (S.todo[it.id] && S.todo[it.id].pri) || it.pri;
@@ -510,9 +511,11 @@ const kRv = it => kRvOwn(it) ? ((S.todo[it.id] && S.todo[it.id].rv) || it.rv0 ||
 const PRI_ORDER = {h:0, m:1, l:2};
 function kotoSorted(arr){ return arr.map((it, i) => [it, i]).sort((a, b) => PRI_ORDER[kPri(a[0])] - PRI_ORDER[kPri(b[0])] || a[1] - b[1]).map(x => x[0]); }
 const MEMO_RE = /メモ|書き出|書いておく|書き残/;
+/* 「メモに書く」とある項目には、書く欄を出す（一覧と、開いた画面の両方で使う） */
+const memoSet = it => { if (!it.ui && !it.go && !it.custom && (it.how || []).some(h => MEMO_RE.test(h))) it.memo = true; if (noteOf(it) || it.id === "a-doc") it.memo = false; };
 function kotoAllItems(cand){
   const all = buildKoto().filter(it => cand ? (!kIn(it) && !kFin(it.id)) || cPinned(it.id) || addOn(it.id) : kIn(it));
-  all.forEach(it => { if (!it.ui && !it.go && !it.custom && (it.how || []).some(h => MEMO_RE.test(h))) it.memo = true; if (noteOf(it) || it.id === "a-doc") it.memo = false; });
+  all.forEach(memoSet);
   all.forEach(it => { if (decideIdx(it) >= 0) it.grp = "decide"; });
   return all;
 }

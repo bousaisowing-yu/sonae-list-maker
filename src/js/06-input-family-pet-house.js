@@ -93,13 +93,13 @@ function hzBody(k){
 /* 順番入力の、共通の枠 */
 function stepShell(head, title, body, j, n, lite){
   return `<div class="wz"><div class="wrap">
-    <div class="wzstep"><b>${esc(head)}　${j + 1}／${n}</b><div class="wzdots">${Array.from({length:n}, (_, x) => `<i class="${x <= j ? "on" : ""}"></i>`).join("")}</div></div>
+    <div class="wzstep"><b>${esc(head)}${askOne() ? "" : `　${j + 1}／${n}`}</b><div class="wzdots">${askOne() ? "" : Array.from({length:n}, (_, x) => `<i class="${x <= j ? "on" : ""}"></i>`).join("")}</div></div>
     <main class="stack"><section class="card stack dzcard"><h2 class="wzq">${esc(title)}</h2>${body}</section></main>
   </div>
   <nav class="wznav" aria-label="進む・戻る"><div class="wznav-in">
-    <div class="row2"><button class="btn ghost" data-act="szBack">${j ? "戻る" : "一覧へ"}</button><button class="btn" data-act="szNext">${j === n - 1 ? "終える" : "次へ"}</button></div>
+    ${askOne() ? `<div class="row2 one"><button class="btn" data-act="askEnd">もどる</button></div></div></nav></div>` : `<div class="row2"><button class="btn ghost" data-act="szBack">${j ? "戻る" : "一覧へ"}</button><button class="btn" data-act="szNext">${j === n - 1 ? "終える" : "次へ"}</button></div>
     <div class="dzlinks"><button class="linkbtn" data-act="szNext" data-skip="1">あとで入れる</button>${lite ? "" : `<button class="linkbtn" data-act="szList">${S.ui.hz ? "閉じる" : "閉じる（一覧へ）"}</button>`}</div>
-  </div></nav></div>`;
+  </div></nav></div>`}`;
 }
 function listShell(title, lead, items, addAct, addLabel){
   return `<div class="wz"><div class="wrap"><div class="wzlogo"><img src="${IMG.widet}" alt="特定非営利活動法人 防災Sowing"></div><main class="stack"><section class="card stack"><h2 class="wzq">${title}</h2><p class="wzhint">${lead}</p>

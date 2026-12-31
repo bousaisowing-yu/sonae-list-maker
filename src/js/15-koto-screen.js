@@ -9,7 +9,7 @@ function ownWhy(it){
 /* 項目を開いた時の中身（16c-sheet.js が、重なる画面に出す） */
 function kotoSheet(id){
   if (id === "+") return {name:"コトを追加する", body:kotoOther() + askLink};
-  const it = buildKoto().find(x => x.id === id); if (!it) return null;
+  const it = buildKoto().find(x => x.id === id); if (!it) return null; memoSet(it);
   const cand = !!CPIN[id] && !kIn(it), st = kSt(it), t = S.todo[id] || {}, fin = kFin(id);
   const cares = (it.grp === "decide" ? `<span class="chip st phchip kc-d">普段から</span>` : PHASES[it.ph] ? `<span class="chip st phchip kc-p${it.ph}">${PHASES[it.ph].n}</span>` : "") + ((it.src === "care" || it.src === "work") ? "" : (it.cares || []).map(c => `<span class="chip tag">${CARE_TAG[c]}</span>`).join(""));
   let body = "";
@@ -49,11 +49,12 @@ function kotoSheet(id){
     if (it.ui === "kimeru") body += kmBlock();
     if (it.ui === "evac") body += evacBlock();
     if (it.ui === "shnote") body += field("聞いて分かったこと", ta("shelterNote", "例：向かう避難所は〇〇小学校。体育館に毛布の備蓄があると聞いた", 4));
-    if (it.ui === "ask") body += `<p class="asktext" id="asktext">${esc(askText())}</p><button type="button" class="btn block" data-act="askCopy">まとめてコピー</button><button type="button" class="btn ghost block" data-act="goto" data-tab="home" data-anchor="sec-line"><span><span class="nb">防災Sowingの</span><span class="nb">公式LINEへ</span></span></button><button type="button" class="linkbtn asklink" data-act="goto" data-tab="data">答えが分かったので、入れる</button>`;
+    if (it.ui === "ask") body += askLineBlock();
     if (it.consult) body += consultBox();
     if (it.treat) body += field("どのように対策をするか、どのように対策したか", ta(`todo.${id}.treat`, "例：本棚を、L字金具で壁に固定する（した）", 3));
     body += noteBlock(it);
     if (it.ui === "evac") body += oldDone([["alt","避難所以外の避難先を考える"],["zai","在宅避難できるかどうかの判断基準を確認しておく"]]);
+    if (askCan(it)) body += askKBlock(it);
     if (it.memo) body += field("メモ", ta(`todo.${id}.memo`, "短く書く", 2));
     if (it.go) body += `<button class="btn small" data-act="goto" data-tab="${it.go.tab}" data-anchor="${it.go.anchor || ""}" ${it.go.mtab ? `data-mtab="${it.go.mtab}"` : ""}>${esc(fin ? "入力した内容を直す" : it.go.label)}</button>`;
     if (it.id !== "ask-all") body += `
@@ -61,14 +62,15 @@ function kotoSheet(id){
     if (it.custom) body += `<button class="linkbtn bad" data-act="delCustomKoto" data-id="${id}">この項目を削除</button>`;
   }
   /* 「完了」は、中身が長くても探さなくてよいように、いつも見える下に置く（一覧の行に丸は付けない。2026-12-31に本人が決めた） */
-  const prog = it.id === "ask-all" || fin ? "" : it.ui === "read" ? `<button type="button" class="btn kst${st === 3 ? " ghost" : ""}" data-act="readDone" aria-pressed="${st === 3}">${st === 3 ? "✓ 家族で読んだ（押すと、もどせます）" : "家族で読んだ"}</button>` : `<div class="kst" role="group" aria-label="進み具合">${segRadios(`todo.${id}.st`, t.st === undefined || t.st === null || t.st === "" ? "none" : st, ST.map((s, i) => [i, s, "s" + i]), "sst")}</div>`;
+  /* 自分で「完了」にした物は、同じボタンで「これから備える」に戻せる。入力で自動で完了になった物（fin）には、付けない（2026-12-31に本人が決めた） */
+  const prog = it.id === "ask-all" || fin ? "" : st === 3 ? `<button type="button" class="btn ghost kst" data-act="kotoBack" data-id="${esc(id)}">「${W_TODO}」に戻す</button>` : it.ui === "read" ? `<button type="button" class="btn kst" data-act="readDone">家族で読んだ</button>` : `<div class="kst" role="group" aria-label="進み具合">${segRadios(`todo.${id}.st`, t.st === undefined || t.st === null || t.st === "" ? "none" : st, ST.map((s, i) => [i, s, "s" + i]), "sst")}</div>`;
   return {name:it.t, body:`<div class="kbody">${cares ? `<span class="kchips">${cares}</span>` : ""}${body}</div>`, foot:cand && addOn(id) ? "" : cand ? `<button type="button" class="btn" data-act="kotoWant" data-id="${esc(id)}">＋ 追加</button>` : prog};
 }
 function kotoCard(it, cand){
-  const id = it.id, key = "k:" + id, st = kSt(it), on = st === 3, mid = it.ui === "ask" ? '<span class="chip askfin">答え待ち</span>' : st === 1 || st === 2 ? `<span class="chip stc s${st}">${ST[st]}</span>` : "";
+  const id = it.id, key = "k:" + id, st = kSt(it), on = st === 3, mid = it.ui === "ask" ? `<span class="chip stc askfin">分からない ${askEvery().length}件</span>` : (askKon(it) ? `<span class="chip stc askfin">相談に入れた</span>` : "") + (st === 1 || st === 2 ? `<span class="chip stc s${st}">${ST[st]}</span>` : "");
   const cut = !cand && !on && !it.custom && id !== "ask-all" && cutting("koto");
   return `<div class="kcard${cut && cutOff(id) ? " off" : ""}" id="kc-${esc(id)}"><div class="khead">
-    <button class="kopen" data-act="toggle" data-id="${key}" aria-haspopup="dialog">${cand ? `<i class="pstar${kPri(it) === "h" ? " on" : ""}" aria-hidden="true">${kPri(it) === "h" ? "★" : ""}</i>` : ""}<span class="ktitle"><span>${esc(it.t).replace("ダイヤル171", "ダイヤル<wbr>171")}</span>${mid}</span></button>${cut ? cutRowBtn(id, it.t) : ""}${cand ? addBtn("kotoWant", `data-id="${esc(id)}"`, it.t, addOn(id)) : ""}</div></div>`;
+    <button class="kopen" data-act="toggle" data-id="${key}" aria-haspopup="dialog">${cand ? `<i class="pstar${kPri(it) === "h" ? " on" : ""}" aria-hidden="true">${kPri(it) === "h" ? "★" : ""}</i>` : ""}<span class="ktitle${cand ? "" : " dot"}"><span>${esc(it.t).replace("ダイヤル171", "ダイヤル<wbr>171")}</span>${mid}</span></button>${cut ? cutRowBtn(id, it.t) : ""}${cand ? addBtn("kotoWant", `data-id="${esc(id)}"`, it.t, addOn(id)) : ""}</div></div>`;
 }
 /* 読んでおくコト：人ごとに「すること」だけを見せる。理由とくわしい説明は、押すと出る */
 const readBlock = () => `<div class="rdlist">${readGroups().map(g => `<section class="rdbox"><h4>${esc(g.who)}${g.names ? `<small>（${esc(g.names)}）</small>` : ""}</h4><ul class="howlist rds">${g.rows.map(x => x.s.map(l => `<li>${esc(l)}</li>`).join("")).join("")}</ul>${g.rows.some(readWas) ? `<p class="small">✓ 前に「完了」にした物があります</p>` : ""}<details class="howto"><summary>理由とくわしい説明</summary>${g.rows.map(x => `<div class="rdrow">${g.rows.length > 1 ? `<p class="rdt">${esc(x.s.join("。"))}</p>` : ""}<p class="kwhy"><b>理由：</b>${esc(x.why)}</p>${x.more ? `<ul class="howlist">${x.more.map(l => `<li>${esc(l)}</li>`).join("")}</ul>` : ""}${x.link ? `<a class="btn small ghost" href="${x.link.u}" target="_blank" rel="noopener">${esc(x.link.t)}</a>` : ""}</div>`).join("")}</details></section>`).join("")}${calmOld() ? field("前に書いた、自分が落ち着ける方法", ta("todo.mom-calm.memo", "", 2)) : ""}<p class="small muted">「すること」は、防災手帳のPDFにも載ります。</p></div>`;

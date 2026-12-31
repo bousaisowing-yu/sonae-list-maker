@@ -34,7 +34,7 @@ function sheetClose(){
   if (id) S.ui.open[id] = false;
   if (id.startsWith(KCAL_ED)){ S.ui.open[KCAL_ID] = true; save(); render(true); const b = shBody(); if (b) b.scrollTop = KC_Y; return; }
   if (isAddId(id)) addEnd(); else if (/^mr.*@/.test(id)) REC_NEXT = false;
-  else if (/^m[ein].*@/.test(id)){ const {r, x} = popAt(id); if (r && !x){ if (stockKey(r) !== STOCK0 && stockKey(r) !== "||||") stockAdd(r, stockDraft(r)); STOCK0 = ""; } else expMoved(id); } else if (id) kMoved(id.slice(2));
+  else if (/^m[ein].*@/.test(id)){ const {r, x} = popAt(id); if (r && !x){ if (stockKey(r) !== STOCK0 && stockKey(r) !== "||||") stockAdd(r, stockDraft(r)); STOCK0 = ""; } else expMoved(id); } else if (id){ kMoved(id.slice(2)); if (ASK_BACK && ASK_BACK === id){ ASK_BACK = ""; if (askEvery().length){ S.ui.open["k:ask-all"] = true; save(); return render(true); } } }
   if (ADD.back && id && !isAddId(id)){ ADD.back = false; S.ui.open[ADD.id] = true; save(); render(true); const b = shBody(); if (b) b.scrollTop = ADD.y; return; }
   save(); render(true); SH_Y = null; if (y !== null) WIN_TO(0, y); if (row && row.isConnected) row.focus({preventScroll:true});
 }

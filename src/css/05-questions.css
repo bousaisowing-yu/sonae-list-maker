@@ -367,7 +367,7 @@ nav.tabbar .tabbar-in{grid-template-columns:repeat(4,1fr)!important}
 
 /* 「分からない」と、防災Sowingへの相談 */
 .nonewrap:not([hidden]){margin-top:8px}
-.kbody .btn.block,.linebtn{white-space:normal;line-height:1.45;border-radius:26px;text-wrap-style:balance}.nb{display:inline-block}.linecard{padding:20px 16px 18px}.linecard p{margin:0 0 8px;font-size:15px;text-align:center}.asklink{text-align:left;line-height:1.5;align-self:flex-start}.chip.askfin{background:#FFF1B8;color:#624600;border:1px solid #EBCB57}
+.kbody .btn.block,.linebtn{white-space:normal;line-height:1.45;border-radius:26px;text-wrap-style:balance}.nb{display:inline-block}.linecard{padding:20px 16px 18px}.linecard p{margin:0 0 8px;font-size:15px;text-align:center}.asklink{text-align:left;line-height:1.5;align-self:flex-start}.chip.askfin{background:#FFF1B8;color:#624600;white-space:nowrap}
 .askbox{margin-top:12px}
 .grid2>.askbox{grid-column:1/-1;margin-top:0}
 .askbox .btn{white-space:normal;line-height:1.45;border-radius:26px}/* 「分からない」を選んだ時の知らせ。小さく1行で、らんの一番下に出す */

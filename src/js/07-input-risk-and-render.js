@@ -288,7 +288,7 @@ const kFinNow = () => buildKoto().filter(i => kIn(i) && kSt(i) !== 3).map(i => [
 function kFinTell(){ if (!KFIN0 || S.ui.tab !== "koto") return; const l = KFIN0.filter(([id]) => kFin(id)); KFIN0 = null; if (l.length) setTimeout(() => toast(l.length > 1 ? `${l.length}個を、${toView(true)}` : `「${l[0][1]}」を、${toView(true)}`), 60); }
 function go(tab, anchor){
   if ((tab === "risk" || tab === "data") && S.ui.tab === "koto" && anchor){ KFIN0 = kFinNow(); S.ui.zFrom = /^(m|g)-/.test(anchor); S.ui.zTab = "koto"; } else KFIN0 = null;
-  KM = null; closePops(); SH_Y = null; S.ui.wipe = false;
+  KM = null; closePops(); SH_Y = null; ASK_BACK = ""; S.ui.wipe = false;
   S.ui.cut = null; ADD.id = ""; ADD.bak = {}; ADD.back = false; CPIN = {}; S.ui.askq = null; S.ui.mdone = S.ui.kdone = false; KPIN = {};
   if (MEMO_AT[anchor]) S.ui.open[MEMO_AT[anchor]] = true;
   if (tab === "koto" && anchor && anchor.startsWith("kc-")){ const it = buildKoto().find(x => x.id === anchor.slice(3)); if (it){ const q = (S.todo[it.id] = S.todo[it.id] || {}); if (!kIn(it) || q.on !== true){ q.on = true; delete q.hide; } } }
