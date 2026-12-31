@@ -20,28 +20,22 @@ function expList(){
   return o.sort((a, b) => expKey(a.exp).localeCompare(expKey(b.exp)));
 }
 const expWhen = () => segRadios("expFrom", String(S.expFrom), EXP_WHEN);
-const expLeft = e => { const t = today0(), n = (+e.slice(0, 4) - t.getFullYear()) * 12 + (+e.slice(5, 7) - 1 - t.getMonth()); return e.length > 7 ? `${+e.slice(5, 7)}月${+e.slice(8)}日まで` : n === 0 ? "今月まで" : n === 1 ? "来月まで" : Number(e.slice(5)) + "月まで"; };
-const expRow = x => `<button type="button" class="exprow${x.s === 2 ? " late" : ""}" data-act="expGo" data-id="${esc(x.go)}"><span><b>${esc(x.name)}</b><small>${[x.pl, fmtYm(x.exp)].filter(Boolean).map(v => `<span>${esc(v)}</span>`).join("")}</small></span><em>${x.s === 2 ? "切れています" : expLeft(x.exp)}</em><i aria-hidden="true">›</i></button>`;
+const expDate = x => x.s === 2 ? "期限切れ " + fmtSl(x.exp) : fmtSl(x.exp) + "まで";
+const expRow = x => `<button type="button" class="exprow${x.s === 2 ? " late" : ""}" data-act="expGo" data-id="${esc(x.go)}"><b>${esc(x.name)}</b>${x.pl ? `<small>${x.pl}</small>` : ""}<em>${expDate(x)}</em><i aria-hidden="true">›</i></button>`;
 const expSetter = () => `<button type="button" class="linkbtn expwh" data-act="expPref">知らせる時期を変える</button>`;   /* 選ぶ所は、メニューの「設定」だけに置く */
 const expHead = l => l.every(x => x.s === 2) ? "期限が切れた物があります" : "期限が近い物があります";
-function expBox(){
-  const l = expList(); if (!l.length) return "";
-  const show = S.ui.expAll || l.length <= 4 ? l : l.slice(0, 3);
-  return `<section class="card expbox" id="expbox"><h2>${expHead(l)}</h2>
-    ${show.map(expRow).join("")}
-    ${show.length < l.length ? `<button type="button" class="linkbtn" data-act="expAll">ほか${l.length - show.length}個も見る</button>` : ""}
-    ${expSetter()}</section>`;
-}
+/* ホームの一番上にも、同じ1行だけを出す（2026-12-31に本人が決めた。前は3つ並べた大きな枠）。押すと、残りも見られる */
+const expBox = () => { const l = expLine(); return l && `<div id="expbox">${l}</div>`; };
 /* 備蓄の「備える日数」の下に出す1行（16d-need.js）。備蓄だけでなく、全部の物から、期限が一番早い物を出す */
 function expLine(){
   const l = expList(), x = l[0]; if (!x) return "";
-  return `<button type="button" class="expln${x.s === 2 ? " late" : ""}" data-act="expPop"><b>${x.s === 2 ? "期限切れ" : "期限が近い"}</b><span class="xn">${esc(x.name)}</span><span class="xd">${fmtYm(x.exp)}</span>${l.length > 1 ? `<span class="xm">ほか${l.length - 1}つ</span>` : ""}<i aria-hidden="true">›</i></button>`;
+  return `<button type="button" class="expln${x.s === 2 ? " late" : ""}" data-act="expPop"><b>${x.s === 2 ? "期限切れ" : "期限が近い"}</b><span class="xn">${esc(x.name)}</span><span class="xd">${fmtSl(x.exp)}</span>${l.length > 1 ? `<span class="xm">ほか${l.length - 1}つ</span>` : ""}<i aria-hidden="true">›</i></button>`;
 }
 /* 期限が早い順の一覧。どの画面の上にも、重ねて出す（07 の shell） */
 let EXP_POP = false;
 function expPop(){
   const l = expList();
-  return `<div class="wrback" data-act="expNo"></div><div class="wrpop askq expop" role="dialog" aria-label="期限が近い物"><h2>${l.length ? expHead(l) : "期限が近い物はありません"}</h2>${l.map(expRow).join("")}${expSetter()}<button type="button" class="btn ghost block" data-act="expNo">閉じる</button></div>`;
+  return `<div class="wrback" data-act="expNo"></div><div class="wrpop askq expop" role="dialog" aria-label="期限が近い物"><h2>${l.length ? expHead(l) : "期限が近い物はありません"}</h2>${l.length ? `<div class="explist">${l.map(expRow).join("")}</div>` : ""}${expSetter()}<button type="button" class="btn ghost block" data-act="expNo">閉じる</button></div>`;
 }
 /* アプリを開くたびに、下に出すテロップ。どの画面で開いても出す（2026-12-31に本人が決めた）。
    ・ホームは、同じ知らせ（expBox）が一番上にあるので、出さない　・×か、ほかの所に触れると消える（16f-name-tip.js の tipTouch）
@@ -69,7 +63,6 @@ function etipBack(){
   if (document.querySelector(TIP_BUSY) || /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName)) etip.h = setTimeout(etipTry, 500); else render(true);
 }
 Object.assign(ACT, {
-  expAll: () => { S.ui.expAll = true; render(true); },
   expPref: () => { EXP_POP = false; go("pref"); },
   expPop: () => { etipHide(); closePops(); SH_Y = null; EXP_POP = true; render(true); },
   expNo: () => { EXP_POP = false; render(true); },

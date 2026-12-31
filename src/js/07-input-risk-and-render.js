@@ -44,7 +44,7 @@ function rzPlaceBody(p, k){
   }
   const parts = partsOf("sec-land", "#m-pl-" + p.id + " .membody", [[".rk1", "haz"], [".rk2", "terrain"], [".rk3", "quake"]], ["pl-" + p.id], screenRisk);
   const tp = document.createElement("template");
-  if (k === "haz" || k === "terrain"){ tp.innerHTML = parts[k] || ""; tp.content.querySelectorAll(".rkh, [data-act=goto]").forEach(x => x.remove()); { const op = tp.content.querySelector(".rkopen"), cd = tp.content.firstElementChild; if (op && cd) cd.prepend(op); } return `<div class="rzlite">` + how("国土地理院地図", "「地形分類」を出して、その場所の色の説明を見て、下で選ぶ") + tp.innerHTML + chkb(`consultMap.${MAPS[k === "haz" ? 0 : 1].k}`, "地図の見方が分からない") + `</div>`; }
+  if (k === "haz" || k === "terrain"){ tp.innerHTML = parts[k] || ""; tp.content.querySelectorAll(".rkh, [data-act=goto]").forEach(x => x.remove()); { const op = tp.content.querySelector(".rkopen"), cd = tp.content.firstElementChild; if (op && cd) cd.prepend(op); if (cd){ cd.classList.remove("rkcard"); cd.classList.add("stack"); } } return `<div class="rzlite">` + how("国土地理院地図", "「地形分類」を出して、その場所の色の説明を見て、下で選ぶ") + tp.innerHTML + chkb(`consultMap.${MAPS[k === "haz" ? 0 : 1].k}`, "地図の見方が分からない") + `</div>`; }
   tp.innerHTML = parts.quake || ""; const card = tp.content.querySelector(".rk3"); if (!card) return "";
   const segs = [[]], head = []; let started = false;
   [...card.children].forEach(c => { if (c.classList.contains("rkh")) return; if (c.classList.contains("rkqh")){ if (started) segs.push([]); started = true; } if (!started) head.push(c.outerHTML); else segs[segs.length - 1].push(c.outerHTML); });
@@ -62,9 +62,10 @@ function rzShell(){
   if (z.mode === "place" && !z.who){
     const kindL = plKindL;
     const rows = allPlaces().map(p => { const pl = S.places.find(x => x.id === p.id);
-      return `<div class="wzp${placeDone(p) ? " on" : ""}"><div class="wzph"><b>${p.id === "home" ? "自宅" : esc(plTitle(pl))}</b></div>
+      return `<div class="wzp${placeDone(p) ? " on" : ""}" data-pl="${p.id}"><div class="wzph"><b>${p.id === "home" ? "自宅" : esc(plTitle(pl))}</b></div>
         <div class="rz2"><button type="button" class="wzb${placeDone(p) ? " sel" : ""}" data-act="rzWho" data-id="${p.id}">${placeDone(p) ? "✓ " : ""}ハザードマップ<small>${placeDone(p) ? "入力済み" : "未入力"}</small></button><button type="button" class="wzb${staffDone(p) ? " sel" : ""}" data-act="rzStaff" data-id="${p.id}">${staffDone(p) ? "✓ " : ""}揺れやすさ<small>${staffDone(p) ? "入力済み" : "未入力"}</small></button></div></div>`; }).join("");
     z.staff = false;
+    if (z.add) return listShell("場所を追加する", "登録したら、その場所のハザードマップを入れられます。", plForm(), "", "");
     return listShell("場所ごとのリスク", "最初の質問で登録した場所が並んでいます。場所ごとに「ハザードマップ」を入れてください。「揺れやすさ」（土地の成り立ち・震度など）は、分かる範囲でかまいません。分からなければ、相談や訪問の時に、防災Sowingのスタッフが調べて入れます。", rows
       + `<button class="btn block big" data-act="rzStartPlaces">全部の場所のハザードマップを順番に入れる（${allPlaces().length}か所）</button><p class="tiny muted">場所を増やしたり消したりする時は、「わが家のデータ」の「最初の質問に、もう一度答える」を押してください。</p>`, "", "");
   }
@@ -78,7 +79,7 @@ function riskView(){
   h += `<p class="small" style="margin:0 4px">名前の横の「入力する」を押して、1つずつ入れます。名前を押すと、入れた結果が見られます。</p>`;
   if (0) h += sec("sec-maps", "地図で調べる", MAPS.map(m => `<div class="maplink" id="map-${m.k}"><b>${m.n}</b><span class="small">${m.d}</span><a class="btn small" href="${m.u}" target="_blank" rel="noopener">${m.ul}</a></div>`).join(""));
   const card = (id, title, sub, rows) => { const open = (S.ui.fvOpen || {})[id]; return `<div class="fvcard" id="m-${id}"><button type="button" class="fvhead" data-act="fvToggle" data-id="${id}" aria-expanded="${!!open}"><span class="arw">${open ? "▼" : "▶"}</span><b>${esc(title)}</b><small>${esc(sub)}</small></button>${open ? `<div class="fvbody"><div class="fvsec" style="border-top:0">${dlRows(rows.map(([a, b]) => [a, /未確認|未入力/.test(b) ? "未入力" : b]))}</div></div>` : ""}</div>`; };
-  h += sec("sec-dplaces", "場所ごとのリスク", `<div class="stack">${allPlaces().map(p => card("pl-" + p.id, p.id === "home" ? "自宅" : p.label, HAZ.some(([k]) => landOf(p.id)[k] === "unk") ? "分からない" : placeDone(p) ? "入力済み" : "まだ", placeRows(p))).join("")}</div><button class="btn ghost block" data-act="inGo" data-go="rzOpen">＋ 場所を追加する</button>`);
+  h += sec("sec-dplaces", "場所ごとのリスク", `<div class="stack">${allPlaces().map(p => card("pl-" + p.id, p.id === "home" ? "自宅" : p.label, HAZ.some(([k]) => landOf(p.id)[k] === "unk") ? "分からない" : placeDone(p) ? "入力済み" : "まだ", placeRows(p))).join("")}</div><button class="btn ghost block" data-act="inGo" data-go="rzAddPl">＋ 場所を追加する</button>`);
   return addIn(h);
 }
 const DZ_T = {"gt:tel":"電話番号","gt:addr":"住所","gt:em":"緊急連絡先","gf:eat":"食べるもの","gf:kcal":"1日に必要なカロリー","gm:book":"お薬手帳","gm:cond":"持病","gr:hist":"既往歴（過去にかかった病気）","gr:surg":"手術歴（過去に受けた手術）","gb:name":"呼び名","gb:birth":"年代","gb:sex":"性別",gp:"妊娠",gt:"連絡先（電話・住所・緊急連絡先）",gf:"食べるもの・カロリー",gm:"持病・薬",gr:"既往歴・手術歴",ga:"アレルギー",gc:"必要な配慮",gh:"必要な医療ケア",gw:"手帳・受給者証・介護保険",gd:"日常生活の動作",gn:"特徴・接し方",gk:"かかわる人・機関"};
@@ -241,8 +242,12 @@ const WIN_TO = window.scrollTo.bind(window), WIN_BY = window.scrollBy.bind(windo
 window.scrollTo = function(){ if (shBody()) return; const p = document.querySelector(".ippop"); if (p){ p.scrollTop = 0; return; } return WIN_TO.apply(window, arguments); };
 window.scrollBy = function(x, y){ const b = shBody(); if (b){ b.scrollTop += y || 0; return; } return WIN_BY.apply(window, arguments); };
 /* 描いたあとの仕上げ（日付を消すボタン・説明の場所・折り返し） */
+/* iPhone では、空の日付のらんに何も出ない。選ぶ所だと分かるように、空の間だけ「日付を選ぶ」と出す（.dno。見た目は src/css/13-input-small.css） */
+const dateHint = root => root.querySelectorAll('input[type="month"],input[type="date"]').forEach(i => i.classList.toggle("dno", !i.value));
+["input", "change", "focusout"].forEach(n => document.addEventListener(n, e => { if (e.target.matches && e.target.matches('input[type="month"],input[type="date"]')) dateHint(e.target.parentNode); }));
 function dress(root){
   exTidy(root); jwWrap(root);
+  dateHint(root);
   root.querySelectorAll('input[type="month"][data-p],input[type="date"][data-p]').forEach(i => { if (i.value){ const b = document.createElement("button"); b.type = "button"; b.className = "linkbtn clrx"; b.dataset.act = "clearExp"; b.dataset.p = i.dataset.p; b.textContent = "日付を消す"; i.insertAdjacentElement("afterend", b); } });
   root.querySelectorAll(".field > .lbl").forEach(l => { const f = l.parentNode, w = f.querySelector(":scope > .whyd, :scope > * > .whyd"); if (w && w.previousElementSibling !== l) l.after(w); });
 }

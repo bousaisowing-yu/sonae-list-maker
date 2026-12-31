@@ -16,7 +16,7 @@
 html,body{background:var(--bg);color:var(--ink)}
 body{font-family:var(--font-b);font-size:17px;line-height:1.7;-webkit-text-size-adjust:100%}
 button,input,select,textarea{font:inherit;color:inherit}
-h1,h2,h3,h4{font-family:var(--font-d);line-height:1.35;margin:0;text-wrap:balance}
+h1,h2,h3,h4{font-family:var(--font-d);line-height:1.35;margin:0;text-wrap-style:balance}
 p{margin:0}
 a{color:var(--brand);font-weight:700}
 :focus-visible{outline:3px solid var(--focus);outline-offset:2px}
@@ -305,7 +305,7 @@ ul.plain{margin:0;padding-left:1.25em;display:flex;flex-direction:column;gap:4px
 .lrow .ldetail .itrow{display:grid;grid-template-columns:1fr;gap:8px}
 .place-h{background:var(--card) !important;color:var(--ink) !important;border:1px solid var(--ink2);border-left:8px solid var(--ink2);border-radius:10px;font-size:19px}
 
-.catch{margin:2px 0 4px;padding:14px 16px;border-radius:var(--r-s);background:var(--brand-soft);border-left:6px solid var(--brand);display:flex;flex-direction:column;gap:2px;text-wrap:balance}
+.catch{margin:2px 0 4px;padding:14px 16px;border-radius:var(--r-s);background:var(--brand-soft);border-left:6px solid var(--brand);display:flex;flex-direction:column;gap:2px;text-wrap-style:balance}
 .catch-l{font-size:16px;font-weight:700;color:var(--ink2);letter-spacing:.02em}
 .catch-b{font-size:22px;line-height:1.4;font-weight:900;color:var(--ink);letter-spacing:.03em}
 .nw{white-space:nowrap;display:inline-block}

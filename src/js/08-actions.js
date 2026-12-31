@@ -143,7 +143,7 @@ const ACT = {
   zDelNo: () => { S.ui.zDel = ""; render(true); },
   dzDel: t => { const i = S.family.findIndex(x => x.id === t.dataset.id); if (i >= 0){ const id = S.family[i].id; S.family.splice(i, 1); Object.values(S.worst).forEach(a => a.forEach(s => { if (s.acts) delete s.acts[id]; })); } S.ui.zDel = ""; syncCare(); save(); render(true); toast("消しました"); },
   pzDel: t => { const i = S.pets.findIndex(x => x.id === t.dataset.id); if (i >= 0) S.pets.splice(i, 1); S.ui.zDel = ""; save(); render(true); toast("消しました"); },
-  pzOpen: () => { S.ui.pz = {who:""}; save(); render(false); window.scrollTo(0, 0); },
+  pzOpen: () => { S.ui.zFrom = false; S.ui.pz = {who:""}; save(); render(false); window.scrollTo(0, 0); },
   hzOpen: () => { S.ui.hz = {k:"h1"}; save(); render(false); window.scrollTo(0, 0); },
   pzWho: t => { S.ui.pz = {who:t.dataset.id, k:"name"}; save(); render(false); window.scrollTo(0, 0); },
   pzAdd: () => { ACT.wzPetAdd({dataset:{kind:"dog"}}); const p = S.pets[S.pets.length - 1]; S.ui.pz = {who:p.id, k:"name"}; save(); render(false); window.scrollTo(0, 0); },
@@ -157,8 +157,10 @@ const ACT = {
     save(); render(false); window.scrollTo(0, 0); },
   szList: () => { if (S.ui.rz){ S.ui.rz.who = ""; save(); render(false); window.scrollTo(0, 0); return; }
     if (S.ui.hz){ S.ui.hz = null; zHome(); } else S.ui.pz = {who:""}; save(); render(false); window.scrollTo(0, 0); },
-  rzRooms: () => { S.ui.rz = {mode:"room"}; S.ui.zDel = ""; save(); render(false); window.scrollTo(0, 0); },
-  rzOpen: () => { S.ui.rz = {mode:"place"}; save(); render(false); window.scrollTo(0, 0); },
+  /* 一覧を出すために開く時は、zFrom（1つ入れ終わったら元の画面にもどる印）を消す。残っていると、開いた一覧がすぐに閉じる（shell） */
+  rzRooms: () => { S.ui.zFrom = false; S.ui.rz = {mode:"room"}; S.ui.zDel = ""; save(); render(false); window.scrollTo(0, 0); },
+  rzAddPl: () => { S.ui.zFrom = false; S.ui.rz = {mode:"place", add:true}; save(); render(false); window.scrollTo(0, 0); },
+  rzOpen: () => { S.ui.zFrom = false; S.ui.rz = {mode:"place"}; save(); render(false); window.scrollTo(0, 0); },
   rzMenu: () => { S.ui.rz = null; zHome(); S.ui.zDel = ""; save(); render(false); window.scrollTo(0, 0); },
   rzMode: t => { S.ui.rz = {mode:t.dataset.v, who:""}; save(); render(false); window.scrollTo(0, 0); },
   rzWho: t => { const z = S.ui.rz; z.who = t.dataset.id; z.seq = false; z.staff = false; z.k = z.mode === "room" ? rzRoomSteps(S.rooms.find(x => x.id === z.who))[0] : rzPlaceSteps(placeOf(z.who))[0]; save(); render(false); window.scrollTo(0, 0); },
@@ -168,13 +170,13 @@ const ACT = {
   rzHzAll: t => { const off = t.dataset.v === "unk" && HAZ.every(([hk]) => landOf(S.ui.rz.who)[hk] === "unk"); HAZ.forEach(([hk]) => setPath("land." + S.ui.rz.who + "." + hk, off ? "" : t.dataset.v)); save(); render(false); },
   rzStaff: t => { const z = S.ui.rz; z.who = t.dataset.id; z.seq = false; z.staff = true; z.k = "terrain"; save(); render(false); window.scrollTo(0, 0); },
   rzHaz: t => { setPath("land." + S.ui.rz.who + "." + t.dataset.k, t.dataset.v === "unk" && landOf(S.ui.rz.who)[t.dataset.k] === "unk" ? "" : t.dataset.v); save(); render(false); },
-  rzReg: () => { const g = id => (document.getElementById(id) || {}).value || "", n = g("rzf-name").trim(); const ws = [...document.querySelectorAll(".rzf-who:checked")].map(x => x.value); const np = {id:uid(), kind:g("rzf-kind") || "other", label:n, whos:ws, who:ws[0] || ""}; S.places.push(np); save(); render(true);
+  rzReg: () => { const g = id => (document.getElementById(id) || {}).value || "", n = g("rzf-name").trim(); const ws = [...document.querySelectorAll(".rzf-who:checked")].map(x => x.value); const np = {id:uid(), kind:g("rzf-kind") || "other", label:n, whos:ws, who:ws[0] || ""}; S.places.push(np); if (S.ui.rz) S.ui.rz.add = false; save(); render(true);
     /* 足した行は、一覧の一番下に出る。下のボタンにかくれている時だけ、見える所まで動かす */
     const r = document.querySelector(`[data-pl="${np.id}"]`), nv = document.querySelector(".wznav"); if (r){ const o = r.getBoundingClientRect().bottom + 12 - (nv ? nv.getBoundingClientRect().top : innerHeight); if (o > 0) window.scrollBy(0, o); r.classList.add("new"); } else toast("「" + plTitle(np) + "」を登録しました"); },
   rzStartPlaces: () => { const ps = allPlaces(), first = ps.find(p => !placeDone(p)) || ps[0]; S.ui.rz = {mode:"place", who:first.id, k:"haz", seq:true}; save(); render(false); window.scrollTo(0, 0); },
   rzDelRoom: t => { const i = S.rooms.findIndex(x => x.id === t.dataset.id); if (i >= 0) S.rooms.splice(i, 1); S.ui.zDel = ""; save(); render(true); toast("消しました"); },
   rzDelPlace: t => { const i = S.places.findIndex(x => x.id === t.dataset.id); if (i >= 0){ delete S.land[S.places[i].id]; S.places.splice(i, 1); } S.ui.zDel = ""; save(); render(true); toast("消しました"); },
-  dzOpen: () => { S.ui.dz = {who:""}; save(); render(false); window.scrollTo(0, 0); },
+  dzOpen: () => { S.ui.zFrom = false; S.ui.dz = {who:""}; save(); render(false); window.scrollTo(0, 0); },
   dzWho: t => { const m = S.family.find(x => x.id === t.dataset.id); S.ui.dz = {who:m.id, k:dzSteps(m)[0]}; save(); render(false); window.scrollTo(0, 0); },
   dzAdd: () => { ACT.addMember(); const m = S.family[S.family.length - 1]; S.ui.dz = {who:m.id, k:"gb:name"}; save(); render(false); window.scrollTo(0, 0); },
   dzNext: t => { const z = S.ui.dz, m = S.family.find(x => x.id === z.who); if (!m) return; const st = dzSteps(m), j = st.indexOf(z.k); if (j >= st.length - 1){ S.ui.dz = {who:""}; { const g = gStat(m); endToast(wzLabel(m) + "さん", g.n === g.t, t); } } else z.k = st[j + 1]; save(); render(false); window.scrollTo(0, 0); },

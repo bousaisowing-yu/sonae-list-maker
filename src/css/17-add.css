@@ -13,7 +13,7 @@
 /* 1つずつ聞く登録（16i-ask-one.js） */
 .askb{display:grid;gap:10px;align-content:start}.askn{margin:0;text-align:center;font-size:14px;color:#46563D}.askt{margin:0;text-align:center;font-size:19px;line-height:1.45}.askb input{min-height:52px;font-size:18px;height:auto;box-sizing:border-box;width:100%}.askf .stgoal{text-align:center}.askh{margin:0;text-align:center}
 #nmw .lbl{display:block;font-size:14px;margin-bottom:6px}.nmb{display:flex;flex-wrap:wrap;gap:8px}.nmb button{font:inherit;font-size:16px;font-weight:700;min-height:44px;padding:6px 16px;border:1.5px solid #6FA67A;border-radius:99px;background:#F3F8EE;color:#1D6B35;text-align:left;cursor:pointer}
-.askok{margin:0;padding:10px 12px;border-radius:12px;background:#E3F1DA;font-weight:700;line-height:1.5}
+.askb .askok{margin:0;padding:10px 12px;border-radius:12px;background:#E3F1DA;font-weight:700;line-height:1.5}
 .shft.asks{flex-direction:row-reverse}.shft.asks .btn{white-space:nowrap;padding-left:6px;padding-right:6px}.shft.asks .btn:not(.ghost){flex:1.35}.shhd{position:relative}.shhd:has(.shx){padding-right:52px}.shx{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:44px;height:44px;border:0;background:none;font-size:22px;color:var(--ink);cursor:pointer}
 /* 文字を大きくした時は、下の行に回して、「年」「日」が切れないようにする */
 .exd{display:flex;flex-wrap:wrap;gap:8px;font-size:17px}.exd select{flex:1 1 4.4em;width:auto;min-width:4.4em;height:auto;min-height:52px;margin:0;padding:6px 18px 6px 8px;font-size:inherit;line-height:1.6;background-position:calc(100% - 12px) 55%,calc(100% - 6px) 55%}.exd select[data-ek=y]{flex:1.4 1 6.1em;min-width:6.1em}

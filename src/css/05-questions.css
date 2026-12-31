@@ -367,10 +367,11 @@ nav.tabbar .tabbar-in{grid-template-columns:repeat(4,1fr)!important}
 
 /* 「分からない」と、防災Sowingへの相談 */
 .nonewrap:not([hidden]){margin-top:8px}
-.kbody .btn.block,.linebtn{white-space:normal;line-height:1.45;border-radius:26px;text-wrap:balance}.nb{display:inline-block}.linecard{padding:20px 16px 18px}.linecard p{margin:0 0 8px;font-size:15px;text-align:center}.asklink{text-align:left;line-height:1.5;align-self:flex-start}.chip.askfin{background:#FFF1B8;color:#624600;border:1px solid #EBCB57}
+.kbody .btn.block,.linebtn{white-space:normal;line-height:1.45;border-radius:26px;text-wrap-style:balance}.nb{display:inline-block}.linecard{padding:20px 16px 18px}.linecard p{margin:0 0 8px;font-size:15px;text-align:center}.asklink{text-align:left;line-height:1.5;align-self:flex-start}.chip.askfin{background:#FFF1B8;color:#624600;border:1px solid #EBCB57}
 .askbox{margin-top:12px}
 .grid2>.askbox{grid-column:1/-1;margin-top:0}
-.askbox .btn{white-space:normal;line-height:1.45;border-radius:26px}.askok{margin:0;font-weight:800;color:#1D6B35}
+.askbox .btn{white-space:normal;line-height:1.45;border-radius:26px}/* 「分からない」を選んだ時の知らせ。小さく1行で、らんの一番下に出す */
+.askin{margin:0;font-size:13px;font-weight:700;line-height:1.5;color:#1D6B35;text-align:center;white-space:nowrap}
 .asktext{margin:0;padding:12px 14px;border-radius:14px;background:#EFF7E9;font-size:15px;line-height:1.7;white-space:pre-wrap;-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 
 /* 入力の前の安心のひとこと・印刷する時の入力 */
@@ -388,7 +389,7 @@ nav.tabbar .tabbar-in{grid-template-columns:repeat(4,1fr)!important}
 .a2card .hl{background:linear-gradient(transparent 66%,#FFE57A 66%,#FFE57A 94%,transparent 94%)}
 .a2head{display:flex;align-items:center;justify-content:center;gap:14px}
 .a2head img{width:56px;height:56px;border-radius:13px;box-shadow:0 2px 6px rgba(40,80,40,.22)}
-.a2lead{font-size:14.5px;line-height:1.55;margin:8px 0 0;text-wrap:balance}
+.a2lead{font-size:14.5px;line-height:1.55;margin:8px 0 0;text-wrap-style:balance}
 .a2steps{list-style:none;counter-reset:a;margin:10px 0 0;padding:0;text-align:left;display:grid;gap:8px}
 .a2steps li{counter-increment:a;display:flex;gap:10px;align-items:center;min-height:32px}
 .a2steps li::before{content:counter(a);flex:none;width:26px;height:26px;border-radius:50%;background:#2E7D32;color:#fff;font-weight:700;font-size:15px;line-height:26px;text-align:center}

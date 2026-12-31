@@ -35,7 +35,7 @@ function askAll(){
 const askTopics = () => askAll().filter(x => x.on);
 const askT = x => x.t + "を、防災Sowingの公式LINEで相談する";
 /* 「分からない」を選んだ画面にだけ出す。勝手には足さない */
-const askBox = ats => !askTopics().some(x => ats.includes(x.at)) ? "" : `<div class="askbox"><p class="askok">✓ 備えるコトの「相談する」に入りました</p></div>`;
+const askBox = ats => !askTopics().some(x => ats.includes(x.at)) ? "" : `<div class="askbox"><p class="askin">✓ 備えるコトの「相談する」に入りました</p></div>`;
 const PHASES = [
   {id:0,n:"地震直後",s:"身を守る",d:"地震直後の命を守るために備えること。揺れが起きた時に、自分と家族の命を守る時期です。家の中の危険を減らしておく、家族で話し合っておく、といった備えが入ります。"},
   {id:1,n:"連絡・集合・避難",s:"連絡・集合・避難",d:"揺れがおさまったあと、家族と連絡を取り合い、集まり、必要なら避難する時期です。"},

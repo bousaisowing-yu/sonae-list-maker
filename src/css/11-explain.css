@@ -4,6 +4,8 @@
 .xw:focus-visible{outline:3px solid #F7C531;outline-offset:2px;border-radius:6px}
 #xpop{position:fixed;z-index:9999;box-sizing:border-box;max-height:60vh;overflow-wrap:anywhere;white-space:pre-line;background:#F1F9EC;border:2px solid #2F8A45;border-radius:14px;padding:10px 14px;font-size:15px;line-height:1.65;color:var(--ink);box-shadow:0 6px 18px rgba(20,50,30,.28);text-align:left}
 #xpop::before{content:"";position:absolute;top:-9px;left:var(--x,40px);width:14px;height:14px;background:#F1F9EC;border-left:2px solid #2F8A45;border-top:2px solid #2F8A45;transform:rotate(45deg)}
+/* 吹き出しの一番上の「説明」（2026-12-31に本人が決めた）。「家族で決めておくこと」の吹き出しも同じ */
+#xpop .xh,.km .pop .xh{display:block;margin:0 0 2px;font-size:13px;line-height:1.5;font-weight:800;color:#1D6B35}#xpop>span,.km .pop>span{display:block}
 #xpop.up::before{top:auto;bottom:-9px;transform:rotate(225deg)}
 .vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .stdbox:empty{display:none}

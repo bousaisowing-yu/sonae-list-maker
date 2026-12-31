@@ -74,7 +74,7 @@ function hzBody(k){
   const b = S.bldg, isM = (S.housing || "").endsWith("mansion"), isR = (S.housing || "").startsWith("rent");
   if (k === "h1") return field("住まい", radios("housing", HOUSING, {col:true, blk:true})) + (isM ? `<div class="grid2">${field("何階建て", selv("housingTotal", S.housingTotal, [["","選ぶ"]].concat(Array.from({length:60}, (_, i) => [i+1, (i+1) + "階建て"]))))}${field("何階に住んでいる", selv("housingFloor", S.housingFloor, [["","選ぶ"]].concat(Array.from({length:60}, (_, i) => [i+1, (i+1) + "階"]))))}</div>` : "");
   if (k === "h2") return field("構造", selv("bldg.structure", b.structure, STRUCT)) + (b.structure === "other" ? field("どんな構造か（分かれば書く）", tx("bldg.structureOther", "例：木造と鉄骨の混構造")) : "") + `<p class="small muted">木造かどうかで、2000年の基準が関係するかが変わります。</p>`;
-  if (k === "h3") return `<div class="grid2">${field("建築確認日の年（西暦）", tx("bldg.year", "例：1985", "number", 'inputmode="numeric"') + unkChk("b_year", "分からない", S.bldg.year))}${askBox(["h3"])}${field("月", tx("bldg.month", "例：4", "number", 'inputmode="numeric"'))}</div>
+  if (k === "h3") return `<div class="grid2">${field("建築確認日の年（西暦）", tx("bldg.year", "例：1985", "number", 'inputmode="numeric"') + unkChk("b_year", "分からない", S.bldg.year))}${field("月", tx("bldg.month", "例：4", "number", 'inputmode="numeric"'))}</div>
     <p class="small muted">建築確認日は、建築確認済証や検査済証などの書類に書いてあります。建てた年ではなく、この日付で、どの耐震基準で建てられたかが決まります。分からない時は、「分からない」を選びます。</p>
     <div class="stdbox">${stdHtml()}</div>
     ${field("建築確認日を書類で確認できましたか", radsel("bldg.kakunin", [["yes","確認した"],["no","確認できていない"]]))}`;
@@ -119,7 +119,7 @@ function pzShell(){
 }
 function hzShell(){
   const z = S.ui.hz, st = hzSteps(); let j = st.indexOf(z.k); if (j < 0){ j = 0; z.k = st[0]; }
-  return stepShell("自宅の建物", HZ_T[z.k], hzBody(z.k) + (z.k === "h3" ? "" : askBox([z.k])), j, st.length);
+  return stepShell("自宅の建物", HZ_T[z.k], hzBody(z.k) + askBox([z.k]), j, st.length);
 }
 const plKindL = k => ({work:"職場", school:"学校など", nursery:"保育園・幼稚園", other:"その他の場所"})[k] || "場所";
 const plWho = pl => (Array.isArray(pl.whos) ? pl.whos : pl.who ? [pl.who] : []).map(id => S.family.find(x => x.id === id)).filter(Boolean).map(wzLabel).join("・");
@@ -127,5 +127,5 @@ const plName = pl => (pl.label || "").trim() || ((plWho(pl) ? plWho(pl) + "の" 
 const plTitle = pl => (plWho(pl) ? plWho(pl) + "の" : "") + plKindL(pl.kind) + ((pl.label || "").trim() ? "：" + pl.label.trim() : "");
 const plForm = () => `<div class="rzform">${field("種類", `<select id="rzf-kind"><option value="work">職場</option><option value="school">学校など</option><option value="nursery">保育園・幼稚園</option><option value="other">その他の場所</option></select>`)}
       ${fieldX("だれの場所ですか", "いくつでも選べます。選ばないと、「家族みんな」の場所になります。", `<div class="opts">${S.family.map(m => `<label class="opt"><input type="checkbox" class="rzf-who" value="${esc(m.id)}"><span>${esc(wzLabel(m))}</span></label>`).join("")}</div>`)}
-      ${fieldX("名前", "書かなくても登録できます。", `<input type="text" id="rzf-name" placeholder="例：〇〇商事、△△小学校">`)}
+      ${fieldX("名前", "書かなくても登録できます。", `<input type="text" id="rzf-name" placeholder="例：〇〇商事">`)}
       <button class="btn block" data-act="rzReg">この場所を登録する</button></div>`;

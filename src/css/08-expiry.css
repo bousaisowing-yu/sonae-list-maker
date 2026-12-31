@@ -1,19 +1,14 @@
 /* 期限が近い物の知らせ（ホームの一番上） */
-.expbox{background:#FFF3C4;border:2px solid #E3B93F;display:grid;gap:8px}
-.expbox h2{margin:0 4px 2px;font-size:19px;line-height:1.45;color:#3B3000}
-.exprow{font:inherit;display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;text-align:left;width:100%;min-height:58px;padding:8px 12px;border:1.5px solid #E8D28A;border-radius:14px;background:#fff;color:var(--ink);cursor:pointer}
-.exprow b,.exprow small{display:block}.exprow b{font-size:17px;line-height:1.4}.exprow small{font-size:13.5px;color:#46563D}
-.exprow em{font-style:normal;font-weight:700;font-size:14.5px;white-space:nowrap;background:#FFE9A0;color:#3B3000;border-radius:999px;padding:5px 11px}
-.exprow.late em{background:#B3261E;color:#fff}
-.exprow i{font-style:normal;font-size:22px;color:#6B7A62}
-.expbox .linkbtn{min-height:44px;justify-self:center}.expbox .expwh{font-size:14px;margin-bottom:-8px}
 .expset .lbl{display:block;margin:4px 4px 6px}
-.exprow small span{display:inline-block;margin-right:10px}
 .tipflow .svtipbox{height:auto}.tipflow .svtip{position:relative;top:0}.tipflow .svtip::before{display:none}
 
 /* 備蓄の日数の下の1行、重ねて出す一覧、開くたびのテロップ */
 .expln{font:inherit;display:flex;align-items:center;gap:8px;width:100%;min-height:44px;margin:0 0 8px;padding:4px 10px;border:1.5px solid #E3B93F;border-radius:10px;background:#FFF3C4;color:#3B3000;font-size:14.5px;text-align:left;cursor:pointer}
 .expln b{flex:none}.expln .xn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}.expln .xd,.expln .xm{flex:none;font-size:13px}.expln i{margin-left:auto;font-style:normal;font-size:20px}.expln.late b{color:#B3261E}
+#expbox .expln{margin:0;min-height:48px;background-color:#FFF3C4}
+.expop{display:flex;flex-direction:column;gap:8px;max-height:84vh;box-sizing:border-box}.explist{overflow:auto;min-height:0;border:1.5px solid #E8D28A;border-radius:12px;background:#fff}
+.exprow{font:inherit;display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:4px 10px;border:0;border-bottom:1px solid #F0E3B4;background:#fff;color:var(--ink);text-align:left;cursor:pointer}.exprow:last-child{border-bottom:0}
+.exprow b{flex:1;min-width:0;font-size:15px;line-height:1.35;overflow-wrap:anywhere}.exprow small{flex:none;font-size:12px;color:#46563D}.exprow em{flex:none;font-style:normal;font-weight:700;font-size:13px;color:#7A5200}.exprow.late em{color:#B3261E}.exprow i{flex:none;font-style:normal;font-size:20px;color:#6B7A62}
 .expop{background:#FFFBEA;border-color:#E3B93F}.expop h2{margin:0;font-size:19px;text-align:center;color:#3B3000}.expop .linkbtn{justify-self:center;min-height:44px}
 .telop.etip .ego{display:flex;align-items:center;gap:14px;background:none;color:inherit;padding:0;text-align:left;border-radius:10px}.telop.etip em{flex:none;font-style:normal;font-weight:700;background:#2F8A45;color:#fff;border-radius:999px;padding:7px 18px}
 @media (max-width:374px){.expln{gap:6px;padding:4px 7px;font-size:13.5px}.expln .xd,.expln .xm{font-size:12.5px}.telop.etip .ego{gap:8px}}

@@ -31,11 +31,11 @@
 .wq .wzq,.wq .wzhint,.wq .qftot,.wq .qhelp,.wq .rzform .lbl,.wq .rzform .tiny,.wq main > .card > .lbl,.wq main > .card .small{text-align:center}
 .wq .rzform .sub-h{border-left:0;padding-left:0;text-align:center}.wq .rzform .lbl{display:block}
 .wq main > .wzhead{display:block;text-align:center}.wq .wzhi{width:52px;margin:0 auto 4px;border:0;padding:0}
-.wq .wzhint.jw,.wq .wzsafe .jw{text-wrap:balance}
+.wq .wzhint.jw,.wq .wzsafe .jw{text-wrap-style:balance}
 .wq .wzopts .opts{display:grid;grid-template-columns:1fr 1fr}.wq .wzopts .opt span{height:100%;min-height:60px;box-sizing:border-box;justify-content:center;text-align:center;padding:6px 8px;font-size:15.5px}.wq .wzopts .opt span::before{display:none}
 .wq .rzform .opts{display:grid;grid-template-columns:1fr 1fr}.wq .rzform .opt,.wq .rzform .opt span{width:100%;box-sizing:border-box}
 .wq .wzsafe{justify-content:center}
-.sowpop .small,.sowpop .tiny{text-align:center;text-wrap:balance}
+.sowpop .small,.sowpop .tiny{text-align:center;text-wrap-style:balance}
 .wq .rzform .opts .opt:last-child:nth-child(odd){grid-column:1/-1}.wq .rzform .opts .opt:last-child:nth-child(odd) span{justify-content:center}
 @media (max-width:374px){.wq .rzform .opt span{padding:4px 8px;font-size:14px;gap:6px}}
 /* iPad など、横に広い画面では、少しだけ大きく。広げすぎると、右だけが空く */

@@ -9,7 +9,7 @@ let exOn = null, exTop = 0, exAt = 0, exSig = "", exVw = 0;
 const exOff = () => { const p = document.getElementById("xpop"); if (p) p.remove(); if (exOn) exOn.setAttribute("aria-expanded", "false"); exOn = null; };
 function exShow(w){
   exOff(); exOn = w; w.setAttribute("aria-expanded", "true"); exAt = Date.now(); exSig = ""; exVw = innerWidth;
-  const p = document.createElement("div"); p.id = "xpop"; p.setAttribute("role", "status"); p.textContent = w.dataset.x; document.body.appendChild(p); jwWrap(p);
+  const p = document.createElement("div"); p.id = "xpop"; p.setAttribute("role", "status"); p.innerHTML = `<b class="xh">説明</b><span>${esc(w.dataset.x)}</span>`; document.body.appendChild(p); jwWrap(p);
   const W = Math.min(document.documentElement.clientWidth - 24, 380); p.style.width = "max-content"; p.style.maxWidth = W + "px";
   { const r = document.createRange(); r.selectNodeContents(p); if (p.offsetHeight > 56) p.style.width = Math.min(W, Math.ceil(r.getBoundingClientRect().width) + 38) + "px"; }   /* 右だけが空かないように、文の幅に合わせる */
   exPlace(p); exTop = w.getBoundingClientRect().top; requestAnimationFrame(exFollow);

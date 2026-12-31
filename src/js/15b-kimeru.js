@@ -167,7 +167,7 @@ function kmWire(){
   root.querySelectorAll("input[name=kmo]").forEach(r => r.onchange = () => { setPath(s.k, r.value); KM.own = !r.value; save(); render(true); if (KM.own){ const e = document.querySelector(".km main input[type=text]"); if (e){ e.focus({preventScroll:true}); e.scrollIntoView({block:"center"}); } } });
   const off = kmPopOff = () => { if (on) on.setAttribute("aria-expanded", "false"); on = null; p.hidden = true; p.textContent = ""; };
   const show = w => { off(); on = w; p.hidden = false; p.classList.toggle("ca", !!w.dataset.c);
-    if (w.dataset.c) p.innerHTML = `<b>本当にあったこと</b>${s.cs[0]}<em>${s.cs[2]}</em><small>出どころ：${s.cs[1]}</small>`; else p.textContent = s.p[+w.dataset.n];
+    if (w.dataset.c) p.innerHTML = `<b>本当にあったこと</b>${s.cs[0]}<em>${s.cs[2]}</em><small>出どころ：${s.cs[1]}</small>`; else p.innerHTML = `<b class="xh">説明</b><span>${esc(s.p[+w.dataset.n])}</span>`;
     kmWrap(p); w.setAttribute("aria-expanded", "true");
     /* 下線のすぐ下に、重ねて出す。下のボタンにかくれる時は、下線の上に出す。下の行は動かさない */
     const R = w.getClientRects(), z = R[0], r = R[R.length - 1], q = p.getBoundingClientRect(), c = p.offsetParent.getBoundingClientRect(), m = root.querySelector(".wznav").getBoundingClientRect().top, up = r.bottom + 3 + q.height > m - 4 && z.top - 3 - q.height > 0;
