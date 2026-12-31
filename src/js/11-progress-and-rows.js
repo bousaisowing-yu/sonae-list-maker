@@ -53,7 +53,7 @@ const monoQty = (m, pl) => {
   if (pl !== "s") return null;
   const days = Number(S.days) || 3, np = nPeople();
   if (m.q === "water") return days * 3 * np;
-  if (m.q === "toilet") return days * 5 * Math.max(0, np - S.family.filter(f => f.age === "milk" || f.age === "wean").length);
+  if (m.q === "toilet") return days * 5 * Math.max(0, np - S.family.filter(f => INF0.includes(f.age)).length);
   if (m.q === "gas") return Math.ceil(days * 6 * np / 7);
   if (m.q === "diaper") return Number(S.per.diaper) > 0 ? Number(S.per.diaper) * days : null;
   if (m.q === "wipes") return days * Math.max(1, S.family.filter(f => INF.includes(f.age)).length);
@@ -63,7 +63,7 @@ const monoQty = (m, pl) => {
 const monoRows = () => monoRowsAll().filter(r => !(S.mono[r.key] || {}).hide);
 const WHY_BAG = {toilet:"断水や停電でトイレが流せない。1人1日5回分が目安。持ち出し袋にも入れておく。",
   water:"持ち出し袋には、持てる重さまで入れる。1人1日3リットル（飲む分と、調理の分）が目安。",
-  milk:"乳児は母乳以外の栄養が必要になることがある。液体ミルクは、湯がなくてもそのまま飲める。持ち出し袋には、1日分を目安に入れる。",
+  milk:"赤ちゃんは母乳以外の栄養が必要になることがある。液体ミルクは、湯がなくてもそのまま飲める。持ち出し袋には、1日分を目安に入れる。",
   diaper:"断水や避難所で替えが不足しやすく、肌荒れも防げる。持ち出し袋には、1日分を目安に入れる。",
   wipes:"水が使えない時も、おしりをきれいにできる。持ち出し袋には、1パックを目安に入れる。",
   tsup:"携帯トイレを使った後の臭いと汚物をためておく物が必要。"};
