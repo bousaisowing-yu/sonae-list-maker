@@ -13,11 +13,10 @@
 .km .pop::before{content:"";position:absolute;top:-9px;left:var(--x,60px);width:14px;height:14px;background:#FFF6D6;border-left:2px solid #E0B050;border-top:2px solid #E0B050;transform:rotate(45deg)}
 .km .pop[hidden]{display:none}
 .km .pop{white-space:pre-line}
-.km .pop em{display:block;font-style:normal;font-weight:700;margin-top:4px;color:#1D6B35}
 .km .ct .w{color:#8A5200}
 .km .tsu .ct .w{color:#FFE08A}
 .km .pop:not(.ca),.km .pop:not(.ca)::before{background:#F1F9EC;border-color:#2F8A45}
-@media(max-width:340px){.km .pop{font-size:14.5px;line-height:1.55;padding:8px 11px}.km .pop small{font-size:12px}.km .pop em{margin-top:2px}}
+@media(max-width:340px){.km .pop{font-size:14.5px;line-height:1.55;padding:8px 11px}.km .pop small{font-size:12px}}
 .km .dz{display:block;width:100%;border:0;border-radius:20px;padding:16px;color:#fff;text-align:center;cursor:pointer;background:#1D6B35}
 .km .dz.r{background:#1F4E8C}
 .km .dz b{display:block;font-size:22px;font-weight:900}
