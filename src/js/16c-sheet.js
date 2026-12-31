@@ -1,0 +1,50 @@
+/* ===== 項目を開いた時の、重なる小さな画面（備えるコト・備えるモノで同じ） ===== */
+/* 決まり：開いても、中で入力しても、閉じても、うしろの一覧は動かさない。
+   ・開いている間は #sheet の中だけを描き直し、一覧は、閉じた時に、変わった所がある時だけ描き直す
+   ・閉じた時は、開いた時と同じ場所（SH_Y）にもどす。iPhone は、文字を打つ時に、うしろのページを勝手に動かすため
+   ・中身が長い時は .shbody だけが動く。うしろのページには、指の動きを伝えない
+   開いている項目は S.ui.open の "me…"（種類）・"mi…"（品物）・"k:…"（コト）。1つだけ開く */
+let SH_Y = null, APP_HTML = "", APP_TAB = "";
+const sheetId = () => A2 || GET || KM || introOn() || typeof S.ui.wiz === "number" || S.ui.dz || S.ui.pz || S.ui.hz || S.ui.rz || !/^(mono|koto)$/.test(S.ui.tab) ? "" : Object.keys(S.ui.open).find(k => S.ui.open[k] && (S.ui.tab === "mono" ? /^m[ei]/ : /^k:/).test(k)) || "";
+function sheetHtml(id){
+  const c = id.startsWith("k:") ? kotoSheet(id.slice(2)) : monoSheet(id); if (!c) return "";
+  const at = `data-act="${id.startsWith("k:") ? "closeK" : "closeM"}" data-id="${esc(id)}"`;
+  return `<div class="shbg" ${at}></div><div class="shwrap"><div class="shbox" role="dialog" aria-modal="true" aria-label="${esc(c.name)}" tabindex="-1"><h2 class="shhd">${esc(c.name)}</h2><div class="shbody">${c.body}</div><div class="shft">${c.foot || ""}<button type="button" class="btn ghost" ${at}>閉じる</button></div></div></div>`;
+}
+/* 開いている間は true を返す。中身がなくなっていたら、閉じたことにする */
+function sheetPaint(){
+  const box = document.getElementById("sheet"), id = sheetId(), html = id && sheetHtml(id); if (!box) return false;
+  if (id && !html) S.ui.open[id] = false;
+  if (!html){ box.innerHTML = ""; box.dataset.id = ""; sheetInert(false); return false; }
+  const same = box.dataset.id === id && box.firstChild, y = same ? box.querySelector(".shbody").scrollTop : 0;
+  if (SH_Y === null) SH_Y = window.scrollY;
+  exOff(); box.innerHTML = html; box.dataset.id = id; box.classList.toggle("in", !same); dress(box); sheetInert(true); sheetFit();
+  box.querySelector(".shbody").scrollTop = y; box.querySelector(".shbox").focus({preventScroll:true});
+  return true;
+}
+const sheetInert = on => document.querySelectorAll("#app > .wrap,#app > .tabbar,#app > .totop").forEach(e => { e.inert = on; });
+/* 閉じる時。一覧の中身が変わっていなければ、描き直さない（ちらつかせない） */
+function sheetClose(){
+  const id = sheetId(), y = SH_Y, row = id && [...document.querySelectorAll(`#app > .wrap [data-act="toggle"]`)].find(e => e.dataset.id === id);
+  if (id) S.ui.open[id] = false;
+  if (/^m[ei]/.test(id)) expMoved(id); else if (id) kMoved(id.slice(2));
+  save(); render(true); SH_Y = null; if (y !== null) WIN_TO(0, y); if (row && row.isConnected) row.focus({preventScroll:true});
+}
+/* 文字を打つ画面（キーボード）が出たら、残りの見えている所に合わせて、小さくする */
+function sheetFit(){
+  const w = document.querySelector("#sheet .shwrap"), v = window.visualViewport; if (!w) return;
+  const kb = v && Math.abs(v.scale - 1) < .02 && innerHeight - v.height > 120;
+  w.classList.toggle("kb", !!kb); w.style.top = kb ? v.offsetTop + "px" : ""; w.style.height = kb ? v.height + "px" : "";
+  const a = document.activeElement, b = w.querySelector(".shbody");
+  if (kb && a && b.contains(a) && a !== b){ const r = a.getBoundingClientRect(), q = b.getBoundingClientRect(); if (r.bottom > q.bottom - 8) b.scrollTop += r.bottom - q.bottom + 16; else if (r.top < q.top + 8) b.scrollTop -= q.top - r.top + 40; }
+  if (!kb && SH_Y !== null && Math.abs(window.scrollY - SH_Y) > 1) WIN_TO(0, SH_Y);
+}
+if (window.visualViewport) ["resize", "scroll"].forEach(n => visualViewport.addEventListener(n, sheetFit));
+document.addEventListener("focusout", () => { if (SH_Y !== null) setTimeout(sheetFit, 120); });
+/* うしろを動かさない：中身の動く所の外と、動く所がない時は、指の動きを止める（2本の指で大きくするのは止めない） */
+["touchmove", "wheel"].forEach(n => document.addEventListener(n, e => {
+  if (!document.querySelector("#sheet .shbox") || (e.touches && e.touches.length > 1) || e.ctrlKey || !e.cancelable) return;
+  let t = e.target; for (; t && t.nodeType === 1; t = t.parentElement){ if ((t.matches(".shbody,textarea,#xpop")) && t.scrollHeight > t.clientHeight + 1) return; if (t.matches("input[type=range]")) return; }
+  e.preventDefault(); }, {passive:false}));
+document.addEventListener("keydown", e => { if (e.key === "Escape" && document.querySelector("#sheet .shbox")) sheetClose(); });
+Object.assign(ACT, {closeM:sheetClose, closeK:sheetClose});

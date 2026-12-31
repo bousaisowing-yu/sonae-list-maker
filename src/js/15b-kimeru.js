@@ -190,7 +190,7 @@ function kmFwd(){
 Object.assign(ACT, {
   kmOpen: () => kmGo({v:"top"}),
   kmTop: () => kmGo({v:"top"}),
-  kmClose: () => { KM = null; S.ui.tab = "koto"; save(); render(false); const e = document.getElementById("kc-kimeru"); if (e) e.scrollIntoView(); },
+  kmClose: () => { KM = null; S.ui.tab = "koto"; save(); render(false); if (SH_Y !== null) WIN_TO(0, SH_Y); else { const e = document.getElementById("kc-kimeru"); if (e) e.scrollIntoView({block:"center"}); } },
   kmHaz: () => { KM = null; go("risk", "m-pl-home"); },
   kmD: t => kmGo(kmDone(t.dataset.d) ? {v:"list", d:t.dataset.d} : {v:"q", d:t.dataset.d, q:0, s:0, ed:false}),
   kmEdit: t => kmGo({v:"q", q:+t.dataset.i, s:0, ed:true}),

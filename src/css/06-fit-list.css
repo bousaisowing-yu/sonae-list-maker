@@ -74,7 +74,7 @@
 .orow .lgrid{padding-left:4px!important}.obox .kopen{padding-left:4px}.other .foldb>span:first-child{color:#1D6B35;font-weight:800}
 .ktitle .pstar.on,.obox .ktitle .pstar{margin-right:2px}
 @media (max-width:374px){.vt{font-size:14px;gap:3px}.vt b{font-size:13px;min-width:22px;padding:1px 5px}}
-/* はずす：押しても行の高さと幅が変わらないように、「⋯」と「▼」と同じ幅にする */
+/* はずす：押しても行の高さと幅が変わらないように、「⋯」と同じ幅にする */
 .lrow.nrow .lmore,.cutr,.vpanel .kar{width:52px;flex:none}
 .cutr{font:inherit;font-size:14px;font-weight:700;height:44px;padding:0;border:2px solid #B4532A;border-radius:12px;background:#fff;color:#8F3D18;white-space:nowrap;cursor:pointer}
 .off .cutr{border-color:#2F8A45;color:#1D6B35}

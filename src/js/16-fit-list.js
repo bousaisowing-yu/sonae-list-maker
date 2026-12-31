@@ -26,7 +26,7 @@ function moveRow(t, on, msg, undo){
 }
 /* 一覧の下にたたんでおく、メモや目安 */
 const foldBox = (id, title, inner) => { const op = !!S.ui.open[id]; return `<section class="fold"><button type="button" class="foldb" data-act="toggle" data-id="${id}" aria-expanded="${op}"><span>${title}</span><span aria-hidden="true">${op ? "▲" : "▼"}</span></button>${op ? `<div class="stack foldin">${inner}</div>` : ""}</section>`; };
-const closePops = () => Object.keys(S.ui.open).forEach(k => { if (/^m[ei]/.test(k)) S.ui.open[k] = false; });
+const closePops = () => Object.keys(S.ui.open).forEach(k => { if (/^(m[ei]|k:)/.test(k)) S.ui.open[k] = false; });
 const shortName = t => String(t).replace(/（.*?）/g, "");
 const firstLine = s => { const t = String(s || ""), i = t.indexOf("。"); return i < 0 ? t : t.slice(0, i + 1); };
 /* 今の画面で、はずせる物・コト。はずした物も、終わるまでは残して、もどせるようにする */

@@ -1,0 +1,14 @@
+/* 項目を開いた時の、重なる小さな画面（16c-sheet.js） */
+.shbg{position:fixed;inset:0;z-index:90;background:rgba(20,50,30,.45);cursor:pointer}
+.shwrap{position:fixed;left:0;right:0;top:0;height:100%;z-index:91;box-sizing:border-box;display:flex;align-items:center;justify-content:center;pointer-events:none;padding:calc(12px + env(safe-area-inset-top,0px)) 12px calc(12px + env(safe-area-inset-bottom,0px))}
+.shwrap.kb{padding:6px 12px}
+.shbox{pointer-events:auto;box-sizing:border-box;width:100%;max-width:520px;max-height:100%;display:flex;flex-direction:column;overflow:hidden;background:#fff;border:3px solid #2F8A45;border-radius:24px;box-shadow:0 10px 30px rgba(0,0,0,.25);outline:0}
+.shhd{flex:none;margin:0;padding:12px 16px;font-size:18px;line-height:1.45;color:var(--ink);background:#E3F1DA;border-bottom:1.5px solid #6FA67A}
+.shbody{flex:0 1 auto;min-height:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:14px 16px}
+.shft{flex:none;display:flex;gap:10px;padding:10px 16px 12px;border-top:1px solid #DCE8D4}.shft .btn{flex:1}.kb .shhd{padding:6px 16px}.kb .shft{padding:6px 16px}
+#sheet.in .shbg{animation:wrfade .15s ease-out}#sheet.in .shbox{animation:shin .15s ease-out}
+@keyframes shin{from{opacity:0;transform:scale(.96)}}
+@media (prefers-reduced-motion:reduce){#sheet.in .shbg,#sheet.in .shbox{animation:none}}
+.shbody .kbody{border-top:0;padding:0}.shbody .rvrow{display:block}.shbody .rvrow:has(>.field:empty){display:none}.shbody .lrow{border:0;background:none;padding:0;margin:0}.shbody .ldetail{border-top:0;padding:0}
+.shbody .lact{padding:10px 0 0}.shbody .kwhy{margin:0}
+.lrow.nrow .lname[data-act]{cursor:pointer}.kar{font-size:18px;font-weight:800}

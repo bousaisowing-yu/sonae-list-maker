@@ -33,23 +33,6 @@
 .adtgl .arw{display:inline-block;width:1.2em;margin-right:.35em;text-align:center;font-size:.8em;transition:transform .15s}.adtgl .arw.on{transform:rotate(90deg)}
 .adfoot{padding:8px 0 24px}
 
-.lpop{position:relative;margin:12px 2px 8px;background:#fff;border:2px solid #2e7d32;border-radius:16px;padding:10px 12px 12px;box-shadow:0 6px 18px rgba(0,0,0,.18)}
-.lpop::before{content:"";position:absolute;top:-12px;right:22px;border:12px solid transparent;border-top:0;border-bottom-color:#2e7d32}
-.lpop::after{content:"";position:absolute;top:-9px;right:24px;border:10px solid transparent;border-top:0;border-bottom-color:#fff}
-.lpop .ldetail{border-top:0;background:none;margin:0;padding:4px 0 0}
-.lpop .lact{padding:4px 0 6px;border-bottom:1px solid #e3e8e0}
-.lpop .lclose{padding-top:8px}
-
-.lrow.open{position:relative;z-index:40;overflow:visible}
-.lpopwrap .lpop{position:absolute;z-index:1001;margin:0;box-sizing:border-box}
-.lpopwrap .lpop.up::before{top:auto !important;bottom:-14px;border:12px solid transparent;border-bottom:0;border-top-color:#2e7d32}
-.lpopwrap .lpop.up::after{top:auto !important;bottom:-10px;border:10px solid transparent;border-bottom:0;border-top-color:#fff}
-.lrow.open>.lgrid{position:relative;z-index:40;background:#fff;border-radius:10px}
-.lrow .lpop .ldetail{border-top:0;padding:4px 0 0}
-.lrow .lpop .lact{padding:2px 0 8px;border-bottom:1px solid #e3e8e0}
-.lpopbg{position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.18)}
-.lpopwrap .lpop::before{top:-14px;right:auto;left:var(--tail,80%)}.lpopwrap .lpop::after{top:-10px;right:auto;left:calc(var(--tail,80%) + 2px)}
-
 /* ホームの上：低い横長の絵。「自動で保存しています」は絵の上に重ね、下へ動かした時だけ白い帯を付ける */
 .savebar.over{box-sizing:border-box;height:50px;background:#E6F6F6;border-bottom:0;overflow:hidden}
 .savebar.over.on-data{background:#BFEAFA}

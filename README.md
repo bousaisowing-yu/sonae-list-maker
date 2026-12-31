@@ -64,6 +64,7 @@
 | 家族に送る・家族からもらう（まだ「試すページ」`dist/tameshi/` だけに出る。`src/js/03-state-and-save.js` の `FS_ON`。リンクの「#」より後ろに中身を入れる。サーバーには届かない） | `src/js/18b-family-send.js`（確かめるのは `node test/family.cjs`） |
 | ホームと、わが家のデータ | `src/js/13-home-and-data.js` |
 | 備えるコト・備えるモノの画面の形（「これから備える」「備え完了」の切りかえ。どちらも1行ずつにつめる、その下の「追加する」、その場ではずす形）と、迷った時の短い案内 | `src/js/16-fit-list.js`（一覧の行は `15-koto-screen.js` と `16-mono-screen.js`） |
+| 項目を開いた時の、重なる小さな画面（備えるコト・備えるモノで同じ。うしろの一覧は動かさない） | `src/js/16c-sheet.js`、`src/css/12-sheet.css` |
 | 期限が近い物の知らせ | `src/js/16b-expiry.js` |
 | 使い方の文 | `src/js/17-help.js` |
 | PDF | `src/js/19-pdf.js` |

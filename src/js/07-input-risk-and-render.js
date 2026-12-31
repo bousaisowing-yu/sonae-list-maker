@@ -215,7 +215,7 @@ function shell(){
   <nav class="tabbar${t==="data" ? " dttab" : ""}" aria-label="メニュー"><div class="tabbar-in">
     ${TABS.map(([k,l,ic]) => `<button class="tab" data-act="tab" data-tab="${k}" ${t===k?'aria-current="page"':""}>${ic}<span>${l}</span></button>`).join("")}
   </div></nav>
-  <button class="totop" data-act="toTop" aria-label="一番上へ">▲<span>上へ</span></button>${inner ? `<div class="ipback"></div><div class="ippop" role="dialog" aria-label="入力">${inner}</div>` : S.ui.wzRes && S.family.length && t === "home" ? wzResPop() : S.ui.growPop && S.family.length ? growPop() : S.ui.askq ? askqPop() : ""}`;
+  <button class="totop" data-act="toTop" aria-label="一番上へ">▲<span>上へ</span></button>${inner ? `<div class="ipback"></div><div class="ippop" role="dialog" aria-label="入力">${inner}</div>` : S.ui.wzRes && S.family.length && t === "home" ? wzResPop() : S.ui.growPop && S.family.length ? growPop() : S.ui.askq ? askqPop() : ""}<div id="sheet"></div>`;
 }
 /* 家族ごとの配慮から、全体の配慮（S.care）を作る */
 function syncCare(){
@@ -236,14 +236,26 @@ function syncCare(){
 }
 let LASTCH = null;
 document.addEventListener("change", e => { LASTCH = e.target; }, true);
-/* 入力の吹き出しが開いている時は、後ろの画面を動かさず、吹き出しの中を上に戻す */
-{ const st0 = window.scrollTo.bind(window); window.scrollTo = function(){ const p = document.querySelector(".ippop"); if (p){ p.scrollTop = 0; return; } return st0.apply(window, arguments); }; }
+/* 入力の吹き出しや、項目の小さな画面が開いている時は、うしろのページを動かさず、その中だけを動かす。ページを動かす時は WIN_TO・WIN_BY */
+const WIN_TO = window.scrollTo.bind(window), WIN_BY = window.scrollBy.bind(window), shBody = () => document.querySelector("#sheet .shbody");
+window.scrollTo = function(){ if (shBody()) return; const p = document.querySelector(".ippop"); if (p){ p.scrollTop = 0; return; } return WIN_TO.apply(window, arguments); };
+window.scrollBy = function(x, y){ const b = shBody(); if (b){ b.scrollTop += y || 0; return; } return WIN_BY.apply(window, arguments); };
+/* 描いたあとの仕上げ（日付を消すボタン・説明の場所・折り返し） */
+function dress(root){
+  exTidy(root); jwWrap(root);
+  root.querySelectorAll('input[type="month"][data-p],input[type="date"][data-p]').forEach(i => { if (i.value){ const b = document.createElement("button"); b.type = "button"; b.className = "linkbtn clrx"; b.dataset.act = "clearExp"; b.dataset.p = i.dataset.p; b.textContent = "日付を消す"; i.insertAdjacentElement("afterend", b); } });
+  root.querySelectorAll(".field > .lbl").forEach(l => { const f = l.parentNode, w = f.querySelector(":scope > .whyd, :scope > * > .whyd"); if (w && w.previousElementSibling !== l) l.after(w); });
+}
 function render(keep){
   try{ bldgDerive(); }catch(e){}
   syncCare();
   try { if (autoStar()) save(); } catch(e){}
   seedCheck();
-  const y = window.scrollY;
+  const app = document.getElementById("app"), sid = sheetId();
+  if (keep !== false && sid && APP_TAB === S.ui.tab && !app.querySelector(".ippop,.wrpop") && sheetPaint()){ LASTCH = null; mayoiWait(); return; }
+  const html = shell();
+  if (keep !== false && !sid && shBody() && html === APP_HTML){ LASTCH = null; sheetPaint(); mayoiWait(); return; }
+  const y = SH_Y !== null && (sid || shBody()) ? SH_Y : window.scrollY;
   /* 押したボタンのある「かたまり」を目印にして、描き直したあとも、同じ見え方の位置に戻す */
   let anc = null, ancTop = 0;
   { const a = (LASTCH && document.contains(LASTCH)) ? LASTCH : document.activeElement;
@@ -251,29 +263,11 @@ function render(keep){
       const sel = a.dataset.p ? `[data-p="${a.dataset.p}"]` : a.dataset.ynno ? `[data-ynno="${a.dataset.ynno}"]` : "";
       if (sel){ const all = [...document.querySelectorAll("#app " + sel)]; const n = all.indexOf(a); if (n >= 0){ anc = {sel, n}; ancTop = a.getBoundingClientRect().top; } } } }
   LASTCH = null;
-  exOff(); document.getElementById("app").innerHTML = shell(); exTidy(document.getElementById("app")); jwWrap(document.getElementById("app"));
-  document.querySelectorAll('#app input[type="month"][data-p],#app input[type="date"][data-p]').forEach(i => { if (i.value){ const b = document.createElement("button"); b.type = "button"; b.className = "linkbtn clrx"; b.dataset.act = "clearExp"; b.dataset.p = i.dataset.p; b.textContent = "日付を消す"; i.insertAdjacentElement("afterend", b); } });
-  document.querySelectorAll("#app .field > .lbl").forEach(l => { const f = l.parentNode, w = f.querySelector(":scope > .whyd, :scope > * > .whyd"); if (w && w.previousElementSibling !== l) l.after(w); });
+  exOff(); app.innerHTML = APP_HTML = html; APP_TAB = S.ui.tab; dress(app);
   if (keep !== false){ window.scrollTo(0, y); if (anc){ const g = document.querySelectorAll('#app ' + anc.sel)[anc.n]; if (g) window.scrollBy(0, g.getBoundingClientRect().top - ancTop); } }
-
-  try{ placeLpop(); }catch(e){}
+  if (sid && !app.querySelector(".ippop,.wrpop")){ WIN_TO(0, y); sheetPaint(); }
   if (KM) kmWire();
   mayoiWait(); sowStart();
-}
-/* 「⋯」の吹き出し：一覧の枠の外に出して、押した行のすぐ下（下に入らない時は上）に重ねる */
-function placeLpop(){
-  document.querySelectorAll("body > .lpopwrap").forEach(n => n.remove());
-  const p = document.querySelector("#app .lpop"); if (!p) return;
-  const row = p.closest(".lrow"), bg = row && row.querySelector(".lpopbg"), g = row && row.querySelector(".lgrid"), btn = row && row.querySelector(".lmore");
-  const w = document.createElement("div"); w.className = "lpopwrap"; if (bg) w.appendChild(bg); w.appendChild(p); document.body.appendChild(w);
-  const r = (g || row).getBoundingClientRect(), vw = document.documentElement.clientWidth, side = 12, width = Math.min(vw - side * 2, 520);
-  const left = Math.max(side, Math.min(r.right - width, vw - side - width));
-  p.style.width = width + "px"; p.style.left = left + window.scrollX + "px";
-  const h = p.offsetHeight, below = innerHeight - r.bottom - 90, above = r.top - 70;
-  const up = h > below && above > below && r.top + window.scrollY - h - 14 > 8;   /* 上に出すとページの上にはみ出す時は、下に出す */
-  p.classList.toggle("up", up);
-  p.style.top = (up ? r.top - h - 14 : r.bottom + 14) + window.scrollY + "px";
-  if (btn){ const b = btn.getBoundingClientRect(), tail = Math.max(16, Math.min(width - 40, (b.left + b.width / 2) - left - 12)); p.style.setProperty("--tail", tail + "px"); }
 }
 const SCR = {};
 /* 家族は、高齢者から、年が上の順に並べる（同じ年代は、いまの順のまま） */
@@ -282,7 +276,7 @@ const AGE_ORDER = ["senior","adult","teen","child","toddler","wean","milk"], AGE
 const ageSame = (a, b) => a === b || (INF0.includes(a) && INF0.includes(b));
 const sortFamily = () => { S.family.sort((a, b) => AGE_ORDER.indexOf(a.age) - AGE_ORDER.indexOf(b.age)); };
 function go(tab, anchor){
-  KM = null;
+  KM = null; closePops(); SH_Y = null;
   S.ui.cut = null; S.ui.open.otherm = S.ui.open.otherk = false; CPIN = {}; S.ui.askq = null; S.ui.mdone = S.ui.kdone = false; KPIN = {};
   if (MEMO_AT[anchor]) S.ui.open[MEMO_AT[anchor]] = true;
   if (tab === "koto" && anchor && anchor.startsWith("kc-")){ const it = buildKoto().find(x => x.id === anchor.slice(3)); if (it && !kIn(it)){ const q = (S.todo[it.id] = S.todo[it.id] || {}); q.on = true; delete q.hide; } }
@@ -309,7 +303,8 @@ function go(tab, anchor){
     Object.keys(S.ui.shut).forEach(k => { if (k !== "skp-del" && !k.startsWith("mdel")) delete S.ui.shut[k]; });
     save(); render(false); el = document.getElementById(anchor);
   }
-  if (el){ el.scrollIntoView({block:"start"}); window.scrollBy(0, -70); } else window.scrollTo(0, SCR[tab] || 0);
+  if (el){ el.scrollIntoView({block:"start"}); WIN_BY(0, -70); } else window.scrollTo(0, SCR[tab] || 0);
+  if (shBody()) SH_Y = window.scrollY;
 }
 function toast(msg, undo){
   let t = document.getElementById("toast");

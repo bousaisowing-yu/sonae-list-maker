@@ -33,7 +33,7 @@ function expBox(){
 function expOpen(){
   const d = today0().toDateString(); if (S.ui.expDay === d || A2 || KM || typeof S.ui.wiz === "number" || !expList().length) return false;
   S.ui.expDay = d; S.ui.tab = "home"; S.ui.expAll = S.ui.expSet = false; S.ui.cut = S.ui.askq = null;
-  S.ui.dz = S.ui.pz = S.ui.hz = S.ui.rz = null; Object.keys(S.ui.open).forEach(k => { if (/^m[ei]/.test(k)) S.ui.open[k] = false; }); save(); return true;
+  S.ui.dz = S.ui.pz = S.ui.hz = S.ui.rz = null; closePops(); SH_Y = null; save(); return true;
 }
 Object.assign(ACT, {
   expAll: () => { S.ui.expAll = true; render(true); },
@@ -43,9 +43,8 @@ Object.assign(ACT, {
     if (k === "fext") return ACT.kotoJump({dataset:{id:"fext"}});
     if (k === "epi"){ S.ui.dz = {who:a, k:"ga"}; S.ui.tab = "data"; save(); render(false); window.scrollTo(0, 0); return; }
     const pl = a.split("@")[1], r = monoRows().find(x => x.key === a);
-    Object.keys(S.ui.open).forEach(o => { if (/^m[ei]/.test(o)) S.ui.open[o] = false; });
     S.ui.mtab = pl; if (pl === "d") S.ui.mper = r && byWho(r) ? whoIds(r)[0] : "all";
     go("mono"); S.ui.mdone = !!r && (i ? itemHave(r, rowItems(r)[+i] || {}) : rowDone(r, byWho(r) ? S.ui.mper : "")); render(false); const id = a.replace(/[^\w-]/g, "_"), e = document.getElementById(i ? "lc-" + id + "-" + i : "lr-" + id);
-    if (e) window.scrollBy(0, e.getBoundingClientRect().top - 90); S.ui.open[i ? "mi" + a + "|" + i : "me" + a] = true; save(); render(true);
+    if (e) window.scrollBy(0, e.getBoundingClientRect().top - 90); { const o = i ? "mi" + a + "|" + i : "me" + a; EXP0 = expOf(o); S.ui.open[o] = true; } save(); render(true);
   }
 });
