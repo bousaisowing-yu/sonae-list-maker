@@ -3,7 +3,7 @@
    ・下の PAL_WHEN の1つに届くたびに、PALS の順に1匹来る。1度来た動物は、コトをはずしても、いなくならない
    ・数えるのは「いま一覧にある数」なので、追加とはずすをくり返しても、増えない
    ・ホームを開いた時に、1匹ずつ来る。覚えておくのは S.pals（got：届いた物、seen：もう来た数）だけ
-   動物を足す時：防災Sowingの絵か、使ってよいと決まりにある、プロの絵を src/img/pal/ に入れて、PALS に1行足す（動きは src/css/19-pals.css の .pal-名前）。プログラムで動物を描かない */
+   動物を足す時：防災Sowingの絵か、本人がよいと言った絵を src/img/pal/ に入れて、PALS に1行足す（動きは src/css/19-pals.css の .pal-名前）。プログラムで動物を描かない */
 const PALS = [
   {k:"bird", n:"小鳥", img:"data:image/webp;base64,{{img:pal/bird.webp}}"},
   {k:"dog", n:"犬", img:"data:image/webp;base64,{{img:pal/dog.webp}}"}

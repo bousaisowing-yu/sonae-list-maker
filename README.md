@@ -111,6 +111,5 @@
 - [jsPDF](https://github.com/parallax/jsPDF) 2.5.1（MIT）
 - [BIZ UDPGothic](https://github.com/googlefonts/morisawa-biz-ud-gothic)（SIL Open Font License 1.1）
 - [M PLUS Rounded 1c](https://github.com/google/fonts/tree/main/ofl/mplusrounded1c)（SIL Open Font License 1.1）。一番最初の画面だけで使う。使う文字だけを抜き出して「Maru」という名前で入れてあるので、この画面の文字を変えた時は、`public/font/files/maru-700.woff2` と `maru-800.woff2` を作り直し、`public/font/font.css` の文字の一覧も直す
-- [Noto Emoji](https://github.com/googlefonts/noto-emoji) の小鳥（Google、Apache License 2.0）。`src/img/pal/bird.webp`。左右を反対にして、こげ茶のふちを付け、色を少しやわらかくした
 
-小鳥のほかの絵とロゴは、防災Sowingのものです。
+小鳥の絵（`src/img/pal/bird.webp`）は、CanvaのAIで作ったものです。ほかの絵とロゴは、防災Sowingのものです。
