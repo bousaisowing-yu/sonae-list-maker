@@ -118,7 +118,7 @@ function blocksBook(){
   const dstr = v => /^(\d{4})-(\d{2})-(\d{2})$/.exec(v || "") ? v.replace(/^(\d{4})-(\d{2})-(\d{2})$/, (_, y, m, d) => y + "年" + Number(m) + "月" + Number(d) + "日") : (v || "");
   /* 1 家族の情報（連絡先を含む）と、伝言の電話番号 */
   B.push(...withH(H("家族の情報"), pChunks(S.family.map((f, i) => prnIn(f, pCell(famName(f, i), [(f.ageSet === false ? "" : AGE_SHORT[f.age]) || "", "電話：" + (f.tel || "—"), emText(f) ? "緊急連絡先：" + emText(f) : "", careOf(f) ? "配慮：" + careOf(f) : "", (f.allergy || "").trim() ? "アレルギー：" + f.allergy.trim() : "", (!eatsPicked(f).length || (eatsPicked(f).length === 1 && eatsPicked(f)[0] === "usual")) ? "" : "食べるもの：" + eatsPicked(f).map(eatsName).join("・"), (eatsOf(f).includes("milk") && Number(f.mlOnce) && Number(f.mlTimes)) ? "ミルク：1回" + f.mlOnce + "ml × 1日" + f.mlTimes + "回" : ""]))), 2).map(pGrid)));
-  B.push(kvBox([["伝言を残す電話番号（171）", S.msgTel]]));
+  B.push(kvBox([["伝言を残す電話番号（171）", S.msgTel]].concat((S.kin || []).filter(x => x.n || x.t).map(x => [x.n || "名前なし", x.t]))));
   /* 10 健康・医療 */
   const ill = S.family.map((f, i) => [f, i]).filter(([f]) => (f.conds || []).length && !f.noPdf);
   const hb = [];
@@ -169,7 +169,7 @@ function blocksCards(one){
   const cutLines = (head, v) => { const t = String(v || "").trimEnd(); return t.trim() ? (head + t).split("\n") : []; };
   const cuts = [];
   /* 連絡先と集合場所（財布に入れる） */
-  cuts.push(ccard("家族の連絡先", cl(S.family.map((f, i) => famName(f, i) + "　" + (f.tel || "")).concat(["伝言（171）　" + (S.msgTel || ""), "集合場所　" + [S.meet.quake.a + (kmV("km.d") ? "（" + kmV("km.d") + "）" : ""), S.meet.quake.b].filter(Boolean).join(" ／ ")].concat(kmV("km.f") ? ["無事を伝える人　" + [kmV("km.f"), kmV("km.ft")].filter(Boolean).join(" ")] : [])))));
+  cuts.push(ccard("家族の連絡先", cl(S.family.map((f, i) => famName(f, i) + "　" + (f.tel || "")).concat(["伝言（171）　" + (S.msgTel || ""), "集合場所　" + [S.meet.quake.a + (kmV("km.d") ? "（" + kmV("km.d") + "）" : ""), S.meet.quake.b].filter(Boolean).join(" ／ ")].concat(kmV("km.f") ? ["無事を伝える人　" + [kmV("km.f"), kmV("km.ft")].filter(Boolean).join(" ")] : [], (S.kin || []).filter(x => x.t).map(x => (x.n || "名前なし") + "　" + x.t))))));
   cuts.push(ccard("逃げる場所と、知らせ方", cl([].concat(allPlaces().flatMap(p => EVAC_KINDS.map(([k, n]) => { const e = ((S.evac || {})[p.id] || {})[k] || {}; return (e.a || e.b) ? p.label + "・" + (k === "tsunami" ? "津波" : n) + "：" + [e.a, e.b].filter(Boolean).join(" ／ ") : ""; })), cutLines("知らせ方：", S.contactOther)))));
   cuts.push(ccard("171の伝言「あいたいよ」", cl(["171に電話 → 録音は 1、再生は 2", "電話番号を入れる（市外局番から）", "あ：あなたの名前（フルネーム）", "い：いまいる場所", "た：だれといっしょか", "い：痛いところはあるか", "よ：予告（これからどう行動するか）", "伝言は30秒以内"])));
   /* 一人ひとりのカード */

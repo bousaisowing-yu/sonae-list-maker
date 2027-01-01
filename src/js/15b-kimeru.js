@@ -180,7 +180,7 @@ document.addEventListener("click", () => kmPopOff());
 document.addEventListener("keydown", e => { if (e.key === "Escape") kmPopOff(); });
 
 /* ===== 進む・戻る。災害ごとに終わり、最初の画面に戻る ===== */
-function kmGo(o){ KM = Object.assign({d:"e", q:0, s:0, ed:false}, KM, {own:false, keep:null}, o); render(false); window.scrollTo(0, 0); const h = document.querySelector(".km h2"); if (h){ h.tabIndex = -1; h.focus({preventScroll:true}); } }
+function kmGo(o){ if (KM && KM.ret && o.v && o.v !== "q"){ const tab = KM.ret; go(tab); return; } /* ほかの画面から1問だけ開いた時は、そこへ戻る */ KM = Object.assign({d:"e", q:0, s:0, ed:false}, KM, {own:false, keep:null}, o); render(false); window.scrollTo(0, 0); const h = document.querySelector(".km h2"); if (h){ h.tabIndex = -1; h.focus({preventScroll:true}); } }
 function kmFwd(){
   const Q = kmQs(KM.d); if (KM.s < Q[KM.q].s.length - 1) return kmGo({s:KM.s + 1}); if (KM.ed) return kmGo({v:"list"}); if (KM.q < Q.length - 1) return kmGo({q:KM.q + 1, s:0});
   S.km.done = Object.assign({}, S.km.done, {[KM.d]:true}); const t = S.todo.kimeru = S.todo.kimeru || {};
@@ -196,6 +196,6 @@ Object.assign(ACT, {
   kmEdit: t => kmGo({v:"q", q:+t.dataset.i, s:0, ed:true}),
   kmFwd,
   kmNext: () => { const s = kmQs(KM.d)[KM.q].s[KM.s]; if (s.pr){ setPath(s.pr, "1"); save(); } kmFwd(); },
-  kmBack: () => { const Q = kmQs(KM.d); KM.s ? kmGo({s:KM.s - 1}) : KM.ed ? kmGo({v:"list"}) : KM.q ? kmGo({q:KM.q - 1, s:Q[KM.q - 1].s.length - 1}) : kmGo({v:"top"}); },
+  kmBack: () => { const Q = kmQs(KM.d); KM.s ? kmGo({s:KM.s - 1}) : KM.ed ? kmGo({v:"list"}) : KM.q && !KM.ret ? kmGo({q:KM.q - 1, s:Q[KM.q - 1].s.length - 1}) : kmGo({v:"top"}); },
   kmCopy: t => { setPath(t.dataset.b, kmV(t.dataset.a)); save(); render(true); }
 });

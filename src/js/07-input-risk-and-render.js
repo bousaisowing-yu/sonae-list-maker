@@ -203,12 +203,12 @@ function shell(){
   const t = S.ui.tab;
   if (!inner) kFinTell();
   tipHold(!!(inner || S.ui.askq || EXP_POP || FACE_OF || (S.family.length && (S.ui.growPop || (S.ui.wzRes && t === "home")))));
-  const screen = t==="home" ? screenHome() : t==="data" ? screenData() : t==="risk" ? screenRisk() : t==="koto" ? screenKoto() : t==="mono" ? screenMono() : t==="help" ? screenHelp() : t==="send" ? screenSend() : t==="menu" ? screenMenu() : t==="pref" ? screenPref() : t==="about" ? screenAbout() : screenExport();
+  const screen = t==="home" ? screenHome() : t==="data" ? screenData() : t==="risk" ? screenRisk() : t==="koto" ? screenKoto() : t==="mono" ? screenMono() : t==="help" ? screenHelp() : t==="send" ? screenSend() : t==="sos" ? screenSos() : t==="menu" ? screenMenu() : t==="pref" ? screenPref() : t==="about" ? screenAbout() : screenExport();
   return `
   <div class="wrap">
     ${saveBar(t==="data" ? "data" : "hero")}${t==="home" && !expList().length ? saveTip() : ""}
     ${t==="data" ? `<div class="dttop under" style="background-image:url(${DT_ART.top})"><img src="${DT_ART.logo}" alt="防災Sowing"><div class="dttx"><h1>わが家のデータ</h1><p><span>家族と住まいを入力すると、</span><span>備えるコトと備えるモノが</span><span>わが家に合わせて作られます。</span></p></div></div>` : heroBand()}
-    ${MENU_SUB.includes(t) ? `<div class="backrow"><button class="btn ghost small" data-act="tab" data-tab="menu">‹ メニューにもどる</button></div>` : ""}
+    ${MENU_SUB.includes(t) ? `<div class="backrow"><button class="btn ghost small" data-act="tab" data-tab="menu">‹ メニューにもどる</button></div>` : t === "sos" ? `<div class="backrow"><button class="btn ghost small" data-act="tab" data-tab="home">‹ ホームにもどる</button></div>` : ""}
     ${storageOK ? "" : `<div class="note" style="margin-top:10px">この画面では、自動で保存できません。閉じる前に、ファイルに残してください。<button class="btn block" style="margin-top:8px" data-act="expJson">ファイルに残す</button></div>`}
     <main class="stack" style="margin-top:${t==="home" ? "2px" : "12px"}">${screen}</main>
     ${t==="data" ? `<img class="dtbot" src="${DT_ART.bot}" alt="">` : `<div class="footer">
@@ -216,7 +216,7 @@ function shell(){
     </div>`}
   </div>
   <nav class="tabbar${t==="data" ? " dttab" : ""}" aria-label="画面の切りかえ"><div class="tabbar-in">
-    ${TABS.map(([k,l,ic]) => `<button class="tab" data-act="tab" data-tab="${k}" ${t===k||(k==="menu"&&MENU_SUB.includes(t))?'aria-current="page"':""}>${ic}<span>${l}</span></button>`).join("")}
+    ${TABS.map(([k,l,ic]) => `<button class="tab" data-act="tab" data-tab="${k}" ${t===k||(k==="menu"&&MENU_SUB.includes(t))||(k==="home"&&t==="sos")?'aria-current="page"':""}>${ic}<span>${l}</span></button>`).join("")}
   </div></nav>
   <button class="totop" data-act="toTop" aria-label="一番上へ">▲<span>上へ</span></button>${inner ? `<div class="ipback"></div><div class="ippop" role="dialog" aria-label="入力">${inner}</div>` : S.ui.wzRes && S.family.length && t === "home" ? wzResPop() : S.ui.growPop && S.family.length ? growPop() : S.ui.askq ? askqPop() : EXP_POP ? expPop() : FACE_OF ? facePop() : ""}<div id="sheet"></div>`;
 }
@@ -288,7 +288,7 @@ const kFinNow = () => buildKoto().filter(i => kIn(i) && kSt(i) !== 3).map(i => [
 function kFinTell(){ if (!KFIN0 || S.ui.tab !== "koto") return; const l = KFIN0.filter(([id]) => kFin(id)); KFIN0 = null; if (l.length) setTimeout(() => toast(l.length > 1 ? `${l.length}個を、${toView(true)}` : `「${l[0][1]}」を、${toView(true)}`), 60); }
 function go(tab, anchor){
   if ((tab === "risk" || tab === "data") && S.ui.tab === "koto" && anchor){ KFIN0 = kFinNow(); S.ui.zFrom = /^(m|g)-/.test(anchor); S.ui.zTab = "koto"; } else KFIN0 = null;
-  KM = null; closePops(); SH_Y = null; ASK_BACK = ""; S.ui.wipe = false;
+  KM = null; closePops(); SH_Y = null; ASK_BACK = ""; S.ui.wipe = S.ui.sosEd = S.ui.sosNo = false; kinTidy();
   S.ui.cut = null; ADD.id = ""; ADD.bak = {}; ADD.back = false; CPIN = {}; S.ui.askq = null; S.ui.mdone = S.ui.kdone = false; KPIN = {};
   if (MEMO_AT[anchor]) S.ui.open[MEMO_AT[anchor]] = true;
   if (tab === "koto" && anchor && anchor.startsWith("kc-")){ const it = buildKoto().find(x => x.id === anchor.slice(3)); if (it){ const q = (S.todo[it.id] = S.todo[it.id] || {}); if (!kIn(it) || q.on !== true){ q.on = true; delete q.hide; } } }

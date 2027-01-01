@@ -28,7 +28,7 @@ function defaults(){
     medical: {dev:[], devOther:"", battery:"", vendor:"", vtel:"", nurse:"", ntel:"", helper:"", htel:"", think:""},
     terrainNote: "",
     per: {diaper:"", period:""},
-    mono: {}, customKoto: [], customMono: [], names: [],
+    mono: {}, customKoto: [], customMono: [], names: [], kin: [], /* kin：家族のほかの人の電話番号（13c-sos.js） */
     ui: {tab:"home", open:{}, mtab:"s", exportedAt:""}
   };
 }
