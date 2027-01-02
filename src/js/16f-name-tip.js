@@ -19,7 +19,7 @@ function ntipTry(){
   if (ntipBusy()){ ntip.free = 0; ntip.h = setTimeout(ntipTry, 500); return; }   /* ほかの小さな画面が出ている間は待つ */
   /* チュートリアルの案内は、開いた画面を少し見せてから出す（「防災の種を、まきました」を閉じた時や、ページを開いた時に、急に出さない） */
   if (tourDue(ntip.page)){ ntip.free = ntip.free || Date.now(); const ms = ntip.free + T_OPEN - Date.now(); if (ms > 0){ ntip.h = setTimeout(ntipTry, ms); return; } }
-  ntip.wait = false; ntipHide(); if (tourStart(ntip.page) || (msNow() && msNow().at[ntip.page]) || !NTIP[ntip.page]) return;   /* 初めての時は、チュートリアル（16l-tour.js）。ミッションをしている画面では、することが上に出ているので、出さない */
+  ntip.wait = false; ntipHide(); if (tourStart(ntip.page) || (msNow() && msNow().at.includes(ntip.page)) || !NTIP[ntip.page]) return;   /* 初めての時は、チュートリアル（16l-tour.js）。ミッションをしている画面では、することが上に出ているので、出さない */
   const e = document.createElement("div"); e.id = "ntip"; e.className = "telop ntip"; e.setAttribute("role", "status");
   e.innerHTML = `<span>${NTIP[ntip.page]}</span><button type="button" class="x" aria-label="閉じる">×</button>`;
   e.onclick = ntipHide;
