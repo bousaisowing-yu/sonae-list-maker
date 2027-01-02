@@ -10,10 +10,10 @@ function dataSheet(id){
   t.innerHTML = addIn(DT_IN[sec]); const q = t.content, wrap = h => `<div class="dtsec dtin"><div class="stack membody">${h}</div></div>`;
   if (one){
     const hd = [...q.querySelectorAll(".fvhead")].find(e => e.dataset.id === one); if (!hd){ const up = "d:" + sec; S.ui.open[id] = false; S.ui.open[up] = true; return who ? dataSheet(up) : null; }   /* 消した人や部屋の時は、一覧を出す */
-    const go = hd.parentNode.querySelector(".fvin"); go.className = "btn";
-    return {name:hd.querySelector("b").textContent, body:wrap([...q.querySelectorAll(".fvbody")].map(e => e.outerHTML).join("")), foot:go.outerHTML, back:!!who, up:"dtUp"};
+    const go = hd.parentNode.querySelector(".fvin"); go.className = "btn"; const yet = glTidy(q, sec, one);
+    return {name:hd.querySelector("b").textContent, body:wrap([...q.querySelectorAll(".fvbody")].map(e => e.outerHTML).join("") + yet), foot:go.outerHTML, back:!!who, up:"dtUp"};
   }
-  q.querySelectorAll(".fvhead").forEach(e => { e.dataset.act = "dtOpen"; e.dataset.id = id + "/" + e.dataset.id; e.removeAttribute("aria-expanded"); e.querySelector(".arw").remove(); });
+  q.querySelectorAll(".fvhead").forEach(e => { e.insertAdjacentHTML("beforeend", glSub(sec, e.dataset.id)); e.dataset.act = "dtOpen"; e.dataset.id = id + "/" + e.dataset.id; e.removeAttribute("aria-expanded"); e.querySelector(".arw").remove(); });
   return {name:DT_NAME[sec], body:wrap(t.innerHTML)};
 }
 Object.assign(ACT, {

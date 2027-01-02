@@ -1,0 +1,13 @@
+/* わが家のデータ：見出しの札に、入れた内容の要点を出す（16l-data-glance.js） */
+/* 上の帯（saveBar）にも同じ絵を敷くので、2つの高さは必ずそろえる */
+.wrap{--dth:122px}.wrap>.savebar.over.on-data::before{height:var(--dth)}.dttop{height:var(--dth);padding-bottom:22px}.dttop img{width:50px;height:50px}
+.stack:has(>.dtsec){gap:7px}main:has(>.dtsec){margin-top:6px!important}.card.dtsec{border-radius:18px}.dtsp{left:-7px;top:-8px}
+.dtbtn{display:block;min-height:54px;padding:4px 10px 7px 12px;border-radius:16px}.dtbtn:not(:has(.glb)){display:flex;align-items:center}
+.dth{display:flex;align-items:center;gap:8px;width:100%}.dtimg{width:46px;margin:0}.dtt{font-size:17px}.dtt svg{bottom:-4px;height:5px}
+.dtst{flex:none;margin-left:auto;font-size:12px;line-height:19px}.dtar{width:24px;height:24px;margin:0}.dtar svg{width:15px;height:15px}
+.glb{display:flex;margin-top:1px;flex-direction:column;gap:1px;width:100%;font-size:15px;line-height:1.4;font-weight:700;color:#1E2B22}
+.glr{display:block;overflow-wrap:anywhere}.glr small{margin-right:7px;font-size:12.5px;font-weight:700;color:#4A6B50}.glr.red,.glr.red small{color:#A32020}.glr.warn{color:#8A4300}
+.glf{display:flex;flex-wrap:wrap;gap:4px 11px}.glf>span{display:inline-flex;align-items:center;gap:5px;min-width:0}.glf b{overflow-wrap:anywhere}.glf :is(.whopic,.whoini){width:26px;height:26px;flex:none;font-size:13px;border-radius:50%}
+.fvhead .glr{flex-basis:100%;font-size:14px;line-height:1.4;font-weight:700;color:#1E2B22}.fvhead .glr.red{color:#A32020}.fvhead .glr.warn{color:#8A4300}
+.glyet{margin-top:10px;padding:9px 12px;border-radius:12px;background:#F4F5F1;color:#4F5B52;font-size:13.5px;line-height:1.6}.glyet b{font-size:13.5px}.glyet p{margin:0}
+@media (max-width:374px){.wrap{--dth:108px}.dttop{padding-bottom:16px}.dttop img{width:44px;height:44px}.dtimg{width:42px}.dtt{font-size:16px}}
