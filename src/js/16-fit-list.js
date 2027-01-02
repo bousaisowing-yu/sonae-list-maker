@@ -107,7 +107,7 @@ Object.assign(ACT, {
   vtab: t => { S.ui[t.dataset.k === "mono" ? "mdone" : "kdone"] = !!t.dataset.id; KPIN = {}; S.ui.cut = null; closePops(); save(); render(true);
     const w = document.querySelector(".vwrap"), y = w ? w.getBoundingClientRect().top - barBottom() : 0; if (y < 0) WIN_TO(0, window.scrollY + y); },   /* 下の方で切りかえた時は、一覧の頭から見せる */
   cutOpen: t => { S.ui.cut = {kind:t.dataset.id, key:t.dataset.key || "", off:{}}; closePops(); render(true); },
-  cutClose: () => { const n = Object.keys(S.ui.cut.off).length; const c = S.ui.cut; S.ui.cut = null; if (n) msDid("cut"); save(); render(true); if (n) toast(n + "個、はずしました", () => { Object.keys(c.off).forEach(id => cutBack(c.kind, id, c.off[id])); save(); render(true); }); },
+  cutClose: () => { const n = Object.keys(S.ui.cut.off).length; const c = S.ui.cut; S.ui.cut = null; if (n) msDid(c.kind + "-cut"); save(); render(true); if (n) toast(n + "個、はずしました", () => { Object.keys(c.off).forEach(id => cutBack(c.kind, id, c.off[id])); save(); render(true); }); },
   cutNo: () => { S.ui.cut.ask = ""; render(true); },
   cutTog: t => { const id = t.dataset.id, c = S.ui.cut, back = c.off[id];
     if (back){ cutBack(c.kind, id, back); delete c.off[id]; }

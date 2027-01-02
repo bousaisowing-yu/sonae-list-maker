@@ -127,7 +127,7 @@ function screenHelp(){
   return pageHead("使い方", "この順に進めます。")
   + `<div class="stack">${HELP_STEPS.map(([tab, t, d], i) => `<button class="hpstep" data-act="tab" data-tab="${tab}"><i>${i + 1}</i><span><b>${t}</b><small>${d}</small></span><u aria-hidden="true">›</u></button>`).join("")}</div>
   <button class="linkbtn" data-act="inOpen">はじめの説明を、もう一度見る</button>
-  <button class="linkbtn" data-act="tourAgain">操作の練習を、もう一度する</button>${msS().off ? `
+  <button class="linkbtn" data-act="tourAgain">チュートリアルを、もう一度見る</button>${msS().off ? `
   <button class="linkbtn" data-act="msAgain">ホームに、ミッションを出す</button>` : ""}
   <section class="card stack"><h2 class="band">入力した内容</h2><ul class="hplist">
     <li>${exT("自動で保存されます", "この端末の中だけに残り、" + "自分で「家族に送る」を押した時のほかは、外に送られません。")}</li>

@@ -209,7 +209,7 @@ async function makePDF(kind){
     if (!ov.isConnected) return;
     prnBox("PDFができました", `<button type="button" class="btn block" data-act="savePdf">PDFを保存する</button><p class="tiny" id="pdf-why"></p>
       <p class="prhelp">${ex("印刷のしかた", IS_IOS ? "「PDFを保存する」を押して、出てきた画面で「プリント」を選びます。" : "保存したPDFを開いて、印刷します。")}${ex("保存できない時", "下の画像を長押しすると、1枚ずつ保存できます。")}</p>
-      <div class="thumbs">${thumbs.map((u, i) => `<img src="${u}" alt="${i + 1}ページ目">`).join("")}</div>`, PRN_CLOSE);
+      <div class="thumbs">${thumbs.map((u, i) => `<img src="${u}" alt="${i + 1}ページ目">`).join("")}</div>`, PRN_CLOSE); msDid(kind);
   }catch(e){
     if (stage) stage.remove();
     prnBox("PDFを作れませんでした", `<p class="prab">もう一度お試しください。入力した内容は、消えずに残っています。</p>`, PRN_CLOSE);

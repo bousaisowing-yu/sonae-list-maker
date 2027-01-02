@@ -2,6 +2,8 @@
 #tour{position:fixed;inset:0;z-index:96;touch-action:pinch-zoom}
 .thole{position:absolute;box-sizing:border-box;margin:0;padding:0;border:3px solid #FFD54A;border-radius:14px;background:transparent;box-shadow:0 0 0 200vmax rgba(20,50,30,.55);opacity:0;transition:opacity .3s ease-out;cursor:default;outline:0;-webkit-tap-highlight-color:transparent}
 #tour:not(.on) .thole,#tour:not(.on) .tbox{transition-duration:.16s}#tour.on .thole,#tour.on .tbox{opacity:1}#tour:not(.on) .tbox,#tour:not(.on) .thole{pointer-events:none}#tour.hit .thole{background:rgba(255,213,74,.5)}
+/* 案内の間は、「消えることがある」の吹き出しを隠す */
+body:has(#tour) .svtip{visibility:hidden}
 #tour.lt .thole{box-shadow:0 0 0 200vmax rgba(20,50,30,.3)}
 .thole.rd{border-radius:50%}.thole.tap{cursor:pointer}
 #tour.on .thole.tap::after{content:"";position:absolute;inset:-3px;border:3px solid #FFD54A;border-radius:inherit;animation:tpulse 1.3s ease-out infinite}
@@ -27,7 +29,7 @@
 .msline b,.msbar div>b{display:block;font-size:12.5px;line-height:1.4;color:#7A5200}.msline em{margin-left:8px;font-style:normal;font-weight:500}.msline strong,.msbar strong{display:block;font-size:16px;line-height:1.4}
 .msbar{align-items:flex-start;margin:0 0 10px;padding:8px 0 8px 14px}.msbar>div{flex:1;min-width:0}.msbar p{margin:2px 0 0;font-size:14.5px;line-height:1.5}
 .msbar .msno{min-height:40px;padding:0;font-size:14.5px;text-decoration:underline;text-underline-offset:3px}
-/* 押す所を、黄色でふちどる */
-.msbar.reg~.vwrap .vpanel:not(.ok) .okb:not(.on):not(.plus) svg,.msbar.add~.vwrap .lsec h3 .addb:not(.cuth),.msbar.cut~.vwrap .lsec h3 .cuth:not(.on){box-shadow:0 0 0 3px #FFD54A}
+/* 押す所を、黄色でふちどる（16l の msRing） */
+#app .msrg{box-shadow:0 0 0 3px #FFD54A}#app .prrow.msrg{box-shadow:inset 0 0 0 3px #FFD54A}
 @keyframes msin{from{opacity:0}}@keyframes mspop{from{transform:scale(0)}}
 @media (prefers-reduced-motion:reduce){#mis,.msok{animation:none}}

@@ -211,7 +211,7 @@ function shell(){
     ${t==="data" ? `<div class="dttop under" style="background-image:url(${DT_ART.top})"><img src="${DT_ART.logo}" alt="防災Sowing"><div class="dttx"><h1>わが家のデータ</h1><p><span>家族と住まいを入力すると、</span><span>備えるコトと備えるモノが</span><span>わが家に合わせて作られます。</span></p></div></div>` : heroBand()}
     ${MENU_SUB.includes(t) ? `<div class="backrow"><button class="btn ghost small" data-act="tab" data-tab="menu">‹ メニューにもどる</button></div>` : t === "sos" ? `<div class="backrow"><button class="btn ghost small" data-act="tab" data-tab="home">‹ ホームにもどる</button></div>` : ""}
     ${storageOK ? "" : `<div class="note" style="margin-top:10px">この画面では、自動で保存できません。閉じる前に、ファイルに残してください。<button class="btn block" style="margin-top:8px" data-act="expJson">ファイルに残す</button></div>`}
-    <main class="stack" style="margin-top:${t==="home" ? "2px" : "12px"}">${screen}</main>
+    <main class="stack" style="margin-top:${t==="home" ? "2px" : "12px"}">${/^(home|koto|mono)$/.test(t) ? "" : msBar(t)}${screen}</main>
     ${t==="data" ? `<img class="dtbot" src="${DT_ART.bot}" alt="">` : `<div class="footer">
       <div class="logobox"><img src="${IMG.widet}" alt=""></div>
     </div>`}
