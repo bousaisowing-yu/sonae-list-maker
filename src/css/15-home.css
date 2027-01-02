@@ -11,4 +11,5 @@
 /* メニュー：印刷する画面（15-print.css）と同じ箱と行 */
 .mnpage{display:grid;gap:14px}.mnpage .pagehead{margin:0;padding:8px 16px}.mnpage .pagehead h1{font-size:20px}
 .prrow.mnrow{min-height:52px;flex-wrap:nowrap;gap:10px;padding-left:12px}.mnrow svg{flex:none;width:26px;height:26px;fill:none;stroke:#237A3C;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.prrow.mnrow b{flex:1 1 auto;min-width:0;max-width:none}.mnrow small{flex:none}
+@media (max-width:374px){.prrow.mnrow{gap:8px;padding:5px 26px 5px 10px}.prrow.mnrow b{font-size:15px}}
 @media (max-width:374px){.linebig{padding:10px 12px;gap:9px}.linebig b{font-size:16px}}
