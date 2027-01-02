@@ -1,16 +1,16 @@
 /* 使い方を順番に教える案内（16l-tour.js） */
-#tour{position:fixed;inset:0;z-index:95;overflow:hidden;touch-action:pinch-zoom}
-.thole{position:absolute;box-sizing:border-box;margin:0;padding:0;border:3px solid #FFD54A;border-radius:14px;background:transparent;box-shadow:0 0 0 200vmax rgba(20,50,30,.55);transition:left .25s ease-out,top .25s ease-out,width .25s ease-out,height .25s ease-out;cursor:default;outline:0;-webkit-tap-highlight-color:transparent}
-.touring #toast{display:none!important}.thole.lt{box-shadow:0 0 0 200vmax rgba(20,50,30,.3)}
+#tour{position:fixed;inset:0;z-index:96;overflow:hidden;touch-action:pinch-zoom}
+.thole{position:absolute;box-sizing:border-box;margin:0;padding:0;border:3px solid #FFD54A;border-radius:14px;background:transparent;box-shadow:0 0 0 200vmax rgba(20,50,30,.55);opacity:0;transition:opacity .3s ease-out;cursor:default;outline:0;-webkit-tap-highlight-color:transparent}
+#tour:not(.on) .thole,#tour:not(.on) .tbox{transition-duration:.16s}#tour.on .thole,#tour.on .tbox{opacity:1}#tour:not(.on) .tbox,#tour:not(.on) .thole{pointer-events:none}#tour.hit .thole{background:rgba(255,213,74,.5)}
+#tour.lt .thole{box-shadow:0 0 0 200vmax rgba(20,50,30,.3)}
 .thole.rd{border-radius:50%}.thole.tap{cursor:pointer}
-.thole.tap::after{content:"";position:absolute;inset:-3px;border:3px solid #FFD54A;border-radius:inherit;animation:tpulse 1.3s ease-out infinite}
+#tour.on .thole.tap::after{content:"";position:absolute;inset:-3px;border:3px solid #FFD54A;border-radius:inherit;animation:tpulse 1.3s ease-out infinite}
 @keyframes tpulse{from{opacity:1;inset:-3px}to{opacity:0;inset:-15px}}
-.tbox{position:absolute;outline:0;box-sizing:border-box;width:max-content;min-width:250px;max-width:calc(100vw - 20px);background:#FFF3C4;border:2px solid #E3B93F;border-radius:20px;padding:13px 14px 10px 18px;color:#3B3000;box-shadow:0 6px 18px rgba(0,0,0,.22);animation:tin .25s ease-out}
-@keyframes tin{from{opacity:0}to{opacity:1}}
+.tbox{position:absolute;outline:0;box-sizing:border-box;width:max-content;min-width:250px;max-width:calc(100vw - 20px);background:#FFF3C4;border:2px solid #E3B93F;border-radius:20px;padding:13px 14px 10px 18px;color:#3B3000;box-shadow:0 6px 18px rgba(0,0,0,.22);opacity:0;transition:opacity .3s ease-out}
 .tarr{position:absolute;top:-10px;width:16px;height:16px;box-sizing:border-box;background:#FFF3C4;border:2px solid #E3B93F;border-right:0;border-bottom:0;transform:rotate(45deg)}
 .tbox.up .tarr{top:auto;bottom:-10px;transform:rotate(225deg)}
 .ttx{margin:0;font-size:16.5px;line-height:1.6;font-weight:500}.ttx b{font-weight:900}
 .tft{display:flex;align-items:center;gap:12px;margin-top:6px;min-height:44px}.tn{margin-left:auto;font-size:13.5px;font-variant-numeric:tabular-nums}
 .tskip{font:inherit;font-size:14.5px;min-height:44px;padding:0 6px 0 0;border:0;background:none;color:#5A4B10;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .tft .tnext{min-height:44px;padding:0 22px;flex:none}.tft .tnext[hidden]{display:none}
-@media (prefers-reduced-motion:reduce){.thole{transition:none}.tbox,.thole.tap::after{animation:none}}
+@media (prefers-reduced-motion:reduce){.thole{transition:none}.tbox{transition:none}#tour.on .thole.tap::after{animation:none}}
