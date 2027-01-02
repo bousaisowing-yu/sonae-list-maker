@@ -1,6 +1,7 @@
 /* ===== 使い方を順番に教える案内（備えるコト・備えるモノを、初めて開いた時だけ） ===== */
 /* 決まり：
    ・1つの場面に、明るい所を1つと、短い文を1つだけ
+   ・順番は、読む → やる・入力する → できたら「完了」。やる前に「完了」を押すように見せない（2027-01-02に本人が「開いてすぐ完了なん？」）
    ・本物のボタンを本当に押す。押したあとの動きは、本物とまったく同じにする。小さな画面を勝手に閉じたり、一覧を勝手に切りかえたりしない（2027-01-02に本人が「実際と違うから難しい」「パッと切り替わりすぎ」）
    ・押したら、案内をいったん消して、本物の変化をそのまま見せる。少し待ってから、次の案内を、ふわっと出す（T_SEE）
    ・案内の間は、明るい所しか押せない。入れる物は、例としてアプリが入れる
@@ -11,34 +12,37 @@
    1つの場面 = {at:明るくする所, t:文, tap:1 ならそこを押して進む（ない時は「次へ」）, eg:案内を出す前に、例を入れる, sh:小さな画面の中}。at が見つからない場面は、とばす */
 const T_SEE = 900, T_TOAST = 1700, T_IN = 300;   /* 変化を見せる時間（下に知らせが出る時は長く）、案内が出る時間 */
 const tq = s => document.querySelector(s), T_CLOSE = () => tq("#sheet .shft .btn.ghost:last-child");
-const T_END = w => `いらない${w}は、あとで<b>はずせます</b>。<br>練習で入れた物は、元に戻ります`;
+const T_END = `いらないモノは、あとで<b>はずせます</b>。<br>練習で入れた物は、元に戻ります`;
 const TOUR = {
   koto: () => tq("#app .vpanel .kcard .kopen") && [
     {at:() => tq("#app .vpanel .kcard .kopen"), tap:1, t:"<b>名前</b>を押してみてください"},
-    {sh:1, at:() => tq("#sheet .kst label:last-of-type") || tq("#sheet button.kst"), tap:1, t:"ここに書いてあることが<br>できたら、<b>完了</b>を押します"},
+    {sh:1, at:() => { const e = tq("#sheet .shbody .howlist"); return e && e.parentNode; }, t:"まず、<b>何をするか</b>を読んで、<br>実際にやってみます"},
+    {sh:1, at:() => tq("#sheet .shbody .btn:not(.ghost)"), t:"やって分かったことを、<br><b>ここから入力</b>します"},
+    {sh:1, at:() => tq("#sheet .kst label:last-of-type") || tq("#sheet button.kst"), tap:1, t:"ぜんぶできたら、<b>完了</b>です。<br>今は練習で、押してみてください"},
     {sh:1, at:T_CLOSE, tap:1, t:"完了になりました。<br><b>閉じる</b>を押します"},
     {at:() => tq("#app .vtabs .vt.ok"), t:"できたコトは、<br><b>ここ</b>に移りました"},
     {at:() => tq("#app .vpanel .lsec h3 [data-id='k:+']"), tap:1, t:"備えるコトは、ほかにもたくさん<br>あります。<b>追加</b>を押してみてください"},
     {sh:1, at:() => tq("#sheet .obox .obtn[aria-expanded=false]"), tap:1, t:"<b>種類の名前</b>を押すと、開きます"},
-    {sh:1, at:() => tq("#sheet .obox .wantb"), tap:1, t:"わが家に必要なコトの<br><b>追加</b>を押します"},
-    {sh:1, at:() => tq("#sheet .obox .wantb.on"), t:T_END("コト")}],
+    {sh:1, at:() => tq("#sheet .obox .wantb"), t:"わが家に必要なコトを<b>追加</b>します。<br>練習で押した分は、元に戻ります"}],
   mono: () => {
     /* 聞かれることが少ない物で見せる（飲料水なら、数と期限の2つ） */
     const all = monoRowsAll(), l = [...document.querySelectorAll("#app .vpanel .nrow .okb:not(.plus)")].map(e => all.find(x => x.key === e.dataset.k)).filter(r => r && !r.custom), r = l.find(x => !stockKind(x) && hasQ(x) && hasExp(x)) || l.find(x => askSteps(x).length > 1) || l[0]; if (!r) return null;
     const k = r.key, pl = r.pl, fid = cutWho(), W = {n:"品名", q:"数", exp:"期限", kcal:"カロリー", ml:"作れる量"}, L = askSteps(r), V = {n:STOCK_EX[r.m.id] || shortName(r.name), q:"6", exp:new Date().getFullYear() + 2 + "-04", kcal:"300", ml:"200"};
+    const row = () => { const e = tq(`#app .vpanel .okb[data-k="${k}"]`); return e && e.closest(".nrow"); };
     const add = () => [...document.querySelectorAll("#app .vpanel .lsec h3 [data-act=toggle].addb")].find(e => monoCand(pl, fid).some(x => inBlock(x, e.dataset.id.slice(2).split("@")[0], pl)));
     const put = f => { if (stockKind(r)) (ITEM_DRAFT[k] = ITEM_DRAFT[k] || {})[f] = V[f]; else (S.mono[k] = S.mono[k] || {})[f === "q" ? "qty" : f] = V[f]; render(true); };
     return [
     {at:() => tq("#app .mtabs"), t:"<b>置く場所</b>を、ここで選びます"},
-    {at:() => tq(`#app .vpanel .okb[data-k="${k}"]`), tap:1, t:"備えたら、<b>○</b>を押します。<br>押してみてください"}]
+    {at:row, t:"まず、<b>何がいるか</b>を見ます。<br>名前を押すと、説明が出ます"},
+    {at:() => tq(`#app .vpanel .okb[data-k="${k}"]`), tap:1, t:"家に用意できたら、<b>○</b>です。<br>今は練習で、押してみてください"}]
     .concat(L.map((f, i) => ({sh:1, eg:() => put(f), tap:1, at:() => tq("#sheet .shft .btn:not(.ghost)"), t:`<b>${W[f]}</b>を入れて、<b>${i === L.length - 1 ? "備えた" : "次へ"}</b>を押します`})))
     .concat(!(stockKind(r) && LIST_IDS.has(r.m.id)) ? [] : [
     {sh:1, at:T_CLOSE, tap:1, t:"登録できました。<br><b>閉じる</b>を押します"},   /* 缶詰などは、続けて入れられるように、小さな画面が開いたまま */
     ]).concat([
-    {at:() => { const e = tq(`#app .vpanel .okb[data-k="${k}"]`); return e && e.closest(".nrow"); }, t:"備えた数が出ました。<br>買い足した時は、<b>＋</b>を押します"},
+    {at:row, t:"備えた数が出ました。<br>買い足した時は、<b>＋</b>を押します"},
     {at:add, tap:1, t:"ほかのモノは、<b>追加</b>の中に<br>あります。押してみてください"},
     {sh:1, at:() => tq("#sheet .addl .wantb"), tap:1, t:"わが家に必要なモノの<br><b>追加</b>を押します"},
-    {sh:1, at:() => tq("#sheet .addl .wantb.on"), t:T_END("モノ")}]); }
+    {sh:1, at:() => tq("#sheet .addl .wantb.on"), t:T_END}]); }
 };
 const tour = {page:"", i:0, l:[], h:0, s:null, bak:"", dr:""};
 const tourDue = p => !!TOUR[p] && !(S.ui.tour || {})[p];
@@ -85,7 +89,7 @@ function tourEnd(stay){
 function tourShow(){
   const s = tour.l[tour.i], at = s && s.at(); if (!at){ if (tour.i >= tour.l.length - 1) return tourEnd(true); tour.i++; return tourShow(); }
   let w = 30; const calm = matchMedia("(prefers-reduced-motion:reduce)").matches;
-  if (s.sh){ const b = at.closest(".shbody"), r = at.getBoundingClientRect(), v = b && b.getBoundingClientRect(); if (b && (r.top < v.top || r.bottom > v.bottom)){ at.scrollIntoView({block:"center", behavior:calm ? "auto" : "smooth"}); w = 550; } }
+  if (s.sh){ const b = at.closest(".shbody"), r = at.getBoundingClientRect(), v = b && b.getBoundingClientRect(); if (b && (r.top < v.top || r.bottom > v.bottom)){ at.scrollIntoView({block:at.offsetHeight > b.clientHeight ? "start" : "center", behavior:calm ? "auto" : "smooth"}); w = 550; } }
   else { const r = at.getBoundingClientRect(), y = innerHeight * .36 - r.height / 2; if (r.top < barBottom() + 60 || r.bottom > innerHeight * .68){ WIN_TO({left:0, top:Math.max(0, scrollY + r.top - y), behavior:calm ? "auto" : "smooth"}); w = 650; } }
   if (s.eg){ s.eg(); w = Math.max(w, 700); }
   tourWait(w, tourIn);
