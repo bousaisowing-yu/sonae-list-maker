@@ -1,6 +1,6 @@
 /* わが家の情報の一覧（18d-info.js）。スクロールしないで、1画面に収める */
 .linebig.sosbig.infobig{background:#F1F8EC;border-color:#9CCB8B}.linebig.infobig i{background:#237A3C}.linebig.infobig b{color:#1D6B35}.linebig.infobig u{color:#237A3C}
-.wrap:has(.inf-top)>.hband{height:calc(54px + env(safe-area-inset-top,0px));overflow:hidden}.wrap:has(.inf-top)>.footer,.wrap:has(.inf-top)~.totop{display:none!important}.wrap:has(.inf-top){padding-bottom:calc(70px + env(safe-area-inset-bottom,0px))}
+.wrap:has(.inf-top)>.hband{height:calc(54px + env(safe-area-inset-top,0px));overflow:hidden;background:linear-gradient(180deg,#CFE9F3,#EDF6E6)}.wrap:has(.inf-top)>.hband img{visibility:hidden}.wrap:has(.inf-top)>.footer,.wrap:has(.inf-top)~.totop{display:none!important}.wrap:has(.inf-top){padding-bottom:calc(70px + env(safe-area-inset-bottom,0px))}
 main.stack:has(>.inf-top){gap:8px;margin-top:6px!important}
 .inf-top{display:flex;align-items:center;justify-content:space-between;gap:6px}.inf-top h1{margin:0;font-size:20px;line-height:1.3;color:#17472B;white-space:nowrap}
 .inf-b{all:unset;box-sizing:border-box;cursor:pointer;min-width:52px;min-height:44px;display:grid;place-items:center;border:solid transparent;border-width:4px 0;border-radius:22px;background:#fff padding-box;box-shadow:inset 0 0 0 2px #2F8A45;color:#1D6B35;font-weight:700;font-size:15px}.inf-b:first-child{font-size:24px}.inf-b:focus-visible{outline:3px solid #2F8A45}

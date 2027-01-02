@@ -6,7 +6,7 @@ const infoRow = () => S.family.length ? `<button class="linebig sosbig infobig" 
 const infoYet = '<em class="yet">まだ</em>';
 /* 命に関わること。アレルギーは赤い字。「印刷しない」にした持病も、自分のスマホで見る時は出す */
 function infoLife(f){
-  const ep = epiOf(f), red = [bkV(f.allergy) ? "アレルギー：" + bkV(f.allergy) : (f.cares || {}).allergy ? "アレルギーあり" : "", ep.has === "yes" ? "エピペン" + (bkV(ep.place) ? "：" + bkV(ep.place) : "あり") : ""].filter(Boolean);
+  const ep = epiOf(f), red = [bkV(f.allergy) ? "アレルギー：" + bkV(f.allergy).replace(/^食べ物：/, "") : (f.cares || {}).allergy ? "アレルギーあり" : "", ep.has === "yes" ? "エピペン" + (bkV(ep.place) ? "：" + bkV(ep.place) : "あり") : ""].filter(Boolean);
   const o = (f.conds || []).map(c => bkV(c.n)).concat(mcareList(f), pregOf(f).state === "pregnant" || (f.cares || {}).pregnant ? ["妊娠中"] : []).filter(Boolean);
   return (red.length ? `<small class="red">${esc(red.join("、"))}</small>` : "") + (o.length ? `<small>${esc([...new Set(o)].join("、"))}</small>` : "");
 }
