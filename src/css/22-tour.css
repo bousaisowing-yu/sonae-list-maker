@@ -27,11 +27,11 @@ body:has(#tour,#mis) .svtip{visibility:hidden!important}
 .msnx{margin:0 0 12px;padding:10px 12px;border:1.5px solid #E3B93F;border-radius:16px;background:#FFF3C4;color:#3B3000}.msnx small{display:block;font-size:13.5px}.msnx b{font-size:17px;line-height:1.45}
 .mslater{font:inherit;font-size:15px;min-height:44px;padding:0 18px;border:0;background:none;color:#46563D;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.msbox>.msat{margin:0 0 4px;font-size:13px}.msbox .msgo:last-child{margin-bottom:8px}
 .msline,.msbar{display:flex;align-items:center;border:1.5px solid #E3B93F;border-radius:16px;background:#FFFBEA;color:#3B3000}
-.msline button,.msbar button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}.msline .x,.msbar .x{flex:none;width:44px;min-height:44px;font-size:18px}
+.msline button,.msbar button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .msline [data-act=msGo]{flex:1;min-width:0;min-height:56px;display:flex;align-items:center;gap:8px;padding:7px 0 7px 14px;text-align:left}.msline i{margin-left:auto;font-style:normal;font-size:22px}
 .msline b,.msbar div>b{display:block;font-size:12.5px;line-height:1.4;color:#7A5200}.msline em{margin-left:8px;font-style:normal;font-weight:500}.msline strong,.msbar strong{display:block;font-size:16px;line-height:1.4}
 .msbar{align-items:flex-start;margin:0 0 10px;padding:8px 0 8px 14px}.msbar>div{flex:1;min-width:0}.msbar p{margin:2px 0 0;font-size:14.5px;line-height:1.5}
-.msline>div{flex:none;display:flex;flex-direction:column;align-items:center}.msline .x{min-height:34px}.msline .msno{min-height:36px;padding:0 12px 4px;font-size:14px;text-decoration:underline;text-underline-offset:3px}.msbar p[hidden]{display:none}.msbar .msno{min-height:40px;padding:0;font-size:14.5px;text-decoration:underline;text-underline-offset:3px}
+.msline>div{flex:none}.msline .msno{min-height:56px;padding:0 14px 0 12px;font-size:14px;text-decoration:underline;text-underline-offset:3px}.msbar p[hidden]{display:none}.msbar .msno{min-height:40px;padding:0;font-size:14.5px;text-decoration:underline;text-underline-offset:3px}
 
 @keyframes msin{from{opacity:0}}@keyframes mspop{from{transform:scale(0)}}
 @media (prefers-reduced-motion:reduce){#mis,.msok{animation:none}}

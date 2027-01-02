@@ -21,7 +21,7 @@ function monoAddSheet(id){
     foot:`<div class="addown"><label for="cm-n">ここにない物は、名前を書いて足せます</label><div><input type="text" id="cm-n" placeholder="品名"><button type="button" class="wantb" data-act="addCustomMono" data-key="${esc(key)}" data-pl="${pl}">追加</button></div></div>`};
 }
 /* 閉じる時に、いくつ足したかを知らせる */
-function addEnd(){ const n = Object.keys(ADD.bak).length; ADD.id = ""; ADD.bak = {}; ADD.back = false; if (n) msDid(S.ui.tab + "-add"); if (n) toast(`${n}個を、「${W_TODO}」に入れました`); }
+function addEnd(){ const n = Object.keys(ADD.bak).length; ADD.id = ""; ADD.bak = {}; ADD.back = false; if (n || msS().on === S.ui.tab + "-add") msDid(S.ui.tab + "-add"); if (n) toast(`${n}個を、「${W_TODO}」に入れました`); }
 /* 自分で足した物だけ、あとから「項目の種類を変える」で、別の種類に移せる（元からある物は、並びが決まっているので移さない。2026-12-31に本人が決めた）。
    備えた分・期限・メモは S.mono[id@置き場所] にあるので、そのまま付いていく */
 let KIND_AT = "";
