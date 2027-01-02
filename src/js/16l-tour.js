@@ -75,7 +75,7 @@ const bt = e => e ? `<b>${esc(e.textContent.replace(/[\u200b\u2060✓]/g, "").tr
 const pData = () => { const ip = M_IP(), dn = msDone(msNow()); let e;
   if (ip){ if (dn && (e = [...ip.querySelectorAll(".linkbtn")].find(x => bt(x).includes("閉じる")))) return [e, "続けて入れても、<br>ここで<b>閉じて</b>も、大丈夫です"]; e = [...ip.querySelectorAll(".btn:not(.ghost)")].pop(); return e && [e, `分かる所だけ入れて、<br>${bt(e)}を押します`]; }
   if (M_SH()){ if (dn) return [T_X() || tq("#sheet .shft .btn.ghost"), "入りました。<br>ここを押して、もどります"]; e = tq("#sheet .shbody [data-act=inGo]:not(.ghost)") || M_OK() || tq("#sheet .shbody .btn"); return e && [e, `ここを押して、入れます`]; }
-  e = [...document.querySelectorAll("#app .dtbtn")].find(x => /まだ|入力中/.test(x.textContent)) || tq("#app .dtbtn"); const n = e && DT_NAME[(e.dataset.id || "").slice(2)]; return e && [e, `ここを押して、<br><b>${n || "わが家"}</b>のことを入れます`]; };
+  e = [...document.querySelectorAll("#app .dtbtn")].find(x => [0, 1].includes(dtState(x.dataset.id.slice(2)))) || tq("#app .dtbtn"); const n = e && DT_NAME[(e.dataset.id || "").slice(2)]; return e && [e, `ここを押して、<br><b>${n || "わが家"}</b>のことを入れます`]; };
 const pReg = () => { if (M_SH()){ const e = M_OK(); return e ? [e, `分かる分だけ入れて、<br>${bt(e)}を押します`] : msDone(msNow()) ? [T_X(), "登録できました。<br><b>閉じる</b>を押します"] : null; }
   return [tq("#app .vpanel:not(.ok) .okb:not(.on):not(.plus)"), "家にあるモノの<b>○</b>を押します<br>（どれからでも大丈夫です）"]; };
 const pAdd = w => () => { if (M_SH()){ if (tq("#sheet .wantb.on")) return [T_X(), "追加できました。<br>終わったら、<b>閉じる</b>を押します"]; const e = tq("#sheet [data-act=monoWant],#sheet [data-act=kotoWant]"); if (e) return [e, `わが家に必要な${w}の、<b>追加</b>を押します。<br>なければ、<b>閉じる</b>で大丈夫です`];
