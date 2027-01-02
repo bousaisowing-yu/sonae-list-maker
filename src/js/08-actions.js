@@ -281,7 +281,7 @@ const ACT = {
     if (!t.trim()) { toast("何をするかを書いてください"); return; }
     const wv = (document.getElementById("ck-ph")||{value:"p1"}).value || "p1";
     S.customKoto.push({id:"c"+uid(), t:t.trim(), ph:/^p\d$/.test(wv) ? +wv.slice(1) : 1, where:/^p\d$/.test(wv) ? "" : wv, why:((document.getElementById("ck-w")||{}).value||"").trim()});
-    save(); render(true); toast(t.trim() + `を、「${W_TODO}」に入れました`);
+    msDid("add"); save(); render(true); toast(t.trim() + `を、「${W_TODO}」に入れました`);
   },
   delCustomKoto: t => { S.customKoto = S.customKoto.filter(c => c.id !== t.dataset.id); S.ui.open["k:" + t.dataset.id] = false; save(); render(); SH_Y = null; },
   /* 顔を選ぶ（17b-face.js）。備えるモノの文字の丸から開いた時は、その人にも切りかえる */

@@ -1,4 +1,4 @@
-/* ミッション（16l-tour.js） */
+/* チュートリアル（16l-tour.js） */
 #tour{position:fixed;inset:0;z-index:96;overflow:hidden;touch-action:pinch-zoom}
 .thole{position:absolute;box-sizing:border-box;margin:0;padding:0;border:3px solid #FFD54A;border-radius:14px;background:transparent;box-shadow:0 0 0 200vmax rgba(20,50,30,.55);opacity:0;transition:opacity .3s ease-out;cursor:default;outline:0;-webkit-tap-highlight-color:transparent}
 #tour:not(.on) .thole,#tour:not(.on) .tbox{transition-duration:.16s}#tour.on .thole,#tour.on .tbox{opacity:1}#tour:not(.on) .tbox,#tour:not(.on) .thole{pointer-events:none}#tour.hit .thole{background:rgba(255,213,74,.5)}
@@ -14,17 +14,20 @@
 .tskip{font:inherit;font-size:14.5px;min-height:44px;padding:0 6px 0 0;border:0;background:none;color:#5A4B10;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .tft .tnext{min-height:44px;padding:0 22px;flex:none}.tft .tnext[hidden]{display:none}
 @media (prefers-reduced-motion:reduce){.thole{transition:none}.tbox{transition:none}#tour.on .thole.tap::after{animation:none}}
-/* ミッションの一覧と、続きのボタン */
+/* ミッション：✓ の小さな画面、ホームの1行、一覧の上のすること（16l-tour.js） */
 #mis{position:fixed;inset:0;z-index:95;display:grid;place-items:center;padding:12px;box-sizing:border-box;background:rgba(20,50,30,.55);overflow:auto;animation:msin .25s ease-out}
-.msbox{outline:0;box-sizing:border-box;width:min(100%,400px);background:#fff;border:3px solid #2F8A45;border-radius:26px;padding:18px 16px 10px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.25)}
-.msbox h2{margin:0;font-size:25px;line-height:1.35;color:#1F6B35}.msbox h2 small{display:block;font-size:15px;color:#46563D}.msbox>p{margin:4px 0 12px;font-size:14.5px;color:#46563D}
-.msbox ol{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:8px}
-.msr{font:inherit;display:flex;align-items:center;gap:11px;width:100%;min-height:54px;padding:7px 12px;border:1.5px solid #CFE0C6;border-radius:15px;background:#fff;color:var(--ink);font-size:16px;font-weight:700;line-height:1.4;text-align:left;cursor:pointer}
-.msr i{flex:none;display:grid;place-items:center;width:32px;height:32px;box-sizing:border-box;border-radius:50%;border:2px solid #A9C79C;font-style:normal;font-weight:900;color:#3F6B3A}
-.msr.nx{background:#FFF3C4;border-color:#E3B93F}.msr.nx i{border-color:#E3B93F;background:#fff;color:#5A4B10}
-.msr.ok{background:#EFF7EA}.msr.ok i{background:#2F8A45;border-color:#2F8A45;color:#fff}.msr.now i{animation:mspop .6s .15s cubic-bezier(.2,1.6,.5,1) backwards}
-.mslater{font:inherit;font-size:15px;min-height:44px;padding:0 18px;border:0;background:none;color:#46563D;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.msbox .msgo:last-child{margin-bottom:8px}
-.msline{display:flex;align-items:center;margin:0 0 10px;border:1.5px solid #E3B93F;border-radius:14px;background:#FFF3C4}
-.msline button{font:inherit;min-height:44px;border:0;background:none;color:#3B3000;cursor:pointer}.msline [data-act=msOpen]{flex:1;display:flex;align-items:center;gap:10px;padding:0 4px 0 14px;font-size:15.5px}.msline i{margin-left:auto;font-style:normal;font-size:20px}.msline .x{width:44px;font-size:18px}
+.msbox{outline:0;box-sizing:border-box;width:min(100%,360px);background:#fff;border:3px solid #2F8A45;border-radius:26px;padding:20px 18px 12px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.msok{display:grid;place-items:center;width:66px;height:66px;margin:0 auto 6px;border-radius:50%;background:#2F8A45;color:#fff;font-style:normal;font-size:38px;font-weight:900;animation:mspop .6s .1s cubic-bezier(.2,1.6,.5,1) backwards}
+.msbox h2{margin:0;font-size:25px;line-height:1.35;color:#1F6B35}.msbox>p{margin:4px 0 14px;font-size:15px;color:#46563D}
+.msnx{margin:0 0 12px;padding:10px 12px;border:1.5px solid #E3B93F;border-radius:16px;background:#FFF3C4;color:#3B3000}.msnx small{display:block;font-size:13.5px}.msnx b{font-size:17px;line-height:1.45}
+.mslater{font:inherit;font-size:15px;min-height:44px;padding:0 18px;border:0;background:none;color:#46563D;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.msbox>.msat{margin:0 0 4px;font-size:13px}.msbox .msgo:last-child{margin-bottom:8px}
+.msline,.msbar{display:flex;align-items:center;border:1.5px solid #E3B93F;border-radius:16px;background:#FFFBEA;color:#3B3000}
+.msline button,.msbar button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}.msline .x,.msbar .x{flex:none;width:44px;min-height:44px;font-size:18px}
+.msline [data-act=msGo]{flex:1;min-width:0;min-height:56px;display:flex;align-items:center;gap:8px;padding:7px 0 7px 14px;text-align:left}.msline i{margin-left:auto;font-style:normal;font-size:22px}
+.msline b,.msbar div>b{display:block;font-size:12.5px;line-height:1.4;color:#7A5200}.msline em{margin-left:8px;font-style:normal;font-weight:500}.msline strong,.msbar strong{display:block;font-size:16px;line-height:1.4}
+.msbar{align-items:flex-start;margin:0 0 10px;padding:8px 0 8px 14px}.msbar>div{flex:1;min-width:0}.msbar p{margin:2px 0 0;font-size:14.5px;line-height:1.5}
+.msbar .msno{min-height:40px;padding:0;font-size:14.5px;text-decoration:underline;text-underline-offset:3px}
+/* 押す所を、黄色でふちどる */
+.msbar.reg~.vwrap .vpanel:not(.ok) .okb:not(.on):not(.plus) svg,.msbar.add~.vwrap .lsec h3 .addb:not(.cuth),.msbar.cut~.vwrap .lsec h3 .cuth:not(.on){box-shadow:0 0 0 3px #FFD54A}
 @keyframes msin{from{opacity:0}}@keyframes mspop{from{transform:scale(0)}}
-@media (prefers-reduced-motion:reduce){#mis,.msr.now i{animation:none}}
+@media (prefers-reduced-motion:reduce){#mis,.msok{animation:none}}

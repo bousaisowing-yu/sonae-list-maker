@@ -120,7 +120,7 @@ function nextCard(){
 }
 function screenHome(){
   const xb = expBox(), tip = xb && saveTip();   /* 期限の知らせがある時は、「消えることがある」の吹き出しを、重ねずに下に置く */
-  let h = xb + (tip ? `<div class="tipflow">${tip}</div>` : "") + seedCard();
+  let h = xb + (tip ? `<div class="tipflow">${tip}</div>` : "") + msHome() + seedCard();
   if (!S.family.length) h += nextCard();
   h += lineCard() + sosRow();   /* 「災害の時に使う」は、一番下（2027-01-02に本人が決めた） */
   return h;
