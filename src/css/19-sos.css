@@ -2,20 +2,28 @@
 .linebig.sosbig{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:12px;width:100%;min-height:68px;padding:10px 16px;background:#FFF4EC;border:2px solid #F0B48C;border-radius:24px;box-shadow:0 2px 8px rgba(20,80,40,.08);color:#1F2A24}
 .linebig.sosbig:focus-visible{outline:3px solid #C4571B;outline-offset:2px}
 .linebig.sosbig i{background:#C4571B}.linebig.sosbig b{color:#9A3F0E}.linebig.sosbig u{color:#C4571B}
-.sosc{gap:12px}
-.sosd{display:grid;gap:0;border-bottom:1px solid var(--line);padding-bottom:10px}
-.sosd>.when{justify-self:start;margin:0 0 2px;padding:2px 14px;border-radius:99px;background:#1D6B35;color:#fff;font-size:15px}
+.sosc.card{gap:8px;padding:12px 12px 14px}.btn.soss{min-height:44px;padding:4px 8px;font-size:15px}.sosh2{display:flex;align-items:center;gap:0 10px}.sosh2 h2{font-size:20px;white-space:nowrap}.sosh2 small{font-size:13.5px;color:var(--ink2)}.sosh2 .linkbtn{margin-left:auto;min-height:44px;white-space:nowrap}
+/* 3つの所：見出しの色で分ける */
+.sos3{--c:#B9501B;--l:#FDEFE5;--b:#F0B48C;border:2px solid var(--b);border-radius:14px;overflow:hidden;background:#fff}.sos3.meet{--c:#23713A;--l:#E8F4E0;--b:#9CCB8B}.sos3.stay{--c:#1F5B94;--l:#E6F0F9;--b:#9DC1E0}
+.sosq{display:grid;grid-template-columns:30px minmax(0,1fr) auto;align-items:center;gap:0 8px;padding:5px 10px;background:var(--l)}
+.sosq i{grid-row:1/3;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--c)}.sosq svg{width:19px;height:19px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.sosq h3{font-size:18px;line-height:1.3;color:var(--c)}.sosq em{font-style:normal;font-weight:700;font-size:14px;line-height:1.3;color:var(--c);background:#fff;border:1.5px solid var(--b);border-radius:99px;padding:1px 9px;white-space:nowrap}
+.sosq p{grid-column:2/-1;font-size:13.5px;line-height:1.4}
+.sosb{padding:0 10px 3px}.sosb .sosr b{text-wrap-style:balance}
+.sosd{display:grid;grid-template-columns:66px minmax(0,1fr);gap:0 8px;padding:0}.sosd+.sosd{border-top:1px solid var(--line)}
+.sosd>.when{align-self:start;margin-top:9px;padding:3px 1px;border-radius:10px;background:#1D6B35;color:#fff;font-size:14px;line-height:1.35;text-align:center}
 .sosd>.when.fl{background:#1F4E8C}.sosd>.when.ts{background:#0E5A6B}.sosd>.when.ls{background:#6B4420}.sosd>.when.st{background:#3B4490}.sosd>.when.ns{background:#2C6A94}.sosd>.when.fi{background:#97400F}
-.sosr{display:flex;align-items:center;gap:10px;min-height:54px;padding:5px 0}
-.sosr span{flex:1;min-width:0;display:grid;line-height:1.45}.sosr small{font-size:13.5px;color:var(--ink2)}.sosr b{font-size:18px;overflow-wrap:anywhere}.sosr em{font-style:normal;color:var(--ink2);font-size:15.5px}
-.sosgo{flex:none;display:grid;place-items:center;box-sizing:border-box;min-width:72px;min-height:44px;border:2px solid var(--brand);border-radius:99px;background:var(--brand);color:#fff;font-weight:900;font-size:16px;text-decoration:none;cursor:pointer}
-.sosgo.no{background:#fff;color:var(--brand)}
-.sosw{font-size:14.5px;line-height:1.6;font-weight:700;color:var(--bad)}
-.sost{display:flex;align-items:center;gap:10px;min-height:58px;padding:6px 0;border-top:1px solid var(--line);color:var(--ink);text-decoration:none}
-.sost span{flex:1;min-width:0;display:grid;line-height:1.4}.sost b{font-size:18px;overflow-wrap:anywhere}.sost small{font-size:13.5px;font-weight:400;color:var(--ink2)}
+@media (max-width:374px){.sosh2 h2{font-size:18px}.sosh2 small{display:none}.sosq{gap:0 6px;padding:5px 8px}.sosq h3{font-size:17px}.sosq em{font-size:13px;padding:2px 7px}.sosb{padding:0 8px 3px}.sosd{grid-template-columns:62px minmax(0,1fr);gap:0 8px}}
+.sosr{display:flex;align-items:center;gap:8px;min-height:44px}
+.sosr span{flex:1;min-width:0;line-height:1.35;padding:3px 0}.sosr small{display:inline-block;margin-right:7px;font-size:13.5px;color:var(--ink2)}.sosr b{font-size:18px;overflow-wrap:anywhere}.sosr em{font-style:normal;color:var(--ink2);font-size:15.5px}
+.sosgo{flex:none;display:grid;place-items:center;box-sizing:border-box;min-width:56px;min-height:44px;border:solid transparent;border-width:6px 0;border-radius:22px;background:var(--brand) padding-box;color:#fff;font-weight:900;font-size:15px;text-decoration:none;cursor:pointer}
+.sosgo.no{background:none;color:var(--brand);text-decoration:underline}
+.sosw{grid-column:1/-1;padding-bottom:4px;font-size:13.5px;line-height:1.45;font-weight:700;color:var(--bad)}
+.sost{display:flex;align-items:center;gap:10px;min-height:44px;padding:2px 0;border-top:1px solid var(--line);color:var(--ink);text-decoration:none}
+.sost span{flex:1;min-width:0;line-height:1.3}.sost b{font-size:18px;overflow-wrap:anywhere}.sost b{margin-right:7px}.sost small{display:inline-block;font-size:13.5px;font-weight:400;color:var(--ink2)}
 .sost em{flex:none;font-style:normal;font-weight:900;font-size:16.5px;color:var(--brand);text-decoration:underline;white-space:nowrap}
 .sosk{display:grid;gap:8px;padding:10px 0;border-top:1px solid var(--line)}.sosk .linkbtn{justify-self:end}
-.sosn{display:flex;flex-wrap:wrap;align-items:center;gap:0 12px}.sosn small{flex-basis:100%;font-size:14px;color:var(--ink2)}.sosn b{font-size:22px}
-.sosh{display:grid;gap:10px;background:var(--bg);border-radius:var(--r-s);padding:12px 14px}.sosh small{display:block;font-size:14.5px;font-weight:700}.sosh span{display:flex;align-items:center;gap:8px;white-space:nowrap;font-weight:900}.sosh b{font-size:19px}
-.sosh i{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:var(--brand);color:#fff;font-style:normal;font-size:22px}
-@media (max-width:374px){.sosh span{gap:5px}.sosh i{width:34px;height:34px;font-size:19px}.sosh b{font-size:16px}}
+.sosh{display:grid;gap:6px;background:var(--bg);border-radius:var(--r-s);padding:8px 12px}.sosh p{display:flex;align-items:center;gap:10px}.sosh small{font-size:14.5px;font-weight:700}.sosh span{display:flex;align-items:center;gap:8px;white-space:nowrap;font-weight:900}.sosh b{font-size:19px}
+.sosh i{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--brand);color:#fff;font-style:normal;font-size:19px}
+.sosh small{white-space:nowrap}
+@media (max-width:374px){.sosh{padding:8px}.sosh p{gap:6px}.sosh small{font-size:13px}.sosh span{gap:4px}.sosh i{width:28px;height:28px}.sosh b{font-size:16px}}
