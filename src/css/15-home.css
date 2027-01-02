@@ -4,9 +4,11 @@
 .linebig{box-sizing:border-box;display:flex;align-items:center;gap:12px;min-height:68px;padding:10px 16px;background:#FFFBEA;border:2px solid #F0C63C;border-radius:24px;box-shadow:0 2px 8px rgba(20,80,40,.08);color:#1F2A24;text-decoration:none}
 .linebig:focus-visible{outline:3px solid #2F8A45;outline-offset:2px}
 .linebig i{flex:none;width:42px;height:42px;border-radius:50%;background:#237A3C;display:grid;place-items:center}
-.linebig svg,.mnrow i svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.linebig svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .linebig svg path+path{stroke-width:2.6}
 .linebig span{flex:1;min-width:0;display:grid;gap:1px}.linebig small{font-size:13.5px;line-height:1.4}.linebig b{font-size:17.5px;line-height:1.4;color:#1D6B35;white-space:nowrap}
 .linebig u{flex:none;text-decoration:none;font-size:26px;line-height:1;color:#237A3C}
-.mnrow{min-height:72px}.mnrow i{width:42px;height:42px}
+/* メニュー：印刷する画面（15-print.css）と同じ箱と行 */
+.mnpage{display:grid;gap:14px}.mnpage .pagehead{margin:0;padding:8px 16px}.mnpage .pagehead h1{font-size:20px}
+.prrow.mnrow{min-height:52px;flex-wrap:nowrap;gap:10px;padding-left:12px}.mnrow svg{flex:none;width:26px;height:26px;fill:none;stroke:#237A3C;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.prrow.mnrow b{flex:1 1 auto;min-width:0;max-width:none}.mnrow small{flex:none}
 @media (max-width:374px){.linebig{padding:10px 12px;gap:9px}.linebig b{font-size:16px}}
