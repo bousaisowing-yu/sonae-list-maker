@@ -206,7 +206,8 @@ const ACT = {
       S.pets.splice(i, 1); save(); render(true); return; } },
   toTop: () => window.scrollTo({top:0, behavior:"smooth"}),
   tab: t => { if (t.dataset.tab === "send") FS_LINK = null; if (t.dataset.tab === "mono" && S.ui.tab !== "mono" && S.ui.mtab !== "s"){ S.ui.mtab = "s"; SCR.mono = 0; }   /* 備えるモノは、いつも備蓄から始める */ go(t.dataset.tab); },
-  wzResOk: () => { S.ui.wzRes = false; S.sowDone = true; S.ui.tab = "home"; save(); render(false); },
+  /* 種をまいたあとの「はじめる」は、ホームのチュートリアルへ。「あとで」は、ホームだけ（16l-tour.js） */
+  wzResOk: t => { S.ui.wzRes = false; S.sowDone = true; S.ui.tab = "home"; if (t && t.dataset.id) return tourLater("home"); tour.now = true; save(); render(false); },
   growOk: () => { S.ui.growPop = null; S.ui.seedUp = 0; save(); render(true); },
   rzGo: t => { S.ui.rz = {mode:t.dataset.mode, who:""}; ACT.rzWho(t); },
   goSec: t => { S.ui.shut = S.ui.shut || {}; if (!S.ui.dShut1){ S.ui.dShut1 = true; ["sec-family","sec-pets","sec-bldg","sec-drooms","sec-dplaces"].forEach(id => S.ui.shut["s" + id] = true); } go(t.dataset.tab, t.dataset.anchor); },

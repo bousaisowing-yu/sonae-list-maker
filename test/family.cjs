@@ -9,7 +9,7 @@ const UA = {ios:"Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) Version/
 (async () => {
   await new Promise(r => srv.listen(0, r)); const U = `http://localhost:${srv.address().port}/`, b = await pw.chromium.launch(), errs = [];
   /* チュートリアル（16l-tour.js）は、画面をおおうので、ここでは出さない */
-  const newC = b.newContext.bind(b); b.newContext = async o => { const c = await newC(o); await c.addInitScript(() => { const h = setInterval(() => { if (typeof tourStart === "function"){ window.tourStart = () => false; clearInterval(h); } }, 5); }); return c; };
+  const newC = b.newContext.bind(b); b.newContext = async o => { const c = await newC(o); await c.addInitScript(() => { const h = setInterval(() => { if (typeof tourStart === "function"){ window.tourStart = () => false; window.tourDue = () => false; clearInterval(h); } }, 5); }); return c; };
   const open = async (kind, icon, url = U) => { const c = await b.newContext({viewport:{width:390, height:844}, deviceScaleFactor:2, isMobile:true, hasTouch:true, userAgent:UA[kind], reducedMotion:"reduce", serviceWorkers:"block", permissions:["clipboard-read", "clipboard-write"]}), p = await c.newPage(); p.on("pageerror", e => errs.push(e.message));
     await p.addInitScript(icon => { window.SENT = []; navigator.share = async d => { window.SENT.push(d); }; if (icon) Object.defineProperty(navigator, "standalone", {value:true}); }, icon); await p.goto(url); await ready(p); return p; };
   const shot = async (p, n) => { if (process.env.SHOT) { await p.waitForTimeout(400); await p.screenshot({path:path.join(process.env.SHOT, n + ".png")}); } };

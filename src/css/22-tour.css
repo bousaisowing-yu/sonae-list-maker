@@ -3,7 +3,7 @@
 .thole{position:absolute;box-sizing:border-box;margin:0;padding:0;border:3px solid #FFD54A;border-radius:14px;background:transparent;box-shadow:0 0 0 200vmax rgba(20,50,30,.55);opacity:0;transition:opacity .3s ease-out;cursor:default;outline:0;-webkit-tap-highlight-color:transparent}
 #tour:not(.on) .thole,#tour:not(.on) .tbox{transition-duration:.16s}#tour.on .thole,#tour.on .tbox{opacity:1}#tour:not(.on) .tbox,#tour:not(.on) .thole{pointer-events:none}#tour.hit .thole{background:rgba(255,213,74,.5)}
 /* 案内の間は、「消えることがある」の吹き出しを隠す */
-body:has(#tour) .svtip{visibility:hidden}
+body:has(#tour,#mis) .svtip{visibility:hidden!important}
 .thole.rd{border-radius:50%}.thole.tap{cursor:pointer}
 #tour.on .thole.tap::after{content:"";position:absolute;inset:-3px;border:3px solid #FFD54A;border-radius:inherit;animation:tpulse 1.3s ease-out infinite}
 @keyframes tpulse{from{opacity:1;inset:-3px}to{opacity:0;inset:-15px}}
@@ -20,6 +20,9 @@ body:has(#tour) .svtip{visibility:hidden}
 .msbox{outline:0;box-sizing:border-box;width:min(100%,360px);background:#fff;border:3px solid #2F8A45;border-radius:26px;padding:20px 18px 12px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.25)}
 .msok{display:grid;place-items:center;width:66px;height:66px;margin:0 auto 6px;border-radius:50%;background:#2F8A45;color:#fff;font-style:normal;font-size:38px;font-weight:900;animation:mspop .6s .1s cubic-bezier(.2,1.6,.5,1) backwards}
 .msbox h2{margin:0;font-size:25px;line-height:1.35;color:#1F6B35}.msbox>p{margin:4px 0 14px;font-size:15px;color:#46563D}
+.sowin .sownx{margin-top:12px!important;margin-bottom:10px;text-align:center;font-size:17px;line-height:1.5}.sowin .sowlt{display:block;min-height:44px;margin:2px auto 0!important;padding:0 24px;border:0;background:none;color:#465B3D;font:inherit;font-size:15px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+@media (max-height:620px){.sowin .sownx{margin-top:8px!important;margin-bottom:6px;font-size:16px}}
+.hello .msbox h2:has(+.btn){margin-bottom:18px}
 .hello .msbox{padding-top:26px}.hello .msbox h2{font-size:22px}.hello .msbox>p{margin:10px 0 18px;font-size:17px;line-height:1.6}
 .msnx{margin:0 0 12px;padding:10px 12px;border:1.5px solid #E3B93F;border-radius:16px;background:#FFF3C4;color:#3B3000}.msnx small{display:block;font-size:13.5px}.msnx b{font-size:17px;line-height:1.45}
 .mslater{font:inherit;font-size:15px;min-height:44px;padding:0 18px;border:0;background:none;color:#46563D;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.msbox>.msat{margin:0 0 4px;font-size:13px}.msbox .msgo:last-child{margin-bottom:8px}

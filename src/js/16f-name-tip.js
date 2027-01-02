@@ -3,7 +3,7 @@
    ・「開くたび」＝別の画面から入った時。同じ画面の中の切りかえや、小さな画面を閉じた時には、もう一度出さない
    ・上に重ねて出すので、一覧は動かない。ほかの所を押した時は、その押したことも、そのまま効く */
 const NTIP = {koto:"<b>名前</b>を押すと、説明が見られます<br>終わったら、その中の<b>完了</b>を押します", mono:"<b>名前</b>を押すと、説明とメモが開きます<br><b>○</b>を押すと、登録できます"};
-const ntip = {page:"", wait:false, h:0};
+const ntip = {page:"", wait:false, h:0, free:0};
 const ntipHide = () => { const e = document.getElementById("ntip"); if (e) e.remove(); };
 const TIP_BUSY = "#splash,#tour,#mis,#ov,.ippop,.wrpop,.shbox";
 const ntipBusy = () => !!(sheetId() || etipDue() || document.querySelector(TIP_BUSY + ",#etip"));   /* 期限のテロップ（16b-expiry.js）を先に出し、消えてから出す */
@@ -11,12 +11,14 @@ const ntipBusy = () => !!(sheetId() || etipDue() || document.querySelector(TIP_B
 function ntipSee(){
   const page = !A2 && !GET && !KM && !introOn() && typeof S.ui.wiz !== "number" ? S.ui.tab : "";
   if (tourOn() && page !== tour.page) tourDrop(); if (msOn() && page !== ntip.page) msHide(); msSee();   /* 案内の途中で、ほかの画面に変わった時 */
-  if (page !== ntip.page){ ntip.page = page; ntipHide(); clearTimeout(ntip.h); ntip.wait = !!(NTIP[page] || TOUR[page]); }
+  if (page !== ntip.page){ ntip.free = 0; ntip.page = page; ntipHide(); clearTimeout(ntip.h); ntip.wait = !!(NTIP[page] || TOUR[page]); }
   etipTry(); if (ntip.wait) ntipTry();
 }
 function ntipTry(){
   clearTimeout(ntip.h); if (!ntip.wait || !(NTIP[ntip.page] || TOUR[ntip.page])) return;
-  if (ntipBusy()){ ntip.h = setTimeout(ntipTry, 500); return; }   /* ほかの小さな画面が出ている間は待つ */
+  if (ntipBusy()){ ntip.free = 0; ntip.h = setTimeout(ntipTry, 500); return; }   /* ほかの小さな画面が出ている間は待つ */
+  /* チュートリアルの案内は、開いた画面を少し見せてから出す（「防災の種を、まきました」を閉じた時や、ページを開いた時に、急に出さない） */
+  if (tourDue(ntip.page)){ ntip.free = ntip.free || Date.now(); const ms = ntip.free + T_OPEN - Date.now(); if (ms > 0){ ntip.h = setTimeout(ntipTry, ms); return; } }
   ntip.wait = false; ntipHide(); if (tourStart(ntip.page) || (msNow() && msNow().at[ntip.page]) || !NTIP[ntip.page]) return;   /* 初めての時は、チュートリアル（16l-tour.js）。ミッションをしている画面では、することが上に出ているので、出さない */
   const e = document.createElement("div"); e.id = "ntip"; e.className = "telop ntip"; e.setAttribute("role", "status");
   e.innerHTML = `<span>${NTIP[ntip.page]}</span><button type="button" class="x" aria-label="閉じる">×</button>`;

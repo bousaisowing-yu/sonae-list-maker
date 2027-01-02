@@ -1,7 +1,7 @@
 /* ===== チュートリアル（最初に、ボタンの使い方を教える）と、ミッション（わが家の分を、本当に入れる） ===== */
 /* この2つは、別の物（2027-01-02に本人が決めた）。
    【チュートリアル】ホーム（最初の質問のあと）・備えるコト・備えるモノを、初めて開いた時に1回だけ、順番に教える。ほかの画面には出さない（2027-01-02に本人が決めた）
-   ・急に始めない。始まる前に、何のページかを伝える案内を1枚出す（tourHello。本人「急に始まるから、なんか説明が欲しい」）。「あとで」を押したら、もう出さず、「使い方」から見られると伝える
+   ・急に始めない。最初の質問のあとは、種をまいた画面に「次に、アプリの使い方を…」と「はじめる」「あとで」を出す（2027-01-02）。始まる前に、何のページかを伝える案内を1枚出す（tourHello。本人「急に始まるから、なんか説明が欲しい」）。「あとで」を押したら、もう出さず、「使い方」から見られると伝える
    ・1つの場面に、明るい所を1つと、短い文を1つだけ
    ・教えるのは、そのページでできる操作とボタンだけ。数や期限を実際に入れること、期限がどこに出るかは、ミッションでやる（2027-01-02に本人が決めた）
    ・「追加」と「はずす」は、押して、その画面を開いた所で説明する（本人「そのまま説明したらいい」）。見終わったら、案内のボタンが、本物の「閉じる」「終わる」を押す（go, nx）。続きの場面（c:1）は、数に入れない
@@ -22,7 +22,7 @@
    ・「備えているモノを、登録しよう」ができたら、期限がどこに出るか、近くなるとどうなるかを、入れた物で見せてから ✓ を出す（MISSION の after）。見せるための期限は、終わったら元に戻す
    ・足す・外す・順番を変える時は、MISSION の行を、足す・消す・並べかえるだけでよい
    ・S.ui.ms = {d:できたミッション, k:あとに回した物, on:今しているミッション, b:始めた時の入力の印, off:1 なら出さない} */
-const T_SEE = 900, T_TOAST = 1700, T_IN = 300;   /* 変化を見せる時間（下に知らせが出る時は長く）、案内が出る時間 */
+const T_OPEN = 1000, T_SEE = 900, T_TOAST = 1700, T_IN = 300;   /* 変化を見せる時間（下に知らせが出る時は長く）、案内が出る時間 */
 const tq = s => document.querySelector(s), T_X = () => [...document.querySelectorAll("#sheet .shft .btn")].find(e => e.textContent.replace(/[\u200b\u2060]/g, "") === "閉じる"), tVt = on => () => tq(`#app .vtabs .vt${on ? ".ok" : ":not(.ok)"}`);
 const mRow = k => { const e = tq(`#app .vpanel .okb[data-k="${k}"]`) || tq(`#app .vpanel [data-id="k|${k}"]`); return e && (e.closest(".nrow") || e); };
 /* 追加とはずす。押して、開いた所で説明する。光らせるのは、上から3つまで */
@@ -81,7 +81,7 @@ const MISSION = [
   {id:"sos", n:"「災害の時に使う」を、開いてみよう", no:"あとで", at:{home:["この画面の一番下の、<b>災害の時に使う</b> を押します", ".sosbig"]}},
   {id:"send", n:"家族に、送ってみよう", no:"あとで", at:{menu:["<b>家族に送る</b> を押します", ".mnrow[data-tab=send]"], send:["<b>送る</b> を押して、送る人を選びます", ".fsbox .btn"]}},
   {id:"book", n:"防災手帳を、印刷してみよう", no:"あとで", at:{menu:["<b>印刷する</b> を押します", ".mnrow[data-tab=export]"], export:["<b>防災手帳</b> を押して、PDFを作ります", "[data-act=pdf][data-kind=book]"]}}];
-const tour = {page:"", i:0, l:[], h:0, s:null, bak:"", dr:"", end:null};
+const tour = {page:"", i:0, l:[], h:0, s:null, bak:"", dr:"", end:null, now:false};
 const tourOn = () => !!tour.page, msOn = () => !!document.getElementById("mis"), msS = () => Object.assign({d:[], k:[], on:"", b:"", off:0}, S.ui.ms), msSet = o => { S.ui.ms = Object.assign(msS(), o); };
 const msDone = m => msS().d.includes(m.id) || !!(m.have && m.have()), msCnt = () => MISSION.filter(msDone).length, msNm = m => m.n.replace("、", "、<wbr>");
 /* 次のミッション。あとに回した物は、ほかが終わってから */
@@ -118,17 +118,22 @@ function msClear(m){
   msSet({d:[...new Set(msS().d.concat(m.id))], on:""}); save(); render(true); const nx = msNext();
   msCard(nx ? "クリア！" : "ぜんぶクリア！", nx ? msNm(m) : "アプリの使い方は、ばっちりです", nx);
 }
+/* 家族からもらったリンクのページ（KP）では出さない。「ホーム画面に追加すると、次からアイコンで開けます」を先に見てもらう。アイコンから開いた時に出る */
+function tourDue(p){ return !KP && !!TOUR[p] && !(S.ui.tour || {})[p] && !(msNow() && msNow().at[p]); }
 /* ntipTry（16f-name-tip.js）が、ほかの小さな画面がない時に呼ぶ。チュートリアルを出せた時は true */
 function tourStart(p){
-  if (tourOn() || msOn()) return true; if (!TOUR[p] || (S.ui.tour || {})[p] || (msNow() && msNow().at[p])) return false;
-  return !!TOUR[p]() && tourHello(p);   /* 一覧が空の時などは、出さない */
+  if (tourOn() || msOn()) return true; if (!tourDue(p)) return false;
+  const now = tour.now; tour.now = false; return !!TOUR[p]() && (now && p === "home" ? tourRun(p) : tourHello(p));   /* 一覧が空の時などは、出さない */
 }
-const T_HELLO = {home:["ようこそ！", "このアプリの使い方を、<br>かんたんに紹介します"], mono:["ここは、家に備えるモノの<br>ページです", "ボタンの使い方を、<br>かんたんに説明します"], koto:["ここは、家でやっておくコトの<br>ページです", "ボタンの使い方を、<br>かんたんに説明します"]};
+/* ホームは、種をまいた画面（07 の wzResPop）に同じ案内があるので、そこで「はじめる」を押した時は、すぐ始める（tour.now）。ここの案内が出るのは、前から使っている人や、「使い方」からもう一度見る時 */
+const T_HELLO = {home:["アプリの使い方を、<br>かんたんに紹介します", ""], mono:["ここは、家に備えるモノの<br>ページです", "ボタンの使い方を、<br>かんたんに説明します"], koto:["ここは、家でやっておくコトの<br>ページです", "ボタンの使い方を、<br>かんたんに説明します"]};
+/* 終わってすぐは、Safari の「消えることがある」の吹き出し（04b）を出さない（ホームのミッションの行にかぶるため）。次に開いた時に出る */
+const tourLater = p => { TIP_SEEN = true; S.ui.tour = Object.assign({}, S.ui.tour, {[p]:1}); save(); render(true); toast("「使い方」から、いつでも見られます"); };
 function tourHello(p){
   const [h, t] = T_HELLO[p], o = document.getElementById("toast"), e = document.createElement("div"); if (o) o.style.display = "none"; ntipHide(); e.id = "mis"; e.className = "hello"; e.setAttribute("role", "dialog"); e.setAttribute("aria-modal", "true"); e.setAttribute("aria-label", "使い方の案内");
-  e.innerHTML = `<div class="msbox" tabindex="-1"><h2>${h}</h2><p>${t}</p><button type="button" class="btn block msgo">はじめる</button><button type="button" class="mslater">あとで</button></div>`;
+  e.innerHTML = `<div class="msbox" tabindex="-1"><h2>${h}</h2>${t ? `<p>${t}</p>` : ""}<button type="button" class="btn block msgo">はじめる</button><button type="button" class="mslater">あとで</button></div>`;
   e.querySelector(".msgo").onclick = () => { msHide(); tourRun(p); };
-  e.querySelector(".mslater").onclick = () => { msHide(); S.ui.tour = Object.assign({}, S.ui.tour, {[p]:1}); save(); toast("「使い方」から、いつでも見られます"); };
+  e.querySelector(".mslater").onclick = () => { msHide(); tourLater(p); };
   document.body.appendChild(e); document.getElementById("app").inert = true; e.querySelector(".msbox").focus({preventScroll:true}); return true;
 }
 function tourRun(p){
@@ -170,7 +175,7 @@ function tourRect(s){ const a = s.at().getBoundingClientRect(), z = s.to && s.to
 const tourFixed = e => { while (e && getComputedStyle(e).position !== "fixed") e = e.parentElement; return !!e; };
 /* 終わり */
 function tourEnd(){
-  const p = tour.page, f = tour.end; if (!p) return; tourDrop(); tour.end = null; if (f){ closePops(); return f(); } S.ui.tab = p; closePops(); SH_Y = null; S.ui.tour = Object.assign({}, S.ui.tour, {[p]:1});
+  const p = tour.page, f = tour.end; if (!p) return; tourDrop(); tour.end = null; if (f){ closePops(); return f(); } S.ui.tab = p; closePops(); SH_Y = null; TIP_SEEN = true; S.ui.tour = Object.assign({}, S.ui.tour, {[p]:1});
   save(); render(true); WIN_TO(0, 0);
 }
 /* 場所を合わせてから、案内を出す。画面を動かす時と、例を入れる時は、それが見えてから出す */
