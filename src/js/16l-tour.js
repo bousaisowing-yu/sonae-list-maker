@@ -4,15 +4,17 @@
    ・最後まで見るか、「とばす」を押すと、S.ui.tour に印が付いて、もう出ない。途中でアプリを閉じた時は、次に開いた時に、最初から出る
    ・案内が出た時は、開くたびに出る短い案内（16f-name-tip.js）は出さない。次に開いた時から出る
    ・「使い方」の画面から、もう一度見られる（tourAgain）
-   1つの場面 = {at:明るくする所, t:文, go:そこを押すと、すること（ない時は「次へ」で進む）, sh:小さな画面の中} */
+   1つの場面 = {at:明るくする所, t:文, go:そこを押すと、すること（ない時は「次へ」で進む）, sh:小さな画面の中, stay:終わっても小さな画面を閉じない（そのまま「追加」の中を見てもらう）} */
 const tq = s => document.querySelector(s), tourOpen = id => ACT.toggle({dataset:{id}});
 const TOUR = {
-  koto: () => { const row = () => tq("#app .vpanel .kcard .kopen"); return [
+  koto: () => { const row = () => tq("#app .vpanel .kcard .kopen"), box = () => tq("#sheet .obox .obtn"); return [
     {at:row, t:"<b>名前</b>を押してみてください", go:() => { const id = row().dataset.id, k = id.slice(2), o = JSON.stringify(S.todo[k]); tourOpen(id); if (o === undefined) delete S.todo[k]; else S.todo[k] = JSON.parse(o); }},
     {sh:1, at:() => tq("#sheet .shbody .btn:not(.ghost)") || tq("#sheet .shbody"), t:() => tq("#sheet .shbody .btn:not(.ghost)") ? "することを見て、<b>ここから入力</b>します" : "ここに、<b>すること</b>が出ます"},
-    {sh:1, at:() => tq("#sheet .shft .seg") || tq("#sheet .shft"), t:"できたら、<b>完了</b>を押します"},
-    {at:() => tq("#app .vtabs .vt.ok"), t:"終わったコトは、<b>ここ</b>に移ります"},
-    {at:() => tq("#app .vpanel .lsec h3"), t:"いらないコトは<b>はずす</b>、<br>足したい時は<b>追加</b>を押します"}]; },
+    {sh:1, at:() => tq("#sheet .shft .seg") || tq("#sheet .shft"), t:"できたら、<b>完了</b>を押します。<br>「備え完了」に移ります"},
+    {at:() => tq("#app .vpanel .lsec h3 .cuth") || tq("#app .vpanel .lsec h3"), t:"いらないコトは、<b>はずす</b>で外せます"},
+    {at:() => tq("#app .vpanel .lsec h3 [data-id='k:+']"), t:"備えるコトは、<b>追加</b>の中にも<br>たくさんあります。押してみてください", go:() => tourOpen("k:+")},
+    {sh:1, at:box, t:"種類ごとに分かれています。<br><b>種類の名前</b>を押してみてください", go:() => { const b = box(); if (b.getAttribute("aria-expanded") !== "true") b.click(); }},
+    {sh:1, stay:1, at:() => tq("#sheet .obox .kcard .addb,#sheet .obox .kcard .wantb") || tq("#sheet .obox"), t:"わが家に必要なコトを見つけたら、<br><b>追加</b>を押します"}]; },
   mono: () => { const ok = () => tq("#app .vpanel .nrow .okb:not(.plus)") || tq("#app .vpanel .nrow .okb"); return [
     {at:() => tq("#app .mtabs"), t:"<b>置く場所</b>を、ここで選びます"},
     {at:() => { const e = ok(); return e && e.closest(".nrow").querySelector(".lnm"); }, t:"名前を押すと、<b>説明</b>が見られます"},
@@ -38,15 +40,16 @@ function tourStart(p){
 }
 function tourNext(){
   const s = tour.l[tour.i], n = tour.l[tour.i + 1]; if (!s) return;
-  if (!n) return tourEnd();
+  if (!n) return tourEnd(s.stay === 1);
   if (s.go) s.go(); else if (s.sh && !n.sh) sheetClose();
   tour.i++; tourShow();
 }
 /* 片づけるだけ。印は付けないので、次に開いた時に、また出る */
 function tourDrop(){ const e = document.getElementById("tour"); if (e) e.remove(); clearTimeout(tour.h); tour.page = ""; document.getElementById("app").inert = false; }
-function tourEnd(){
+function tourEnd(stay){
   const p = tour.page; if (!p) return; tourDrop();
-  S.ui.tour = Object.assign({}, S.ui.tour, {[p]:1}); if (sheetId()) sheetClose(); save(); WIN_TO(0, 0);
+  S.ui.tour = Object.assign({}, S.ui.tour, {[p]:1}); save(); if (stay === true) return;
+  if (sheetId()) sheetClose(); WIN_TO(0, 0);
 }
 function tourShow(){
   const s = tour.l[tour.i], e = document.getElementById("tour"), at = s.at(); if (!at) return tourEnd();
