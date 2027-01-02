@@ -9,10 +9,10 @@
    ・最後まで見るか、「とばす」を押すと、S.ui.tour に印が付いて、もう出ない。途中でアプリを閉じた時は、次に開いた時に、最初から出る
    ・案内が出た時は、開くたびに出る短い案内（16f-name-tip.js）は出さない。次に開いた時から出る
    ・「使い方」の画面から、もう一度見られる（tourAgain）
-   1つの場面 = {at:明るくする所, t:文, tap:1 ならそこを押して進む（ない時は「次へ」）, eg:案内を出す前に、例を入れる, sh:小さな画面の中}。at が見つからない場面は、とばす */
+   1つの場面 = {at:明るくする所, t:文, tap:1 ならそこを押して進む（ない時は「次へ」）, eg:案内を出す前に、例を入れる, pre:場所を探す前に、画面を整える, sh:小さな画面の中}。at が見つからない場面は、とばす */
 const T_SEE = 900, T_TOAST = 1700, T_IN = 300;   /* 変化を見せる時間（下に知らせが出る時は長く）、案内が出る時間 */
 const tq = s => document.querySelector(s), T_CLOSE = () => tq("#sheet .shft .btn.ghost:last-child");
-const T_END = `いらないモノは、あとで<b>はずせます</b>。<br>練習で入れた物は、元に戻ります`;
+const T_END = w => `わが家に必要な${w}を<b>追加</b>します。<br>練習で押した分は、元に戻ります`;
 const TOUR = {
   koto: () => tq("#app .vpanel .kcard .kopen") && [
     {at:() => tq("#app .vpanel .kcard .kopen"), tap:1, t:"<b>名前</b>を押してみてください"},
@@ -23,26 +23,30 @@ const TOUR = {
     {at:() => tq("#app .vtabs .vt.ok"), t:"できたコトは、<br><b>ここ</b>に移りました"},
     {at:() => tq("#app .vpanel .lsec h3 [data-id='k:+']"), tap:1, t:"備えるコトは、ほかにもたくさん<br>あります。<b>追加</b>を押してみてください"},
     {sh:1, at:() => tq("#sheet .obox .obtn[aria-expanded=false]"), tap:1, t:"<b>種類の名前</b>を押すと、開きます"},
-    {sh:1, at:() => tq("#sheet .obox .wantb"), t:"わが家に必要なコトを<b>追加</b>します。<br>練習で押した分は、元に戻ります"}],
+    {sh:1, at:() => tq("#sheet .obox .wantb"), t:T_END("コト")}],
   mono: () => {
     /* 聞かれることが少ない物で見せる（飲料水なら、数と期限の2つ） */
     const all = monoRowsAll(), l = [...document.querySelectorAll("#app .vpanel .nrow .okb:not(.plus)")].map(e => all.find(x => x.key === e.dataset.k)).filter(r => r && !r.custom), r = l.find(x => !stockKind(x) && hasQ(x) && hasExp(x)) || l.find(x => askSteps(x).length > 1) || l[0]; if (!r) return null;
     const k = r.key, pl = r.pl, fid = cutWho(), W = {n:"品名", q:"数", exp:"期限", kcal:"カロリー", ml:"作れる量"}, L = askSteps(r), V = {n:STOCK_EX[r.m.id] || shortName(r.name), q:"6", exp:new Date().getFullYear() + 2 + "-04", kcal:"300", ml:"200"};
-    const row = () => { const e = tq(`#app .vpanel .okb[data-k="${k}"]`); return e && e.closest(".nrow"); };
+    const row = () => { const e = tq(`#app .vpanel .okb[data-k="${k}"]`) || tq(`#app .vpanel [data-id="k|${k}"]`); return e && (e.closest(".nrow") || e); };
+    /* 期限が近くなった時の見え方。今入れた分の期限を、10日後に変えて見せる（本物の知らせが、そのまま出る） */
+    const near = () => { const x = rowItems(r).slice(-1)[0], d = new Date(); d.setDate(d.getDate() + 10); if (x) x.exp = [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, "0")).join("-"); render(true); };
     const add = () => [...document.querySelectorAll("#app .vpanel .lsec h3 [data-act=toggle].addb")].find(e => monoCand(pl, fid).some(x => inBlock(x, e.dataset.id.slice(2).split("@")[0], pl)));
     const put = f => { if (stockKind(r)) (ITEM_DRAFT[k] = ITEM_DRAFT[k] || {})[f] = V[f]; else (S.mono[k] = S.mono[k] || {})[f === "q" ? "qty" : f] = V[f]; render(true); };
     return [
-    {at:() => tq("#app .mtabs"), t:"<b>置く場所</b>を、ここで選びます"},
-    {at:row, t:"まず、<b>何がいるか</b>を見ます。<br>名前を押すと、説明が出ます"},
+    {at:() => tq("#app .mtabs"), t:"備えるモノは、<br><b>3つ</b>に分かれています"},
     {at:() => tq(`#app .vpanel .okb[data-k="${k}"]`), tap:1, t:"家に用意できたら、<b>○</b>です。<br>今は練習で、押してみてください"}]
     .concat(L.map((f, i) => ({sh:1, eg:() => put(f), tap:1, at:() => tq("#sheet .shft .btn:not(.ghost)"), t:`<b>${W[f]}</b>を入れて、<b>${i === L.length - 1 ? "備えた" : "次へ"}</b>を押します`})))
     .concat(!(stockKind(r) && LIST_IDS.has(r.m.id)) ? [] : [
     {sh:1, at:T_CLOSE, tap:1, t:"登録できました。<br><b>閉じる</b>を押します"},   /* 缶詰などは、続けて入れられるように、小さな画面が開いたまま */
     ]).concat([
-    {at:row, t:"備えた数が出ました。<br>買い足した時は、<b>＋</b>を押します"},
+    ]).concat(!L.includes("exp") ? [{at:row, t:"備えた数が出ました。<br>買い足した時は、<b>＋</b>を押します"}] : [
+    {at:() => tq("#app .vtabs .vt.ok"), tap:1, t:"備えた数が出ました。<b>期限</b>は、<br><b>「備え完了」</b>で見られます"},
+    {pre:() => { if (S.ui.mfold && Object.keys(S.ui.mfold).length){ S.ui.mfold = {}; render(true); } }, at:row, t:"入れた<b>期限</b>は、右に出ます"},
+    {pre:near, at:() => tq("#app .need .expln"), t:`期限の<b>${(EXP_WHEN.find(x => x[0] === String(S.expFrom)) || EXP_WHEN[2])[1]}</b>になると、<br>ここと、<b>ホーム</b>の一番上に出ます`},
+    {at:() => tq("#app .vtabs .vt:not(.ok)"), tap:1, t:"<b>「これから備える」</b>に戻ります"}]).concat([
     {at:add, tap:1, t:"ほかのモノは、<b>追加</b>の中に<br>あります。押してみてください"},
-    {sh:1, at:() => tq("#sheet .addl .wantb"), tap:1, t:"わが家に必要なモノの<br><b>追加</b>を押します"},
-    {sh:1, at:() => tq("#sheet .addl .wantb.on"), t:T_END}]); }
+    {sh:1, at:() => tq("#sheet .addl .wantb"), t:T_END("モノ")}]); }
 };
 const tour = {page:"", i:0, l:[], h:0, s:null, bak:"", dr:""};
 const tourDue = p => !!TOUR[p] && !(S.ui.tour || {})[p];
@@ -87,10 +91,11 @@ function tourEnd(stay){
 }
 /* 場所を合わせてから、案内を出す。画面を動かす時と、例を入れる時は、それが見えてから出す */
 function tourShow(){
-  const s = tour.l[tour.i], at = s && s.at(); if (!at){ if (tour.i >= tour.l.length - 1) return tourEnd(true); tour.i++; return tourShow(); }
-  let w = 30; const calm = matchMedia("(prefers-reduced-motion:reduce)").matches;
-  if (s.sh){ const b = at.closest(".shbody"), r = at.getBoundingClientRect(), v = b && b.getBoundingClientRect(); if (b && (r.top < v.top || r.bottom > v.bottom)){ at.scrollIntoView({block:at.offsetHeight > b.clientHeight ? "start" : "center", behavior:calm ? "auto" : "smooth"}); w = 550; } }
-  else { const r = at.getBoundingClientRect(), y = innerHeight * .36 - r.height / 2; if (r.top < barBottom() + 60 || r.bottom > innerHeight * .68){ WIN_TO({left:0, top:Math.max(0, scrollY + r.top - y), behavior:calm ? "auto" : "smooth"}); w = 650; } }
+  const s = tour.l[tour.i]; let w = 30; if (s && s.pre){ s.pre(); w = 900; }
+  const at = s && s.at(); if (!at){ if (tour.i >= tour.l.length - 1) return tourEnd(true); tour.i++; return tourShow(); }
+  const calm = matchMedia("(prefers-reduced-motion:reduce)").matches;
+  if (s.sh){ const b = at.closest(".shbody"), r = at.getBoundingClientRect(), v = b && b.getBoundingClientRect(); if (b && (r.top < v.top || r.bottom > v.bottom)){ at.scrollIntoView({block:at.offsetHeight > b.clientHeight ? "start" : "center", behavior:calm ? "auto" : "smooth"}); w = Math.max(w, 550); } }
+  else { const r = at.getBoundingClientRect(), y = innerHeight * .36 - r.height / 2; if (r.top < barBottom() + 60 || r.bottom > innerHeight * .68){ WIN_TO({left:0, top:Math.max(0, scrollY + r.top - y), behavior:calm ? "auto" : "smooth"}); w = Math.max(w, 650); } }
   if (s.eg){ s.eg(); w = Math.max(w, 700); }
   tourWait(w, tourIn);
 }
