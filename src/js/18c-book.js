@@ -140,7 +140,6 @@ function bkCover(stage){
   const p = document.createElement("div"); p.className = "pdfpage bk bk-cover";
   p.innerHTML = `<img class="sky" src="${DT_ART.top}" alt=""><img class="ring" src="${DT_ART.logo}" alt="">
     <h1>防災手帳</h1><div class="bk-sub">${APP_NAME}</div>
-    <div class="bk-faces">${S.family.map((f, i) => `<div>${whoPic(f, i)}<span>${esc(famName(f, i))}</span></div>`).join("")}</div>
     <div class="bk-toc"></div>
     <div class="bk-date"><span>${stamp()} 作成</span><span>見直した日<i></i></span></div><div class="bk-priv">家族の電話番号や持病・薬が入っています。<br>他の人に渡す前に、載せてよいか確認してください。</div>
     <div class="bk-org">${ORG}</div><img class="land" src="${fpSrc("scene")}" alt=""><img class="lfl" src="${fpSrc("l")}" alt=""><img class="lfr" src="${fpSrc("r")}" alt="">`;
