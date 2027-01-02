@@ -1,6 +1,7 @@
 /* ===== チュートリアル（最初に、ボタンの使い方を教える）と、ミッション（わが家の分を、本当に入れる） ===== */
 /* この2つは、別の物（2027-01-02に本人が決めた）。
    【チュートリアル】ホーム（最初の質問のあと）・備えるコト・備えるモノを、初めて開いた時に1回だけ、順番に教える。ほかの画面には出さない（2027-01-02に本人が決めた）
+   ・急に始めない。始まる前に、何のページかを伝える案内を1枚出す（tourHello。本人「急に始まるから、なんか説明が欲しい」）。「あとで」を押したら、もう出さず、「使い方」から見られると伝える
    ・1つの場面に、明るい所を1つと、短い文を1つだけ
    ・教えるのは、そのページでできる操作とボタンだけ。数や期限を実際に入れること、期限がどこに出るかは、ミッションでやる（2027-01-02に本人が決めた）
    ・「追加」と「はずす」は、押して、その画面を開いた所で説明する（本人「そのまま説明したらいい」）。見終わったら、案内のボタンが、本物の「閉じる」「終わる」を押す（go, nx）。続きの場面（c:1）は、数に入れない
@@ -120,6 +121,17 @@ function msClear(m){
 /* ntipTry（16f-name-tip.js）が、ほかの小さな画面がない時に呼ぶ。チュートリアルを出せた時は true */
 function tourStart(p){
   if (tourOn() || msOn()) return true; if (!TOUR[p] || (S.ui.tour || {})[p] || (msNow() && msNow().at[p])) return false;
+  return !!TOUR[p]() && tourHello(p);   /* 一覧が空の時などは、出さない */
+}
+const T_HELLO = {home:["ようこそ！", "このアプリの使い方を、<br>かんたんに紹介します"], mono:["ここは、家に備えるモノの<br>ページです", "ボタンの使い方を、<br>かんたんに説明します"], koto:["ここは、家でやっておくコトの<br>ページです", "ボタンの使い方を、<br>かんたんに説明します"]};
+function tourHello(p){
+  const [h, t] = T_HELLO[p], o = document.getElementById("toast"), e = document.createElement("div"); if (o) o.style.display = "none"; ntipHide(); e.id = "mis"; e.className = "hello"; e.setAttribute("role", "dialog"); e.setAttribute("aria-modal", "true"); e.setAttribute("aria-label", "使い方の案内");
+  e.innerHTML = `<div class="msbox" tabindex="-1"><h2>${h}</h2><p>${t}</p><button type="button" class="btn block msgo">はじめる</button><button type="button" class="mslater">あとで</button></div>`;
+  e.querySelector(".msgo").onclick = () => { msHide(); tourRun(p); };
+  e.querySelector(".mslater").onclick = () => { msHide(); S.ui.tour = Object.assign({}, S.ui.tour, {[p]:1}); save(); toast("「使い方」から、いつでも見られます"); };
+  document.body.appendChild(e); document.getElementById("app").inert = true; e.querySelector(".msbox").focus({preventScroll:true}); return true;
+}
+function tourRun(p){
   return tourGo(p, () => { const k = p === "mono" ? "mdone" : "kdone";
     if (S.ui.cut || S.ui[k] || (p === "mono" && (S.ui.mtab || "s") !== "s")){ S.ui.cut = null; S.ui[k] = false; if (p === "mono") S.ui.mtab = "s"; render(true); }
     return TOUR[p](); });
@@ -195,7 +207,7 @@ function tourPut(){
 }
 ["resize", "orientationchange"].forEach(n => window.addEventListener(n, () => { if (tourOn()) setTimeout(tourPut, 60); }));
 ["touchmove", "wheel"].forEach(n => document.addEventListener(n, e => { if (tourOn() && e.cancelable && !(e.touches && e.touches.length > 1)) e.preventDefault(); }, {passive:false}));
-document.addEventListener("keydown", e => { if (e.key === "Escape" && (tourOn() || msOn())){ e.stopImmediatePropagation(); if (tourOn()) tourEnd(); else msHide(); } }, true);
+document.addEventListener("keydown", e => { if (e.key === "Escape" && (tourOn() || msOn())){ e.stopImmediatePropagation(); if (tourOn()) tourEnd(); else (tq("#mis .mslater") || {click:msHide}).click(); } }, true);
 Object.assign(ACT, {
   msGo: t => { const m = MISSION.find(x => x.id === t.dataset.id), p = Object.keys(m.at)[0]; msSet({on:m.id, off:0, b:m.id === "data" ? msSig() : ""}); go(p); msTop(); },
   msStop: () => { msSet({on:""}); save(); render(true); toast("ミッションは、ホームにあります"); },
