@@ -4,7 +4,6 @@
 #tour:not(.on) .thole,#tour:not(.on) .tbox{transition-duration:.16s}#tour.on .thole,#tour.on .tbox{opacity:1}#tour:not(.on) .tbox,#tour:not(.on) .thole{pointer-events:none}#tour.hit .thole{background:rgba(255,213,74,.5)}
 /* 案内の間は、「消えることがある」の吹き出しを隠す */
 body:has(#tour) .svtip{visibility:hidden}
-#tour.lt .thole{box-shadow:0 0 0 200vmax rgba(20,50,30,.3)}
 .thole.rd{border-radius:50%}.thole.tap{cursor:pointer}
 #tour.on .thole.tap::after{content:"";position:absolute;inset:-3px;border:3px solid #FFD54A;border-radius:inherit;animation:tpulse 1.3s ease-out infinite}
 @keyframes tpulse{from{opacity:1;inset:-3px}to{opacity:0;inset:-15px}}
