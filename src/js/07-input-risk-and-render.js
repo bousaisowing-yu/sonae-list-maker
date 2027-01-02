@@ -150,10 +150,13 @@ const SOW_MV = (window.OTAMESHI || window.KPAGE ? "../" : "") + "{{sow}}"; let s
 function sowLoad(){ if (!sowMv) sowMv = fetch(SOW_MV).then(r => r.ok ? r.blob() : Promise.reject(r.status)).then(b => URL.createObjectURL(b)).catch(() => { sowMv = null; return ""; }); return sowMv; }
 const SOW_HAND = {p0:"{{img:sow/te.webp}}", q0:"{{img:sow/ka.webp}}", s0:"{{img:sow/s0.webp}}", t0:"{{img:sow/t0.webp}}", t1:"{{img:sow/t1.webp}}"}; SOW_HAND.p1 = SOW_HAND.f0 = SOW_HAND.f1 = SOW_HAND.p0; SOW_HAND.q1 = SOW_HAND.q0; const SOW_ORDER = ["p0", "p1", "q0", "q1", "s0", "t0", "t1", "f0", "f1"];   // この順に重ねる
 function sowSvg(){ return `<div class="sow sow4" aria-hidden="true"><div class="sw4-cam">${SOW_ORDER.map(k => `<img class="sw6 sw6-${k}" src="data:image/webp;base64,${SOW_HAND[k]}" alt="" draggable="false">`).join("")}</div><img class="sw4-end" src="${SEED_ART[0]}" alt="" draggable="false"></div>`; }
+/* 種をまく間は、絵を画面のまん中に置く（2027-01-02、本人「防災の種を蒔くときは画面の中央がいい」）。窓のまん中までの差を --sy に入れ、終わったら 05-questions.css の sowup で上へ動かす */
+function sowMid(){ const p = document.querySelector(".sowpop"), i = p && p.querySelector(".sowimg"); if (i) i.style.setProperty("--sy", Math.round(p.offsetHeight / 2 - i.offsetTop - i.offsetHeight / 2) + "px"); }
+window.addEventListener("resize", sowMid);
 function sowStart(){
   if (S.sowDone) return;
   if (!document.getElementById("splash")) sowLoad();
-  const p = document.querySelector(".sowpop:not(.go)"); if (!p || p.dataset.wait) return; p.dataset.wait = "1";
+  const p = document.querySelector(".sowpop:not(.go)"); if (!p || p.dataset.wait) return; p.dataset.wait = "1"; sowMid();
   const still = matchMedia("(prefers-reduced-motion:reduce)").matches, late = ms => new Promise(r => setTimeout(() => r(""), ms));
   const go = () => {
     if (document.getElementById("splash")) return setTimeout(go, 200);
