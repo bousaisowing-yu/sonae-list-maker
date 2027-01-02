@@ -79,6 +79,7 @@
 | 印刷する画面（紙の名前の一覧）。押すと重なる小さな画面が出る。紙ごとの短い説明は `PRN_ABOUT` | `src/js/18-save-and-export.js` の `screenExport`、切り取りカードは `blocksCards`、`src/js/19-pdf.js` の `prnAsk`、`src/css/15-print.css` |
 | PDF | `src/js/19-pdf.js` |
 | 防災手帳のPDF（2ページ目は「災害の時に、まず見る」。のせる物は、消防庁や市の防災手帳の記入欄をもとにした） | `src/js/18c-book.js`、`src/css/20-book.css` |
+| 備えるモノリスト・本人情報シート・現状まとめのPDF（部品と見た目は、防災手帳と同じ） | `src/js/18d-papers.js`、`src/css/21-papers.css` |
 
 `src/js` は、全部で1つのプログラムです。ファイルをまたいで同じ名前を使っているので、番号の順番は変えません。
 

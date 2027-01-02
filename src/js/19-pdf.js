@@ -4,17 +4,6 @@ async function ensureLibs(){
   if (!window.html2canvas) await loadScript(TOP + "lib/html2canvas.min.js");
   if (!window.jspdf) await loadScript(TOP + "lib/jspdf.umd.min.js");
 }
-const pP = p => `<span class="pp-p ${PRI_CLS[p]}">${PRI[p]}</span>`;
-const sub = (t) => `<div class="pp-small">${esc(t)}</div>`;
-const kvBoxAll = rows => `<div class="pp-box"><div class="pp-kv">${rows.map(([k, v]) => `<b>${esc(k)}</b><span>${v === "" || v == null ? "—" : esc(v)}</span>`).join("")}</div></div>`;
-const kvBox = kvBoxAll;
-const tr = (cols, cells, th) => `<div class="pp-tr ${th ? "th" : ""}" style="grid-template-columns:${cols}">${cells.map(c => `<div>${c}</div>`).join("")}</div>`;
-function tbl(cols, head, rows, size){
-  const out = []; size = size || 5;
-  for (let i = 0; i < Math.max(rows.length, 1); i += size)
-    out.push(`<div class="pp-tbl">${tr(cols, head, true)}${rows.slice(i, i + size).map(r => tr(cols, r)).join("") || tr(cols, ["（まだありません）"].concat(head.slice(1).map(() => "")))}</div>`);
-  return out;
-}
 function withH(title, blocks){
   if (!blocks.length) blocks = ['<div></div>'];
   const b = blocks.slice(); b[0] = `<div class="pp-sec"><div class="pp-h2">${esc(title)}</div>${b[0]}</div>`; return b;
@@ -29,17 +18,9 @@ const hazText = l => { const g = f => HAZ.filter(([k]) => f(l[k])).map(h => h[1]
   return [y && "危険あり：" + y, u && "分からない：" + u, e && "まだ確認していない：" + e, !y && n && "色なし：" + n].filter(Boolean).join("／"); };
 const redText = r => { const reds = (r.red || []).filter(x => x !== "none"); return reds.length ? reds.map(x => RED_L[x]).join("、") : (r.red || []).includes("none") ? "見た範囲では、なし" : NOTYET; };
 const safeText = r => r.kind === "path" ? ({yes:"通れそう", no:"通れなくなりそう", unk:"分からない"}[r.pass] || NOTYET) : ({many:"多い", few:"少ない", unk:"分からない"}[r.safe] || NOTYET);
-const hazYesList = l => HAZ.filter(([k]) => l[k] === "yes").map(h => h[1]).join("、");
-const riskRows = () => allPlaces().map(p => { const l = landOf(p.id); return [esc(p.label), esc(hazText(l)), esc((SHINDO_L[l.shindo || ""] || "未確認") + (l.nankai ? "／南海トラフ：" + SHINDO_L[l.nankai] : "")), esc(TERRAIN_L[l.terrain || ""] || "未確認"), esc((l.probNum && String(l.probNum).trim()) ? String(l.probNum).trim().replace(/%|％$/, "") + "%" : (PROB_L[l.prob || ""] || "未確認"))]; });
-const RISK_HEAD = ["場所","ハザードマップ","想定震度","土地","30年以内の確率"];
-const evacPdf = () => { const rows = []; allPlaces().forEach(p => EVAC_KINDS.forEach(([k, n]) => { const e = ((S.evac || {})[p.id] || {})[k] || {}; if (e.a || e.b) rows.push([p.label + "：" + (k === "tsunami" ? "津波から逃げる場所" : n + "の時"), [e.a, e.b].filter(Boolean).join(" ／ ")]); })); return rows.length ? withH("避難場所（第一／第二）", [kvBox(rows)]) : []; };
-const worstBlocks = (title, only) => WORST.filter(([k]) => !only || S.worst[k].length).flatMap(([k, n]) => withH(`${title}：${n}`, S.worst[k].length ? S.worst[k].map(x => pText(`<b>いつ：${esc(x.when || "（未入力）")}</b><br>だれがどこにいる時：${esc(x.text || "（未入力）")}${S.family.map((f, j) => `<br>${esc(famName(f, j))}：${esc((x.acts || {})[f.id] || "—")}`).join("")}`)) : [pText("まだ入力されていません")]));
-const careText = () => CARES_PICK.filter(([k]) => S.care[k]).map(c => c[1]).join("、");
 const careOf = f => CARES_PICK.filter(([k]) => (f.cares || {})[k]).map(c => c[1]).join("、");
 const PET_KIND = {dog:"犬", cat:"猫", other:"その他"};
 const petRows = pt => [["種類", PET_KIND[pt.kind] || ""],["性別・不妊去勢", [pt.sex === "m" ? "オス" : pt.sex === "f" ? "メス" : "", pt.neuter === "yes" ? "不妊・去勢：実施" : pt.neuter === "no" ? "不妊・去勢：未実施" : ""].filter(Boolean).join("　")],["生年月日・体重", [(/^(\d{4})-(\d{2})-(\d{2})$/.test(pt.birth || "") ? pt.birth.replace(/^(\d{4})-(\d{2})-(\d{2})$/, (_, y, m, d) => y + "年" + Number(m) + "月" + Number(d) + "日") : /^(\d{4})-(\d{2})$/.test(pt.birth || "") ? pt.birth.replace(/^(\d{4})-(\d{2})$/, (_, y, m) => y + "年" + Number(m) + "月") : pt.birth), pt.weight].filter(Boolean).join("　")],["マイクロチップ", pt.chip === "yes" ? "あり　" + (pt.chipNo || "") : pt.chip === "no" ? "なし" : ""],["鑑札の番号（犬）", pt.kind === "dog" ? pt.tag : ""],["ワクチン", [pt.vac, pt.vacDate ? "（" + pt.vacDate + "）" : ""].join("")],["持病・薬・アレルギー", [pt.illness, pt.meds, pt.allergy].filter(Boolean).join(" ／ ")],["かかりつけの動物病院", [pt.hosp, pt.htel].filter(Boolean).join("　")],["性格・特徴", pt.note]];
-const petBlocks = () => S.pets.map((pt, i) => `<div class="pp-card"><div class="pp-ct">${esc(pt.name || "ペット " + (i + 1))}</div><div class="pp-kv2">${petRows(pt).map(([k, v]) => `<div><b>${esc(k)}</b><span>${v === "" || v == null ? "—" : esc(v)}</span></div>`).join("")}</div></div>`);
-const pText = (t) => `<div class="pp-box">${t}</div>`;
 
 /* ===== 防災手帳用：2列の部品 ===== */
 const shortYm = e => String(e || "").replace(EXP_RE, (_, y, m, d) => y + "." + Number(m) + (d ? "." + Number(d) : ""));
@@ -50,66 +31,7 @@ const pCell = (title, lines) => `<div class="pp-cell"><b>${esc(title)}</b>${(lin
 const pGrid = cells => `<div class="pp-2c">${cells.join("")}</div>`;
 /* 2つずつ（1行ずつ）に分けると、長くなった時も、行ごとに次のページへ送れる */
 const pChunks = (arr, n) => { const o = []; for (let i = 0; i < arr.length; i += n) o.push(arr.slice(i, i + n)); return o.length ? o : [[]]; };
-/* ===== 備えるモノリスト（準備や買い物の時に、チェックする紙） ===== */
-const mlBox = on => `<i class="ml-ck">${on ? "✓" : ""}</i>`;
-function mlItem(e){
-  const r = e.r, m = r.m || {}, st = rowSt(r), name = e.item && e.name !== shortName(r.name) ? r.name + "：" + e.name : e.name;
-  /* メモ。持ち歩く物は、人ごとに書ける */
-  const ml = t => t ? `<span class="ml-memo">メモ：${esc(t)}</span>` : "", me = e.item ? "" : memoOf(r, "");
-  if (e.grp) return `<div class="ml-it"><span class="ml-nm">${esc(name)}${ml(me)}</span></div>`;
-  /* 持ち歩く物は、人ごとにチェックする */
-  if (byWho(r) && !e.item) return `<div class="ml-it"><span class="ml-nm">${esc(name)}<span class="ml-who">${whoIds(r).map(id => `<span>${mlBox(whoHave(st, id))}${esc((r.elig.find(x => x[0] === id) || [])[1] || "")}${memoOf(r, id) ? "（" + esc(memoOf(r, id)) + "）" : ""}</span>`).join("")}</span>${ml(me)}</span></div>`;
-  const have = e.item ? !!(rowItems(r)[e.idx] || {}).have : rowHave(r);
-  const tgt = !e.item && !e.qty && r.pl !== "d" && (m.q || QTY_IDS.has(m.id)) ? monoQty(m, r.pl) : "";
-  const q = [e.qty || (tgt ? "目安 " + tgt + (m.unit || "") + (isMilk(m.id) ? "（粉ミルクと液体ミルクを合わせて）" : "") : ""), e.exp ? "期限 " + shortYm(e.exp) : ""].filter(Boolean).join("　");
-  return `<div class="ml-it">${mlBox(have)}<span class="ml-nm">${esc(name)}${ml(me)}</span>${q ? `<span class="ml-q">${esc(q)}</span>` : ""}</div>`;
-}
-/* hidden data-ml の所は、ページの一番上に来た時だけ見せる（paginate で外す）。どこの続きか、分かるように */
-function blocksMono(){
-  const B = [], known = CATS.map(c => c[0]);
-  B.push(`<div class="ml-top">${stamp()} 作成　／　そろえたら、□にチェックを入れます。</div>`);
-  PLACES.forEach(([pl, n]) => {
-    const ents = monoListEntries(activeRows().filter(r => r.pl === pl), "", true).filter(e => !e.grp || memoOf(e.r, ""));
-    const bl = CATS.concat([["", "その他"]]).flatMap(([ck, cn]) => {
-      const es = ents.filter(e => ck ? e.r.cat === ck : !known.includes(e.r.cat));
-      return es.length ? pChunks(es, 6).map((ch, i) => `<div class="pp-cat${i ? " ml-cont" : ""}"><div class="pp-catt"${i ? " hidden data-ml" : ""}><span hidden data-ml>${esc(n)}：</span>${esc(cn)}${i ? "（つづき）" : ""}</div><div class="ml-2c">${ch.map(mlItem).join("")}</div></div>`) : []; });
-    const memo = [["置き場所", pl === "b" ? S.stash.bag : ""], ["見直す時期", pl === "d" ? "" : S.stash["rv" + pl]]].filter(x => (x[1] || "").trim()).map(x => x[0] + "：" + x[1].trim()).join("　／　");
-    if (memo) bl.unshift(`<div class="ml-top">${esc(memo)}</div>`);
-    if (bl.length) bl[0] = bl[0].replace("<span hidden data-ml>" + esc(n) + "：</span>", "");
-    B.push(...withH(n + (pl === "s" ? `（${Number(S.days) || 3}日分）` : ""), bl.length ? bl : [pText("まだ選んだ物がありません")]));
-  });
-  return B;
-}
 const PB = "__PB__";
-function blocksSummary(){
-  const B = [];
-  B.push(...withH("1 家族", tbl("1.3fr 1fr 2fr", ["名前","年代","配慮が必要なこと"], S.family.map((f, i) => [esc(famName(f, i)), esc((f.ageSet === false ? "" : AGE_SHORT[f.age]) || ""), esc(careOf(f)) || "—"]))));
-  if (S.pets.length) B.push(...withH("ペット", petBlocks()));
-  B.push(kvBox([["住まい", (HOUSING_L[S.housing] || "") + (S.housing.endsWith("mansion") && S.housingTotal ? `（${S.housingTotal}階建ての${S.housingFloor || "？"}階）` : "")],["備蓄の日数", (Number(S.days) || 3) + "日分"]]));
-  const sm = bldgSummary();
-  B.push(...withH("自宅の建物の情報", [pText(`<b>確認できていること</b><br>${sm.ok.map(esc).join("<br>") || "—"}<br><b>確認できていないこと</b><br>${sm.gap.map(esc).join("<br>") || "—"}<br>${sub("建物が安全かどうかは、このアプリでは判断していません。")}`)]));
-  B.push(...withH("2 災害のリスク", tbl("1fr 1.6fr 1fr 1.1fr 1.1fr", RISK_HEAD, riskRows(), 4)));
-  B.push(...withH("部屋ごとの安全", tbl("1.1fr 1.5fr 1.5fr 1.5fr", ["部屋","レッドゾーン","安全な場所","備える物"], S.rooms.map(r => [esc(roomTitle(r)), esc(redText(r)), esc(safeText(r)), esc(roomThingItems(r).map(o => o.t.replace(roomTitle(r) + "の", "").replace(roomTitle(r) + "：", "").replace("が倒れる危険に備える","").replace("が落ちる危険に備える","").replace("が動く危険に備える","").replace("が割れて飛ぶ危険に備える","")).join(" / ") || "—")]), 4)));
-  B.push(...worstBlocks("3 最悪の状況"));
-  B.push(...withH("集合場所（地震の時、家族で集まる）", [kvBox([["第一／第二", [S.meet.quake.a, S.meet.quake.b].filter(Boolean).join(" ／ ")]])]));
-  { const kr = kmPdf(); if (kr.length) B.push(...withH("家族で決めたこと", [kvBox(kr.map(([t, ls]) => [t, ls.join(" ／ ")]))])); }
-  B.push(...evacPdf());
-  const ks = kotoStats();
-  B.push(...withH("4 備えるコト", [pText(`全体 ${ks.d} / ${ks.n} 件が完了。<br>${ks.per.map(([nm, d, n]) => `${esc(nm)} ${d}/${n}`).join(" ／ ")}`)]));
-  const kcell = it => esc(it.t) + (it.id === "s-read" && calmOld() ? `<div class="pp-small">自分が落ち着ける方法：${nl(calmOld())}</div>` : noteOf(it) ? (noteLines(it).length ? `<div class="pp-small">${noteLines(it).map(nl).join("<br>")}</div>` : "") : S.todo[it.id] && S.todo[it.id].memo ? `<div class="pp-small">メモ：${esc(S.todo[it.id].memo)}</div>` : "");
-  { const dc = kotoDecide(); if (dc.length) B.push(...withH("普段から備えておくコト", tbl("44px 1fr 70px", ["優先度","項目","進み具合"], dc.map(it => [pP(kPri(it)), kcell(it), esc(ST[kSt(it)])]), 5))); }
-  kotoByPhase().filter(x => x.items.length).forEach(({ph, items}) => {
-    B.push(...withH(`${phName(ph)}`, tbl("44px 1fr 70px", ["優先度","項目","進み具合"], items.map(it => [pP(kPri(it)), kcell(it), esc(ST[kSt(it)])]), 5)));
-  });
-  kotoByCare().forEach(g => B.push(...withH(`配慮が必要な方向けの備え：${g.name}`, tbl("44px 1fr 70px", ["優先度","項目","進み具合"], g.items.map(it => [pP(kPri(it)), kcell(it), esc(ST[kSt(it)])]), 5))));
-  const ms = monoStats();
-  B.push(...withH("5 備えるモノ", [pText(`全体 ${ms.d} / ${ms.n} 件を備えた（必要な物のうち）。<br>${PLACES.map(([k, n]) => { const s = monoStats(k); return `${esc(n)} ${s.d}/${s.n}`; }).join(" ／ ")}`)]));
-  PLACES.forEach(([k, n]) => {
-    const rows = activeRows().filter(r => r.pl === k).sort((a, b) => PRI_ORDER[rowPri(a)] - PRI_ORDER[rowPri(b)]);
-    B.push(...withH(n, tbl("44px 1fr 54px 80px", ["優先度","品物","用意","数量・期限"], rows.map(r => [pP(rowPri(r)), esc(r.who ? r.name + "（" + r.who + "）" : r.name), rowHave(r) ? "できた" : "まだ", esc([stockSum(r).sum ? fmtN(stockSum(r).sum) + unitOf(r) : rowSt(r).qty ? rowSt(r).qty + (r.m.unit || "") : "", rowExp(r)].filter(Boolean).join(" ／ ") || "—")]), 7)));
-  });
-  return B;
-}
 /* ===== 切り取りカード：切り取って、子どもに持たせる・家族に渡す =====
    one を渡すと、その人の分だけ（だれでも持つ、連絡先・逃げる場所・171の3枚と、その人のカード） */
 function blocksCards(one){
@@ -147,61 +69,10 @@ function blocksMed(){
     .concat(rows.slice(0, 2).map(row), ts.length ? [`<div class="md-row"><b>電話番号</b>${ts.map(x => `<div class="md-t"><span>${esc(x[1])}</span><span>${esc(x[2])}</span></div>`).join("")}</div>`] : [row(["", "医療機器の会社の電話番号", ""])], rows.slice(2).map(row));
 }
 
-/* ===== 本人情報シート（1人1枚） ===== */
-function blocksSheet(f, i){
-  /* 本人情報シート：書いた所だけを出す（空・なし・未入力は出さない） */
-  const BAD = ["", "—", "なし", "未入力", "（未入力）"];
-  const ok = v => v != null && !BAD.includes(String(v).trim());
-  const kv = rows => { const r = rows.filter(([k, v]) => ok(v)); return r.length ? `<div class="sh-kv">${r.map(([k, v]) => `<b>${esc(k)}</b><span>${esc(v)}</span>`).join("")}</div>` : ""; };
-  const card = (cls, title, body) => body ? `<div class="sh-card ${cls}"><div class="sh-h">${esc(title)}</div><div class="sh-b">${body}</div></div>` : "";
-  const dstr = v => /^(\d{4})-(\d{2})-(\d{2})$/.exec(v || "") ? v.replace(/^(\d{4})-(\d{2})-(\d{2})$/, (_, y, m, d) => y + "年" + Number(m) + "月" + Number(d) + "日") : (v || "");
-  const B = [];
-  /* 1 名前・要配慮事項・連絡 */
-  { const sub = [SEX_L[f.sex] || "", ageLbl(f)].filter(Boolean).join("　　");
-    const chips = CARES_PICK.filter(([k]) => (f.cares || {})[k]).map(c => `<i>${esc(c[1].replace(/（.*）/, ""))}</i>`).join("");
-    const ids = kv([["住所", (f.addr || "").trim()], ["電話番号", f.tel], ["緊急連絡先", emText(f)]]);
-    B.push(`<div class="sh-hero"><div class="sh-name">${esc(famName(f, i))}</div>${sub ? `<div class="sh-sub">${esc(sub)}</div>` : ""}${prnRows(f)}${chips ? `<div class="sh-chips">${chips}</div>` : ""}${ids}</div>`); }
-  /* 2 アレルギー */
-  { const al = (f.allergy || "").trim(), ep = epiLine(f);
-    if (al || (ok(ep) && ep !== "なし")) B.push(`<div class="sh-alert"><div class="sh-at">アレルギー</div>${al ? `<div class="sh-av">${esc(al)}</div>` : ""}${ok(ep) && ep !== "なし" ? `<div class="sh-ep"><b>エピペン</b>${esc(ep)}</div>` : ""}</div>`); }
-  /* 2.5 妊娠 */
-  { const pr = pregOf(f), d = pregWkText(f);
-    const rows = pr.state === "pregnant" ? [["状態", "妊娠中"], ["出産予定日", [dstr(pr.due), d].filter(Boolean).join("　")], ["出産予定の産院", [pr.hosp, pr.htel].filter(Boolean).join("　")], ["母子健康手帳", (HB_L[pr.handbook] || "")], ["経過で気をつけること", (pr.note || "").trim()]] : [];
-    B.push(card("sh-preg", "妊娠", (f.cares || {}).pregnant ? kv(rows) : "")); }
-  /* 3 医療 */
-  { const rows = [["必要な医療ケア", mcareList(f).join("、")]].concat(histOf(f).map((h, j) => ["既往歴 " + (j + 1), histLine(h)])).concat(surgOf(f).map((h, j) => ["手術歴 " + (j + 1), histLine(h)])).concat([["薬の情報", PBOOK_L[f.pbook] || ""]]);
-    const tb = (f.conds || []).length ? `<div class="sh-sub2">持病と、病院と、飲んでいる薬</div>` + tbl("1fr 1.2fr 1.6fr", ["持病","病院","薬（量・時間）"], f.conds.map(cd => [esc(cd.n || "—"), esc([cd.hosp, cd.htel].filter(Boolean).join("　")), (cd.meds || []).map(md => esc([md.n, md.dose, md.time].filter(Boolean).join("　"))).join("<br>") || "—"]), 8)[0] : "";
-    B.push(card("sh-med", "医療", kv(rows) + tb)); }
-  /* 4 ADL */
-  { const an = f.adlNote || {}, note = {walk:an.walk, eat:an.eat, toilet:an.toilet, talk:an.talk};
-    const rows = ADL_ITEMS.filter(([k]) => (f.adl || {})[k]).map(([k, l]) => `<div class="sh-adl"><span>${esc(l)}</span><i class="lv-${f.adl[k]}">${esc(ADL_L[f.adl[k]])}</i>${(note[k] || "").trim() ? `<em>${esc(note[k].trim())}</em>` : ""}</div>`).join("");
-    B.push(card("sh-adlc", "日常生活の動作（ADL）", rows ? `<div class="sh-adlg">${rows}</div>` : "")); }
-  /* 5 特徴・接し方 */
-  { const tr = traitRows(f); B.push(card("sh-trait", "特徴・接し方", tr.length ? kv(tr) : "")); }
-  /* 6 福祉 */
-  B.push(card("sh-wf", "福祉の制度", kv([["手帳・受給者証", wfList(f, true).join("、")], ["介護保険", KAIGO_L[(f.wf || {}).kaigo] || ""]])));
-  /* 7 かかわる人・機関（電話する順） */
-  { const tm = f.team || {}, med = (f.cares && f.cares.medical) ? S.medical : {};
-    const fb = {nurse:[med.nurse, med.ntel], helper:[med.helper, med.htel], vendor:[med.vendor, med.vtel]};
-    const mainDoc = mainHospOk(f) ? [f.mainHosp, f.mainTel].filter(Boolean).join("　") : ((f.team || {}).doc ? [(f.team || {}).doc, (f.team || {}).docTel].filter(Boolean).join("　") : "");
-    const list = (mainDoc ? [["かかりつけ医", mainDoc, "doc"]] : []).concat(TEAM.map(([k, l]) => { const own = [tm[k], tm[k + "Tel"]].filter(Boolean).join("　"), v = own || (fb[k] || []).filter(Boolean).join("　"); return v ? [l, v, k] : null; }).filter(Boolean));
-    const ordN = k => parseInt(ordOf(f, k), 10) || 99;
-    const rows = list.map((r, j) => [r, j]).sort((a, b) => ordN(a[0][2]) - ordN(b[0][2]) || a[1] - b[1]).map(([r]) => `<div class="sh-tel"><em class="${ordOf(f, r[2]) ? "n" : ""}">${esc(ordOf(f, r[2]) || "")}</em><b>${esc(r[0])}</b><span>${esc(r[1])}</span></div>`).join("");
-    const emId = emWho(f), others = S.family.filter(o => o.id !== f.id && o.id !== emId && o.tel).map(o => `<div class="sh-tel"><em></em><b>家族：${esc(famName(o, S.family.indexOf(o)))}</b><span>${esc(o.tel)}</span></div>`).join("");
-    B.push(card("sh-team", "かかわる人・機関（電話する順）", rows + others)); }
-  return B.filter(Boolean);
-}
-
 function newPage(stage, title, cls){
   const p = document.createElement("div"); p.className = "pdfpage" + (cls ? " " + cls : "");
   p.innerHTML = `<div class="pp-head"><img src="${IMG.widet}" alt=""><h1>${esc(title)}</h1></div><div class="pp-body"></div>
     <div class="pp-foot"><span>${APP_NAME} ／ ${ORG}</span><span class="pp-pn"></span></div>`;
-  stage.appendChild(p); return p;
-}
-function coverPage(stage, title, note){
-  const p = document.createElement("div"); p.className = "pdfpage pp-cover";
-  p.innerHTML = `<img class="ring" src="${IMG.ring}" alt=""><div class="pp-org">${ORG}</div><h1>${APP_NAME}</h1><div class="pp-cover-title">${esc(title)}</div>
-    <div style="font-size:15px">${stamp()} 作成</div>${note ? `<div class="pp-box" style="max-width:520px;text-align:left;font-size:13px">${note}</div>` : ""}`;
   stage.appendChild(p); return p;
 }
 function paginate(stage, title, blocks, cls){
@@ -316,18 +187,18 @@ async function makePDF(kind){
     await ensureLibs();
     if (document.fonts && document.fonts.ready) await document.fonts.ready;
     stage = document.createElement("div"); stage.className = "pdfstage"; document.body.appendChild(stage);
-    const cover = ["sheet","mono","med","card"].includes(kind) ? null : kind === "book" ? bkCover(stage) : coverPage(stage, title, "相談する時に見せるための、いまの入力内容のまとめです。");
+    const cover = kind === "book" ? bkCover(stage) : null, look = kind === "card" ? "" : "bk " + kind;
     const blocks = kind === "book" ? blocksBook() : kind === "card" ? blocksCards(c1) : kind === "mono" ? blocksMono() : kind === "sheet" ? blocksSheet(sf, sfi) : kind === "med" ? blocksMed() : blocksSummary();
     await pdfFonts(blocks);
-    const pages = (cover ? [cover] : []).concat(paginate(stage, kind === "sheet" ? "本人情報シート　" + famName(sf, sfi) : c1 ? title + "　" + famName(c1, S.family.indexOf(c1)) : title, blocks, kind === "book" ? "bk" : ""));
-    if (kind === "book") bkFinish(pages);
+    const pages = (cover ? [cover] : []).concat(paginate(stage, kind === "sheet" ? "本人情報シート　" + famName(sf, sfi) : c1 ? title + "　" + famName(c1, S.family.indexOf(c1)) : title, blocks, look));
+    if (look) bkFinish(pages);
     pages.forEach((p, i) => { const n = p.querySelector(".pp-pn"); if (n) n.textContent = `${i + 1} / ${pages.length}`; });
     const { jsPDF } = window.jspdf; const doc = new jsPDF({unit:"pt", format:"a4", compress:true});
     const thumbs = [];
     for (let i = 0; i < pages.length; i++){
       setP(`${i + 1} / ${pages.length} ページ`);
       await new Promise(r => setTimeout(r, 30));
-      const cv = await html2canvas(pages[i], {scale:kind === "book" ? 2 : 1.6, backgroundColor:"#ffffff", logging:false, useCORS:true, onclone:giveFonts, windowWidth:794, scrollX:0, scrollY:0});
+      const cv = await html2canvas(pages[i], {scale:look ? 2 : 1.6, backgroundColor:"#ffffff", logging:false, useCORS:true, onclone:giveFonts, windowWidth:794, scrollX:0, scrollY:0});
       const url = cv.toDataURL("image/jpeg", 0.88); thumbs.push(url);
       if (i) doc.addPage();
       doc.addImage(url, "JPEG", 0, 0, 595.28, 841.89);
