@@ -84,8 +84,8 @@ function riskView(){
   h += sec("sec-dplaces", "場所ごとのリスク", `<div class="stack">${allPlaces().map(p => card("pl-" + p.id, p.id === "home" ? "自宅" : p.label, HAZ.some(([k]) => landOf(p.id)[k] === "unk") ? "分からない" : placeDone(p) ? "入力済み" : "まだ", placeRows(p))).join("")}</div><button class="btn ghost block" data-act="inGo" data-go="rzAddPl">＋ 場所を追加する</button>`);
   return addIn(h);
 }
-const DZ_T = {"gt:tel":"電話番号","gt:addr":"住所","gt:em":"緊急連絡先","gf:eat":"食べるもの","gf:kcal":"1日に必要なカロリー","gm:book":"お薬手帳","gm:cond":"持病","gr:hist":"既往歴（過去にかかった病気）","gr:surg":"手術歴（過去に受けた手術）","gb:name":"呼び名","gb:birth":"年代","gb:sex":"性別",gp:"妊娠",gt:"連絡先（電話・住所・緊急連絡先）",gf:"食べるもの・カロリー",gm:"持病・薬",gr:"既往歴・手術歴",ga:"アレルギー",gc:"必要な配慮",gh:"必要な医療ケア",gw:"手帳・受給者証・介護保険",gd:"日常生活の動作",gn:"特徴・接し方",gk:"かかわる人・機関"};
-const DZ_SPL = {gt:["tel","addr","em"], gf:["eat","kcal"], gm:["book","cond"], gr:["hist","surg"]};
+const DZ_T = {"gt:tel":"電話番号","gt:addr":"住所と、寝ている部屋","gt:em":"緊急連絡先","gf:eat":"食べるもの","gf:kcal":"1日に必要なカロリー","gm:book":"お薬手帳","gm:cond":"持病","gm:tool":"普段から使っている物","gr:hist":"既往歴（過去にかかった病気）","gr:surg":"手術歴（過去に受けた手術）","gb:name":"呼び名","gb:birth":"年代","gb:sex":"性別",gp:"妊娠",gt:"連絡先（電話・住所・緊急連絡先）",gf:"食べるもの・カロリー",gm:"持病・薬",gr:"既往歴・手術歴",ga:"アレルギー",gc:"必要な配慮",gh:"必要な医療ケア",gw:"手帳・受給者証・介護保険",gd:"日常生活の動作",gn:"特徴・接し方",gk:"かかわる人・機関"};
+const DZ_SPL = {gt:["tel","addr","em"], gf:["eat","kcal"], gm:["book","cond","tool"], gr:["hist","surg"]};
 const dzSteps = m => ["gb:name","gb:birth","gb:sex"].concat(["gp","gt","gf","gm","gr","ga","gh","gw","gd","gn","gk"].filter(k => gv(m, k)).flatMap(k => DZ_SPL[k] ? DZ_SPL[k].map(x => k + ":" + x) : [k]).flatMap(k => k === "gm:cond" && ynOf(m, "cond") === "yes" ? [k, "gm:meds"] : [k]));
 const dzTitle = (m, k) => k === "gm:meds" ? "飲んでいる薬" : (DZ_T[k] || "");
 function dzBody(m, key){
@@ -109,8 +109,9 @@ function dzBody(m, key){
     if (k === "gf") return part === "eat" ? oh(fs.slice(0, 1)) : oh(fs.slice(1));
     if (k === "gm"){ const f = fs[0], subs = kids.filter(x => x.classList.contains("cond"));
       if (part === "book") return oh([f]);
+      const tl = kids.find(x => x.hasAttribute("data-tools")); if (part === "tool"){ tl.querySelector(".lbl").remove(); return oh([tl]); }
       const isMed = x => x.classList.contains("medrow") || x.matches("[data-act=addMed]") || (x.tagName === "SPAN" && /この持病の薬/.test(x.textContent));
-      if (part === "cond") return kids.filter(x => x !== f).map(x => { if (!subs.includes(x)) return x.outerHTML; const c = x.cloneNode(true); [...c.children].filter(isMed).forEach(y => y.remove()); return c.outerHTML; }).join("");
+      if (part === "cond") return kids.filter(x => x !== f && x !== tl).map(x => { if (!subs.includes(x)) return x.outerHTML; const c = x.cloneNode(true); [...c.children].filter(isMed).forEach(y => y.remove()); return c.outerHTML; }).join("");
       if (part === "meds") return `<p class="wzhint">持病ごとに、薬の名前・量・飲む時間を入れます。お薬手帳を見ながら入れると、かんたんです。</p>` + subs.map((x, j) => { const cd = (m.conds || [])[j] || {}, nm = (cd.n || "").trim() || ("持病" + (j + 1)); return `<div class="sub cond"><b class="item-t">${esc(nm)}の薬</b>` + oh([...x.children].filter(y => y.classList.contains("medrow") || y.matches("[data-act=addMed]"))) + `</div>`; }).join("");
       return ""; }
     if (k === "gr"){ const i = kids.findIndex(x => x.tagName === "SPAN" && /手術/.test(x.textContent)); if (i < 0) return st.innerHTML; const head = kids[0] && kids[0].classList.contains("shown") ? [kids[0]] : []; return part === "hist" ? oh(kids.slice(0, i)) : oh(head.concat(kids.slice(i))); }
