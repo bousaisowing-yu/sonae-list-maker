@@ -11,6 +11,13 @@ const HELP_STEPS = [
    ［発行者, 資料の名前, 年（分からない時は空）, 場所］。項目の文を直して資料が変わったら、ここと SRC_DATE も直す */
 const SRC_DATE = "2026年12月";
 const SOURCES = [
+  ["防災手帳にのせる物", [
+    ["消防庁", "わたしの防災サバイバル手帳", "2025年", "https://www.fdma.go.jp/relocation/syobodan/item/upload/tetyou2025.pdf"],
+    ["宮城県名取市（内閣府のページ）", "増田地区防災マニュアル", "2022年", "https://www.bousai.go.jp/kyoiku/chikubousai/chikubo/chikubo/pdf/03_001_02.pdf"],
+    ["東京都", "東京防災（家族の情報を書くページ）", "", "https://www.bousai.metro.tokyo.lg.jp/book/pdf/jp/20p7o424.pdf"],
+    ["大阪市", "緊急連絡カード", "", "https://www.city.osaka.lg.jp/kikikanrishitsu/cmsfiles/contents/0000011/11873/R7_h3.pdf"],
+    ["徳島県吉野川市", "防災メモ", "", "https://www.city.yoshinogawa.lg.jp/docs/2010101200993/file_contents/book.pdf"],
+    ["岩手県住田町", "わが家の「緊急・救急情報」防災メモ", "", "https://www.town.sumita.iwate.jp/docs/2016011800018/files/P8.pdf"]]],
   ["災害のリスク・避難", [
     ["気象庁", "津波発生と伝播のしくみ", "", "https://www.jma.go.jp/jma/kishou/know/jishin/tsunami/generation.html"],
     ["気象庁", "高潮（解説の資料）", "2022年", "https://www.jma.go.jp/jma/kishou/know/expert/pdf/r3_text/r3_takashio.pdf"],

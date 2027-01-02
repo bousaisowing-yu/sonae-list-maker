@@ -128,4 +128,5 @@ const plTitle = pl => (plWho(pl) ? plWho(pl) + "の" : "") + plKindL(pl.kind) + 
 const plForm = () => `<div class="rzform">${field("種類", `<select id="rzf-kind"><option value="work">職場</option><option value="school">学校など</option><option value="nursery">保育園・幼稚園</option><option value="other">その他の場所</option></select>`)}
       ${fieldX("だれの場所ですか", "いくつでも選べます。選ばないと、「家族みんな」の場所になります。", `<div class="opts">${S.family.map(m => `<label class="opt"><input type="checkbox" class="rzf-who" value="${esc(m.id)}"><span>${esc(wzLabel(m))}</span></label>`).join("")}</div>`)}
       ${fieldX("名前", "書かなくても登録できます。", `<input type="text" id="rzf-name" placeholder="例：〇〇商事">`)}
+      ${fieldX("電話番号", "防災手帳と「災害の時に使う」に出ます。書かなくても登録できます。", `<input type="tel" id="rzf-tel" placeholder="例：000-000-0000">`)}
       <button class="btn block" data-act="rzReg">この場所を登録する</button></div>`;

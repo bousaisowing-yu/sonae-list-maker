@@ -29,7 +29,7 @@ function expMoved(id){
   if (!x && rowNamed(r).length) return;
   const bak = JSON.stringify(rowSt(r)); setHave(r, f, x, true); toast((x ? x.n : shortName(r.name)) + "を、" + toView(true), () => { S.mono[k] = JSON.parse(bak); save(); render(true); });
 }
-const MEMO_AT = {"stash-bag":"memob", "rv-b":"memob", "rv-s":"memos"};
+const MEMO_AT = {"stash-bag":"memob", "stash-stock":"memos", "rv-b":"memob", "rv-s":"memos"};
 function itemEditInputs(r, x, i){
   const p = f => `data-p="mono.${r.key}.items.${i}.${f}" value="${esc(x[f] || "")}"`, food = isKcal(r) || isMl(r), box = (l, h, w) => `<div class="itf${w ? " wide" : ""}"><label>${l}</label>${h}</div>`, num = (f, eg) => `<input type="number" inputmode="decimal" min="0" ${p(f)} placeholder="${eg}">`;
   return `<div class="stform">${stockKind(r) ? box("品名", `<input type="text" data-pn="${r.key}|${i}" value="${esc((x.n || "").trim() === shortName(r.name) ? "" : x.n || "")}" placeholder="${nameEg(r)}">`, 1) : ""}${hasQ(r) || x.q ? box(`数（${unitOf(r)}）`, num("q", ""), !food) : ""}
@@ -171,6 +171,6 @@ function screenMono(){
   let h = pageSign("mono", "備えるモノ") + `<div class="mtabs">${PLACES.map(([k, n]) => `<button data-act="mtab" data-m="${k}" aria-pressed="${pl === k}">${n.replace(/^(普段|非常)/, "$1<br>")}</button>`).join("")}</div>${w.html}`
     + (pl === "s" ? needBox() : "") + viewPanel("mono", n0, monoCount(w.rows, w.fid, true), (done || left ? "" : `<p class="vnone">${monoCount(w.rows, w.fid, true) ? "ぜんぶ、備えました！" : "まだ、ありません。"}</p>`) + body, cutEnd("mono"));
   if (pl === "b") h += foldBox("memob", "持ち出し袋のメモ", `<div id="stash-bag">${field("非常持ち出し袋の置き場所", tx("stash.bag", "例：玄関の靴箱の上"))}</div><div class="stack reviewbox" id="rv-b">${bagNearest("b")}${rvField("b")}</div>`);
-  if (pl === "s") h += foldBox("memos", "備蓄のメモ", `<div class="stack reviewbox" id="rv-s">${bagNearest("s")}${rvField("s")}</div>`);
+  if (pl === "s") h += foldBox("memos", "備蓄のメモ", `<div id="stash-stock">${field("備蓄の置き場所", tx("stash.stock", "例：水は階段の下、食べ物は台所の棚"))}</div><div class="stack reviewbox" id="rv-s">${bagNearest("s")}${rvField("s")}</div>`);
   return h;
 }

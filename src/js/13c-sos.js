@@ -13,7 +13,8 @@ const sosAt = (d, key) => { const Q = kmQs(d); for (let q = 0; q < Q.length; q++
 function sosPlaces(d){
   if (d === "e") return [
     ["集合場所", kmV("meet.quake.a"), "meet.quake.a", kmV("km.d")], ["集合場所の第2候補", kmV("meet.quake.b"), ""],
-    ["避難所", kmV("km.e") || kmV("evac.home.quake.a"), "km.e"], ["避難所の第2候補", kmV("km.e2") || kmV("evac.home.quake.b"), ""]];
+    ["避難場所（命を守るために逃げる所）", kmV("evac.home.quake.a"), "evac.home.quake.a"], ["避難場所の第2候補", kmV("evac.home.quake.b"), ""],
+    ["避難所（家に住めない時に過ごす所）", kmV("km.e"), "km.e"], ["避難所の第2候補", kmV("km.e2"), ""]];
   const k = KM_HZ[d], home = d !== "ts" || kmLand("tsunami") === "yes";
   return (home ? [[d === "ns" ? "移る所" : "家から逃げる所", kmV(`evac.home.${k}.a`), `evac.home.${k}.a`], ["第2候補", kmV(`evac.home.${k}.b`), ""]] : [])
     .concat(S.places.map(p => [plName(p) + "から", kmV(`evac.${p.id}.${k}.a`), d === "ts" && kmTsPl().includes(p) ? `evac.${p.id}.${k}.a` : ""]), d === "ts" ? [["家にいない時", kmV("km.tso"), home || kmTsPl().length ? "" : "km.tso"], ["津波のあとに集まる所", kmV("km.t4"), ""]] : []);
@@ -29,6 +30,7 @@ function sosTels(){
   const out = [], seen = new Set(), add = (n, t, l) => { const k = telNum(t); if (!telOk(t) || seen.has(k)) return; seen.add(k); out.push([n, t, l]); };
   S.family.forEach((f, i) => add(famName(f, i), f.tel, "家族"));
   (S.kin || []).forEach(x => add((x.n || "").trim() || "名前なし", x.t, ""));
+  S.places.forEach(p => add(plName(p), p.tel, plKindL(p.kind)));
   add(kmV("km.f") || "無事を伝える人", kmV("km.ft"), "無事を伝える人");
   S.family.forEach((f, i) => { if (emWho(f) === "other") add((f.emName || "").trim() || "緊急連絡先", f.emTel, famName(f, i) + "の緊急連絡先"); });
   return out;
@@ -37,7 +39,7 @@ function sosTelBox(){
   const l = sosTels();
   if (S.ui.sosEd) return `<section class="card stack sosc" id="sos-tel"><h2>電話番号</h2>
     <b class="sub-h">家族</b>${S.family.map((f, i) => `<label class="il">${esc(famName(f, i))}${tel(`family.${i}.tel`)}</label>`).join("")}
-    <b class="sub-h">親族など</b>${(S.kin || []).map((x, i) => `<div class="sosk">${tx(`kin.${i}.n`, "例：大阪の叔母", "text", 'aria-label="名前"')}${tx(`kin.${i}.t`, "電話番号", "tel", 'aria-label="電話番号"')}<button class="linkbtn bad" data-act="kinDel" data-i="${i}">この人を消す</button></div>`).join("")}
+    ${S.places.length ? `<b class="sub-h">職場・学校・園など</b>${S.places.map((p, i) => `<label class="il">${esc(plName(p))}${tel(`places.${i}.tel`)}</label>`).join("")}` : ""}<b class="sub-h">親族など</b>${(S.kin || []).map((x, i) => `<div class="sosk">${tx(`kin.${i}.n`, "例：大阪の叔母", "text", 'aria-label="名前"')}${tx(`kin.${i}.t`, "電話番号", "tel", 'aria-label="電話番号"')}<button class="linkbtn bad" data-act="kinDel" data-i="${i}">この人を消す</button></div>`).join("")}
     <button class="btn ghost block" data-act="kinAdd">＋ 追加</button><button class="btn block" data-act="sosEnd">終わる</button></section>`;
   return `<section class="card stack sosc" id="sos-tel"><h2>電話番号</h2>${l.length ? `<p class="small">押すと、電話をかけます。</p><div>${l.map(([n, t, s]) => `<a class="sost" href="tel:${esc(telNum(t))}"><span><b>${esc(n)}</b>${s ? `<small>${esc(s)}</small>` : ""}</span><em>${esc(t)}</em></a>`).join("")}</div>` : '<p class="small">家族や親族の番号を入れておくと、ここから、すぐにかけられます。</p>'}
     <button class="btn ghost block" data-act="sosEdit">電話番号を入れる・直す</button></section>`;

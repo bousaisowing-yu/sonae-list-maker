@@ -50,9 +50,6 @@ const pCell = (title, lines) => `<div class="pp-cell"><b>${esc(title)}</b>${(lin
 const pGrid = cells => `<div class="pp-2c">${cells.join("")}</div>`;
 /* 2つずつ（1行ずつ）に分けると、長くなった時も、行ごとに次のページへ送れる */
 const pChunks = (arr, n) => { const o = []; for (let i = 0; i < arr.length; i += n) o.push(arr.slice(i, i + n)); return o.length ? o : [[]]; };
-const evacCells = () => { const c = []; allPlaces().forEach(p => EVAC_KINDS.forEach(([k, n]) => { const e = ((S.evac || {})[p.id] || {})[k] || {}; if (e.a || e.b) c.push(pCell(p.label + "：" + (k === "tsunami" ? "津波" : n), ["第一：" + (e.a || "—"), e.b ? "第二：" + e.b : ""])); })); return c; };
-const riskCells = () => allPlaces().map(p => { const l = landOf(p.id), pn = (l.probNum && String(l.probNum).trim()) ? String(l.probNum).trim().replace(/[%％]$/, "") + "%" : (PROB_L[l.prob || ""] || "未確認");
-  return ((t, ls) => `<div class="pp-cell"><b>${esc(t)}</b>${ls.map(x => `<div style="white-space:normal">${esc(x)}</div>`).join("")}</div>`)(p.label, ["ハザードマップ：" + hazText(l), "震度：" + (SHINDO_L[l.shindo || ""] || "未確認") + (l.nankai ? "／南海 " + SHINDO_L[l.nankai] : ""), "土地：" + (TERRAIN_L[l.terrain || ""] || "未確認"), "30年以内の確率：" + pn]); });
 /* ===== 備えるモノリスト（準備や買い物の時に、チェックする紙） ===== */
 const mlBox = on => `<i class="ml-ck">${on ? "✓" : ""}</i>`;
 function mlItem(e){
@@ -113,52 +110,6 @@ function blocksSummary(){
   });
   return B;
 }
-function blocksBook(){
-  const B = [], D = S.docs; let nn = 0; const H = x => (++nn) + " " + x;
-  const dstr = v => /^(\d{4})-(\d{2})-(\d{2})$/.exec(v || "") ? v.replace(/^(\d{4})-(\d{2})-(\d{2})$/, (_, y, m, d) => y + "年" + Number(m) + "月" + Number(d) + "日") : (v || "");
-  /* 1 家族の情報（連絡先を含む）と、伝言の電話番号 */
-  B.push(...withH(H("家族の情報"), pChunks(S.family.map((f, i) => prnIn(f, pCell(famName(f, i), [(f.ageSet === false ? "" : AGE_SHORT[f.age]) || "", "電話：" + (f.tel || "—"), emText(f) ? "緊急連絡先：" + emText(f) : "", careOf(f) ? "配慮：" + careOf(f) : "", (f.allergy || "").trim() ? "アレルギー：" + f.allergy.trim() : "", (!eatsPicked(f).length || (eatsPicked(f).length === 1 && eatsPicked(f)[0] === "usual")) ? "" : "食べるもの：" + eatsPicked(f).map(eatsName).join("・"), (eatsOf(f).includes("milk") && Number(f.mlOnce) && Number(f.mlTimes)) ? "ミルク：1回" + f.mlOnce + "ml × 1日" + f.mlTimes + "回" : ""]))), 2).map(pGrid)));
-  B.push(kvBox([["伝言を残す電話番号（171）", S.msgTel]].concat((S.kin || []).filter(x => x.n || x.t).map(x => [x.n || "名前なし", x.t]))));
-  /* 10 健康・医療 */
-  const ill = S.family.map((f, i) => [f, i]).filter(([f]) => (f.conds || []).length && !f.noPdf);
-  const hb = [];
-  if (ill.length) hb.push(...ill.map(([f, i]) => `<div class="pp-card"><div class="pp-ct">${esc(famName(f, i))}　持病と、飲んでいる薬</div>${tbl("1fr 1.2fr 1.6fr", ["持病","病院","薬（量・時間）"], f.conds.map(cd => [esc(cd.n || "—"), esc([cd.hosp, cd.htel].filter(Boolean).join("　")), (cd.meds || []).map(md => esc([md.n, md.dose, md.time].filter(Boolean).join("　"))).join("<br>") || "—"]), 6)}</div>`));
-  if (S.care.medical){ const ts = medTels(), pl = planRows();
-    hb.push(kvBox([["使っている医療機器", medDevs()], pl[0].slice(1)].concat(ts.length ? ts.map(x => [x[1], x[2]]) : [["医療機器の会社", ""],["訪問看護", ""]])));
-    const pw = pl.slice(1).filter(x => x[2]); if (pw.length) hb.push(tbl("1fr 1.8fr", ["停電や避難の時","決めたこと"], pw.map(x => [esc(x[1]), nl(x[2])]), 6)[0]); }
-  S.family.forEach((f, i) => { const e = epiOf(f); if (e.has === "yes") hb.push(kvBox([[famName(f, i) + "　エピペンの置き場所", e.place],["家族が置き場所を知っている", e.know ? "はい" : "まだ"],["使用期限", e.exp]])); });
-  const hs = hospRows().map(x => [x[1], x[2]]).concat(hospOld() ? [[S.hosp.n, S.hosp.t]] : []).filter(x => x[0] || x[1]);
-  if (S.care.pregnant || hs.length) (hs.length ? hs : [["", ""]]).forEach(x => hb.push(kvBox([["産院・医療機関", x[0]],["電話番号", x[1]]])));
-  if (hb.length){ B.push(...withH(H("健康・医療"), hb)); }
-  /* 2 ペット */
-  if (S.pets.length) B.push(...withH(H("ペットの情報（顔と全身の写真を、1枚ずつ貼る）"), petBlocks()));
-  /* 3〜6 集まる・逃げる・知らせる・リスク */
-  B.push(...withH(H("集合場所（地震の時、家族で集まる）"), [pGrid([pCell("第一候補", [S.meet.quake.a || "—", kmV("km.d") ? "会う所：" + kmV("km.d") : ""]), pCell("第二候補", [S.meet.quake.b || "—"])]), pText("<b>集合場所は、津波から逃げる場所ではありません。津波の時は、家族を待たずに、すぐに、高い所へ。</b>")]));
-  { const ec = evacCells(); if (ec.length) B.push(...withH(H("避難場所"), pChunks(ec, 2).map(pGrid))); }
-  { const gr = goRows(), old = String((S.todo["d-with"] || {}).memo || "").trim(); if (gr.length || old) B.push(...withH(H("避難に手助けがいる人の動き方"), gr.map(([n, r]) => `<div class="pp-card"><div class="pp-ct">${esc(n)}さん</div><div class="pp-kv">${r.map(([k, v]) => `<b>${esc(k)}</b><span>${nl(v)}</span>`).join("")}</div></div>`).concat(old ? [pText("<b>そのほかに決めたこと</b><br>" + nl(old))] : []))); }
-  B.push(...withH(H("電話が使えない時や、集まれない時の知らせ方"), [
-    pText("集合場所の第一候補が使えない時は、第二候補へ移ります。家に寄れた人は、玄関のドアの内側に、行き先のメモを貼ります。" + ((S.contactOther || "").trim() ? "<br>そのほかの知らせ方：<b>" + nl(S.contactOther.trim()) + "</b>" : "")),
-    pText("電話がつながった時に、家族がそれぞれ無事を伝える、遠くの人<br><b>" + ([kmV("km.f"), kmV("km.ft")].filter(Boolean).map(escTel).join("　") || "（まだ決まっていません）") + "</b>"),
-    pText("<b>171の伝言「あいたいよ」</b>　あ：あなたの名前（フルネーム）／い：いまいる場所／た：だれといっしょか／い：痛いところはあるか／よ：予告（これからどう行動するか）。伝言は30秒以内。通信設備が壊れた時や携帯・電話が使えない時は、使えません。")]));
-  /* 話し合い（最悪の状況など） */
-  { const wb = worstBlocks("最悪の状況", true); if (wb.length){ wb[0] = wb[0].replace('pp-h2">最悪の状況', 'pp-h2">' + (++nn) + ' 最悪の状況'); B.push(...wb); } }
-  if (S.talkNote.trim()) B.push(...withH(H("家族で話し合ったこと"), [pText(nl(S.talkNote))]));
-  if ((S.shelterNote || "").trim()) B.push(...withH(H("避難所のメモ"), [pText(nl(S.shelterNote))]));
-  if (readRows().length) B.push(...withH(H("避難所で伝えること・すること"), pChunks(readGroups().map(g => `<div class="pp-cell"><b>${esc(g.who)}${g.names ? `（${esc(g.names)}）` : ""}</b>${g.rows.flatMap(x => x.s).map(l => `<div class="pp-li">・${esc(l)}</div>`).join("")}</div>`), 2).map(pGrid)));
-  { const kr = kmPdf(); if (kr.length) B.push(...withH(H("家族で決めたこと"), tbl("1fr 1.8fr", ["どんな時","決めたこと"], kr.map(([t, ls]) => [esc(t), ls.map(nl).join("<br>")]), 6))); }
-  { const bn = bookNotes(); if (bn.length) B.push(...withH(H("決めたこと・聞いたこと"), tbl("1fr 1.8fr", ["何のことか","決めたこと・聞いたこと"], bn.map(([t, ls]) => [esc(t), ls.map(nl).join("<br>")]), 6))); }
-  if (S.kaeriNote.trim()) B.push(...withH(H("帰宅方法の話し合い"), [pText(nl(S.kaeriNote))]));
-  B.push(...withH(H("災害のリスク"), pChunks(riskCells(), 2).map(pGrid)));
-  /* 11 連絡先 */
-  B.push(...withH(H("ライフライン・保険・その他の連絡先"), tbl("1fr 1.4fr 1.2fr", ["種類","名前","電話番号"],
-    [["電力","elec"],["ガス","gas"],["水道","water"],["通信","net"]].map(([n, k]) => [n, esc(D.ll[k + "_n"] || "") + (D.ll[k + "_c"] ? `<div class="pp-small">お客様番号：${esc(D.ll[k + "_c"])}</div>` : ""), esc(D.ll[k + "_t"] || "")])
-      .concat(D.ins.filter(x => x.n || x.t).map(x => ["保険", esc(x.n || ""), esc(x.t || "")]))
-      .concat(D.other.filter(x => x.n || x.t).map(x => ["その他", esc(x.n || ""), esc(x.t || "")])), 7)));
-  B.push(...withH("メモ", [`<div>${Array.from({length:14}, () => '<div class="pp-line"></div>').join("")}</div>`]));
-  return B;
-}
-
-
 /* ===== 切り取りカード：切り取って、子どもに持たせる・家族に渡す =====
    one を渡すと、その人の分だけ（だれでも持つ、連絡先・逃げる場所・171の3枚と、その人のカード） */
 function blocksCards(one){
@@ -241,8 +192,8 @@ function blocksSheet(f, i){
   return B.filter(Boolean);
 }
 
-function newPage(stage, title){
-  const p = document.createElement("div"); p.className = "pdfpage";
+function newPage(stage, title, cls){
+  const p = document.createElement("div"); p.className = "pdfpage" + (cls ? " " + cls : "");
   p.innerHTML = `<div class="pp-head"><img src="${IMG.widet}" alt=""><h1>${esc(title)}</h1></div><div class="pp-body"></div>
     <div class="pp-foot"><span>${APP_NAME} ／ ${ORG}</span><span class="pp-pn"></span></div>`;
   stage.appendChild(p); return p;
@@ -253,14 +204,14 @@ function coverPage(stage, title, note){
     <div style="font-size:15px">${stamp()} 作成</div>${note ? `<div class="pp-box" style="max-width:520px;text-align:left;font-size:13px">${note}</div>` : ""}`;
   stage.appendChild(p); return p;
 }
-function paginate(stage, title, blocks){
-  const pages = []; let cur = newPage(stage, title);
+function paginate(stage, title, blocks, cls){
+  const pages = []; let cur = newPage(stage, title, cls);
   for (const b of blocks){
-    if (b === PB){ if (cur.querySelector(".pp-body").children.length){ pages.push(cur); cur = newPage(stage, title); } continue; }
+    if (b === PB){ if (cur.querySelector(".pp-body").children.length){ pages.push(cur); cur = newPage(stage, title, cls); } continue; }
     const body = cur.querySelector(".pp-body");
     body.insertAdjacentHTML("beforeend", b);
     if (body.scrollHeight > body.clientHeight + 1 && body.children.length > 1){
-      body.lastElementChild.remove(); pages.push(cur); cur = newPage(stage, title);
+      body.lastElementChild.remove(); pages.push(cur); cur = newPage(stage, title, cls);
       cur.querySelector(".pp-body").insertAdjacentHTML("beforeend", b.replace(/ hidden data-ml/g, ""));
     }
   }
@@ -284,6 +235,7 @@ async function giveFonts(doc){
     const rules = [...document.styleSheets].filter(x => /font\/font\.css$/.test(x.href || "")).flatMap(x => [...x.cssRules].map(r => [r, x.href]));
     await Promise.all(rules.map(async ([r, base]) => {
       const c = r.style, w = c.getPropertyValue("font-weight"), u = c.getPropertyValue("unicode-range"), m = /url\("?([^")]+)"?\)/.exec(c.getPropertyValue("src"));
+      if (!/BIZ UDPGothic/.test(c.getPropertyValue("font-family"))) return;   /* 一番最初の画面だけの書体（Maru）を混ぜると、太い字の間が空く */
       if (!m || !on.has(w + "|" + u.replace(/\s/g, "").toUpperCase())) return;
       const url = new URL(m[1], base).href, buf = FONT_BUF[url] || (FONT_BUF[url] = await (await fetch(url)).arrayBuffer());
       const f = new W.FontFace("BIZ UDPGothic", buf, {weight:w, unicodeRange:u}); await f.load(); doc.fonts.add(f);
@@ -364,19 +316,18 @@ async function makePDF(kind){
     await ensureLibs();
     if (document.fonts && document.fonts.ready) await document.fonts.ready;
     stage = document.createElement("div"); stage.className = "pdfstage"; document.body.appendChild(stage);
-    const cover = ["sheet","mono","med","card"].includes(kind) ? null : coverPage(stage, title, kind === "book"
-      ? "この手帳には、家族の電話番号や持病・薬が入っています。他の人に渡す前に、載せてよいか確認してください。"
-      : "相談する時に見せるための、いまの入力内容のまとめです。");
+    const cover = ["sheet","mono","med","card"].includes(kind) ? null : kind === "book" ? bkCover(stage) : coverPage(stage, title, "相談する時に見せるための、いまの入力内容のまとめです。");
     const blocks = kind === "book" ? blocksBook() : kind === "card" ? blocksCards(c1) : kind === "mono" ? blocksMono() : kind === "sheet" ? blocksSheet(sf, sfi) : kind === "med" ? blocksMed() : blocksSummary();
     await pdfFonts(blocks);
-    const pages = (cover ? [cover] : []).concat(paginate(stage, kind === "sheet" ? "本人情報シート　" + famName(sf, sfi) : c1 ? title + "　" + famName(c1, S.family.indexOf(c1)) : title, blocks));
+    const pages = (cover ? [cover] : []).concat(paginate(stage, kind === "sheet" ? "本人情報シート　" + famName(sf, sfi) : c1 ? title + "　" + famName(c1, S.family.indexOf(c1)) : title, blocks, kind === "book" ? "bk" : ""));
+    if (kind === "book") bkFinish(pages);
     pages.forEach((p, i) => { const n = p.querySelector(".pp-pn"); if (n) n.textContent = `${i + 1} / ${pages.length}`; });
     const { jsPDF } = window.jspdf; const doc = new jsPDF({unit:"pt", format:"a4", compress:true});
     const thumbs = [];
     for (let i = 0; i < pages.length; i++){
       setP(`${i + 1} / ${pages.length} ページ`);
       await new Promise(r => setTimeout(r, 30));
-      const cv = await html2canvas(pages[i], {scale:1.6, backgroundColor:"#ffffff", logging:false, useCORS:true, onclone:giveFonts, windowWidth:794, scrollX:0, scrollY:0});
+      const cv = await html2canvas(pages[i], {scale:kind === "book" ? 2 : 1.6, backgroundColor:"#ffffff", logging:false, useCORS:true, onclone:giveFonts, windowWidth:794, scrollX:0, scrollY:0});
       const url = cv.toDataURL("image/jpeg", 0.88); thumbs.push(url);
       if (i) doc.addPage();
       doc.addImage(url, "JPEG", 0, 0, 595.28, 841.89);

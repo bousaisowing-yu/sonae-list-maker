@@ -88,6 +88,7 @@ function docsUI(){
   const LL = [["elec","電力会社"],["gas","ガス会社"],["water","水道（市区町村の窓口）"],["net","通信・インターネット"]];
   return `<div class="stack">
     <b>ライフラインの連絡先</b>${LL.map(([k, n]) => `<div class="grid2">${field(n, tx(`docs.ll.${k}_n`, "会社名"))}${field("電話番号", tel(`docs.ll.${k}_t`))}</div>${field("お客様番号", tx(`docs.ll.${k}_c`, "検針票や請求書に書いてある番号"))}`).join("")}
+    <b>地域の連絡先</b>${[["city","市区町村の防災の窓口","例：みどり市 防災課"],["town","町内会・自主防災組織","例：みどり町内会"],["fire","近くの消防署","例：みどり消防署"]].map(([k, n, ph]) => `<div class="grid2">${field(n, tx(`docs.ll.${k}_n`, ph))}${field("電話番号", tel(`docs.ll.${k}_t`))}</div>`).join("")}
     <b>保険</b><p class="tiny muted">証券番号は書かず、会社名と電話番号と、証券の置き場所だけを書きます。</p>
     ${[0, 1, 2].map(i => `<div class="sub">${field("保険の種類と会社名", tx(`docs.ins.${i}.n`, "例：火災保険 ○○損保"))}${field("電話番号", tel(`docs.ins.${i}.t`))}${field("証券の置き場所", tx(`docs.ins.${i}.p`))}</div>`).join("")}
     <b>本人確認書類</b>${field("置き場所", tx("docs.idp", "例：寝室のたんすの、上の引き出し"))}
