@@ -11,4 +11,7 @@
 @media (prefers-reduced-motion:reduce){#sheet.in .shbg,#sheet.in .shbox{animation:none}}
 .shbody .kbody{border-top:0;padding:0}.shbody .rvrow{display:block}.shbody .rvrow:has(>.field:empty){display:none}.shbody .lrow{border:0;background:none;padding:0;margin:0}.shbody .ldetail{border-top:0;padding:0}
 .shbody .lact{padding:10px 0 0}.shbody .kwhy{margin:0}
+/* わが家のデータ（16k-data-sheet.js） */
+.shbody .dtin{display:contents}.shbody .dtin>.membody:not([hidden]){padding:0;gap:8px}.dtin .fvhead b::after{content:"›";margin-left:6px;font-weight:700;color:#4A6B50}
+.dtin .hasf .fvhead small{flex-basis:100%}.shbody .fvbody{padding:0}.shbody .fvbody+.fvbody{margin-top:10px}.shbody .fvsec:first-child{border-top:0;padding-top:0}
 .lrow.nrow .lname[data-act]{cursor:pointer}.kar{font-size:18px;font-weight:800}
