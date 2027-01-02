@@ -5,19 +5,19 @@
 const NTIP = {koto:"<b>名前</b>を押すと、説明が見られます<br>終わったら、その中の<b>完了</b>を押します", mono:"<b>名前</b>を押すと、説明とメモが開きます<br><b>○</b>を押すと、登録できます"};
 const ntip = {page:"", wait:false, h:0};
 const ntipHide = () => { const e = document.getElementById("ntip"); if (e) e.remove(); };
-const TIP_BUSY = "#splash,#tour,#ov,.ippop,.wrpop,.shbox";
+const TIP_BUSY = "#splash,#tour,#mis,#ov,.ippop,.wrpop,.shbox";
 const ntipBusy = () => !!(sheetId() || etipDue() || document.querySelector(TIP_BUSY + ",#etip"));   /* 期限のテロップ（16b-expiry.js）を先に出し、消えてから出す */
 /* 画面を描くたびに呼ぶ（07 の render） */
 function ntipSee(){
   const page = !A2 && !GET && !KM && !introOn() && typeof S.ui.wiz !== "number" ? S.ui.tab : "";
-  if (tourOn() && page !== tour.page) tourDrop();   /* 案内の途中で、ほかの画面に変わった時 */
+  if (tourOn() && !tour.pgs.includes(page)) tourDrop(); if (msOn() && !MISSION[page]) msHide();   /* 案内の途中で、ほかの画面に変わった時 */
   if (page !== ntip.page){ ntip.page = page; ntipHide(); clearTimeout(ntip.h); ntip.wait = !!NTIP[page]; }
   etipTry(); if (ntip.wait) ntipTry();
 }
 function ntipTry(){
   clearTimeout(ntip.h); if (!ntip.wait || !NTIP[ntip.page]) return;
   if (ntipBusy()){ ntip.h = setTimeout(ntipTry, 500); return; }   /* ほかの小さな画面が出ている間は待つ */
-  ntip.wait = false; ntipHide(); if (tourStart(ntip.page)) return;   /* 初めての時は、順番に教える案内（16l-tour.js） */
+  ntip.wait = false; ntipHide(); if (tourStart(ntip.page)) return;   /* 初めての時は、ミッション（16l-tour.js） */
   const e = document.createElement("div"); e.id = "ntip"; e.className = "telop ntip"; e.setAttribute("role", "status");
   e.innerHTML = `<span>${NTIP[ntip.page]}</span><button type="button" class="x" aria-label="閉じる">×</button>`;
   e.onclick = ntipHide;

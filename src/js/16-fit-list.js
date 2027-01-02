@@ -64,7 +64,7 @@ function cutWho(){
 /* 迷った時だけ出る、短い案内。はずしている間に、「もどす」を押した時と、しばらく何も押さない時に出る */
 const MAYOI_SEC = 15;
 const mayoi = {h:0, seen:false};
-const mayoiHere = () => !KM && typeof S.ui.wiz !== "number" && !S.ui.askq && !!KIND_W[S.ui.tab] && !!S.ui.cut;
+const mayoiHere = () => !tourOn() && !KM && typeof S.ui.wiz !== "number" && !S.ui.askq && !!KIND_W[S.ui.tab] && !!S.ui.cut;
 function mayoiHide(){ const e = document.getElementById("mayoi"); if (e) e.remove(); }
 function mayoiShow(){
   if (mayoi.seen || !mayoiHere() || document.getElementById("mayoi")) return;
