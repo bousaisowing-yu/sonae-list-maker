@@ -258,9 +258,9 @@ function render(keep){
   syncCare(); stockFix(S.mono, S.customMono);
   try { if (autoStar()) save(); } catch(e){}
   seedCheck();
-  const app = document.getElementById("app"), sid = sheetId();
+  const app = document.getElementById("app"); let sid = sheetId();
   if (keep !== false && sid && APP_TAB === S.ui.tab && !app.querySelector(".ippop,.wrpop") && sheetPaint()){ LASTCH = null; mayoiWait(); ntipSee(); return; }
-  const html = shell();
+  const html = shell(); sid = sheetId();   /* 入力が終わった時は、shell の中で入力の画面が閉じるので、開いていた小さな画面にもどれるよう、もう一度見る */
   if (keep !== false && !sid && shBody() && html === APP_HTML){ LASTCH = null; sheetPaint(); mayoiWait(); return; }
   const y = SH_Y !== null && (sid || shBody()) ? SH_Y : window.scrollY;
   /* 押したボタンのある「かたまり」を目印にして、描き直したあとも、同じ見え方の位置に戻す */

@@ -387,7 +387,6 @@ ${DZR ? `    ${field("住まい", radios("housing", HOUSING, {col:true, blk:true
   }
 
   if (!DZR){
-    h = addIn(h);
     h += `<section class="dtredo"><button class="linkbtn" data-act="wzRedo">最初の質問に、もう一度答える</button></section>`;
   }
   return h;
