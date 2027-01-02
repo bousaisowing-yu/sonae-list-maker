@@ -18,6 +18,15 @@ const SOURCES = [
     ["大阪市", "緊急連絡カード", "", "https://www.city.osaka.lg.jp/kikikanrishitsu/cmsfiles/contents/0000011/11873/R7_h3.pdf"],
     ["徳島県吉野川市", "防災メモ", "", "https://www.city.yoshinogawa.lg.jp/docs/2010101200993/file_contents/book.pdf"],
     ["岩手県住田町", "わが家の「緊急・救急情報」防災メモ", "", "https://www.town.sumita.iwate.jp/docs/2016011800018/files/P8.pdf"]]],
+  ["備えるモノリスト・本人情報シート・現状まとめにのせる物", [
+    ["千葉県野田市", "家庭内備蓄チェックリスト", "", "https://www.city.noda.chiba.jp/_res/projects/default_project/_page_/001/011/187/kateinaibitikutyekkurisuto.pdf"],
+    ["福島県郡山市", "非常持ち出し品・備蓄品 チェックリスト", "", "https://www.city.koriyama.lg.jp/uploaded/attachment/94509.pdf"],
+    ["岡山県", "私の避難プラン", "", "https://www.pref.okayama.lg.jp/uploaded/life/1058521_10256396_misc.pdf"],
+    ["岡山県", "個別避難計画の作り方と様式", "", "https://www.pref.okayama.lg.jp/uploaded/life/911995_8719769_misc.pdf"],
+    ["東京都江東区", "情報シート（救急の時に見せる紙）", "", "https://www.city.koto.lg.jp/211102/fukushi/koresha/mimamori/documents/20260826100712.pdf"],
+    ["埼玉県川口市", "ヘルプカード", "", "https://www.city.kawaguchi.lg.jp/material/files/group/43/Help3.pdf"],
+    ["広島県", "避難の計画の様式", "", "https://www.pref.hiroshima.lg.jp/uploaded/life/1065178_9337478_misc.pdf"],
+    ["徳島県", "家族防災会議チェックシート", "", "https://www.pref.tokushima.lg.jp/file/attachment/904331.pdf"]]],
   ["災害のリスク・避難", [
     ["気象庁", "津波発生と伝播のしくみ", "", "https://www.jma.go.jp/jma/kishou/know/jishin/tsunami/generation.html"],
     ["気象庁", "高潮（解説の資料）", "2022年", "https://www.jma.go.jp/jma/kishou/know/expert/pdf/r3_text/r3_takashio.pdf"],

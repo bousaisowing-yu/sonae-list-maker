@@ -132,6 +132,7 @@ function blocksBook(){
 function bkFinish(pages){
   const left = (pg, e) => pg.querySelector(".pp-body").getBoundingClientRect().bottom - e.getBoundingClientRect().top - 12;
   pages.forEach(pg => { const m = pg.querySelector(".bk-map>div:last-child"), n = pg.querySelector(".bk-memo>div:last-child");
+    const a = pg.querySelector(".ml-add"); if (a) a.insertAdjacentHTML("beforeend", mlBlank.repeat(Math.max(0, Math.min(9, Math.floor((left(pg, a) - a.offsetHeight) / 29)))));
     if (m) m.style.height = Math.max(200, left(pg, m)) + "px";
     if (n) n.innerHTML = "<i></i>".repeat(Math.max(3, Math.floor(left(pg, n) / 32))); });
   const t = pages[0].querySelector(".bk-toc"); if (t) t.innerHTML = pages.flatMap((pg, i) => [...pg.querySelectorAll("[data-toc]")].map(e => `<div><i>${e.querySelector("i").textContent}</i><b>${esc(e.dataset.toc)}</b><span>${i + 1}ページ</span></div>`)).join("");
