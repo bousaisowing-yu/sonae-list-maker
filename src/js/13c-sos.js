@@ -7,21 +7,33 @@ const sosRow = () => S.family.length ? `<button class="linebig sosbig" data-act=
 const telNum = v => String(v || "").replace(/[０-９]/g, x => String.fromCharCode(x.charCodeAt(0) - 0xFEE0)).replace(/[^\d+]/g, "");
 const telOk = v => /^(\+\d{8,15}|[01]\d{2,10})$/.test(telNum(v));
 
-/* 避難する所。［見出し, 名前, 質問の場所］を、災害ごとに出す。家の中や、親戚の家は、地図で探せないので、地図のボタンを出さない */
+/* 行は［見出し, 名前, 質問の場所, 会う所］。家の中や、親戚の家は、地図で探せないので、地図のボタンを出さない */
 const sosMap = n => /(家|宅|階|部屋|寝室|実家)$|^家|階の/.test(n) ? "" : `<a class="sosgo" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(n)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(n)}を地図で見る">地図</a>`;
 const sosAt = (d, key) => { const Q = kmQs(d); for (let q = 0; q < Q.length; q++) for (let s = 0; s < Q[q].s.length; s++) if (kmKeys(Q[q].s[s]).includes(key)) return [q, s]; return [0, 0]; };
+/* 災害ごとの、すぐ逃げる所（避難場所） */
 function sosPlaces(d){
-  if (d === "e") return [
-    ["集合場所", kmV("meet.quake.a"), "meet.quake.a", kmV("km.d")], ["集合場所の第2候補", kmV("meet.quake.b"), ""],
-    ["避難場所（命を守るために逃げる所）", kmV("evac.home.quake.a"), "evac.home.quake.a"], ["避難場所の第2候補", kmV("evac.home.quake.b"), ""],
-    ["避難所（家に住めない時に過ごす所）", kmV("km.e"), "km.e"], ["避難所の第2候補", kmV("km.e2"), ""]];
-  const k = KM_HZ[d], home = d !== "ts" || kmLand("tsunami") === "yes";
-  return (home ? [[d === "ns" ? "移る所" : "家から逃げる所", kmV(`evac.home.${k}.a`), `evac.home.${k}.a`], ["第2候補", kmV(`evac.home.${k}.b`), ""]] : [])
-    .concat(S.places.map(p => [plName(p) + "から", kmV(`evac.${p.id}.${k}.a`), d === "ts" && kmTsPl().includes(p) ? `evac.${p.id}.${k}.a` : ""]), d === "ts" ? [["家にいない時", kmV("km.tso"), home || kmTsPl().length ? "" : "km.tso"], ["津波のあとに集まる所", kmV("km.t4"), ""]] : []);
+  if (d === "e") return [["", kmV("evac.home.quake.a"), "evac.home.quake.a"], ["第2候補", kmV("evac.home.quake.b"), ""]].concat(S.places.flatMap(p => [[plName(p) + "から", kmV(`evac.${p.id}.quake.a`), ""], [plName(p) + "から（第2候補）", kmV(`evac.${p.id}.quake.b`), ""]]));
+  const k = KM_HZ[d], home = d !== "ts" || kmLand("tsunami") === "yes" || kmHas("evac.home.tsunami.a") || kmHas("evac.home.tsunami.b");
+  return (home ? [[d === "ns" ? "移る所" : "", kmV(`evac.home.${k}.a`), `evac.home.${k}.a`], ["第2候補", kmV(`evac.home.${k}.b`), ""]] : [])
+    .concat(S.places.flatMap(p => [[plName(p) + "から", kmV(`evac.${p.id}.${k}.a`), d === "ts" && kmTsPl().includes(p) ? `evac.${p.id}.${k}.a` : ""], [plName(p) + "から（第2候補）", kmV(`evac.${p.id}.${k}.b`), ""]]), d === "ts" ? [["家にいない時", kmV("km.tso"), home || kmTsPl().length ? "" : "km.tso"], ["津波のあとに集まる所", kmV("km.t4"), ""]] : []);
 }
-const sosPlaceBox = () => `<section class="card stack sosc"><h2>避難する所</h2>${kmDs().filter(d => d !== "r").map(d => {
-    const rows = sosPlaces(d).filter(([, n, key]) => n || key), w = (kmQs(d)[0] || {}).w;
-    return `<div class="sosd"><b class="when ${d}">${KM_N[d]}の時</b>${rows.map(([l, n, key, at]) => `<div class="sosr"><span><small>${esc(l)}</small>${n ? `<b>${esc(n)}</b>${at ? `<small>${esc(at)}</small>` : ""}` : '<em>まだ決めていません</em>'}</span>${n ? sosMap(n) : `<button class="sosgo no" data-act="sosDecide" data-d="${d}" data-k="${esc(key)}">決める</button>`}</div>`).join("")}${w ? `<p class="sosw">${w}</p>` : ""}</div>`; }).join("")}
+/* 3つの所。名前だけでは違いが分かりにくい（2027-01-02、本人）ので、何のために行く所かを、大きい字の見出しにする。町の看板と同じ名前は、右に出す。
+   言葉の意味は、国土地理院「指定緊急避難場所・指定避難所データ」の説明に合わせる（避難場所＝命を守るために逃げる所、避難所＝しばらく過ごす所）。
+   「災害の時に使う」と「わが家の情報の一覧」（18d-info.js、view）で、同じ物を使う。view の時は、決めていない所と「決める」を出さない */
+const SOS_3 = {
+  go:["すぐ逃げる所", "避難場所", "命が危ない時。災害ごとにちがいます。", '<path d="M4 12h14M12.500 6l6 6-6 6"/>'],
+  meet:["家族と会う所", "集合場所", "地震のあと、家族がはなれている時。", '<path d="M12 21s-6.500-6-6.500-11a6.500 6.500 0 0 1 13 0c0 5-6.500 11-6.500 11z"/><circle cx="12" cy="10" r="2.300"/>'],
+  stay:["しばらく過ごす所", "避難所", "家がこわれて、住めない時。", '<path d="M4 11.500 12 5l8 6.500M6.500 10v9h11v-9"/>']};
+function sos3(view){
+  const row = d => ([l, n, key, at]) => `<div class="sosr"><span>${l ? `<small>${esc(l)}</small>` : ""}${n ? `<b>${esc(n)}</b>${at ? `<small>会う所：${esc(at)}</small>` : ""}` : '<em>まだ決めていません</em>'}</span>${n ? sosMap(n) : `<button class="sosgo no" data-act="sosDecide" data-d="${d}" data-k="${esc(key)}">決める</button>`}</div>`;
+  const pick = l => l.filter(([, n, key]) => n || (!view && key)), warn = w => w ? `<p class="sosw">${w}</p>` : "", on = kmDs();
+  const go = ["e"].concat(Object.keys(KM_HZ)).map(d => { const l = pick(sosPlaces(d)); return l.length && (on.includes(d) || l.some(x => x[1])) ? `<div class="sosd"><b class="when ${d}">${KM_N[d]}</b><div>${l.map(row(d)).join("")}${d === "e" ? "" : warn((kmQs(d)[0] || {}).w)}</div></div>` : ""; }).join("");
+  const two = l => pick(l).map(row("e")).join("");
+  const meet = two([["第1候補", kmV("meet.quake.a"), "meet.quake.a", kmV("km.d")], ["第2候補", kmV("meet.quake.b"), ""]]), stay = two([["第1候補", kmV("km.e"), "km.e"], ["第2候補", kmV("km.e2"), ""]]);
+  const box = (k, h) => { const [t, n, x, ic] = SOS_3[k]; return h ? `<div class="sos3 ${k}"><div class="sosq"><i><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg></i><h3>${t}</h3><em>${n}</em><p>${x}</p></div><div class="sosb">${h}</div></div>` : ""; };
+  return box("go", go) + box("meet", meet && meet + warn(kmQs("e")[0].w)) + box("stay", stay);
+}
+const sosPlaceBox = () => `<section class="card stack sosc"><h2>避難する所</h2>${sos3()}
     <a class="btn ghost block" href="https://disaportal.gsi.go.jp/" target="_blank" rel="noopener noreferrer">近くの避難場所を、地図で探す</a>
     <p class="tiny muted">国の「重ねるハザードマップ」が開きます。</p></section>`;
 

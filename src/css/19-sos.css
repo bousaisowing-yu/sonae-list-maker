@@ -3,9 +3,17 @@
 .linebig.sosbig:focus-visible{outline:3px solid #C4571B;outline-offset:2px}
 .linebig.sosbig i{background:#C4571B}.linebig.sosbig b{color:#9A3F0E}.linebig.sosbig u{color:#C4571B}
 .sosc{gap:12px}
-.sosd{display:grid;gap:0;border-bottom:1px solid var(--line);padding-bottom:10px}
-.sosd>.when{justify-self:start;margin:0 0 2px;padding:2px 14px;border-radius:99px;background:#1D6B35;color:#fff;font-size:15px}
+/* 3つの所：見出しの色で分ける */
+.sos3{--c:#B9501B;--l:#FDEFE5;--b:#F0B48C;border:2px solid var(--b);border-radius:18px;overflow:hidden;background:#fff}.sos3.meet{--c:#23713A;--l:#E8F4E0;--b:#9CCB8B}.sos3.stay{--c:#1F5B94;--l:#E6F0F9;--b:#9DC1E0}
+.sosq{display:grid;grid-template-columns:38px minmax(0,1fr) auto;align-items:center;gap:0 10px;padding:10px 12px;background:var(--l)}
+.sosq i{grid-row:1/3;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--c)}.sosq svg{width:23px;height:23px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.sosq h3{font-size:19px;line-height:1.35;color:var(--c)}.sosq em{font-style:normal;font-weight:700;font-size:14px;line-height:1.3;color:var(--c);background:#fff;border:1.5px solid var(--b);border-radius:99px;padding:3px 10px;white-space:nowrap}
+.sosq p{grid-column:2/-1;font-size:14px;line-height:1.5}
+.sosb{padding:4px 12px 8px}.sosb .sosr b{text-wrap-style:balance}
+.sosd{display:grid;grid-template-columns:70px minmax(0,1fr);gap:0 10px;padding:4px 0}.sosd+.sosd{border-top:1px solid var(--line)}
+.sosd>.when{align-self:start;margin-top:13px;padding:4px 2px;border-radius:10px;background:#1D6B35;color:#fff;font-size:14px;line-height:1.35;text-align:center}
 .sosd>.when.fl{background:#1F4E8C}.sosd>.when.ts{background:#0E5A6B}.sosd>.when.ls{background:#6B4420}.sosd>.when.st{background:#3B4490}.sosd>.when.ns{background:#2C6A94}.sosd>.when.fi{background:#97400F}
+@media (max-width:374px){.sosq{gap:0 7px;padding:9px}.sosq h3{font-size:17px}.sosq em{font-size:13px;padding:2px 7px}.sosb{padding:4px 9px 8px}.sosd{grid-template-columns:62px minmax(0,1fr);gap:0 8px}.sosgo{min-width:58px}}
 .sosr{display:flex;align-items:center;gap:10px;min-height:54px;padding:5px 0}
 .sosr span{flex:1;min-width:0;display:grid;line-height:1.45}.sosr small{font-size:13.5px;color:var(--ink2)}.sosr b{font-size:18px;overflow-wrap:anywhere}.sosr em{font-style:normal;color:var(--ink2);font-size:15.5px}
 .sosgo{flex:none;display:grid;place-items:center;box-sizing:border-box;min-width:72px;min-height:44px;border:2px solid var(--brand);border-radius:99px;background:var(--brand);color:#fff;font-weight:900;font-size:16px;text-decoration:none;cursor:pointer}

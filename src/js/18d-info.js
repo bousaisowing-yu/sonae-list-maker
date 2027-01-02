@@ -1,5 +1,5 @@
 /* ===== わが家の情報の一覧（ホームの一番下から開く。見るだけのページ） =====
-   中身とまとまりは、防災手帳（18c-book.js）と同じ部品から作る。だから、手帳に足した物は、ここにも出る。
+   避難する所は「災害の時に使う」（13c-sos.js の sos3）と、ほかは防災手帳（18c-book.js）と、同じ部品から作る。だから、手帳に足した物は、ここにも出る。
    紙で手書きするための線と、書く枠は取る。何も入っていない行は出さない。電話番号は、押すとかけられる。見た目は src/css/21-info.css */
 const INFO_IC = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.800h6V4M8.500 10h7M8.500 13.500h7M8.500 17h4"/></svg>';
 const infoRow = () => S.family.length ? `<button class="linebig sosbig infobig" data-act="tab" data-tab="info"><i>${INFO_IC}</i><span><b>わが家の情報の一覧</b><small>家族・連絡先・決めたこと</small></span><u aria-hidden="true">›</u></button>` : "";
@@ -29,7 +29,7 @@ function infoParts(){
   try{
     S.family.forEach(f => { f.noPdf = false; });   /* 「印刷しない」にした持病も、自分のスマホで見る時は出す */
     return [
-      ["避難する所", infoClean(j(bkFirst()))],
+      ["避難する所", sos3(true)],
       ["電話番号", infoClean(j(bkPhones()))],
       ["家族", infoClean(j(bkFamily()))],
       ["住まい", infoClean(`<div class="bk-box">${bkRows([["住まい", (HOUSING_L[S.housing] || "") + (S.housing.endsWith("mansion") && S.housingTotal ? `（${S.housingTotal}階建ての${S.housingFloor || "？"}階）` : "")], ["建てた時期", built], ["備蓄の日数", (Number(S.days) || 3) + "日分"]])}</div>`)],
