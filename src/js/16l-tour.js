@@ -7,6 +7,8 @@
    ・押したら、案内をいったん消して、本物の変化をそのまま見せる。少し待ってから、次の案内を、ふわっと出す（T_SEE）
    ・案内の間は、明るい所しか押せない。入れる物は、例としてアプリが入れる
    ・練習なので、終わったら、全部始める前に戻す（tourBack）。案内の間は保存もしない（03 の saveNow）ので、途中で閉じても、入力は変わらない
+   ・ミッションとは、つなげない（2027-01-02に本人が決めた）。それぞれ別に始まり、別に終わる。ミッションをしている画面では、チュートリアルを始めない
+   ・光る枠は、画面の端からではなく、本物のボタンとの差で置く（tourPut）。iPhoneでは、キーボードを閉じたあとなどに、画面に固定した物（position:fixed）だけが上にずれることがあり、固定した幕の上に置くと、ボタンとずれた（2027-01-02、本人の写真）
    ・最後まで見るか、「とばす」を押すと、S.ui.tour[画面] に印が付いて、もう出ない。途中でアプリを閉じた時は、次に開いた時に、最初から出る
    ・案内が出た時は、開くたびに出る短い案内（16f-name-tip.js）は出さない。「使い方」の画面から、もう一度できる（tourAgain）
    1つの場面 = {at:明るくする所, t:文, tap:1 ならそこを押して進む（ない時は「次へ」）, eg:案内を出す前に、例を入れる, pre:場所を探す前に、画面を整える, sh:小さな画面の中}。at が見つからない場面は、とばす
@@ -19,15 +21,20 @@ const T_SEE = 900, T_TOAST = 1700, T_IN = 300;   /* 変化を見せる時間（�
 const tq = s => document.querySelector(s), T_CLOSE = () => tq("#sheet .shft .btn.ghost:last-child"), tVt = on => () => tq(`#app .vtabs .vt${on ? ".ok" : ":not(.ok)"}`);
 const mRow = k => { const e = tq(`#app .vpanel .okb[data-k="${k}"]`) || tq(`#app .vpanel [data-id="k|${k}"]`); return e && (e.closest(".nrow") || e); };
 const T_HEAD = {at:() => { const e = [...document.querySelectorAll("#app .vpanel .lsec h3")].find(h => h.querySelector(".cuth")); return e || tq("#app .vpanel .lsec h3 .addb"); }, t:"<b>追加</b>で増やせて、<br><b>はずす</b>で減らせます"};
+/* 読む → 入力する → 備え完了。入力の画面があるコトは、本物と同じに、その画面へ行って、入れて、戻ってくる（2027-01-02に本人が「そこのページに飛んでほしい」）。
+   入力がないコトは、「完了」を押す。1つ目は、入れる所が1画面だけの「自宅の土地のリスク」で見せる */
 const TOUR = {
-  koto: () => tq("#app .vpanel .kcard .kopen") && [
-      {at:() => tq("#app .vpanel .kcard .kopen"), tap:1, t:"<b>名前</b>を押してみてください"},
-      {sh:1, at:() => { const e = tq("#sheet .shbody .howlist"); return e && e.parentNode; }, t:"まず、<b>何をするか</b>を読んで、<br>実際にやってみます"},
-      {sh:1, at:() => tq("#sheet .shbody .btn:not(.ghost)"), t:"やって分かったことを、<br><b>ここから入力</b>します"},
+  koto: () => {
+    const ids = [...document.querySelectorAll("#app .vpanel .kcard")].map(e => e.id.slice(3)), HZ = ids.includes("hazard"), b = ids.find(i => i !== "ask-all" && i !== "hazard" && !/data-act="(goto|kmOpen)"/.test((kotoSheet(i) || {}).body || "")) || (HZ ? "" : ids[0]); if (!HZ && !b) return null;
+    const nm = i => () => tq(`#kc-${i} .kopen`), how = {sh:1, at:() => { const e = tq("#sheet .shbody .howlist"); return e && e.parentNode; }, t:"まず、<b>何をするか</b>を読んで、<br>実際にやってみます"};
+    return (HZ ? [
+      {at:nm("hazard"), tap:1, t:"<b>名前</b>を押してみてください"}, how,
+      {sh:1, at:() => tq("#sheet .shbody .btn:not(.ghost)"), tap:1, t:"分かったことを入力します。<br><b>押して</b>みてください"},
+      {eg:() => { const e = tq('.ippop [data-act=rzHz][data-k=flood]'); if (e && e.getAttribute("aria-pressed") !== "true") e.click(); const n = tq('.ippop [data-act=rzHz][data-k=flood]'); if (n) n.scrollIntoView({block:"center"}); }, at:() => tq(".ippop .row2 [data-act=szNext]"), tap:1, t:"当てはまる物を選んで、<br><b>終える</b>を押します"},
+      {at:tVt(1), t:"入力が終わったコトは、<br><b>ここ</b>に移ります"}] : []).concat(b ? [
+      {at:nm(b), tap:1, t:HZ ? "入力がないコトも、<br><b>名前</b>を押して読みます" : "<b>名前</b>を押してみてください"}].concat(HZ ? [] : [how], [
       {sh:1, at:() => tq("#sheet .kst label:last-of-type") || tq("#sheet button.kst"), tap:1, t:"ぜんぶできたら、<b>完了</b>です。<br>今は練習で、押してみてください"},
-      {sh:1, at:T_CLOSE, tap:1, t:"完了になりました。<br><b>閉じる</b>を押します"},
-      {at:tVt(1), t:"できたコトは、<br><b>ここ</b>に移りました"},
-      T_HEAD],
+      {sh:1, at:T_CLOSE, tap:1, t:"完了になりました。<br><b>閉じる</b>を押します"}]) : [], HZ ? [] : [{at:tVt(1), t:"できたコトは、<br><b>ここ</b>に移りました"}], [T_HEAD]); },
   mono: () => {
       /* 聞かれることが少ない物で見せる（飲料水なら、数と期限の2つ） */
       const all = monoRowsAll(), l = [...document.querySelectorAll("#app .vpanel .nrow .okb:not(.plus)")].map(e => all.find(x => x.key === e.dataset.k)).filter(r => r && !r.custom), r = l.find(x => !stockKind(x) && hasQ(x) && hasExp(x)) || l.find(x => askSteps(x).length > 1) || l[0]; if (!r) return null;
@@ -74,25 +81,25 @@ function msSee(){
   const f = () => { if (msNow() !== m || tourOn() || msOn() || S.ui.tab !== m.p) return; if (sheetId() || S.ui.cut || document.querySelector(TIP_BUSY)){ MS_H = setTimeout(f, 500); return; } msClear(m); };
   MS_H = setTimeout(f, sheetId() ? 500 : 2200);
 }
-/* 小さな画面。t：題、p：その下の文、m：次のミッション */
-function msCard(t, p, m, ok){
+/* できた時の小さな画面。t：題、p：その下の文、m：次のミッション */
+function msCard(t, p, m){
   msHide(); const o = document.getElementById("toast"), e = document.createElement("div"); if (o) o.style.display = "none"; ntipHide(); e.id = "mis"; e.setAttribute("role", "dialog"); e.setAttribute("aria-modal", "true"); e.setAttribute("aria-label", t);
-  e.innerHTML = `<div class="msbox" tabindex="-1">${ok ? `<i class="msok" aria-hidden="true">✓</i>` : ""}<h2>${t}</h2><p>${p}</p>${m ? `<div class="msnx"><small>${ok ? "次の" : "次は、"}ミッション</small><b>${msNm(m)}</b>${ok ? "" : `<small>わが家の分を、本当に入れます</small>`}</div>` : ""}<button type="button" class="btn block msgo">${m ? "やってみる" : "閉じる"}</button>${m ? `<button type="button" class="mslater">あとで</button><p class="msat">ミッションは、ホームにあります</p>` : ""}</div>`;
+  e.innerHTML = `<div class="msbox" tabindex="-1"><i class="msok" aria-hidden="true">✓</i><h2>${t}</h2><p>${p}</p>${m ? `<div class="msnx"><small>次のミッション</small><b>${msNm(m)}</b></div>` : ""}<button type="button" class="btn block msgo">${m ? "やってみる" : "閉じる"}</button>${m ? `<button type="button" class="mslater">あとで</button><p class="msat">ミッションは、ホームにあります</p>` : ""}</div>`;
   e.querySelector(".msgo").onclick = () => { msHide(); if (m) ACT.msGo({dataset:{id:m.id}}); }; if (m) e.querySelector(".mslater").onclick = msHide;
   document.body.appendChild(e); document.getElementById("app").inert = true; e.querySelector(".msbox").focus({preventScroll:true});
 }
 function msHide(){ const e = document.getElementById("mis"); if (e){ e.remove(); document.getElementById("app").inert = false; } }
 function msClear(m){
   msSet({d:[...new Set(msS().d.concat(m.id))], on:""}); save(); render(true); const nx = msNext(m.p);
-  msCard(nx ? "クリア！" : "ぜんぶクリア！", nx ? msNm(m) : "わが家のリストが、できてきました", nx, true);
+  msCard(nx ? "クリア！" : "ぜんぶクリア！", nx ? msNm(m) : "わが家のリストが、できてきました", nx);
 }
 /* ntipTry（16f-name-tip.js）が、ほかの小さな画面がない時に呼ぶ。チュートリアルを出せた時は true */
 function tourStart(p){
-  if (tourOn() || msOn()) return true; if (!TOUR[p] || (S.ui.tour || {})[p]) return false;
+  if (tourOn() || msOn()) return true; if (!TOUR[p] || (S.ui.tour || {})[p] || (msNow() && msNow().p === p)) return false;
   flushSave(); const bak = JSON.stringify(S), dr = JSON.stringify(ITEM_DRAFT), k = p === "mono" ? "mdone" : "kdone";
   if (S.ui.cut || S.ui[k] || (p === "mono" && (S.ui.mtab || "s") !== "s")){ S.ui.cut = null; S.ui[k] = false; if (p === "mono") S.ui.mtab = "s"; render(true); }
   const l = TOUR[p](); if (!l) return false;   /* 一覧が空の時などは、出さない */
-  Object.assign(tour, {page:p, i:0, l, s:S, bak, dr}); if (msNow()) render(true);
+  Object.assign(tour, {page:p, i:0, l, s:S, bak, dr});
   const e = document.createElement("div"); e.id = "tour"; e.setAttribute("role", "dialog"); e.setAttribute("aria-modal", "true"); e.setAttribute("aria-label", "チュートリアル");
   e.innerHTML = `<button type="button" class="thole"></button><div class="tbox" tabindex="-1"><i class="tarr" aria-hidden="true"></i><p class="ttx" aria-live="polite"></p><div class="tft"><button type="button" class="tskip">とばす</button><span class="tn"></span><button type="button" class="btn tnext"></button></div></div>`;
   e.querySelector(".thole").onclick = tourNext; e.querySelector(".tnext").onclick = tourNext; e.querySelector(".tskip").onclick = tourEnd;
@@ -107,7 +114,7 @@ function tourNext(){
   e.classList.add("hit"); tourWait(220, () => { e.classList.remove("on"); tourWait(200, () => {
     const at = s.at(), app = document.getElementById("app"), o = document.getElementById("toast"); if (o) o.style.display = "none";
     e.classList.remove("hit"); app.inert = false; if (at) (at.querySelector("input") || at).click(); if (!tourOn()) return; app.inert = true; tour.i++;
-    const o2 = document.getElementById("toast"); tourWait(o2 && o2.style.display !== "none" ? T_TOAST : T_SEE, tourShow); }); });
+    tourWait(120, () => { const o2 = document.getElementById("toast"); tourWait((o2 && o2.style.display !== "none" ? T_TOAST : T_SEE) - 120, tourShow); }); }); });
 }
 const tourWait = (ms, f) => { clearTimeout(tour.h); tour.h = setTimeout(() => { if (tourOn()) f(); }, ms); };
 /* 始める前の中身に戻す。ほかの画面に変わっていた時は、その画面のまま。案内の間に、S が別の中身（もらったデータなど）に入れかわっていたら、さわらない */
@@ -117,12 +124,11 @@ function tourBack(){
   Object.keys(ITEM_DRAFT).forEach(k => delete ITEM_DRAFT[k]); Object.assign(ITEM_DRAFT, JSON.parse(tour.dr)); KPIN = {}; CPIN = {}; addStart(""); REG1.id = ""; EXP_PART = {}; EXP_POP = false;
 }
 /* 片づけて、元に戻す。下の知らせの「もどす」は、練習の分なので、一緒に消す */
-function tourDrop(){ const e = document.getElementById("tour"), o = document.getElementById("toast"); if (e) e.remove(); if (o) o.style.display = "none"; clearTimeout(tour.h); tourBack(); tour.page = ""; tour.s = null; document.getElementById("app").inert = false; }
-/* 終わり。最後まで見た時（done）は、ミッションにつなぐ。「とばす」の時は、つなぐ画面を出さない */
+function tourDrop(){ const e = document.getElementById("tour"), o = document.getElementById("toast"); if (e) e.remove(); if (o) o.style.display = "none"; clearTimeout(tour.h); clearInterval(tour.k); tourBack(); tour.page = ""; tour.s = null; document.getElementById("app").inert = false; }
+/* 終わり */
 function tourEnd(done){
   const p = tour.page; if (!p) return; tourDrop(); S.ui.tab = p; closePops(); SH_Y = null; S.ui.tour = Object.assign({}, S.ui.tour, {[p]:1});
-  const m = msNow(), nx = msNext(p); save(); render(true); if (done === true){ WIN_TO(0, 0); msCard("練習は、ここまで！", "練習で入れた分は、元に戻しました", msS().off ? null : m && m.p === p ? m : nx); }
-  else if (m && m.p === p) msTop(); else WIN_TO(0, 0);
+  save(); render(true); WIN_TO(0, 0); if (done === true) toast("練習は、ここまでです。入れた分は、元に戻しました");
 }
 /* 場所を合わせてから、案内を出す。画面を動かす時と、例を入れる時は、それが見えてから出す */
 function tourShow(){
@@ -132,29 +138,36 @@ function tourShow(){
   if (s.sh){ const b = at.closest(".shbody"), r = at.getBoundingClientRect(), v = b && b.getBoundingClientRect(); if (b && (r.top < v.top || r.bottom > v.bottom)){ at.scrollIntoView({block:at.offsetHeight > b.clientHeight ? "start" : "center", behavior:calm ? "auto" : "smooth"}); w = Math.max(w, 550); } }
   else { const r = at.getBoundingClientRect(), y = innerHeight * .36 - r.height / 2; if (r.top < barBottom() + 60 || r.bottom > innerHeight * .68){ WIN_TO({left:0, top:Math.max(0, scrollY + r.top - y), behavior:calm ? "auto" : "smooth"}); w = Math.max(w, 650); } }
   if (s.eg){ s.eg(); w = Math.max(w, 700); }
-  tourWait(w, tourIn);
+  tourWait(w, () => tourStill("", 0));
 }
+/* 画面の動きが止まるのを待ってから出す。出したあとも、ボタンが動いたら付いていく */
+const tourKey = () => { const s = tour.l[tour.i], a = s && s.at(), r = a && a.getBoundingClientRect(); return r ? [r.left, r.top, r.width, r.height].map(Math.round).join() : ""; };
+function tourStill(k, n){ const z = tourKey(); if (z === k || n > 15) tourIn(); else tourWait(80, () => tourStill(z, n + 1)); }
 function tourIn(){
   const s = tour.l[tour.i], e = document.getElementById("tour"), last = tour.i === tour.l.length - 1, tx = e.querySelector(".ttx"), nx = e.querySelector(".tnext"), ho = e.querySelector(".thole"), o = document.getElementById("toast");
   if (o) o.style.display = "none";
   tx.innerHTML = s.t; jwWrap(tx); e.querySelector(".tn").textContent = `練習 ${tour.i + 1}／${tour.l.length}`;
   nx.textContent = last ? "できた" : "次へ"; nx.hidden = !!s.tap; ho.classList.toggle("tap", !!s.tap); e.classList.toggle("lt", !!s.eg); ho.tabIndex = s.tap ? 0 : -1; ho.setAttribute("aria-label", tx.textContent.replace(/[\u200b\u2060]/g, ""));
   e.querySelector(".tskip").style.visibility = last ? "hidden" : ""; tourPut(); e.classList.add("on"); e.querySelector(".tbox").focus({preventScroll:true});
+  clearInterval(tour.k); let z = tourKey(); tour.k = setInterval(() => { const k = tourOn() && document.querySelector("#tour.on") ? tourKey() : ""; if (k && k !== z){ z = k; tourPut(); } }, 150);
 }
+/* 一覧のボタンには、一覧と一緒に動く幕（absolute）、重なる小さな画面のボタンには、固定した幕（fixed）を使い、幕の左上からの差で置く */
 function tourPut(){
   const e = document.getElementById("tour"), s = tour.l[tour.i], at = tourOn() && e && s.at(); if (!at) return;
+  let fx = at; while (fx && getComputedStyle(fx).position !== "fixed") fx = fx.parentElement;
+  e.style.position = fx ? "fixed" : "absolute"; e.style.bottom = fx ? "0" : "auto"; e.style.height = fx ? "" : Math.max(innerHeight, document.getElementById("app").offsetHeight) + "px"; const O = e.getBoundingClientRect();
   const vis = s.sh && at.closest(".shbody"), r = at.getBoundingClientRect(), v = vis ? vis.getBoundingClientRect() : {top:0, bottom:innerHeight}, g = vis === at ? 0 : 6, W = innerWidth, H = innerHeight;
   const x0 = Math.max(4, r.left - g), x1 = Math.min(W - 4, r.right + g), y0 = Math.max(4, v.top, r.top - g), y1 = Math.min(H - 4, v.bottom, r.bottom + g), ho = e.querySelector(".thole"), b = e.querySelector(".tbox"), a = e.querySelector(".tarr");
-  Object.assign(ho.style, {left:x0 + "px", top:y0 + "px", width:x1 - x0 + "px", height:y1 - y0 + "px"}); ho.classList.toggle("rd", x1 - x0 < 70 && y1 - y0 < 70);
+  Object.assign(ho.style, {left:x0 - O.left + "px", top:y0 - O.top + "px", width:x1 - x0 + "px", height:y1 - y0 + "px"}); ho.classList.toggle("rd", x1 - x0 < 70 && y1 - y0 < 70);
   const bh = b.offsetHeight, bw = b.offsetWidth, up = y1 + 16 + bh > H - 8 && y0 - 16 - bh > 8, cx = (x0 + x1) / 2, bx = Math.min(W - bw - 10, Math.max(10, cx - bw / 2));
-  b.style.left = bx + "px"; b.style.top = Math.min(H - bh - 8, up ? y0 - 16 - bh : y1 + 16) + "px"; b.classList.toggle("up", up);
+  b.style.left = bx - O.left + "px"; b.style.top = Math.min(H - bh - 8, up ? y0 - 16 - bh : y1 + 16) - O.top + "px"; b.classList.toggle("up", up);
   a.style.left = Math.min(bw - 34, Math.max(18, cx - bx - 8)) + "px";
 }
 ["resize", "orientationchange"].forEach(n => window.addEventListener(n, () => { if (tourOn()) setTimeout(tourPut, 60); }));
 ["touchmove", "wheel"].forEach(n => document.addEventListener(n, e => { if (tourOn() && e.cancelable && !(e.touches && e.touches.length > 1)) e.preventDefault(); }, {passive:false}));
 document.addEventListener("keydown", e => { if (e.key === "Escape" && (tourOn() || msOn())){ e.stopImmediatePropagation(); if (tourOn()) tourEnd(); else msHide(); } }, true);
 Object.assign(ACT, {
-  msGo: t => { const m = MISSION.find(x => x.id === t.dataset.id); msSet({on:m.id, off:0}); if (S.ui.tab !== m.p) go(m.p); else { S.ui.cut = null; S.ui[m.p === "mono" ? "mdone" : "kdone"] = false; save(); render(true); } if (!TOUR[m.p] || (S.ui.tour || {})[m.p]) msTop(); },
+  msGo: t => { const m = MISSION.find(x => x.id === t.dataset.id); msSet({on:m.id, off:0}); if (S.ui.tab !== m.p) go(m.p); else { S.ui.cut = null; S.ui[m.p === "mono" ? "mdone" : "kdone"] = false; save(); render(true); } msTop(); },
   msStop: () => { msSet({on:""}); save(); render(true); toast("ミッションは、ホームにあります"); },
   msNo: () => { const m = msNow(); if (!m) return; msSet({d:msS().d.concat(m.id), on:""}); save(); render(true); const nx = msNext(m.p); if (nx) ACT.msGo({dataset:{id:nx.id}}); else msClear(m); },
   msOff: () => { msSet({off:1, on:""}); save(); render(true); toast("ミッションは、「使い方」からまた出せます"); },
