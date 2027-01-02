@@ -29,7 +29,7 @@ async function tellApp(){
 }
 /* 2つのまとまりに分ける。上は作ったリストを使う物、下はアプリのこと */
 const menuRows = ids => ids.map(id => { const [tab, t, ic, sub] = MENU.find(m => m[0] === id); return mnRow(`data-act="tab" data-tab="${tab}"`, t, ic, sub); }).join("");
-const screenMenu = () => `<div class="mnpage">${pageHead("メニュー")}<section class="prbox"><h2>作ったリストを使う</h2>${menuRows(["export","send"])}</section>
+const screenMenu = () => `<div class="mnpage">${pageHead("メニュー")}<section class="prbox"><h2>家族みんなで見る</h2>${menuRows(["export","send"])}</section>
   <section class="prbox"><h2>このアプリのこと</h2>${menuRows(["help","pref"])}${tellRow()}${menuRows(["about"])}</section></div>`;
 const screenPref = () => pageHead("設定") + `<section class="card stack" id="prefbox">
     <div class="sub stack"><b>期限が近い物を、いつから知らせますか</b>${expWhen()}</div>
