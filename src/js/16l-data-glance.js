@@ -1,21 +1,18 @@
-/* ===== わが家のデータ：開いた所で、入れた内容がパッと分かる形（2027-01-02、本人「一目でパッと見えるように」「今ある我が家のデータをもっと見やすく」） ===== */
-/* 見出しの札に、入れた中身の要点を出す。5つの札が、スクロールしないで見えるように、1つの札は短く。くわしい中身は、押すと出る小さな画面（16k）で見る。見た目は src/css/22-glance.css */
+/* ===== わが家のデータ：トップは見出しと短いひとことだけ。中身は、押すと出る小さな画面で見る（2027-01-02、本人「トップに情報入れ過ぎ」） ===== */
+/* トップに名前・アレルギー・部屋・災害の名前を出さない。見た目は src/css/22-glance.css */
 const glRow = (k, v, c) => `<span class="glr ${c || ""}">${k ? `<small>${esc(k)}</small>` : ""}${esc(v)}</span>`;
 /* アレルギー。食べ物か薬の名前まで */
 const glAllergy = m => [...new Set(foodsOf(m).concat(bkV(m.foodOther), allergyRows(m).map(r => bkV(r.n))).filter(Boolean))].join("・") || ((m.cares || {}).allergy ? "あり" : "");
 const glRed = r => (r.red || []).filter(x => x !== "none");
 const glHaz = id => HAZ.filter(([k]) => landOf(id)[k] === "yes").map(x => x[1]).join("・");
 const GL = {
-  "sec-family": () => `<span class="glf">${S.family.map((m, i) => `<span>${whoPic(m, i)}<b>${esc(famName(m, i))}</b></span>`).join("")}</span>` + S.family.map((m, i) => { const a = glAllergy(m); return a ? glRow(famName(m, i) + "のアレルギー", a, "red") : ""; }).join(""),
-  "sec-pets": () => S.pets.map((p, i) => { const k = PET_KIND[p.kind] || ""; return petName(p, i) + (bkV(p.name) && k && p.kind !== "other" ? "（" + k + "）" : ""); }).join("・"),
-  "sec-bldg": () => { const b = S.bldg, m = (S.housing || "").endsWith("mansion") && S.housingFloor ? " " + S.housingFloor + "階" : "";
-    const two = [b.structure && b.structure !== "unknown" ? STRUCT_L[b.structure] : "", b.year ? b.year + "年" : ""].filter(Boolean);
-    return S.housing ? `<span class="glr">${[HOUSING_L[S.housing] + m].concat(two).map(x => `<span class="nb">${esc(x)}</span>`).join("・")}</span>` : ""; },
-  "sec-drooms": () => { const red = roomsSorted().filter(r => glRed(r).length), ok = roomsSorted().filter(r => !glRed(r).length && roomDone(r));
-    return red.length ? glRow("レッドゾーンあり", red.map(roomTitle).join("・"), "warn") : ok.length ? glRow("見た範囲では、なし", ok.map(roomTitle).join("・")) : ""; },
-  "sec-dplaces": () => allPlaces().filter(placeDone).map(p => { const y = glHaz(p.id); return glRow(p.label, y || (HAZ.some(([k]) => landOf(p.id)[k] === "unk") ? "分からない" : "色なし"), y ? "warn" : ""); }).join("")
+  "sec-family": () => S.family.length + "人",
+  "sec-pets": () => S.pets.length ? S.pets.length + "匹" : "いない",
+  "sec-bldg": () => !S.housing ? "" : S.housing.endsWith("mansion") ? "マンション" : "戸建て",
+  "sec-drooms": () => dtState("sec-drooms") ? S.rooms.length + "部屋" : "",
+  "sec-dplaces": () => { const n = allPlaces().filter(placeDone).length; return n ? n + "か所" : ""; }
 };
-const glBody = id => { let h = GL[id](); if (id === "sec-pets" && h) h = glRow("", h); return h ? `<span class="glb">${h}</span>` : ""; };
+const glWord = id => { const v = GL[id](); return v && v !== "0人" ? `<span class="glw">${v}</span>` : '<span class="glw yet">まだ</span>'; };
 
 /* 名前の一覧の行：入力の数だけでなく、電話や持病も出す */
 function glSub(sec, id){
