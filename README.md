@@ -57,6 +57,7 @@
 | 備えるコトの項目 | `src/js/10-content-koto.js`（部屋と建物は `09-content-rooms-and-house.js`） |
 | 下線の言葉（押すと説明が出る） | `src/js/04d-explain.js`、`src/css/11-explain.css`。使い方は `ex("言葉", "説明")`。画面の文を増やさず、説明はここに入れる |
 | 備えるコト・備えるモノを開くたびに出る案内（名前を押すと説明。一覧の名前に下線は付けない） | `src/js/16f-name-tip.js` |
+| 備えるコト・備えるモノのボタンの使い方を最初に教える「チュートリアル」（`TOUR`）と、わが家の分を本当に入れる、ホームの「ミッション」（`MISSION`） | `src/js/16l-tour.js`、`src/css/22-tour.css` |
 | 最初の質問 | `src/js/05-first-questions.js`（大きさは `src/css/10-questions-small.css`） |
 | 折り返し（言葉の途中で行を変えない） | `src/js/04c-line-break.js` |
 | 一番最初の画面 | `src/js/05c-first-page.js` と `src/css/16-first-page.css`（絵は `src/img/first/`） |
@@ -72,7 +73,7 @@
 | 備蓄の上に出す、備える日数と、水・トイレ・カロリーの必要な量。カロリーを押した時の内訳 | `src/js/16d-need.js`、`src/css/14-need.css` |
 | 期限が近い物の知らせ（ホームの一番上、備蓄の日数の下、開くたびのテロップ） | `src/js/16b-expiry.js` |
 | 災害の時に使う（ホームの一番下から開く。避難する所・電話番号・171）。ここだけの入力は、家族のほかの人の電話番号 `S.kin` だけ | `src/js/13c-sos.js`、`src/css/19-sos.css` |
-| メニュー（一番下の4つ目）。「印刷する」「設定」「使い方」「このアプリについて」の入口は、ここだけに置く。「このアプリを人に教える」は、アプリのリンクだけを共有の画面に渡す（`tellApp`） | `src/js/13b-menu.js` |
+| メニュー（一番下の4つ目）。「印刷・PDFにする」「設定」「使い方」「このアプリについて」の入口は、ここだけに置く。「アプリを人に教える」は、アプリのリンクだけを共有の画面に渡す（`tellApp`） | `src/js/13b-menu.js` |
 | 設定（期限を知らせる時期、ファイルに残す・戻す、すべて消す）。設定を足す時は、ここにまとめる | `src/js/13b-menu.js` の `screenPref` |
 | 使い方の文 | `src/js/17-help.js` |
 | 印刷する画面（紙の名前の一覧）。押すと重なる小さな画面が出る。紙ごとの短い説明は `PRN_ABOUT` | `src/js/18-save-and-export.js` の `screenExport`、切り取りカードは `blocksCards`、`src/js/19-pdf.js` の `prnAsk`、`src/css/15-print.css` |

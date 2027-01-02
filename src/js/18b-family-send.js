@@ -56,9 +56,9 @@ async function fsSend(){
   const url = FS_LINK && FS_LINK.url; if (!url) return;
   const text = "わが家の備えリストを送ります。\n下のリンクを押してください。\n" + url;
   if (navigator.share && (IS_IOS || /Android/.test(navigator.userAgent))){
-    try{ await navigator.share({text}); return; }catch(e){ if (e && e.name === "AbortError") return; }
+    try{ await navigator.share({text}); msDid("send"); return; }catch(e){ if (e && e.name === "AbortError") return; }
   }
-  try{ await navigator.clipboard.writeText(text); toast("コピーしました。LINEやメールに貼りつけて送ってください"); }catch(e){ toast("送れませんでした。もう一度押してください"); }
+  try{ await navigator.clipboard.writeText(text); toast("コピーしました。LINEやメールに貼りつけて送ってください"); msDid("send"); }catch(e){ toast("送れませんでした。もう一度押してください"); }
 }
 /* もらう画面 */
 function getShell(){

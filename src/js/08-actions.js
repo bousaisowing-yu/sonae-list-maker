@@ -206,7 +206,8 @@ const ACT = {
       S.pets.splice(i, 1); save(); render(true); return; } },
   toTop: () => window.scrollTo({top:0, behavior:"smooth"}),
   tab: t => { if (t.dataset.tab === "send") FS_LINK = null; if (t.dataset.tab === "mono" && S.ui.tab !== "mono" && S.ui.mtab !== "s"){ S.ui.mtab = "s"; SCR.mono = 0; }   /* 備えるモノは、いつも備蓄から始める */ go(t.dataset.tab); },
-  wzResOk: () => { S.ui.wzRes = false; S.sowDone = true; S.ui.tab = "home"; save(); render(false); },
+  /* 種をまいたあとの「はじめる」は、ホームのチュートリアルへ。「あとで」は、ホームだけ（16l-tour.js） */
+  wzResOk: t => { S.ui.wzRes = false; S.sowDone = true; S.ui.tab = "home"; if (t && t.dataset.id) return tourLater("home"); tour.now = true; save(); render(false); },
   growOk: () => { S.ui.growPop = null; S.ui.seedUp = 0; save(); render(true); },
   rzGo: t => { S.ui.rz = {mode:t.dataset.mode, who:""}; ACT.rzWho(t); },
   goSec: t => { S.ui.shut = S.ui.shut || {}; if (!S.ui.dShut1){ S.ui.dShut1 = true; ["sec-family","sec-pets","sec-bldg","sec-drooms","sec-dplaces"].forEach(id => S.ui.shut["s" + id] = true); } go(t.dataset.tab, t.dataset.anchor); },
@@ -281,7 +282,7 @@ const ACT = {
     if (!t.trim()) { toast("何をするかを書いてください"); return; }
     const wv = (document.getElementById("ck-ph")||{value:"p1"}).value || "p1";
     S.customKoto.push({id:"c"+uid(), t:t.trim(), ph:/^p\d$/.test(wv) ? +wv.slice(1) : 1, where:/^p\d$/.test(wv) ? "" : wv, why:((document.getElementById("ck-w")||{}).value||"").trim()});
-    save(); render(true); toast(t.trim() + `を、「${W_TODO}」に入れました`);
+    msDid("koto-add"); save(); render(true); toast(t.trim() + `を、「${W_TODO}」に入れました`);
   },
   delCustomKoto: t => { S.customKoto = S.customKoto.filter(c => c.id !== t.dataset.id); S.ui.open["k:" + t.dataset.id] = false; save(); render(); SH_Y = null; },
   /* 顔を選ぶ（17b-face.js）。備えるモノの文字の丸から開いた時は、その人にも切りかえる */
@@ -300,7 +301,7 @@ const ACT = {
   unskipMono: t => { const k = t.dataset.k; (S.mono[k] = S.mono[k] || {}).skip = false; save(); render(); },
   pdf: t => { if (t.dataset.who) S.ui.sheetWho = t.dataset.who; prnAsk(t.dataset.kind); },
   prnGo: t => prnGo(t.dataset.kind),
-  expJson: () => exportJson(),
+  expJson: async () => { await exportJson(); if (S.ui.tab === "send") msDid("send"); },
   tipOff: () => { S.ui.tipOff = Date.now(); save(); render(true); },
   tipHow: () => { A2 = true; render(false); window.scrollTo(0, 0); },
   impYes: () => { const t = PENDING_IMP, o = document.getElementById("ov"); if (o) o.remove(); PENDING_IMP = ""; applyImport(t); },

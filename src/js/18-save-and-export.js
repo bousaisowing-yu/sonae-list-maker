@@ -3,7 +3,7 @@
 function screenExport(){
   const row = (kind, nm, use, who) => `<button type="button" class="prrow" data-act="pdf" data-kind="${kind}"${who ? ` data-who="${who}"` : ""} aria-haspopup="dialog"><b>${esc(nm)}</b>${use ? `<small>${use}</small>` : ""}<i aria-hidden="true">›</i></button>`;
   const box = (id, h, sm, rows) => `<section class="prbox" id="${id}"><h2>${h}${sm ? `<small>${sm}</small>` : ""}</h2>${rows}</section>`;
-  return `<div class="pagehead"><h1>印刷する</h1></div>
+  return `<div class="pagehead"><h1>印刷・PDFにする</h1></div>
   ${box("sec-export", "家族みんなの紙", "", row("book", "防災手帳", "持ち出し袋に入れる") + row("card", "切り取りカード", "いつも持ち歩く") + row("mono", "備えるモノリスト", "そろえる時に見る") + row("summary", "現状まとめ", "相談する時に見せる"))}
   ${box("sec-sheet", "本人情報シート", "1人1枚", S.family.length ? S.family.map((f, i) => row("sheet", famName(f, i), "", f.id)).join("") : `<button type="button" class="prrow" data-act="tab" data-tab="data"><b>家族を入れると、作れます</b><i aria-hidden="true">›</i></button>`)}`;
 }

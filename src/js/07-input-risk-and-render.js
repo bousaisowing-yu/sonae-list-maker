@@ -179,17 +179,17 @@ function growPop(){
 function wzResPop(){
   const seen = new Set(), list = [];
   [kotoDecide()].concat(kotoByPhase().map(x => x.items)).forEach(items => items.forEach(i => { if (i.pri === "h" && !seen.has(i.id)){ seen.add(i.id); list.push(i); } }));
-  const ks = kotoStats(), ms = monoStats(), n = S.family.length, mm = pl => monoStats(pl).n;
+  const ks = kotoStats(), ms = monoStats(), n = S.family.length;
   return `<div class="wrback"></div><div class="wrpop sowpop" role="dialog" aria-label="わが家の備えリストが、できました">
     <div class="wrimg sowimg">${sowSvg()}</div>
     <div class="sowtx"><div class="sowin">
       <h2 class="sowh"><img src="data:image/webp;base64,{{img:sow/moji.webp}}" width="1080" height="197" alt="防災の種を、まきました" draggable="false"></h2>
       <p class="small">${["家族" + n + "人", S.pets.length ? "ペット" + S.pets.length + "匹" : "", esc(HOUSING_L[S.housing] || "")].filter(Boolean).join("・")}に合わせた、わが家の備えリストが、できました。備えるたびに種が育ちます。</p>
       <div class="wrrow"><span>備えるコト</span><b>${ks.n}<small>個</small></b></div>
-      <p class="tiny muted" style="margin:2px 2px 0">まずは、この${ks.n}個から。</p>
       <div class="wrrow"><span>備えるモノ</span><b>${ms.n}<small>個</small></b></div>
-      <div class="wrsub"><span>普段持ち歩く<b>${mm("d")}</b></span><span>持ち出し袋<b>${mm("b")}</b></span><span>備蓄<b>${mm("s")}</b></span></div>
-      <button class="btn block big" style="margin-top:14px" data-act="wzResOk">ホームを見る</button>
+      <p class="sownx">次に、<b>アプリの使い方</b>を、<br>かんたんに紹介します</p>
+      <button class="btn block big" data-act="wzResOk">はじめる</button>
+      <button class="sowlt" data-act="wzResOk" data-id="later">あとで</button>
     </div></div></div>`;
 }
 function shell(){
@@ -203,7 +203,7 @@ function shell(){
   const inner = S.ui.dz ? dzShell() : S.ui.pz ? pzShell() : S.ui.hz ? hzShell() : S.ui.rz ? rzShell() : "";
   const t = S.ui.tab;
   if (!inner) kFinTell();
-  tipHold(!!(inner || S.ui.askq || EXP_POP || FACE_OF || (S.family.length && (S.ui.growPop || (S.ui.wzRes && t === "home")))));
+  tipHold(!!(inner || tourOn() || msOn() || (t === "home" && S.family.length && tourDue(t)) || S.ui.askq || EXP_POP || FACE_OF || (S.family.length && (S.ui.growPop || (S.ui.wzRes && t === "home")))));
   const screen = t==="home" ? screenHome() : t==="data" ? screenData() : t==="risk" ? screenRisk() : t==="koto" ? screenKoto() : t==="mono" ? screenMono() : t==="help" ? screenHelp() : t==="send" ? screenSend() : t==="sos" ? screenSos() : t==="menu" ? screenMenu() : t==="pref" ? screenPref() : t==="about" ? screenAbout() : screenExport();
   return `
   <div class="wrap">
@@ -211,7 +211,7 @@ function shell(){
     ${t==="data" ? `<div class="dttop under" style="background-image:url(${DT_ART.top})"><img src="${DT_ART.logo}" alt="防災Sowing"><div class="dttx"><h1>わが家のデータ</h1></div></div>` : heroBand()}
     ${MENU_SUB.includes(t) ? `<div class="backrow"><button class="btn ghost small" data-act="tab" data-tab="menu">‹ メニューにもどる</button></div>` : t === "sos" ? `<div class="backrow"><button class="btn ghost small" data-act="tab" data-tab="home">‹ ホームにもどる</button></div>` : ""}
     ${storageOK ? "" : `<div class="note" style="margin-top:10px">この画面では、自動で保存できません。閉じる前に、ファイルに残してください。<button class="btn block" style="margin-top:8px" data-act="expJson">ファイルに残す</button></div>`}
-    <main class="stack" style="margin-top:${t==="home" ? "2px" : "12px"}">${screen}</main>
+    <main class="stack" style="margin-top:${t==="home" ? "2px" : "12px"}">${/^(home|koto|mono)$/.test(t) ? "" : msBar(t)}${screen}</main>
     ${t==="data" ? `<img class="dtbot" src="${DT_ART.bot}" alt="">` : `<div class="footer">
       <div class="logobox"><img src="${IMG.widet}" alt=""></div>
     </div>`}

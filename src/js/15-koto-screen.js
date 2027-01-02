@@ -129,7 +129,7 @@ function screenKoto(){
   const gs = [["", base.concat(more)]].concat(kotoByCare().map(g => [g.name + "のための備え", g.items]), kotoWorkGroups().map(g => [g.name, g.items])), done = viewDone("koto"), ks = kotoStats();
   const body = gs.map(([t, l]) => { const v = l.filter(i => !cPinned(i.id) && kShow(i, done)), top = !t && !done;   /* 一番上の箱の題に、「はずす」と「追加」を置く。はずすのは、下の箱のコトも一緒 */
     return v.length || top ? `<div class="lsec kc">${t ? `<h3>${esc(t)}</h3>` : top ? `<h3><span>全部で${ks.n - ks.d - (cutting("koto") ? cutN() : 0)}個</span>${ks.n > ks.d ? cutHead("koto", "", "備えるコト") : ""}<button type="button" class="addb" data-act="toggle" data-id="k:+" aria-haspopup="dialog" aria-label="コトを追加">追加</button></h3>` : ""}${v.map(i => kotoCard(i)).join("")}</div>` : ""; }).join("");
-  return pageSign("koto", "備えるコト") + viewPanel("koto", ks.n - ks.d - (cutting("koto") ? cutN() : 0), ks.d, body, cutEnd("koto"))
+  return pageSign("koto", "備えるコト") + msBar("koto") + viewPanel("koto", ks.n - ks.d - (cutting("koto") ? cutN() : 0), ks.d, body, cutEnd("koto"))
     + foldBox("memok", "見直す時期のメモ", field("日付や見直すきっかけを、自由に書く", ta("review.note", "例：防災の日（9月1日）に全部見直す。子どもが小学校に上がった時。離乳食に変わった時。家族が増えた時。引っ越した時。", 2)));
 }
 

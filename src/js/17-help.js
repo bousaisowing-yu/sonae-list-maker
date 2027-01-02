@@ -4,7 +4,7 @@ const HELP_STEPS = [
   ["data", "わが家のデータを入れる", "備えるコトと備えるモノが、わが家に合わせて作られます。"],
   ["koto", "備えるコトを進める", "名前を押して、できたら「完了」を押します。"],
   ["mono", "備えるモノをそろえる", "そろえたら、チェックを入れます。"],
-  ["export", "印刷する", "防災手帳などのPDFができます。"]
+  ["export", "印刷・PDFにする", "防災手帳などのPDFができます。"]
 ];
 /* ===== 参考にした資料 =====
    使い方の一番下に、閉じた形で出す。載せるのは、元のページを開いて確かめた物だけ。
@@ -127,6 +127,7 @@ function screenHelp(){
   return pageHead("使い方", "この順に進めます。")
   + `<div class="stack">${HELP_STEPS.map(([tab, t, d], i) => `<button class="hpstep" data-act="tab" data-tab="${tab}"><i>${i + 1}</i><span><b>${t}</b><small>${d}</small></span><u aria-hidden="true">›</u></button>`).join("")}</div>
   <button class="linkbtn" data-act="inOpen">はじめの説明を、もう一度見る</button>
+  <button class="linkbtn" data-act="tourAgain">チュートリアルを、もう一度見る</button>
   <section class="card stack"><h2 class="band">入力した内容</h2><ul class="hplist">
     <li>${exT("自動で保存されます", "この端末の中だけに残り、" + "自分で「家族に送る」を押した時のほかは、外に送られません。")}</li>
     <li>${exT("ブラウザのデータを消すと、入力も消えます", "心配な時は、メニューの「設定」を開いて、「ファイルに残す」を押してください。")}</li>
