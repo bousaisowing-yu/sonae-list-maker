@@ -16,5 +16,6 @@
 .sost em{flex:none;font-style:normal;font-weight:900;font-size:16.5px;color:var(--brand);text-decoration:underline;white-space:nowrap}
 .sosk{display:grid;gap:8px;padding:10px 0;border-top:1px solid var(--line)}.sosk .linkbtn{justify-self:end}
 .sosn{display:flex;flex-wrap:wrap;align-items:center;gap:0 12px}.sosn small{flex-basis:100%;font-size:14px;color:var(--ink2)}.sosn b{font-size:22px}
-.sos2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.sos2 .btn{min-height:60px;padding:8px;font-size:18px}
-.sosh{background:var(--bg);border-radius:var(--r-s);padding:10px 14px}.sosh p{font-size:16px;font-weight:700}
+.sosh{display:grid;gap:10px;background:var(--bg);border-radius:var(--r-s);padding:12px 14px}.sosh small{display:block;font-size:14.5px;font-weight:700}.sosh span{display:flex;align-items:center;gap:8px;white-space:nowrap;font-weight:900}.sosh b{font-size:19px}
+.sosh i{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:var(--brand);color:#fff;font-style:normal;font-size:22px}
+@media (max-width:374px){.sosh span{gap:5px}.sosh i{width:34px;height:34px;font-size:19px}.sosh b{font-size:16px}}
