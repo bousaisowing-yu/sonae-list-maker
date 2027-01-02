@@ -119,9 +119,9 @@ function nextCard(){
 }
 function screenHome(){
   const xb = expBox(), tip = xb && saveTip();   /* 期限の知らせがある時は、「消えることがある」の吹き出しを、重ねずに下に置く */
-  let h = xb + (tip ? `<div class="tipflow">${tip}</div>` : "") + sosRow() + seedCard();
+  let h = xb + (tip ? `<div class="tipflow">${tip}</div>` : "") + seedCard();
   if (!S.family.length) h += nextCard();
-  h += lineCard();
+  h += lineCard() + sosRow();   /* 「災害の時に使う」は、一番下（2027-01-02に本人が決めた） */
   return h;
 }
 const GV_ALL = ["mobility","vision","hearing","medical","dev","autism","mental","internal","injury","cogn"];
