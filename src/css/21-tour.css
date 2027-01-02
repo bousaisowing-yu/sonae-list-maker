@@ -1,6 +1,7 @@
 /* 使い方を順番に教える案内（16l-tour.js） */
 #tour{position:fixed;inset:0;z-index:95;overflow:hidden;touch-action:pinch-zoom}
 .thole{position:absolute;box-sizing:border-box;margin:0;padding:0;border:3px solid #FFD54A;border-radius:14px;background:transparent;box-shadow:0 0 0 200vmax rgba(20,50,30,.55);transition:left .25s ease-out,top .25s ease-out,width .25s ease-out,height .25s ease-out;cursor:default;outline:0;-webkit-tap-highlight-color:transparent}
+.touring #toast{display:none!important}.thole.lt{box-shadow:0 0 0 200vmax rgba(20,50,30,.3)}
 .thole.rd{border-radius:50%}.thole.tap{cursor:pointer}
 .thole.tap::after{content:"";position:absolute;inset:-3px;border:3px solid #FFD54A;border-radius:inherit;animation:tpulse 1.3s ease-out infinite}
 @keyframes tpulse{from{opacity:1;inset:-3px}to{opacity:0;inset:-15px}}

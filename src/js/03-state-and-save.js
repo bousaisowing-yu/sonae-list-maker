@@ -181,6 +181,7 @@ function mergeOld(o){
 let PENDING_IMP = "";
 const TSKEY = KEY + ":ts";
 function saveNow(){
+  if (tourOn()) return;   /* 使い方の案内（16l-tour.js）の間の練習は、残さない */
   try{ store().setItem(KEY, JSON.stringify(S)); store().setItem(TSKEY, String(Date.now())); }catch(e){ if (storageOK){ storageOK = false; const b = document.getElementById("autosv"); if (b) b.remove(); toast("自動で保存できませんでした"); } }
 }
 function save(){

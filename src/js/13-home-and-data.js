@@ -68,6 +68,7 @@ function seedCard(){
 }
 /* 段階が上がった時だけ、お知らせを出す */
 function seedCheck(){
+  if (tourOn()) return;
   try{ const z = seedNow(); if (!z) return; const st = z.st;
     if (S.seedTop === undefined){ S.seedTop = st; return; }
     if (st > S.seedTop){ S.ui.growPop = {a:S.seedTop, b:st}; S.seedTop = st; S.ui.seedUp = 1; save(); }

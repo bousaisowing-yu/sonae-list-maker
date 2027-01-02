@@ -5,7 +5,7 @@
 const NTIP = {koto:"<b>名前</b>を押すと、説明が見られます<br>終わったら、その中の<b>完了</b>を押します", mono:"<b>名前</b>を押すと、説明とメモが開きます<br><b>○</b>を押すと、登録できます"};
 const ntip = {page:"", wait:false, h:0};
 const ntipHide = () => { const e = document.getElementById("ntip"); if (e) e.remove(); };
-const TIP_BUSY = "#splash,#ov,.ippop,.wrpop,.shbox";
+const TIP_BUSY = "#splash,#tour,#ov,.ippop,.wrpop,.shbox";
 const ntipBusy = () => !!(sheetId() || etipDue() || document.querySelector(TIP_BUSY + ",#etip"));   /* 期限のテロップ（16b-expiry.js）を先に出し、消えてから出す */
 /* 画面を描くたびに呼ぶ（07 の render） */
 function ntipSee(){
