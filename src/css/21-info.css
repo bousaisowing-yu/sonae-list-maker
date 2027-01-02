@@ -1,18 +1,10 @@
-/* わが家の情報の一覧（18d-info.js）。防災手帳の部品（20-book.css、紙の幅）を、スマホの幅に直す */
+/* わが家の情報の一覧（18d-info.js）。「項目 ｜ 中身」の行だけの、ただの一覧 */
 .linebig.sosbig.infobig{background:#F1F8EC;border-color:#9CCB8B}.linebig.infobig i{background:#237A3C}.linebig.infobig b{color:#1D6B35}.linebig.infobig u{color:#237A3C}
-.infnav{display:flex;flex-wrap:wrap;gap:8px}.infnav button{min-height:44px;padding:4px 14px;border:2px solid #9CCB8B;border-radius:99px;background:#fff;color:#1D6B35;font-weight:700;font-size:15px;cursor:pointer}
-.inf{gap:12px}.inf b{overflow-wrap:anywhere}.inf small{color:var(--ink2)}.inf .bk-sec{gap:8px;padding:0}.inf a{white-space:nowrap}
-.inf .bk-h>b{font-size:17px}.inf .bk-h>span{font-size:13.5px}
-.inf .bk-2,.inf .bk-pc,.inf .bk-pet,.inf .bk-risk.one,.inf .bk-gs{grid-template-columns:minmax(0,1fr);gap:8px}.inf .bk-pc{margin-top:4px}.inf .bk-2.t,.inf .bk-2.t+.bk-2.t,.inf .bk-sec+.bk-2.t,.inf .bk-sec>.bk-2.t{gap:0;margin-top:-6px}
-.inf .bk-spot{padding:6px 14px 8px}.inf .bk-spot b{font-size:20px}.inf .bk-spot small{font-size:13.5px}
-.inf .bk-go{grid-template-columns:80px minmax(0,1fr);gap:12px;padding-bottom:8px}.inf .bk-go>em{font-size:14.5px;padding:8px 1px}.inf .bk-g b{font-size:18px}.inf .bk-g small{font-size:13.5px}
-.inf .bk-warn{font-size:14.5px;text-align:left;padding:8px 12px}
-.inf .bk-tel{min-height:52px}.inf .bk-tel em{font-size:16.5px}.inf .bk-tel b{font-size:17px}
-.inf .bk-r,.inf .bk-box>.bk-r,.inf .md .bk-r,.inf .bk-pet .bk-r,.inf .bk-risk .bk-r{grid-template-columns:104px minmax(0,1fr);gap:10px;padding:5px 0}.inf .bk-r>span{font-size:14px;line-height:1.6}.inf .md .bk-r>span{font-size:13px;line-height:1.8}.inf .bk-r>b{font-size:16px;line-height:1.5}
-.inf .bk-risk.one>.bk-ph+.bk-r+.bk-r{border-top:1px solid #E1ECD9}
-.inf .bk-per,.inf .bk-box,.inf .bk-risk,.inf .bk-pet{padding:8px 12px}.inf .bk-pc>.md{padding:2px 10px}
-.inf .bk-qa,.inf .bk-way{grid-template-columns:minmax(0,1fr);gap:0;padding:4px 2px 8px}.inf .bk-qa b,.inf .bk-way b{font-size:16px}
-.inf .bk-list>div,.inf .bk-list.w>div{grid-template-columns:minmax(0,1fr) auto;gap:0 10px;padding:5px 2px}.inf .bk-list>div>span{grid-column:1/-1;font-size:13.5px;line-height:1.4}.inf .bk-list em{font-style:normal;font-weight:700;font-size:16.5px}
-.inf .bk-r span[style]{white-space:normal!important}
-.inf .bk-start b{font-size:18px}.inf .bk-li{font-size:15px}
-@media (max-width:374px){.inf .bk-r,.inf .bk-box>.bk-r,.inf .md .bk-r,.inf .bk-pet .bk-r,.inf .bk-risk .bk-r{grid-template-columns:78px minmax(0,1fr)}.inf .bk-r a{font-size:15px}.inf .bk-tel em,.inf .bk-list em{font-size:15.5px}}
+.inf{background:#fff;border:2px solid #C9E2BD;border-radius:16px;overflow:hidden;padding-bottom:4px}
+.inf>h2{margin:0;padding:9px 14px;background:#237A3C;color:#fff;font-size:18px;line-height:1.4}.inf>.muted{padding:12px 14px}
+.inf-h{margin:0;padding:6px 14px;background:#EAF5E3;color:#1D6B35;font-size:15px;line-height:1.5}
+.inf-n{display:flex;align-items:center;gap:8px;padding:6px 14px;background:#EAF5E3}.inf-n>:not(b):not(small){flex:none;width:36px;height:36px}.inf-n b{font-size:18px;overflow-wrap:anywhere}.inf-n small{font-size:14px;color:var(--ink2)}
+.inf-r{display:grid;grid-template-columns:100px minmax(0,1fr);gap:0 12px;align-items:baseline;margin:0 14px;padding:8px 0}.inf-r.w{grid-template-columns:minmax(0,1fr)}.inf-r+.inf-r{border-top:1px solid #DDE8D6}
+.inf-r>span{font-size:14.5px;line-height:1.5;color:var(--ink2);overflow-wrap:anywhere}.inf-r>span>b{display:block;font-size:16px;color:var(--ink)}.inf-r>span>small{display:block;font-size:13px;line-height:1.4}
+.inf-r>b{font-size:17px;line-height:1.55;overflow-wrap:anywhere}.inf-r>b small{margin-right:8px;font-size:13.5px;font-weight:400;color:var(--ink2)}.inf a{white-space:nowrap}.inf-r span[style]{white-space:normal!important}
+@media (max-width:374px){.inf-r{grid-template-columns:80px minmax(0,1fr);gap:0 10px;margin:0 11px}}
