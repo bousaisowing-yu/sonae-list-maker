@@ -43,15 +43,14 @@ function sosTelBox(){
     <button class="btn ghost block" data-act="sosEdit">電話番号を入れる・直す</button></section>`;
 }
 
-/* 171。番号まで、自動で押す（「,」は、少し待つ印）。機種や案内の長さで、うまく進まないことがあるので、自分で押す順番も、いつも出す。
-   最後の「1」は、押さなくても待てば進む（NTTの案内）ので、入れない */
-const dial171 = k => `tel:171,,,${k},,,${telNum(S.msgTel)}`;
+/* 171。ボタンは、171にかける所だけ。「1」と番号を「,」で続けて自動で押す形は、本物のiPhoneで進まなかった（2027-01-02）ので、やめた。案内の長さに合わせられない。
+   代わりに、押す順番を、かける前に見えるように、ボタンの上に出す */
 const sosMsgOk = () => /^0\d{9,10}$/.test(telNum(S.msgTel));
 const sos171 = () => `<section class="card stack sosc" id="sos-171"><h2>災害用伝言ダイヤル171</h2>${sosMsgOk() && !S.ui.sosNo ? `
     <div class="sosn"><small>家族で決めた番号</small><b>${esc(S.msgTel)}</b><button class="linkbtn" data-act="sosNo">変える</button></div>
-    <div class="sos2"><a class="btn" href="${dial171(1)}">伝言を残す</a><a class="btn" href="${dial171(2)}">伝言を聞く</a></div>
-    <p class="small">番号まで、自動で押します。あとは、声の案内のとおりにします。</p>
-    <div class="sosh"><b>先に進まない時は、自分で押す</b><p>171 → <span class="nb">残す時は1、聞く時は2</span> → <span class="nb">${esc(S.msgTel)}</span></p></div>`
+    <p class="small">声の案内が流れたら、この順番に押します。</p>
+    <div class="sosh">${[["残す時", 1], ["聞く時", 2]].map(([t, n]) => `<p><small>伝言を${t}</small><span><i>${n}</i>→<b>${esc(S.msgTel)}</b></span></p>`).join("")}</div>
+    <a class="btn block big" href="tel:171">171に電話する</a>`
   : `<label class="il">家族で決めた、伝言を残す電話番号${tel("msgTel", "例：090-0000-0000")}</label><p class="small">市外局番から入れます。家族みんなで、同じ番号を使います。</p><button class="btn block" data-act="sosNoOk">この番号にする</button>`}
     <p class="small">${ex("練習できる日", "毎月1日と15日、1月1日から3日、1月15日9時から21日17時、8月30日9時から9月5日17時です。")}　${ex("使えない時", "・まだ始まっていない時（始まると、テレビやラジオで知らされます）\n・電話そのものが、つながらない時")}　${ex("話すこと", "名前、いる所、だれといるか、けがはないか、これからどうするか。30秒以内で話します。")}</p>
     <a class="btn ghost block" href="https://www.web171.jp/" target="_blank" rel="noopener noreferrer">インターネットの伝言板（web171）</a></section>`;
