@@ -15,13 +15,13 @@
    ・案内が出た時は、開くたびに出る短い案内（16f-name-tip.js）は出さない。「使い方」の画面から、もう一度できる（tourAgain）
    1つの場面 = {at:明るくする所, t:文, tap:1 ならそこを押して進む（ない時は「次へ」）, pre:場所を探す前に、画面を整える, sh:小さな画面の中, to:一緒に明るくする、もう1つの所, go:案内のボタンで押す、本物のボタン, nx:案内のボタンの文字, c:1 なら前の場面の続き}。at が見つからない場面は、とばす
    【ミッション】アプリの操作を、わが家の分を入れながら覚える。「備えるコトを1つやる」のような、備えそのものは入れない（備えるコトと被るため。2027-01-02に本人が決めた）
-   ・ホームに、次の1つだけを小さく出す（場所は本人が決めた。msHome）。押すと、その画面へ行き、上に、することを出す（msBar）。押す所は黄色でふちどる（msRing）
-   ・入れた物は、本当のリストに残る。できたら、✓ の小さな画面を出して、次のミッションへつなぐ（msClear）
+   ・ホームに、1行だけ出す（場所は本人が決めた。msHome）。押すと、9つの一覧が開き、好きなものから始められる（2027-01-02に本人が決めた。msList）。選ぶと、その画面へ行き、上に、することを出す（msBar）。押す所は黄色でふちどる（msRing）
+   ・入れた物は、本当のリストに残る。できたら、✓ の小さな画面を出し、一覧へもどれるようにする（msClear）。次を勝手に始めない
    ・画面はおおわない。自由に使える。自分から先にやった分も、できたことになる
-   ・無理にさせない。「今はない」は、できたことにして次へ。「あとで」は、ほかのミッションのあとに回す
+   ・無理にさせない。「今はない」は、できたことに数える。「あとで」は、やめて一覧へもどる。終わったものも、もう一度できる（入力してあることで終わりになる物は、のぞく）
    ・「備えているモノを、登録しよう」ができたら、期限がどこに出るか、近くなるとどうなるかを、入れた物で見せてから ✓ を出す（MISSION の after）。見せるための期限は、終わったら元に戻す
    ・足す・外す・順番を変える時は、MISSION の行を、足す・消す・並べかえるだけでよい
-   ・S.ui.ms = {d:できたミッション, k:あとに回した物, on:今しているミッション, b:始めた時の入力の印, off:1 なら出さない} */
+   ・S.ui.ms = {d:できたミッション, n:「今はない」にした物, on:今しているミッション, b:始めた時の入力の印, off:1 なら出さない} */
 const T_OPEN = 1000, T_SEE = 900, T_TOAST = 1700, T_IN = 300;   /* 変化を見せる時間（下に知らせが出る時は長く）、案内が出る時間 */
 const tq = s => document.querySelector(s), T_X = () => [...document.querySelectorAll("#sheet .shft .btn")].find(e => e.textContent.replace(/[\u200b\u2060]/g, "") === "閉じる"), tVt = on => () => tq(`#app .vtabs .vt${on ? ".ok" : ":not(.ok)"}`);
 const mRow = k => { const e = tq(`#app .vpanel .okb[data-k="${k}"]`) || tq(`#app .vpanel [data-id="k|${k}"]`); return e && (e.closest(".nrow") || e); };
@@ -75,25 +75,33 @@ const MISSION = [
   {id:"data", n:"わが家のデータを、入れてみよう", no:"あとで", at:{home:["<b>わが家のデータ</b> を押します", ".seedcnt [data-tab=data]"], data:["見出しを押して、分かる所を入れます", ""]}, have:() => dataTenths() >= 5 || (!!msS().b && msS().on === "data" && S.ui.tab === "data" && msSig() !== msS().b)},
   {id:"mono-reg", n:"備えているモノを、登録しよう", no:"あとで", at:{mono:["家にあるモノの <b>○</b> を押します", ".vpanel:not(.ok) .okb:not(.on):not(.plus) svg"]}, have:() => activeRows().some(r => rowDone(r, "")), after:tourExp},
   {id:"mono-add", n:"備えるモノを、追加しよう", no:"今はない", at:{mono:["リストにないけれど、わが家に必要なモノを、<b>追加</b>から選びます", ".lsec h3 .addb:not(.cuth)"]}},
-  {id:"mono-cut", n:"備えるモノを、はずしてみよう", no:"今はない", at:{mono:["わが家にはいらないモノを、<b>はずす</b>から選びます", ".lsec h3 .cuth:not(.on)"]}},
+  {id:"mono-cut", n:"備えるモノを、はずしてみよう", no:"今はない", at:{mono:["わが家にはいらないモノを、<b>はずす</b>から選びます", ".lsec h3 .cuth:not(.on)", "ここには、はずせるモノがありません"]}},
   {id:"koto-add", n:"備えるコトを、追加しよう", no:"今はない", at:{koto:["リストにないけれど、わが家に必要なコトを、<b>追加</b>から選びます", ".lsec h3 .addb:not(.cuth)"]}},
-  {id:"koto-cut", n:"備えるコトを、はずしてみよう", no:"今はない", at:{koto:["わが家にはいらないコトを、<b>はずす</b>から選びます", ".lsec h3 .cuth:not(.on)"]}},
+  {id:"koto-cut", n:"備えるコトを、はずしてみよう", no:"今はない", at:{koto:["わが家にはいらないコトを、<b>はずす</b>から選びます", ".lsec h3 .cuth:not(.on)", "ここには、はずせるコトがありません"]}},
   {id:"sos", n:"「災害の時に使う」を、開いてみよう", no:"あとで", at:{home:["この画面の一番下の、<b>災害の時に使う</b> を押します", ".sosbig"]}},
   {id:"send", n:"家族に、送ってみよう", no:"あとで", at:{menu:["<b>家族に送る</b> を押します", ".mnrow[data-tab=send]"], send:["<b>送る</b> を押して、送る人を選びます", ".fsbox .btn"]}},
   {id:"book", n:"防災手帳を、印刷してみよう", no:"あとで", at:{menu:["<b>印刷する</b> を押します", ".mnrow[data-tab=export]"], export:["<b>防災手帳</b> を押して、PDFを作ります", "[data-act=pdf][data-kind=book]"]}}];
 const tour = {page:"", i:0, l:[], h:0, s:null, bak:"", dr:"", end:null, now:false};
-const tourOn = () => !!tour.page, msOn = () => !!document.getElementById("mis"), msS = () => Object.assign({d:[], k:[], on:"", b:"", off:0}, S.ui.ms), msSet = o => { S.ui.ms = Object.assign(msS(), o); };
+const tourOn = () => !!tour.page, msOn = () => !!document.getElementById("mis"), msS = () => Object.assign({d:[], n:[], on:"", b:"", off:0}, S.ui.ms), msSet = o => { S.ui.ms = Object.assign(msS(), o); };
 const msDone = m => msS().d.includes(m.id) || !!(m.have && m.have()), msCnt = () => MISSION.filter(msDone).length, msNm = m => m.n.replace("、", "、<wbr>");
-/* 次のミッション。あとに回した物は、ほかが終わってから */
-const msNext = () => { const l = MISSION.filter(m => !msDone(m)); return l.find(m => !msS().k.includes(m.id)) || l[0]; };
+const msLeft = () => MISSION.length - msCnt();
 const msNow = () => MISSION.find(m => m.id === msS().on);
 /* 家族や住まいの入力が変わったかを見る印（リストや画面の開き具合は入れない） */
 const msSig = () => gotSig(JSON.stringify(Object.assign({}, S, {ui:0, mono:0, todo:0, seedTop:0, customMono:0, customKoto:0})));
-/* ホームに出す1行（13 の screenHome）。ホームで押す物がある時は、することを出す */
-function msHome(){ const w = msNow(), m = S.family.length && !msS().off && (w && !msDone(w) ? w : msNext()); return !m ? "" : m === w && m.at.home ? msBar("home") : `<div class="msline"><button type="button" data-act="msGo" data-id="${m.id}"><span><b>ミッション<em>${msCnt() + 1}／${MISSION.length}</em></b><strong>${msNm(m)}</strong></span><i aria-hidden="true">›</i></button><button type="button" class="x" data-act="msOff" aria-label="ミッションを、出さないようにする">×</button></div>`; }
+/* ホームに出す1行（13 の screenHome）。押すと、一覧が開く。今しているミッションで、ホームで押す物がある時は、することを出す。全部終わったら出さない */
+function msHome(){ const w = msNow(); return !S.family.length || msS().off ? "" : w && !msDone(w) && w.at.home ? msBar("home") : !msLeft() ? "" : `<div class="msline"><button type="button" data-act="msList" aria-haspopup="dialog"><span><b>ミッション<em>${msCnt()}／${MISSION.length}</em></b><strong>好きなものから、<wbr>やってみよう</strong></span><i aria-hidden="true">›</i></button><button type="button" class="x" data-act="msOff" aria-label="ミッションを、出さないようにする">×</button></div>`; }
+/* 9つの一覧。終わったものには ✓ */
+function msOpen(){
+  const has = m => !!(m.have && m.have());
+  msBox("msl", "ミッションの一覧", `<h2>ミッション<em>${msCnt()}／${MISSION.length}</em></h2><p>好きなものから、できます</p><div class="mslist">${MISSION.map(m => { const d = msDone(m), n = d && !has(m) && msS().n.includes(m.id); return `<button type="button" data-id="${m.id}" class="${d ? "on" : ""}"${has(m) ? " disabled" : ""}><i aria-hidden="true">${d ? "✓" : ""}</i><span>${msNm(m)}</span>${d ? `<small>${n ? "今はない" : "できた"}</small>` : `<u aria-hidden="true">›</u>`}</button>`; }).join("")}</div><button type="button" class="mslater">閉じる</button>`);
+  document.querySelectorAll("#mis .mslist button").forEach(b => b.onclick = () => { msHide(); ACT.msGo({dataset:{id:b.dataset.id}}); }); tq("#mis .mslater").onclick = msHide;
+}
 /* ミッションをしている間、画面の上に出す（コトとモノは一覧のすぐ上、ほかは 07 の shell） */
 function msBar(p){ const m = msNow(), a = m && m.at[p]; return !a || tourOn() ? "" : `<div class="msbar"><div><b>ミッション</b><strong>${msNm(m)}</strong><p>${a[0]}</p>${m.no ? `<button type="button" class="msno" data-act="msNo">${m.no}</button>` : ""}</div><button type="button" class="x" data-act="msStop" aria-label="ミッションをやめる">×</button></div>`; }
-function msRing(){ const m = msNow(), a = m && !tourOn() && m.at[S.ui.tab]; if (a && a[1]) document.querySelectorAll("#app " + a[1].split(",").join(",#app ")).forEach(e => e.classList.add("msrg")); }
+function msRing(){
+  const m = msNow(), a = m && !tourOn() && m.at[S.ui.tab]; if (!a || !a[1]) return; const l = document.querySelectorAll("#app " + a[1].split(",").join(",#app ")); l.forEach(e => e.classList.add("msrg"));
+  const p = tq("#app .msbar p"); if (!l.length && a[2] && p){ p.textContent = a[2]; jwWrap(p); }   /* 押す所がない時（はずせる物が、もうないなど）は、そう伝える。「今はない」で終われる */
+}
 const msTop = () => { const e = tq(".msbar"); if (e) WIN_TO({left:0, top:Math.max(0, scrollY + e.getBoundingClientRect().top - barBottom() - 10), behavior:matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth"}); };
 /* その操作をした所で呼ぶ（追加 16g・08、はずす 16-fit-list、送る 18b、PDF 19-pdf） */
 function msDid(id){ if (tourOn() || !MISSION.some(m => m.id === id)) return; if (!msS().d.includes(id)){ msSet({d:msS().d.concat(id)}); save(); } msSee(); }
@@ -106,17 +114,16 @@ function msSee(){
     const x = m.after && m.after(); if (!x) return msClear(m); if (S.ui.tab !== "mono") go("mono"); flushSave(); tourGo("mono", () => { S.ui.mtab = x.pl; S.ui.mdone = false; return x.l; }, () => msClear(m)); };
   MS_H = setTimeout(f, sheetId() ? 500 : 2200);
 }
-/* できた時の小さな画面。t：題、p：その下の文、m：次のミッション */
-function msCard(t, p, m){
-  msHide(); const o = document.getElementById("toast"), e = document.createElement("div"); if (o) o.style.display = "none"; ntipHide(); e.id = "mis"; e.setAttribute("role", "dialog"); e.setAttribute("aria-modal", "true"); e.setAttribute("aria-label", t);
-  e.innerHTML = `<div class="msbox" tabindex="-1"><i class="msok" aria-hidden="true">✓</i><h2>${t}</h2><p>${p}</p>${m ? `<div class="msnx"><small>次のミッション</small><b>${msNm(m)}</b></div>` : ""}<button type="button" class="btn block msgo">${m ? "やってみる" : "閉じる"}</button>${m ? `<button type="button" class="mslater">あとで</button><p class="msat">ミッションは、ホームにあります</p>` : ""}</div>`;
-  e.querySelector(".msgo").onclick = () => { msHide(); if (m) ACT.msGo({dataset:{id:m.id}}); }; if (m) e.querySelector(".mslater").onclick = msHide;
-  document.body.appendChild(e); document.getElementById("app").inert = true; e.querySelector(".msbox").focus({preventScroll:true});
+/* ミッションの小さな画面（できた時と、一覧） */
+function msBox(c, name, html){
+  msHide(); const o = document.getElementById("toast"), e = document.createElement("div"); if (o) o.style.display = "none"; ntipHide(); e.id = "mis"; e.className = c; e.setAttribute("role", "dialog"); e.setAttribute("aria-modal", "true"); e.setAttribute("aria-label", name);
+  e.innerHTML = `<div class="msbox" tabindex="-1">${html}</div>`; document.body.appendChild(e); jwWrap(e); document.getElementById("app").inert = true; e.querySelector(".msbox").focus({preventScroll:true});
 }
 function msHide(){ const e = document.getElementById("mis"); if (e){ e.remove(); document.getElementById("app").inert = false; } }
 function msClear(m){
-  msSet({d:[...new Set(msS().d.concat(m.id))], on:""}); save(); render(true); const nx = msNext();
-  msCard(nx ? "クリア！" : "ぜんぶクリア！", nx ? msNm(m) : "アプリの使い方は、ばっちりです", nx);
+  msSet({d:[...new Set(msS().d.concat(m.id))], on:""}); save(); render(true); const n = msLeft(), h = n ? "クリア！" : "ぜんぶクリア！";
+  msBox("", h, `<i class="msok" aria-hidden="true">✓</i><h2>${h}</h2><p>${n ? msNm(m) : "アプリの使い方は、ばっちりです"}</p>${n ? `<button type="button" class="btn block msgo">ほかのミッションを見る</button>` : ""}<button type="button" class="${n ? "mslater" : "btn block mslater2"}">閉じる</button>${n ? `<p class="msat">ミッションは、ホームにあります</p>` : ""}`);
+  if (n) tq("#mis .msgo").onclick = msOpen; tq("#mis .mslater,#mis .mslater2").onclick = msHide;
 }
 /* 家族からもらったリンクのページ（KP）では出さない。「ホーム画面に追加すると、次からアイコンで開けます」を先に見てもらう。アイコンから開いた時に出る */
 function tourDue(p){ return !KP && !!TOUR[p] && !(S.ui.tour || {})[p] && !(msNow() && msNow().at[p]); }
@@ -214,10 +221,10 @@ function tourPut(){
 ["touchmove", "wheel"].forEach(n => document.addEventListener(n, e => { if (tourOn() && e.cancelable && !(e.touches && e.touches.length > 1)) e.preventDefault(); }, {passive:false}));
 document.addEventListener("keydown", e => { if (e.key === "Escape" && (tourOn() || msOn())){ e.stopImmediatePropagation(); if (tourOn()) tourEnd(); else (tq("#mis .mslater") || {click:msHide}).click(); } }, true);
 Object.assign(ACT, {
-  msGo: t => { const m = MISSION.find(x => x.id === t.dataset.id), p = Object.keys(m.at)[0]; msSet({on:m.id, off:0, b:m.id === "data" ? msSig() : ""}); go(p); msTop(); },
+  msList: () => msOpen(),
+  msGo: t => { const id = t.dataset.id, m = MISSION.find(x => x.id === id), p = Object.keys(m.at)[0]; msSet({on:id, off:0, d:msS().d.filter(x => x !== id), n:msS().n.filter(x => x !== id), b:id === "data" ? msSig() : ""}); go(p); msTop(); },
   msStop: () => { msSet({on:""}); save(); render(true); toast("ミッションは、ホームにあります"); },
-  msNo: () => { const m = msNow(); if (!m) return; const late = m.no === "あとで"; msSet(late ? {k:[...new Set(msS().k.concat(m.id))], on:""} : {d:msS().d.concat(m.id), on:""}); save(); const nx = msNext();
-    if (!nx) return msClear(m); if (late && msS().k.includes(nx.id)){ render(true); toast("ミッションは、ホームにあります"); return; } ACT.msGo({dataset:{id:nx.id}}); },
+  msNo: () => { const m = msNow(); if (!m) return; msSet(Object.assign({on:""}, m.no === "あとで" ? {} : {d:[...new Set(msS().d.concat(m.id))], n:[...new Set(msS().n.concat(m.id))]})); save(); if (!msLeft()) return msClear(m); render(true); msOpen(); },
   msOff: () => { msSet({off:1, on:""}); save(); render(true); toast("ミッションは、「使い方」からまた出せます"); },
   msAgain: () => { S.ui.ms = {}; go("home"); },
   /* 「使い方」から、もう一度。ホームから始まり、備えるコト・備えるモノを開くと、そのチュートリアルも出る */
