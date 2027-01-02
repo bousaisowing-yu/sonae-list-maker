@@ -8,7 +8,10 @@ const ready = p => p.waitForFunction(() => { const e = document.getElementById("
 let bad = 0; const ok = (n, v, x = "") => { console.log((v ? "○ " : "× ") + n, x); if (!v) bad++; };
 (async () => {
   await new Promise(r => srv.listen(0, r)); const URL0 = `http://localhost:${srv.address().port}/app/`;
-  const b = await pw.chromium.launch(), c = await b.newContext({viewport:{width:390, height:844}, isMobile:true, hasTouch:true, acceptDownloads:true}), p = await c.newPage();
+  const b = await pw.chromium.launch();
+  /* 順番に教える案内（16l-tour.js）は、画面をおおうので、ほかの確かめの間は出さない */
+  const newC = b.newContext.bind(b); b.newContext = async o => { const c = await newC(o); await c.addInitScript(() => { const h = setInterval(() => { if (typeof tourStart === "function"){ window.tourStart = () => false; clearInterval(h); } }, 5); }); return c; };
+  const c = await b.newContext({viewport:{width:390, height:844}, isMobile:true, hasTouch:true, acceptDownloads:true}), p = await c.newPage();
   const errs = [], out = []; p.on("pageerror", e => errs.push(e.message)); p.on("console", m => { if (m.type() === "error") errs.push(m.text()); }); p.on("request", r => { if (/^https?:/.test(r.url()) && !r.url().startsWith(URL0)) out.push(r.url()); });
   await p.goto(URL0); await ready(p); await p.waitForTimeout(500);
   ok("開いた時のアニメーションが出る", await p.locator("#splash.go").isVisible());
@@ -17,6 +20,16 @@ let bad = 0; const ok = (n, v, x = "") => { console.log((v ? "○ " : "× ") + n
     { const m = () => q.evaluate(() => [...document.querySelectorAll("#splash .sw")].map(e => getComputedStyle(e).transform)); await q.evaluate(() => document.getAnimations().forEach(a => { if (a.animationName === "spYura") a.currentTime = 20000; })); const a = await m(); await q.waitForTimeout(400); const z = await m(); ok("ロゴの草と葉も、揺れ続ける", await q.evaluate(async () => { const g = [...document.querySelectorAll("#splash .bd,#splash .br,#splash .bl")], f = () => g.map(e => getComputedStyle(e).transform), a = f(); await new Promise(r => setTimeout(r, 400)); const z = f(); return g.length === 7 && a.every((x, i) => x !== z[i]); })); ok("芽が10本とも、ゆらゆら揺れ続ける", a.length === 10 && a.every((x, i) => x !== z[i])); }
     ok("最後まで動いたら、タップを待つ", await q.locator("#splash.go").isVisible() && await q.locator("#splash .hn").evaluate(e => +getComputedStyle(e).opacity > .4) && await q.evaluate(() => document.getElementById("app").inert)); await q.keyboard.press("Enter"); await q.waitForTimeout(600); ok("キーでも進める", await q.evaluate(() => !document.getElementById("splash") && !document.getElementById("app").inert)); await q.context().close(); }
   { const q = await (await b.newContext({reducedMotion:"reduce"})).newPage(); await q.goto(URL0); await ready(q); ok("動きを減らす設定の時は、アニメーションを出さない", await q.locator("#splash").count() === 0); await q.context().close(); }
+  // 順番に教える案内：初めて開いた時だけ出て、入力は変えず、最後まで進める。とばせる。次からは短い案内。「使い方」からもう一度見られる
+  for (const [w, h] of [[320, 568], [390, 844]]) { const q = await (await newC({viewport:{width:w, height:h}, isMobile:true, hasTouch:true, reducedMotion:"reduce", serviceWorkers:"block"})).newPage(); q.on("pageerror", e => errs.push(e.message)); await q.goto(URL0); await ready(q);
+    const core = () => q.evaluate(() => { const o = JSON.parse(JSON.stringify(S)); delete o.ui; delete o.seedTop; return JSON.stringify(o); }), T = q.locator("#tour"), r = [];
+    await q.evaluate(() => { A2 = false; S.ui.wiz = null; S.ui.wizDone = S.ui.introSeen = S.sowDone = true; S.ui.growPop = null; S.family = [{id:"a", age:"adult", cares:{}, conds:[]}]; render(false); });
+    for (const [t, n] of [["koto", 5], ["mono", 6]]) { await q.evaluate(t => go(t), t); await T.waitFor({timeout:5000}); const s0 = await core(); let i = 0, fit = true;
+      for (; i < 9 && await T.count(); i++) { await q.waitForTimeout(260); fit = fit && await q.evaluate(() => { const B = document.querySelector(".tbox").getBoundingClientRect(), H = document.querySelector(".thole").getBoundingClientRect(); return B.left >= 0 && B.right <= innerWidth && B.top >= 0 && B.bottom <= innerHeight && H.width > 20 && H.height > 20 && (B.top >= H.bottom || B.bottom <= H.top); }); const nx = T.locator(".tnext"); await (await nx.isVisible() ? nx : T.locator(".thole")).tap(); }
+      r.push(i === n, fit, s0 === await core(), await q.evaluate(() => !sheetId() && !document.getElementById("app").inert)); }
+    await q.evaluate(() => { go("home"); go("mono"); }); await q.waitForTimeout(700); r.push(await T.count() === 0, await q.locator("#ntip").count() === 1);
+    await q.evaluate(() => go("help")); await q.locator("[data-act=tourAgain]").tap(); await T.waitFor({timeout:5000}); await T.locator(".thole").tap(); await T.locator(".tskip").tap(); r.push(await T.count() === 0, await q.evaluate(() => S.ui.tour.koto === 1 && !sheetId()));
+    ok(`順番に教える案内（幅${w}）：最後まで進み、はみ出さず、入力は変わらない。次からは出ず、とばせて、もう一度見られる`, !r.includes(false), r.includes(false) ? r.join() : ""); await q.context().close(); }
   // ホーム画面に追加する案内：スマホのブラウザから開いた時だけ出る
   for (const [n, ua, icon, want] of [["iPhoneのSafari", "iPhone Version/26.1 Mobile Safari/604.1", 0, "画面の下の"], ["LINEの中", "iPhone Mobile Safari Line/15.12.1", 0, "Safariで開く"], ["Android", "Linux; Android 10 Chrome/143 Mobile", 0, "右上の"], ["iPhoneのアイコン", "iPhone Mobile", 1, ""], ["パソコン", "Windows NT 10.0 Chrome/143", 0, ""]]) {
     const q = await (await b.newContext({userAgent:"Mozilla/5.0 (" + ua + ")", reducedMotion:"reduce", serviceWorkers:"block"})).newPage(); if (icon) await q.addInitScript(() => Object.defineProperty(navigator, "standalone", {value:true}));

@@ -10,13 +10,14 @@ const ntipBusy = () => !!(sheetId() || etipDue() || document.querySelector(TIP_B
 /* 画面を描くたびに呼ぶ（07 の render） */
 function ntipSee(){
   const page = !A2 && !GET && !KM && !introOn() && typeof S.ui.wiz !== "number" ? S.ui.tab : "";
+  if (tourOn() && page !== tour.page) tourDrop();   /* 案内の途中で、ほかの画面に変わった時 */
   if (page !== ntip.page){ ntip.page = page; ntipHide(); clearTimeout(ntip.h); ntip.wait = !!NTIP[page]; }
   etipTry(); if (ntip.wait) ntipTry();
 }
 function ntipTry(){
   clearTimeout(ntip.h); if (!ntip.wait || !NTIP[ntip.page]) return;
   if (ntipBusy()){ ntip.h = setTimeout(ntipTry, 500); return; }   /* ほかの小さな画面が出ている間は待つ */
-  ntip.wait = false; ntipHide();
+  ntip.wait = false; ntipHide(); if (tourStart(ntip.page)) return;   /* 初めての時は、順番に教える案内（16l-tour.js） */
   const e = document.createElement("div"); e.id = "ntip"; e.className = "telop ntip"; e.setAttribute("role", "status");
   e.innerHTML = `<span>${NTIP[ntip.page]}</span><button type="button" class="x" aria-label="閉じる">×</button>`;
   e.onclick = ntipHide;
