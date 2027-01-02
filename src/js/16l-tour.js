@@ -18,7 +18,7 @@
    ・ホームに、次のミッションを1つだけ出す（場所も、1つずつなのも本人が決めた。一覧は開かない。2027-01-02「やっぱりひとつずつにして、開かなくていいから」。msHome）。押すと、その画面へ直接行き、次に押す所を、枠と吹き出しで1つずつ示す（msPoint）
    ・入れた物は、本当のリストに残る。できたら、✓ の小さな画面を出して、次のミッションへつなぐ（msClear）
    ・画面はおおわない。自由に使える。自分から先にやった分も、できたことになる
-   ・消すボタン（×）は付けない（2027-01-02、本人「ミッションを消せるような仕組みはいらない」）。追加とはずすは、いる物・いらない物がなければ、開いて閉じるだけで、できたことにする。「あとで」は、後回しにして、次のミッションに替える（msLate）
+   ・消すボタン（×）は付けない（2027-01-02、本人「ミッションを消せるような仕組みはいらない」）。追加とはずすは、いる物・いらない物がなければ、開いて閉じるだけで、できたことにする。はずした物は、「もどす」を押して戻す所まで案内する。押さずに終わった時は、自動で戻す（16-fit-list の cutUndo）。「あとで」は、後回しにして、次のミッションに替える（msLate）
    ・「備えているモノを、登録しよう」ができたら、期限がどこに出るか、近くなるとどうなるかを、入れた物で見せてから ✓ を出す（MISSION の after）。見せるための期限は、終わったら元に戻す
    ・足す・外す・順番を変える時は、MISSION の行を、足す・消す・並べかえるだけでよい
    ・S.ui.ms = {d:できたミッション, k:後回しにした順, on:今しているミッション, b:始めた時の入力の印} */
@@ -86,7 +86,7 @@ const pAdd = w => () => { if (M_SH()){ if (tq("#sheet .wantb.on")) return [T_X()
 const panTop = e => Math.max(barBottom(), e.closest(".vpanel") && tq("#app .vtabs") ? tq("#app .vtabs").getBoundingClientRect().bottom : 0);
 /* 「終わる」：題の横のが見えなければ、一覧の下の「はずすのを終わる」 */
 const cutFin = () => { const e = tq("#app .vpanel .cuth.on"), b = [...document.querySelectorAll("#app .cutb.on")].find(x => x.offsetParent && x.getBoundingClientRect().height && getComputedStyle(x).visibility !== "hidden"); return e && b && e.getBoundingClientRect().top < panTop(e) ? b : e; };
-const pCut = w => () => { const c = S.ui.cut; if (c){ if (c.ask) return null; if (Object.keys(c.off).length) return [cutFin(), "はずせました。<br>終わったら、ここを押します"]; const l = [...document.querySelectorAll("#app .vpanel .cutr")]; const n = l.length; return [w === "コト" ? l.pop() : l.find(e => !e.closest(".lrow") || !e.closest(".lrow").querySelector(".okb.plus,.okb.on")) || l[0], `いらない${w}があれば、ここを押します。<br>なければ、<b>終わる</b>で大丈夫です`, w === "コト" && n > 2]; }
+const pCut = w => () => { const c = S.ui.cut; if (c){ if (c.ask) return null; const l = [...document.querySelectorAll("#app .vpanel .cutr")], n = l.length; if (Object.keys(c.off).length) return [l.find(e => cutOff(e.dataset.id)), "はずせました。<br><b>もどす</b>を押すと、戻せます", w === "コト" && n > 2]; if ((msS().cut || {}).r) return [cutFin(), "元に戻りました。<br>終わったら、ここを押します"]; return [w === "コト" ? l.pop() : l.find(e => !e.closest(".lrow") || !e.closest(".lrow").querySelector(".okb.plus,.okb.on")) || l[0], `練習です。<br>ここを押してみます`, w === "コト" && n > 2]; }
   const h = [...document.querySelectorAll("#app .vpanel .lsec h3 .cuth")]; return [h.find(e => !/^(water|food|hyg)$/.test(e.dataset.key)) || h[0], `いらない${w}を減らします。<br><b>はずす</b>を押します`]; };
 const pBook = () => { const o = tq("#ov"); if (!o) return [tq("#app [data-act=pdf][data-kind=book]"), "<b>防災手帳</b>を押します"]; const e = o.querySelector("[data-act=prnGo]"); return e ? [e, `${bt(e)}を押します`] : o.querySelector("[data-act=savePdf]") ? [o.querySelector("[data-act=closeOverlay]"), "できました。見終わったら、<br><b>閉じる</b>を押します"] : null; };
 const MISSION = [

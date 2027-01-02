@@ -64,7 +64,7 @@ function cutWho(){
 /* 迷った時だけ出る、短い案内。はずしている間に、「もどす」を押した時と、しばらく何も押さない時に出る */
 const MAYOI_SEC = 15;
 const mayoi = {h:0, seen:false};
-const mayoiHere = () => !tourOn() && !KM && typeof S.ui.wiz !== "number" && !S.ui.askq && !!KIND_W[S.ui.tab] && !!S.ui.cut;
+const mayoiHere = () => !tourOn() && !KM && typeof S.ui.wiz !== "number" && !S.ui.askq && !!KIND_W[S.ui.tab] && !!S.ui.cut && !msS().cut;   /* ミッションの間は、吹き出しがあるので出さない */
 function mayoiHide(){ const e = document.getElementById("mayoi"); if (e) e.remove(); }
 function mayoiShow(){
   if (mayoi.seen || !mayoiHere() || document.getElementById("mayoi")) return;
@@ -103,14 +103,17 @@ function cutBack(kind, id, back){
   const [k, f] = id.split("|"); if (!f){ S.mono[k] = JSON.parse(back.st); return; }
   const st = (S.mono[k] = S.mono[k] || {}); st.who = (st.who || []).filter(x => x !== f).concat(f); st.items = (st.items || []).concat(back.lots);
 }
+/* 「はずす」のミッションは、練習。「もどす」を押して戻す所まで案内する（16l-tour の pCut）。押していない分は、終わった時も、途中で離れた時も、次に開いた時も、元に戻す（2027-01-02、本人「ミッションで外したものは戻して欲しい」）。
+   控えは S.ui.ms.cut（途中でアプリを閉じても残る）。ミッションの外で、自分ではずした物は戻さない。戻した数を返す */
+function cutUndo(){ const b = S.ui.ms && S.ui.ms.cut; if (!b) return 0; const l = Object.keys(b.off); l.forEach(id => cutBack(b.kind, id, b.off[id])); S.ui.ms.cut = null; S.ui.cut = null; return l.length; }
 Object.assign(ACT, {
-  vtab: t => { S.ui[t.dataset.k === "mono" ? "mdone" : "kdone"] = !!t.dataset.id; KPIN = {}; S.ui.cut = null; closePops(); save(); render(true);
+  vtab: t => { S.ui[t.dataset.k === "mono" ? "mdone" : "kdone"] = !!t.dataset.id; KPIN = {}; cutUndo(); S.ui.cut = null; closePops(); save(); render(true);
     const w = document.querySelector(".vwrap"), y = w ? w.getBoundingClientRect().top - barBottom() : 0; if (y < 0) WIN_TO(0, window.scrollY + y); },   /* 下の方で切りかえた時は、一覧の頭から見せる */
-  cutOpen: t => { S.ui.cut = {kind:t.dataset.id, key:t.dataset.key || "", off:{}}; closePops(); render(true); },
-  cutClose: () => { const n = Object.keys(S.ui.cut.off).length; const c = S.ui.cut; S.ui.cut = null; if (n || msS().on === c.kind + "-cut") msDid(c.kind + "-cut"); save(); render(true); if (n) toast(n + "個、はずしました", () => { Object.keys(c.off).forEach(id => cutBack(c.kind, id, c.off[id])); save(); render(true); }); },
+  cutOpen: t => { cutUndo(); const c = S.ui.cut = {kind:t.dataset.id, key:t.dataset.key || "", off:{}}; if (msS().on === c.kind + "-cut") msSet({cut:{kind:c.kind, off:c.off}}); closePops(); render(true); },
+  cutClose: () => { const n = Object.keys(S.ui.cut.off).length; const c = S.ui.cut, u = !!msS().cut; cutUndo(); S.ui.cut = null; if (n || msS().on === c.kind + "-cut") msDid(c.kind + "-cut"); save(); render(true); if (n && u) toast("練習なので、元に戻しました"); else if (n) toast(n + "個、はずしました", () => { Object.keys(c.off).forEach(id => cutBack(c.kind, id, c.off[id])); save(); render(true); }); },
   cutNo: () => { S.ui.cut.ask = ""; render(true); },
   cutTog: t => { const id = t.dataset.id, c = S.ui.cut, back = c.off[id];
-    if (back){ cutBack(c.kind, id, back); delete c.off[id]; }
+    if (back){ cutBack(c.kind, id, back); delete c.off[id]; if (msS().cut) S.ui.ms.cut.r = 1; }
     else if (c.kind === "koto"){ const q = (S.todo[id] = S.todo[id] || {}); c.off[id] = {on:q.on}; q.on = false; }
     else { const [k, f] = id.split("|"), st = (S.mono[k] = S.mono[k] || {}), mine = x => !f || x.f === f, r = monoRowsAll().find(x => x.key === k);
       if (r && rowDone(r, f || "") && !t.dataset.ok){ c.ask = id; render(true); const e = document.querySelector(".cutask"); if (e) e.scrollIntoView({block:"nearest"}); return; }

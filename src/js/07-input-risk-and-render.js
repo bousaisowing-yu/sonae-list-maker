@@ -290,7 +290,7 @@ function kFinTell(){ if (!KFIN0 || S.ui.tab !== "koto") return; const l = KFIN0.
 function go(tab, anchor){
   if ((tab === "risk" || tab === "data") && S.ui.tab === "koto" && anchor){ KFIN0 = kFinNow(); S.ui.zFrom = /^(m|g)-/.test(anchor); S.ui.zTab = "koto"; } else KFIN0 = null;
   KM = null; closePops(); SH_Y = null; ASK_BACK = ""; S.ui.wipe = S.ui.sosEd = S.ui.sosNo = false; kinTidy();
-  S.ui.cut = null; ADD.id = ""; ADD.bak = {}; ADD.back = false; CPIN = {}; S.ui.askq = null; S.ui.mdone = S.ui.kdone = false; KPIN = {};
+  cutUndo(); S.ui.cut = null; ADD.id = ""; ADD.bak = {}; ADD.back = false; CPIN = {}; S.ui.askq = null; S.ui.mdone = S.ui.kdone = false; KPIN = {};
   if (MEMO_AT[anchor]) S.ui.open[MEMO_AT[anchor]] = true;
   if (tab === "koto" && anchor && anchor.startsWith("kc-")){ const it = buildKoto().find(x => x.id === anchor.slice(3)); if (it){ const q = (S.todo[it.id] = S.todo[it.id] || {}); if (!kIn(it) || q.on !== true){ q.on = true; delete q.hide; } } }
   if (tab === "risk" && anchor && anchor !== "sec-maps" && !anchor.startsWith("map-")){ const r = S.rooms.find(x => anchor === "m-" + x.id), pl = anchor.startsWith("m-pl-") ? placeOf(anchor.slice(5)) : null; S.ui.rz = r ? {mode:"room", who:r.id, k:rzRoomSteps(r)[0]} : pl ? {mode:"place", who:pl.id, k:rzPlaceSteps(pl)[0]} : anchor === "sec-rooms" ? {mode:"room", who:""} : {mode:"place", who:""}; save(); render(false); window.scrollTo(0, 0); return; }
